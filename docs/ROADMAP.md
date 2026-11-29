@@ -1,8 +1,31 @@
-# Moneta — feuille de route proposée
+# Moneta — feuille de route vers la v1.0.0
+
+## Versions et périmètre validés
+
+État au 29 novembre 2026. Les deux premières versions sont des préversions Alpha publiques. Le dépôt courant déclare la version **0.2.0** et le format financier SQLite **schéma 8**.
+
+| Version | État | Périmètre |
+| --- | --- | --- |
+| **0.1.0** | **Publiée** le 22 novembre 2026 | Première Alpha publique pour Windows 11 x64. [Release v0.1.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.1.0) |
+| **0.2.0** | **Publiée** le 25 novembre 2026 | Internationalisation FR/EN, ergonomie du registre et de la saisie, association Windows et détection des futures préversions Alpha avec catalogue signé. La mise à niveau depuis 0.1.0 est exceptionnellement manuelle. [Release v0.2.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.2.0) · [Notes de version](releases/0.2.0.md) |
+| **0.3.0** | Prévue | Suppression des bordures noires parasites, barre de titre personnalisée, boutons de fenêtre Moneta, dialogues personnalisés et coins arrondis du registre. Gestion complète des comptes, incluant modification, suppression, devise et solde initial. Annuler/Refaire pour les actions financières. |
+| **0.4.0** | Prévue | Gestion avancée des opérations, copier/coller, modification groupée, ventilation et gestion des catégories, tiers et modes de paiement. |
+| **0.5.0** | Prévue | Import/export CSV, QIF et OFX, échanges avec un tableur et impression. |
+| **0.6.0** | Prévue | Budget annuel, rapports avancés, total multidevise, calculatrice et simulateur de crédit. |
+| **0.7.0** | Prévue | Protection des données et fonctionnalités avancées. |
+| **0.8.0** | Prévue | Consolidation de la compatibilité fonctionnelle et de l’import BankPerfect. |
+| **0.9.0** | Prévue | Stabilisation, performances, qualification et passage en bêta. |
+| **1.0.0** | Prévue | Première version stable. |
+
+Le périmètre et l’ordre des versions futures restent ajustables selon les retours utilisateurs. La compatibilité des données existantes, la sécurité financière et les performances sont des priorités permanentes. Les règles de migration, de restauration et de non-régression s’appliquent à chaque version. La [matrice de parité](FUNCTIONAL_PARITY.md) indique les capacités présentes et les écarts encore ouverts.
+
+### Suivi de l’import BankPerfect V5
+
+Un courriel a été adressé à Fabio Chelly le **24 novembre 2026** au sujet des fichiers BankPerfect V5. La réponse reste attendue. L’import livré reste limité aux fichiers compatibles du périmètre EUR qualifié. En cas de références de virement ambiguës, Moneta signale le blocage et préserve le fichier d’origine. [Matrice de compatibilité](BANKPERFECT_COMPATIBILITY_MATRIX.md)
 
 ## Portée et règle de lecture
 
-Le format financier courant utilise le **schéma 8** et le cache public des cours reste indépendant. La conversion `.bp` est qualifiée sur un périmètre V5 EUR. Le taux manuel et la mise à jour installable restent ouverts.
+Le cache public des cours reste indépendant du format financier. Le taux manuel reste à développer.
 
 Les choix et invariants sont décrits dans [ARCHITECTURE.md](ARCHITECTURE.md). Le [manuel officiel](https://chelly.net/bankperfect/wiki/manuel.html) fournit des comportements documentés, pas une démonstration de l'interface locale complète. L'audit et la matrice de parité doivent relier chaque besoin à sa preuve, sa limite et sa validation ; la feuille de route donne l'ordre et les portes de sortie, pas un abandon des fonctions placées plus tard.
 
@@ -10,13 +33,21 @@ Les choix et invariants sont décrits dans [ARCHITECTURE.md](ARCHITECTURE.md). L
 
 La [stratégie d'importation](BANKPERFECT_IMPORT_STRATEGY.md) et le [format `.moneta`](FILE_FORMATS.md) définissent le périmètre de la conversion native. [UI_MENU_MAP.md](UI_MENU_MAP.md), [UI_SCREEN_INVENTORY.md](UI_SCREEN_INVENTORY.md) et [VISUAL_IDENTITY.md](VISUAL_IDENTITY.md) complètent les critères de parité et de conception.
 
-### Ergonomie quotidienne — mission 22, préparation de la 0.2.0
+Les sections d’historique et la planification technique numérotée conservent le contexte, les preuves et les critères des missions d’origine. Le tableau des versions ci-dessus donne les jalons actuels.
 
-Association Windows des dossiers `.moneta`, saisie rapide sous le registre, séparateurs décimaux indépendants de la langue, espacement des commandes et densité mémorisée. La consultation d’un cours historique dans la fenêtre des cours conserve son propre contexte. Une estimation courante privilégie la publication officielle applicable la plus récente disponible. Les rapports et virements historiques conservent leurs règles de valorisation. [Notes de préparation](releases/0.2.0.md)
+## Historique des missions
+
+### Qualification et publication de la 0.2.0 — mission 25
+
+Le canal Alpha recherche les préversions publiques sur GitHub et vérifie leur catalogue signé. Le passage de 0.1.0 à 0.2.0 se fait en lançant une fois l’installateur officiel. [Distribution et mises à jour](ALPHA_RELEASE.md) · [Notes de version](releases/0.2.0.md)
+
+### Ergonomie quotidienne — mission 22, livrée en 0.2.0
+
+Association Windows des dossiers `.moneta`, saisie rapide sous le registre, séparateurs décimaux indépendants de la langue, espacement des commandes et densité mémorisée. La consultation d’un cours historique dans la fenêtre des cours conserve son propre contexte. Une estimation courante privilégie la publication officielle applicable la plus récente disponible. Les rapports et virements historiques conservent leurs règles de valorisation. [Notes de version](releases/0.2.0.md)
 
 ### Français et anglais — mission 20
 
-Le code de développement destiné à la 0.2.0 comprend les ressources d’interface françaises et anglaises, le choix persistant de la langue et l’actualisation à chaud. La qualification de l’installateur et les vérifications de publication appartiennent à la préparation de cette version. [Internationalisation et qualification](LOCALIZATION.md)
+La 0.2.0 comprend les ressources d’interface françaises et anglaises, le choix persistant de la langue et l’actualisation à chaud. [Internationalisation et qualification](LOCALIZATION.md)
 
 ### Échéancier — mission 14
 
@@ -30,7 +61,7 @@ Moteur en lecture seule pour les flux à leur date et les soldes à la date d’
 
 Budgets mensuels, tableaux, graphiques et rapports figés sont livrés. Les rapports signalent la couverture et séparent le stock, les flux et la prévision. [Budgets et rapports](BUDGETS_AND_REPORTS.md)
 
-### Missions 17 et 18 — exigences restantes pour l’Alpha 0.1.0
+### Missions 17 et 18 — préparation de la première Alpha publique
 - **Mission 17 — Identité et finitions WPF.** Symbole officiel et icône Windows, palettes bleu nuit et turquoise, contraste élevé, registre, formulaires et synthèse des rapports modernisés. Les parcours et les limites de qualification sont documentés. [Identité visuelle](VISUAL_IDENTITY.md)
 - **Mission 18 — Candidat Alpha 0.1.0.** Installateur Windows par utilisateur et mise à jour signée mise à l’essai dans Hyper‑V. L’ouverture du dépôt et la publication sont des décisions distinctes après l’audit de confidentialité. [Qualification du candidat](ALPHA_QUALIFICATION.md)
 
