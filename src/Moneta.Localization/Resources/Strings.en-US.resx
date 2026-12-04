@@ -5656,6 +5656,24 @@ Cost: - {0} on {1}</value>
   <data name="RateDisplay.LocalCache" xml:space="preserve">
     <value>Local cache. </value>
   </data>
+  <data name="RateDisplay.DetailsLabel" xml:space="preserve">
+    <value>Exchange rate details</value>
+  </data>
+  <data name="RateDisplay.SourceAndDate" xml:space="preserve">
+    <value>{0} · rate dated {1:MM/dd/yyyy}</value>
+  </data>
+  <data name="RateDisplay.OlderPublication" xml:space="preserve">
+    <value>Older exchange rate ({0} d)</value>
+  </data>
+  <data name="RateDisplay.RejectedPublication" xml:space="preserve">
+    <value>Incoming publication rejected.</value>
+  </data>
+  <data name="RateDisplay.UnusableRate" xml:space="preserve">
+    <value>The rate cannot be applied.</value>
+  </data>
+  <data name="RateDisplay.RequestedPair" xml:space="preserve">
+    <value>Requested conversion: {0} → {1}. </value>
+  </data>
   <data name="RateDisplay.AppliedQuotes" xml:space="preserve">
     <value>Quotes used ({0}). </value>
   </data>

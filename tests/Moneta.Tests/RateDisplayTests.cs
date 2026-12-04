@@ -24,8 +24,10 @@ public sealed class RateDisplayTests
         model.DisplayCurrency = model.DisplayCurrencies.Single(currency => currency.Code == "EUR");
         Assert.AreEqual("333,33 EUR", model.DisplayBalanceText);
         StringAssert.Contains(model.NativeBalanceDescription, "1 000,00 BYN");
-        StringAssert.Contains(model.DisplayRateDescription, "NBRB");
-        StringAssert.Contains(model.DisplayRateDescription, "03/04/2026");
+        Assert.AreEqual("NBRB · cours du 03/04/2026", model.DisplayRateSummary);
+        StringAssert.Contains(model.DisplayRateDescription, "Cotations utilisées");
+        StringAssert.Contains(model.DisplayRateDescription, "Date demandée");
+        Assert.AreEqual(string.Empty, model.DisplayRateWarning);
         Assert.AreEqual(1000m, model.SelectedAccount!.Balance);
         Assert.AreEqual(1, model.CaptureDocument().Currencies.Count);
         Assert.AreEqual(1, model.CurrencyRegistry.Currencies.Count);
@@ -38,6 +40,36 @@ public sealed class RateDisplayTests
         model.DisplayCurrency = byn;
         Assert.AreEqual("1 000,00 BYN", model.DisplayBalanceText);
         Assert.AreEqual(string.Empty, model.NativeBalanceDescription);
+        Assert.AreEqual(string.Empty, model.DisplayRateSummary);
+        Assert.IsFalse(model.HasBalanceRateDetails);
+    }
+
+    [TestMethod]
+    public void RateWarningStaysVisibleWithAnOlderFallbackOrRejectedPublication()
+    {
+        var model = new MainViewModel(Moneta.Infrastructure.DemoData.Create());
+        var nativeBalance = model.SelectedAccount!.Balance;
+        model.DisplayCurrency = model.DisplayCurrencies.Single(currency => currency.Code == "BYN");
+        var previous = ExchangeRateSessionTests.Sample(requested: Day.AddDays(-1)).Rates;
+
+        model.UpdateRateDisplay(previous, RateProvider.Nbrb, Day, true, "Statut détaillé du cache", publicationRejected: true);
+        Assert.AreEqual("NBRB · cours du 02/04/2026", model.DisplayRateSummary);
+        StringAssert.Contains(model.DisplayRateWarning, "Cours ancien");
+        StringAssert.Contains(model.DisplayRateWarning, "Publication reçue écartée");
+        StringAssert.Contains(model.DisplayRateDescription, "Statut détaillé du cache");
+
+        model.UpdateRateDisplay(null, RateProvider.Nbrb, Day, true, "Motif détaillé", publicationRejected: true);
+        Assert.AreEqual("Cours indisponible", model.DisplayBalanceText);
+        Assert.AreEqual(string.Empty, model.DisplayRateSummary);
+        Assert.AreEqual("Publication reçue écartée.", model.DisplayRateWarning);
+        Assert.IsTrue(model.HasBalanceRateDetails);
+        StringAssert.Contains(model.DisplayRateDescription, "Motif détaillé");
+        Assert.AreEqual(nativeBalance, model.SelectedAccount.Balance);
+        Assert.IsFalse(model.IsDirty);
+
+        model.DisplayCurrency = model.SelectedAccount.Account.Currency;
+        Assert.IsFalse(model.HasBalanceRateDetails);
+        Assert.AreEqual(string.Empty, model.DisplayRateWarning);
     }
 
     [TestMethod]

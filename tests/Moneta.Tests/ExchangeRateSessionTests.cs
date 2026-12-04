@@ -100,9 +100,11 @@ public sealed class ExchangeRateSessionTests
         using var session = new ExchangeRateSession(cache, [source], new Clock());
         await session.InitializeAsync(RateProvider.Nbrb, true);
         Assert.IsNull(session.State.Rates);
+        Assert.IsTrue(session.State.PublicationRejected);
         Assert.AreEqual(future, cache.Stored.Single());
         await session.SelectAsync(RateProvider.Nbrb, Day.AddDays(1));
         Assert.AreEqual(future.Rates, session.State.Rates);
+        Assert.IsFalse(session.State.PublicationRejected);
     }
 
     [TestMethod]

@@ -534,6 +534,9 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         RefreshRateProjection();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayCurrencies)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NativeBalanceDescription)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasBalanceRateDetails)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayRateSummary)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayRateWarning)));
         PropertyChanged?.Invoke(this, DisplayCurrencyChanged);
         PropertyChanged?.Invoke(this, DisplayBalanceChanged);
         PropertyChanged?.Invoke(this, DisplayRateChanged);

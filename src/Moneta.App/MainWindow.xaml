@@ -112,6 +112,34 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="BalanceCaption" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="BalanceInfoToggle" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}" />
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="InfoChrome" Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="InfoChrome" Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="InfoChrome" Property="Background" Value="{DynamicResource SelectionBrush}" /><Setter Property="Foreground" Value="{DynamicResource SelectionTextBrush}" /></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="InfoChrome" Property="Background" Value="{DynamicResource SelectionBrush}" /><Setter Property="Foreground" Value="{DynamicResource SelectionTextBrush}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasBalanceRateDetails}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
     <Grid Background="{DynamicResource CanvasBrush}">
         <Grid.RowDefinitions>
@@ -364,14 +392,44 @@
                         <Border Style="{StaticResource MetricCard}" Padding="9" Margin="0,0,0,10">
                             <StackPanel>
                                 <DockPanel>
+                                    <ToggleButton x:Name="BalanceRateInfo" DockPanel.Dock="Right" Style="{StaticResource BalanceInfoToggle}"
+                                                  Width="28" Height="28" Margin="4,0,0,0" VerticalAlignment="Center"
+                                                  ToolTip="{loc:LocalizedText RateDisplay.DetailsLabel}"
+                                                  AutomationProperties.Name="{loc:LocalizedText RateDisplay.DetailsLabel}"
+                                                  AutomationProperties.AutomationId="BalanceRateInfo">
+                                        <Path Data="M7,1 A6,6 0 0 1 7,13 A6,6 0 0 1 7,1 Z M7,6.5 V10 M7,4.2 V4.3" Width="15" Height="15"
+                                              Stretch="Uniform" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                                    </ToggleButton>
                                     <ComboBox DockPanel.Dock="Right" Width="64" ItemsSource="{Binding DisplayCurrencies}" DisplayMemberPath="Code"
                                               SelectedItem="{Binding DisplayCurrency, Mode=TwoWay}" AutomationProperties.AutomationId="BalanceCurrencySelector"
                                               AutomationProperties.Name="{loc:LocalizedText MainWindow.BalanceDisplayCurrency}" ToolTip="{loc:LocalizedText MainWindow.ViewOnlyDoesNotChangeNativeCurrencyOr}" />
-                                    <TextBlock Text="{loc:LocalizedText MainWindow.CurrentBalance}" Style="{StaticResource BodyMuted}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:LocalizedText MainWindow.CurrentBalance}" Style="{StaticResource BodyMuted}" VerticalAlignment="Center" TextWrapping="Wrap" />
                                 </DockPanel>
-                                <TextBlock Text="{Binding DisplayBalanceText}" Style="{StaticResource MetricValue}" FontSize="20" TextWrapping="Wrap" Margin="0,4,0,2" AutomationProperties.AutomationId="AccountBalance" />
-                                <TextBlock Text="{Binding NativeBalanceDescription}" Style="{StaticResource MutedText}" AutomationProperties.AutomationId="NativeBalance" />
-                                <TextBlock Text="{Binding DisplayRateDescription}" Style="{StaticResource MutedText}" AutomationProperties.AutomationId="BalanceRateDescription" />
+                                <TextBlock Text="{Binding DisplayBalanceText}" Style="{StaticResource MetricValue}" FontSize="20" TextWrapping="Wrap" Margin="0,4,0,2"
+                                           AutomationProperties.AutomationId="AccountBalance" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock Text="{Binding NativeBalanceDescription}" Style="{StaticResource BalanceCaption}" AutomationProperties.AutomationId="NativeBalance" />
+                                <TextBlock Text="{Binding DisplayRateSummary}" Style="{StaticResource BalanceCaption}" AutomationProperties.AutomationId="BalanceRateSummary" />
+                                <TextBlock Text="{Binding DisplayRateWarning}" Style="{StaticResource BalanceCaption}" Foreground="{DynamicResource WarningBrush}"
+                                           FontWeight="SemiBold" AutomationProperties.AutomationId="BalanceRateWarning" AutomationProperties.LiveSetting="Polite" />
+                                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1"
+                                        CornerRadius="6" Padding="7" Margin="0,6,0,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding HasBalanceRateDetails}" Value="True" />
+                                                        <Condition Binding="{Binding IsChecked, ElementName=BalanceRateInfo}" Value="True" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding DisplayRateDescription}" Style="{StaticResource MutedText}" AutomationProperties.AutomationId="BalanceRateDescription" />
+                                </Border>
                             </StackPanel>
                         </Border>
                         <DockPanel Margin="0,0,0,9"><TextBlock Text="{loc:LocalizedText MainWindow.ClearedBalance}" /><TextBlock Text="{Binding SelectedPointedBalanceText}" FontWeight="SemiBold" TextAlignment="Right" TextWrapping="Wrap" ToolTip="{loc:LocalizedText MainWindow.InitialBalanceTransactionsClearedToOrReconciledIn}" AutomationProperties.AutomationId="PointedBalance" /></DockPanel>

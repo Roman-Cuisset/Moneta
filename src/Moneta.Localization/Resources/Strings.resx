@@ -5659,4 +5659,22 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   <data name="RateDisplay.AppliedQuotes" xml:space="preserve">
     <value>Cotations utilisées ({0}). </value>
   </data>
+  <data name="RateDisplay.DetailsLabel" xml:space="preserve">
+    <value>Détails du cours de change</value>
+  </data>
+  <data name="RateDisplay.SourceAndDate" xml:space="preserve">
+    <value>{0} · cours du {1:dd/MM/yyyy}</value>
+  </data>
+  <data name="RateDisplay.OlderPublication" xml:space="preserve">
+    <value>Cours ancien ({0} j)</value>
+  </data>
+  <data name="RateDisplay.RejectedPublication" xml:space="preserve">
+    <value>Publication reçue écartée.</value>
+  </data>
+  <data name="RateDisplay.UnusableRate" xml:space="preserve">
+    <value>Le cours ne peut pas être appliqué.</value>
+  </data>
+  <data name="RateDisplay.RequestedPair" xml:space="preserve">
+    <value>Conversion demandée : {0} → {1}. </value>
+  </data>
 </root>

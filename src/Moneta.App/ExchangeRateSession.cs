@@ -7,6 +7,7 @@ public sealed record RateSessionState(RateProvider Provider, DateOnly Date, Offi
 {
     public string Message => Describe();
     public bool IsPersistent { get; init; }
+    public bool PublicationRejected { get; init; }
 }
 
 // Nonfinancial session. No account or amount crosses this boundary.
@@ -145,7 +146,8 @@ public sealed class ExchangeRateSession : IDisposable
             {
                 Publish(generation, new(provider, date, cached, false, true,
                     () => L.Format("ExchangeRateSession.PublicationReceivedFor0MmDdYyyyNot", rates.EffectiveDate, date)
-                        + CacheMessage(cached, CacheWarning(), cachedOnDisk)) { IsPersistent = cachedOnDisk });
+                        + CacheMessage(cached, CacheWarning(), cachedOnDisk))
+                    { IsPersistent = cachedOnDisk, PublicationRejected = true });
                 return;
             }
             if (cached is not null && rates.EffectiveDate < cached.EffectiveDate)
@@ -174,7 +176,8 @@ public sealed class ExchangeRateSession : IDisposable
             };
             var message = error.Message;
             Publish(generation, new(provider, date, cached, false, true,
-                () => L.Get(key) + L.Diagnostic(message) + " " + CacheMessage(cached, CacheWarning(), cachedOnDisk)) { IsPersistent = cachedOnDisk });
+                () => L.Get(key) + L.Diagnostic(message) + " " + CacheMessage(cached, CacheWarning(), cachedOnDisk))
+                { IsPersistent = cachedOnDisk, PublicationRejected = error.Failure == RateFailure.InvalidResponse });
         }
         finally
         {

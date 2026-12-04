@@ -2,6 +2,8 @@
 
 ## Contrat documentaire
 
+**Mission 26 — Solde actuel.** La carte de la colonne Comptes affiche le solde dans la devise de présentation. Lors d’une conversion, elle complète le résultat par le solde natif, le fournisseur officiel et la date d’effet du cours. Les alertes de cours ancien, écarté ou indisponible restent visibles. L’icône d’information ouvre ou referme les détails du cours, également au clavier avec Tab puis Espace. Elle donne accès aux cotations utilisées, à la date demandée, à l’heure de récupération et à la provenance réseau ou cache.
+
 **Mission 20.** **Outils → Options → Langue** et **Tools → Options → Language** donnent accès au même réglage selon la langue courante. Le choix s’affiche en aperçu. **Enregistrer** ou **Save** le conserve au redémarrage. Les commandes et raccourcis sont partagés entre les deux langues. [Langues et formats régionaux](LOCALIZATION.md)
 
 **Mission 18.** **Aide → Rechercher les mises à jour…** consulte le catalogue signé. **Aide → À propos de Moneta…** indique la version installée. La recherche automatique se règle dans **Outils → Options → Mises à jour**. [Guide Alpha](ALPHA_GUIDE.md)

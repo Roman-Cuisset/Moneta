@@ -19,7 +19,7 @@ public partial class MainWindow
     {
         if (_workspace.Model is not { } model) return;
         var state = App.Rates.State;
-        model.UpdateRateDisplay(state.Rates, state.Provider, state.Date, state.FromCache, state.Message);
+        model.UpdateRateDisplay(state.Rates, state.Provider, state.Date, state.FromCache, state.Message, state.PublicationRejected);
     }
 
     private async void ShowRates_Executed(object sender, ExecutedRoutedEventArgs e)
