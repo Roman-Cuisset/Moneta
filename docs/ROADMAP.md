@@ -37,6 +37,10 @@ Les sections d’historique et la planification technique numérotée conservent
 
 ## Historique des missions
 
+### Ergonomie de la fenêtre et du registre — mission 26
+
+La branche de développement ajoute une barre de titre Moneta avec les commandes système, un registre arrondi, le tri global par date d’opération et une préférence d’ordre persistante. La saisie rapide ouvre les listes et le calendrier vers le haut. Les icônes de virement et les trois états de pointage restent lisibles sur une ligne sélectionnée. La carte « Solde actuel » conserve le résumé et les alertes, avec le détail du cours à la demande. Les dialogues personnalisés, la gestion complète des comptes et Annuler/Refaire restent des étapes distinctes du jalon 0.3.0. [Commandes et gestes](UI_MENU_MAP.md) · [Interface et accessibilité](VISUAL_IDENTITY.md)
+
 ### Qualification et publication de la 0.2.0 — mission 25
 
 Le canal Alpha recherche les préversions publiques sur GitHub et vérifie leur catalogue signé. Le passage de 0.1.0 à 0.2.0 se fait en lançant une fois l’installateur officiel. [Distribution et mises à jour](ALPHA_RELEASE.md) · [Notes de version](releases/0.2.0.md)

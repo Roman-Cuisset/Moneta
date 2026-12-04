@@ -47,6 +47,12 @@ Le contraste élevé prend ses surfaces, son texte, son accent et la sélection 
 
 Le manifeste déclare `PerMonitorV2`. Les fenêtres se bornent à la zone de travail disponible rapportée par le moniteur, convertie en DIP. WPF communique les changements de DPI via `Window.DpiChanged`. [Événement WPF](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window.dpichanged?view=windowsdesktop-10.0), [zone de travail du moniteur](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmonitorinfow)
 
+### Fenêtre principale et registre — mission 26
+
+La barre de titre reprend le logo, le nom du dossier et les commandes système. Les bords de redimensionnement et la zone de déplacement restent gérés par Windows. La zone utile du moniteur borne le client maximisé. La zone d’agrandissement et de restauration répond à `HTMAXBUTTON`, le contrat Win32 des ancrages Windows 11. [Zone cliente Win32](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-nccalcsize) · [Ancrages Windows 11](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/ui/apply-snap-layout-menu)
+
+Le clip arrondi englobe le registre, ses en-têtes et ses barres de défilement. Les lignes restent virtualisées. Les formes de pointage sont un cercle vide, une coche et une double coche, accompagnées d’un libellé. Les virements utilisent des flèches vectorielles et les commandes de ligne reprennent la couleur du texte sélectionné.
+
 ### Qualification Windows en Release
 
 - Builds Debug et Release avec zéro erreur et zéro avertissement. Les 666 tests MSTest existants passent dans chaque configuration. Les contrôles WPF ci-dessous ont été exécutés séparément et utilisent des dossiers fictifs locaux.

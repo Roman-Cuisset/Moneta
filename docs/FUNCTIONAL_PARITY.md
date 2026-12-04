@@ -36,6 +36,8 @@ Les états de réalisation ci-dessous ont été revus à partir des commandes WP
 
 **Interface.** L’Alpha 0.2.0 livre l’interface FR/EN, la saisie rapide et la densité du registre. La barre de titre et les boutons natifs sont encore en place. Les dialogues WPF existants et les confirmations Windows cohabitent. Les finitions de fenêtre et du registre relèvent du jalon 0.3.0.
 
+**Branche de développement — mission 26.** Moneta ajoute sa barre de titre et ses boutons de fenêtre. La saisie rapide garde ses champs éditables et ouvre ses listes et le calendrier vers le haut. La date reste saisissable au clavier et le formulaire détaillé utilise le même calendrier. Le registre inverse l’ordre global par date d’opération avant la pagination et mémorise le sens. F11 bascule l’affichage vers les dates de pointage. Les indicateurs visuels NP/P/R et les flèches des virements complètent les libellés, les gestes et les liens existants. [Cartographie des commandes](UI_MENU_MAP.md)
+
 **Protection des données.** Les sauvegardes versionnées et la restauration vérifiée sont disponibles. Le verrouillage du dossier est présenté par une commande désactivée. La protection renforcée reste au programme de la 0.7.0.
 
 **Import BankPerfect V5.** Un courriel a été adressé à Fabio Chelly le **24 novembre 2026** au sujet des fichiers V5. La réponse reste attendue. Le périmètre EUR qualifié et les refus documentés restent la référence pour la 0.2.0. La consolidation relève de la 0.8.0. [Matrice de compatibilité](BANKPERFECT_COMPATIBILITY_MATRIX.md)
