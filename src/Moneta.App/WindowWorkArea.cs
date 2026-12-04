@@ -82,25 +82,15 @@ internal sealed class WindowWorkArea
         var handle = new WindowInteropHelper(_window).Handle;
         if (handle == nint.Zero) return;
 
-        const int monitorDefaultToNearest = 2;
-        var monitor = MonitorFromWindow(handle, monitorDefaultToNearest);
+        var monitor = FindMonitor(handle);
         if (monitor == nint.Zero || (!force && monitor == _monitor)) return;
-
-        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
-        if (!GetMonitorInfoW(monitor, ref info)) return;
+        if (!TryGetMonitorAreas(monitor, out _, out var work)) return;
 
         _applying = true;
         try
         {
             _monitor = monitor;
             var dpi = VisualTreeHelper.GetDpi(_window);
-            var work = new PixelRect(
-                info.Work.Left,
-                info.Work.Top,
-                info.Work.Right - info.Work.Left,
-                info.Work.Bottom - info.Work.Top);
-            if (!work.IsUsable) return;
-
             _window.SetCurrentValue(FrameworkElement.MinWidthProperty,
                 Math.Min(_minWidth, work.Width / dpi.DpiScaleX));
             _window.SetCurrentValue(FrameworkElement.MinHeightProperty,
@@ -134,6 +124,22 @@ internal sealed class WindowWorkArea
             _applying = false;
         }
     }
+
+    internal static nint FindMonitor(nint handle) => MonitorFromWindow(handle, 2); // MONITOR_DEFAULTTONEAREST
+
+    internal static bool TryGetMonitorAreas(nint monitor, out PixelRect bounds, out PixelRect work)
+    {
+        bounds = default;
+        work = default;
+        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (monitor == nint.Zero || !GetMonitorInfoW(monitor, ref info)) return false;
+        bounds = ToPixels(info.Monitor);
+        work = ToPixels(info.Work);
+        return bounds.IsUsable && work.IsUsable;
+    }
+
+    private static PixelRect ToPixels(NativeRect rect) =>
+        new(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct MonitorInfo

@@ -75,7 +75,7 @@ internal static class LedgerProjection
 {
     // Used only before a document has storage: this sequence contains pending inserts, never a persisted ledger.
     public static LedgerPage ReadPending(Account account, int offset, int pageSize,
-        IReadOnlyCollection<TransactionChange> pending, Guid? anchorId)
+        IReadOnlyCollection<TransactionChange> pending, Guid? anchorId, bool newestFirst)
     {
         var transactions = pending.Select(change => change.Value)
             .Where(value => value.AccountId == account.Id && !value.IsDeleted)
@@ -84,25 +84,29 @@ internal static class LedgerProjection
         if (anchorId is { } anchor)
         {
             var index = Array.FindIndex(transactions, value => value.Id == anchor);
-            if (index >= 0) offset = index / pageSize * pageSize;
+            if (index >= 0) offset = (newestFirst ? transactions.Length - 1 - index : index) / pageSize * pageSize;
         }
         offset = transactions.Length == 0 ? 0 : Math.Min(offset, (transactions.Length - 1) / pageSize * pageSize);
+        var chronologicalStart = newestFirst ? Math.Max(0, transactions.Length - offset - pageSize) : offset;
+        var chronologicalEnd = chronologicalStart + Math.Min(pageSize, transactions.Length - offset);
         var balance = account.OpeningBalance;
         var before = balance;
         var pointed = account.OpeningBalance;
         var page = new List<Transaction>(pageSize);
         for (var index = 0; index < transactions.Length; index++)
         {
-            if (index == offset) before = balance;
+            if (index == chronologicalStart) before = balance;
             var transaction = transactions[index];
             balance = checked(balance + FinancialRules.SignedAmount(transaction));
             if (transaction.Status != ReconciliationStatus.Unmarked)
                 pointed = checked(pointed + FinancialRules.SignedAmount(transaction));
-            if (index >= offset && index < offset + pageSize) page.Add(transaction);
+            if (index >= chronologicalStart && index < chronologicalEnd)
+                page.Add(transaction);
         }
+        if (newestFirst) page.Reverse();
         return new LedgerPage(page.AsReadOnly(), before, balance, transactions.LongLength, offset)
         {
-            Totals = new AccountLedgerTotals(balance, pointed, checked(balance - pointed))
+            NewestFirst = newestFirst, Totals = new AccountLedgerTotals(balance, pointed, checked(balance - pointed))
         };
     }
 }

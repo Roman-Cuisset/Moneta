@@ -8,7 +8,8 @@ public sealed partial class MonetaFile
 {
     private readonly record struct LedgerLight(Guid Id, string CanonicalId, DateOnly Date, DateTimeOffset CreatedUtc, decimal SignedAmount, ReconciliationStatus Status);
 
-    public LedgerPage ReadPage(Account account, int offset, int pageSize, IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null)
+    public LedgerPage ReadPage(Account account, int offset, int pageSize, IReadOnlyCollection<TransactionChange> pending,
+        Guid? anchorId = null, bool newestFirst = false)
     {
         ObjectDisposedException.ThrowIf(closed, this);
         ArgumentNullException.ThrowIfNull(account);
@@ -36,27 +37,47 @@ public sealed partial class MonetaFile
             var balance = account.OpeningBalance;
             var pointedBalance = account.OpeningBalance;
             decimal unmarkedAmount = 0;
+            // Retain a bounded tail during the totals scan for the most recent pages.
+            const int RecentWindowLimit = 1000;
+            var tailLength = (long)offset + pageSize;
+            var latestRows = newestFirst && tailLength <= RecentWindowLimit
+                ? new (Guid Id, decimal PriorBalance)[(int)tailLength]
+                : null;
             foreach (var value in StreamEffectiveRows(account, overlay, pendingRows, transaction))
             {
                 if (value.Id == anchorId) anchorIndex = count;
+                if (latestRows is not null) latestRows[(int)(count % latestRows.Length)] = (value.Id, balance);
                 balance = checked(balance + value.SignedAmount);
                 if (value.Status == ReconciliationStatus.Unmarked) unmarkedAmount = checked(unmarkedAmount + value.SignedAmount);
                 else pointedBalance = checked(pointedBalance + value.SignedAmount);
                 count = checked(count + 1);
             }
+            if (newestFirst && anchorIndex >= 0) anchorIndex = count - 1 - anchorIndex;
             var requestedOffset = anchorIndex >= 0 ? anchorIndex / pageSize * pageSize : offset;
             var lastOffset = count == 0 ? 0 : (count - 1) / pageSize * pageSize;
             var actualOffset = checked((int)Math.Min(requestedOffset, lastOffset));
+            var chronologicalStart = newestFirst ? Math.Max(0, count - actualOffset - pageSize) : actualOffset;
             var before = account.OpeningBalance;
-            var pageIds = new List<Guid>(checked((int)Math.Min(pageSize, count - actualOffset)));
-            long index = 0;
-            foreach (var value in StreamEffectiveRows(account, overlay, pendingRows, transaction))
+            var pageLength = (int)Math.Min(pageSize, count - actualOffset);
+            var pageIds = new List<Guid>(pageLength);
+            if (latestRows is not null && pageLength > 0 && count - chronologicalStart <= latestRows.Length)
             {
-                if (index < actualOffset) before = checked(before + value.SignedAmount);
-                else if (pageIds.Count < pageSize) pageIds.Add(value.Id);
-                else break;
-                index++;
+                before = latestRows[(int)(chronologicalStart % latestRows.Length)].PriorBalance;
+                for (var index = chronologicalStart; index < chronologicalStart + pageLength; index++)
+                    pageIds.Add(latestRows[(int)(index % latestRows.Length)].Id);
             }
+            else if (pageLength > 0)
+            {
+                long index = 0;
+                foreach (var value in StreamEffectiveRows(account, overlay, pendingRows, transaction))
+                {
+                    if (index < chronologicalStart) before = checked(before + value.SignedAmount);
+                    else if (pageIds.Count < pageLength) pageIds.Add(value.Id);
+                    else break;
+                    index++;
+                }
+            }
+            if (newestFirst) pageIds.Reverse();
             var lookup = ledgerLookup;
             var rows = new List<Transaction>(pageIds.Count);
             foreach (var id in pageIds)
@@ -73,7 +94,7 @@ public sealed partial class MonetaFile
             transaction.Commit();
             return new(rows.AsReadOnly(), before, balance, count, actualOffset)
             {
-                Totals = new(balance, pointedBalance, unmarkedAmount), TransferIds = transferIds
+                NewestFirst = newestFirst, Totals = new(balance, pointedBalance, unmarkedAmount), TransferIds = transferIds
             };
         }
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception, DocumentError.InvalidData); }

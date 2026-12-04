@@ -11,7 +11,7 @@ public sealed partial class MainViewModel
 
     public bool ShowLocatedOperation(Guid accountId, Guid operationId, LedgerPage page)
     {
-        if (!_ledgers.TryGetValue(accountId, out var ledger) ||
+        if (page.NewestFirst != _newestFirst || !_ledgers.TryGetValue(accountId, out var ledger) ||
             !page.Transactions.Any(row => row.Id == operationId && row.AccountId == accountId && !row.IsDeleted))
             return false;
         var summary = ledger.Summary;

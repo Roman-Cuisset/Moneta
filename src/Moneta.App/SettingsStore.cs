@@ -12,6 +12,7 @@ public sealed record LocalSettings
     public string Theme { get; init; } = "Light";
     public string Language { get; init; } = L.French;
     public bool CompactRegister { get; init; }
+    public bool RegisterNewestFirst { get; init; }
     public bool CheckUpdatesAtStartup { get; init; } = true;
     public bool RefreshRatesAtStartup { get; init; }
     public string RateSource { get; init; } = "NBRB";
@@ -108,6 +109,7 @@ public sealed class SettingsStore
                     Theme = settings.Theme,
                     Language = settings.Language,
                     CompactRegister = settings.CompactRegister,
+                    RegisterNewestFirst = settings.RegisterNewestFirst,
                     CheckUpdatesAtStartup = settings.CheckUpdatesAtStartup,
                     RefreshRatesAtStartup = settings.RefreshRatesAtStartup,
                     RateSource = settings.RateSource,
@@ -175,6 +177,7 @@ public sealed class SettingsStore
             Theme = document.Theme,
             Language = L.ResolveLanguage(document.Language),
             CompactRegister = document.CompactRegister,
+            RegisterNewestFirst = document.RegisterNewestFirst,
             CheckUpdatesAtStartup = document.CheckUpdatesAtStartup,
             RefreshRatesAtStartup = document.RefreshRatesAtStartup,
             RateSource = document.SchemaVersion == 1 ? "NBRB" : document.RateSource
@@ -230,6 +233,7 @@ public sealed class SettingsStore
         public required string Theme { get; init; }
         public string? Language { get; init; }
         public bool CompactRegister { get; init; }
+        public bool RegisterNewestFirst { get; init; }
         public required bool CheckUpdatesAtStartup { get; init; }
         public required bool RefreshRatesAtStartup { get; init; }
         public string? RateSource { get; init; }

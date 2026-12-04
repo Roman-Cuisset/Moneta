@@ -17,6 +17,8 @@ public sealed record LedgerPage(
     IReadOnlyList<Transaction> Transactions, decimal BalanceBeforePage,
     decimal AccountBalance, long TotalCount, int Offset)
 {
+    // Offset and row order follow the view. BalanceBeforePage always precedes the earliest row chronologically.
+    public bool NewestFirst { get; init; }
     public AccountLedgerTotals? Totals { get; init; }
     public IReadOnlyDictionary<Guid, Guid> TransferIds { get; init; } = new Dictionary<Guid, Guid>();
 }
@@ -25,5 +27,5 @@ public sealed record LedgerPage(
 public interface ILedgerSource
 {
     LedgerPage ReadPage(Account account, int offset, int pageSize,
-        IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null);
+        IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null, bool newestFirst = false);
 }

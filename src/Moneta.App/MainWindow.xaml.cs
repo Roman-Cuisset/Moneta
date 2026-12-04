@@ -12,7 +12,7 @@ namespace Moneta.App;
 
 public partial class MainWindow : Window
 {
-    private readonly DocumentWorkspace _workspace = new();
+    private readonly DocumentWorkspace _workspace = new(() => App.Settings.Current.RegisterNewestFirst);
     private bool _busy;
     private bool _allowClose;
     private bool _closingPrompt;
@@ -28,6 +28,7 @@ public partial class MainWindow : Window
         _backupLibrary = backupLibrary;
         _readBackupPolicy = backupPolicy;
         InitializeComponent();
+        MonetaCaption.Attach(this);
         RestoreWindowGeometry();
         WindowWorkArea.Attach(this);
         ApplyRegisterDensity();
@@ -114,7 +115,7 @@ public partial class MainWindow : Window
             : !model.PendingReconciliations.IsEmpty ? L.Get("MainWindow.DraftApproachCtrlSBeforeChangingTransactions")
             : _workspace.HasUnsavedChanges ? L.Get("MainWindow.DraftCtrlSForLongTermRecording")
             : L.Get("MainWindow.DevelopmentLocalDocumentRegistered");
-        RegisterDateColumn.Header = model?.DateColumnHeader ?? L.Get("Common.Date");
+        RefreshRegisterDateHeader();
     }
 
     private void Available_CanExecute(object sender, CanExecuteRoutedEventArgs e) { e.CanExecute = !_busy; e.Handled = true; }

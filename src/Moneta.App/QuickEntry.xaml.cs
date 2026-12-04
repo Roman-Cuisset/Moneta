@@ -143,6 +143,7 @@ public partial class QuickEntry : UserControl
     private void Entry_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (Keyboard.Modifiers != ModifierKeys.None || e.Key is not (Key.Enter or Key.Escape) ||
+            EntryCalendar.IsOpen || (e.Key == Key.Enter && EntryCalendar.IsKeyboardFocusWithin) ||
             EntryMode.IsDropDownOpen || EntryPayee.IsDropDownOpen || EntryCategory.IsDropDownOpen ||
             EntrySubcategory.IsDropDownOpen || EntryDirection.IsDropDownOpen) return;
         e.Handled = true;

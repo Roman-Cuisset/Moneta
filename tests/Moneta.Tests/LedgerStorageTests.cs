@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moneta.Core;
+using Moneta.Core.Presentation;
 using Moneta.Infrastructure.Storage;
 
 namespace Moneta.Tests;
@@ -343,6 +344,28 @@ public sealed class LedgerStorageTests
         Assert.AreEqual(200, anchored.Offset);
         Assert.IsTrue(anchored.Transactions.Any(value => value.Id == ordered[212].Id));
         Assert.AreEqual(200, file.ReadPage(metadata.Accounts[0], 900, 100, Array.Empty<TransactionChange>()).Offset);
+
+        var model = new MainViewModel(file.Snapshot, file, newestFirst: true);
+        var runningBalance = metadata.Accounts[0].OpeningBalance;
+        var byId = ordered.ToDictionary(value => value.Id, value => runningBalance += Signed(value));
+        var reversed = ordered.Reverse().ToArray();
+        for (var offset = 0; offset < ordered.Length; offset += 100)
+        {
+            CollectionAssert.AreEqual(reversed.Skip(offset).Take(100).ToArray(), model.Rows.Select(row => row.Transaction).ToArray());
+            Assert.IsTrue(model.Rows.All(row => row.Balance == byId[row.Transaction.Id]));
+            model.NextPage();
+        }
+        var oldest = ordered[0];
+        var located = model.LocateOperation(oldest.AccountId, oldest.Id)!;
+        Assert.AreEqual(200, located.Offset);
+        Assert.IsTrue(model.ShowLocatedOperation(oldest.AccountId, oldest.Id, located));
+        Assert.AreEqual(oldest, model.SelectedRow!.Transaction);
+        model.NewestFirst = false;
+        Assert.IsFalse(model.CanPreviousPage);
+        Assert.AreEqual(oldest, model.Rows[0].Transaction);
+        Assert.AreEqual(oldest, model.SelectedRow!.Transaction);
+        Assert.IsFalse(model.IsDirty);
+        Assert.AreEqual(first.AccountBalance, model.SelectedAccount!.Balance);
     }
 
     [TestMethod]
@@ -362,6 +385,12 @@ public sealed class LedgerStorageTests
         Assert.AreEqual(added, page.Transactions[^1]);
         Assert.AreEqual(moved, page.Transactions[^2]);
         Assert.IsFalse(page.Transactions.Any(value => value.Id == deleted.Id));
+        var reversed = file.ReadPage(metadata.Accounts[0], 0, 100, pending, added.Id, newestFirst: true);
+        Assert.AreEqual(0, reversed.Offset);
+        Assert.AreEqual(page.AccountBalance, reversed.AccountBalance);
+        Assert.AreEqual(added, reversed.Transactions[0]);
+        Assert.AreEqual(moved, reversed.Transactions[1]);
+        Assert.AreEqual(205m, reversed.BalanceBeforePage);
         Assert.AreEqual(305m, MonetaFile.Inspect(FileName).AccountBalances![metadata.Accounts[0].Id]);
     }
 

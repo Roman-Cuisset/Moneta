@@ -281,7 +281,8 @@ public sealed class TransferDomainTests
             return new(value, Transactions[value.DebitTransactionId], Transactions[value.CreditTransactionId], value.FeeTransactionId is { } fee ? Transactions[fee] : null);
         }
         public Guid? FindTransferId(Guid id) => Transfers.Values.FirstOrDefault(value => value.DebitTransactionId == id || value.CreditTransactionId == id || value.FeeTransactionId == id)?.Id;
-        public LedgerPage ReadPage(Account account, int offset, int pageSize, IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null)
+        public LedgerPage ReadPage(Account account, int offset, int pageSize, IReadOnlyCollection<TransactionChange> pending,
+            Guid? anchorId = null, bool newestFirst = false)
         {
             if (FailingAccount == account.Id) throw new IOException("Lecture synthétique indisponible");
             var overlay = new Dictionary<Guid, Transaction>(Transactions);
@@ -291,21 +292,24 @@ public sealed class TransferDomainTests
             if (anchorId is { } anchor)
             {
                 var index = Array.FindIndex(active, value => value.Id == anchor);
-                if (index >= 0) offset = index / pageSize * pageSize;
+                if (index >= 0) offset = (newestFirst ? active.Length - 1 - index : index) / pageSize * pageSize;
             }
             offset = active.Length == 0 ? 0 : Math.Min(offset, (active.Length - 1) / pageSize * pageSize);
+            var start = newestFirst ? Math.Max(0, active.Length - offset - pageSize) : offset;
             var balance = account.OpeningBalance;
             var pointed = balance;
             var before = balance;
             for (var index = 0; index < active.Length; index++)
             {
-                if (index == offset) before = balance;
+                if (index == start) before = balance;
                 balance = checked(balance + FinancialRules.SignedAmount(active[index]));
                 if (active[index].Status != ReconciliationStatus.Unmarked) pointed = checked(pointed + FinancialRules.SignedAmount(active[index]));
             }
-            var page = active.Skip(offset).Take(pageSize).ToArray();
+            var page = active.Skip(start).Take(Math.Min(pageSize, active.Length - offset)).ToArray();
+            if (newestFirst) Array.Reverse(page);
             return new(page, OverflowAccount == account.Id ? decimal.MaxValue : before, balance, active.LongLength, offset)
             {
+                NewestFirst = newestFirst,
                 Totals = new(balance, pointed, balance - pointed),
                 TransferIds = page.Select(value => (value.Id, Transfer: FindTransferId(value.Id))).Where(value => value.Transfer is not null)
                     .ToDictionary(value => value.Id, value => value.Transfer!.Value)

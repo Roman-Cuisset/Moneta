@@ -30,11 +30,13 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
     private Dictionary<Guid, TransactionChange> _pending = [];
     private int _pageOffset;
     private long _totalCount;
+    private bool _newestFirst;
     private string _ledgerErrorText = string.Empty;
 
-    public MainViewModel(DemoPortfolio portfolio, CurrencyRegistry? currencies = null)
+    public MainViewModel(DemoPortfolio portfolio, CurrencyRegistry? currencies = null, bool newestFirst = false)
     {
         ArgumentNullException.ThrowIfNull(portfolio);
+        _newestFirst = newestFirst;
         CurrencyRegistry = currencies ?? new CurrencyRegistry();
         Accounts = new ReadOnlyObservableCollection<AccountSummary>(_accounts);
         var accountsById = portfolio.Accounts.ToDictionary(account => account.Id);
@@ -84,13 +86,14 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         SelectedAccount = Accounts.FirstOrDefault();
     }
 
-    public MainViewModel(FinancialDocument document, ILedgerSource? source = null)
+    public MainViewModel(FinancialDocument document, ILedgerSource? source = null, bool newestFirst = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         _document = document;
         _savedScheduleState = document;
         FinancialRules.ValidateCatalog(document);
         _source = source;
+        _newestFirst = newestFirst;
         CurrencyRegistry = new CurrencyRegistry(document.Currencies);
         Accounts = new ReadOnlyObservableCollection<AccountSummary>(_accounts);
         foreach (var account in document.Accounts)
@@ -127,6 +130,29 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         ? L.Get("MainViewModel.NoTransaction")
         : $"{_pageOffset + 1:N0}–{_pageOffset + _rows.Count:N0} / {_totalCount:N0}";
     public string LedgerErrorText => _ledgerErrorText;
+    public bool NewestFirst
+    {
+        get => _newestFirst;
+        set
+        {
+            if (value == _newestFirst) return;
+            var anchor = _selectedRow?.Transaction.Id;
+            if (_selectedAccount is { } selected && !IsDemo)
+            {
+                var page = ReadPage(selected.Account, 0, PendingChanges, anchor, newestFirst: value);
+                var rows = BuildRows(page);
+                _newestFirst = value;
+                ApplyPage(page, rows, anchor);
+                SetLedgerError(string.Empty);
+            }
+            else
+            {
+                _newestFirst = value;
+                if (IsDemo) PublishRows(Array.AsReadOnly(_rows.Reverse().ToArray()), anchor);
+            }
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NewestFirst)));
+        }
+    }
 
     public FinancialDocument CaptureDocument()
     {
@@ -296,12 +322,14 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
     }
 
-    private LedgerPage ReadPage(Account account, int offset, IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null)
+    private LedgerPage ReadPage(Account account, int offset, IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null,
+        bool? newestFirst = null)
     {
-        if (_source is not null) return _source.ReadPage(account, offset, PageSize, pending, anchorId);
+        var reverse = newestFirst ?? _newestFirst;
+        if (_source is not null) return _source.ReadPage(account, offset, PageSize, pending, anchorId, reverse);
         if (_document?.OperationCount > 0)
             throw new InvalidOperationException(L.Get("MainViewModel.ThePersistentDocumentRegistryIsNotLoggedIn"));
-        return LedgerProjection.ReadPending(account, offset, PageSize, pending, anchorId);
+        return LedgerProjection.ReadPending(account, offset, PageSize, pending, anchorId, reverse);
     }
 
     private IReadOnlyList<LedgerRow> BuildRows(LedgerPage page, IReadOnlyDictionary<Guid, TransferChange>? transfers = null)
@@ -309,8 +337,10 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         var balance = page.BalanceBeforePage;
         var rows = new LedgerRow[page.Transactions.Count];
         var links = BuildTransferLinks(page, transfers ?? _pendingTransfers);
-        for (var index = 0; index < rows.Length; index++)
+        // Accumulate in accounting order even when the requested page is displayed from newest to oldest.
+        for (var step = 0; step < rows.Length; step++)
         {
+            var index = page.NewestFirst ? rows.Length - 1 - step : step;
             var transaction = page.Transactions[index];
             balance = checked(balance + FinancialRules.SignedAmount(transaction));
             rows[index] = new LedgerRow(transaction, balance, _showMarkingDates,
@@ -467,12 +497,14 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         _selectedAccount = value;
         var ledger = value is null ? null : _ledgers[value.Account.Id];
         _rows = rows ?? ledger?.Rows ?? Array.Empty<LedgerRow>();
+        if (rows is null && _newestFirst)
+            _rows = Array.AsReadOnly(_rows.Reverse().ToArray());
         if (rows is null && _showMarkingDates)
             _rows = Array.AsReadOnly(_rows.Select(row => new LedgerRow(row.Transaction, row.Balance, true, row.TransferId)).ToArray());
         _pageOffset = page?.Offset ?? 0;
         _totalCount = page?.TotalCount ?? 0;
         if (page is not null) value!.UpdateBalance(page.AccountBalance);
-        _totals = page?.Totals ?? (IsDemo && value is not null ? DemoTotals(value.Account, _rows) : null);
+        _totals = page?.Totals ?? (IsDemo && ledger is not null ? DemoTotals(ledger.Summary.Account, ledger.Rows) : null);
         NotifyReconciliationChanged();
         _selectedRow = null;
         _selectedRowDetails = string.Empty;

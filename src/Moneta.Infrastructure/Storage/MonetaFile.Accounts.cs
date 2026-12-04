@@ -36,16 +36,17 @@ public sealed partial class MonetaFile
         return result;
     }
 
-    public Guid? FindAccountOperation(Guid accountId, string query, Guid? afterId)
+    public Guid? FindAccountOperation(Guid accountId, string query, Guid? afterId, bool newestFirst = false)
     {
         ObjectDisposedException.ThrowIf(closed, this);
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
         using var command = Connection.CreateCommand();
-        command.CommandText = """
+        var direction = newestFirst ? "DESC" : "ASC";
+        command.CommandText = $"""
             SELECT t.transaction_id,t.label,t.notes,COALESCE(p.name,'')
             FROM Transactions t LEFT JOIN Payees p ON p.payee_id=t.payee_id
             WHERE t.account_id=$id AND t.is_deleted=0
-            ORDER BY t.date,t.created_utc,t.transaction_id;
+            ORDER BY t.date {direction},t.created_utc {direction},t.transaction_id COLLATE BINARY {direction};
             """;
         command.Parameters.AddWithValue("$id", accountId.ToString("D"));
         using var reader = command.ExecuteReader();

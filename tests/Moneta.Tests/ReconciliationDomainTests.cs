@@ -541,25 +541,38 @@ public sealed class ReconciliationDomainTests
         public bool FailPage { get; set; }
         public bool FailTransactions { get; set; }
         public int PageReads { get; private set; }
-        public LedgerPage ReadPage(Account account, int offset, int pageSize, IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null)
+        public LedgerPage ReadPage(Account account, int offset, int pageSize, IReadOnlyCollection<TransactionChange> pending,
+            Guid? anchorId = null, bool newestFirst = false)
         {
             PageReads++;
             if (FailPage) throw new IOException("Lecture synthétique indisponible");
             var overlay = Transactions.ToDictionary(value => value.Id);
             foreach (var change in pending) overlay[change.Value.Id] = change.Value;
             var active = overlay.Values.Where(value => value.AccountId == account.Id && !value.IsDeleted).OrderBy(value => value.Date).ThenBy(value => value.CreatedUtc).ToArray();
+            if (anchorId is { } anchor)
+            {
+                var index = Array.FindIndex(active, value => value.Id == anchor);
+                if (index >= 0) offset = (newestFirst ? active.Length - 1 - index : index) / pageSize * pageSize;
+            }
+            offset = active.Length == 0 ? 0 : Math.Min(offset, (active.Length - 1) / pageSize * pageSize);
+            var start = newestFirst ? Math.Max(0, active.Length - offset - pageSize) : offset;
+            var end = start + Math.Min(pageSize, active.Length - offset);
             var balance = account.OpeningBalance;
             var pointed = balance;
             var before = balance;
             var page = new List<Transaction>();
             for (var index = 0; index < active.Length; index++)
             {
-                if (index == offset) before = balance;
+                if (index == start) before = balance;
                 balance += FinancialRules.SignedAmount(active[index]);
                 if (active[index].Status != ReconciliationStatus.Unmarked) pointed += FinancialRules.SignedAmount(active[index]);
-                if (index >= offset && index < offset + pageSize) page.Add(active[index]);
+                if (index >= start && index < end) page.Add(active[index]);
             }
-            return new(page, before, balance, active.LongLength, offset) { Totals = new(balance, pointed, balance - pointed) };
+            if (newestFirst) page.Reverse();
+            return new(page, before, balance, active.LongLength, offset)
+            {
+                NewestFirst = newestFirst, Totals = new(balance, pointed, balance - pointed)
+            };
         }
         public ReconciliationCandidatePage ReadReconciliationCandidates(Account account, DateOnly statementDate, IReadOnlySet<Guid> selectedIds, int offset, int pageSize)
         {

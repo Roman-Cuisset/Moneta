@@ -86,7 +86,7 @@ public partial class MainWindow
     {
         if (_workspace.Model is not { } model) return;
         model.ShowMarkingDates = !model.ShowMarkingDates;
-        RegisterDateColumn.Header = model.DateColumnHeader;
+        RefreshRegisterDateHeader();
     }
 
     private async void Reconcile_Executed(object sender, ExecutedRoutedEventArgs e)

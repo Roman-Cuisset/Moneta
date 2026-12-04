@@ -5003,6 +5003,15 @@ Fichier : {1}</value>
   <data name="SqliteRateCache.UnrecognizedCacheDiagram" xml:space="preserve">
     <value>Schéma du cache non reconnu.</value>
   </data>
+  <data name="TransactionCalendar.NextPeriod" xml:space="preserve">
+    <value>Période suivante</value>
+  </data>
+  <data name="TransactionCalendar.Open" xml:space="preserve">
+    <value>Ouvrir le calendrier</value>
+  </data>
+  <data name="TransactionCalendar.PreviousPeriod" xml:space="preserve">
+    <value>Période précédente</value>
+  </data>
   <data name="TransactionWindow.Accuracy0DecimalsWithoutRoundingZeroIsAllowed" xml:space="preserve">
     <value>Précision : {0} décimale(s), sans arrondi. Zéro est autorisé.</value>
   </data>
@@ -5677,4 +5686,14 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   <data name="RateDisplay.RequestedPair" xml:space="preserve">
     <value>Conversion demandée : {0} → {1}. </value>
   </data>
+  <data name="LedgerDateSort.Error" xml:space="preserve"><value>Tri du registre indisponible</value></data>
+  <data name="LedgerDateSort.HeaderHelp" xml:space="preserve"><value>Inverser l’ordre des opérations par date. Quand les dates de pointage sont affichées, utilisez le menu Affichage.</value></data>
+  <data name="LedgerDateSort.NewestFirst" xml:space="preserve"><value>Opérations les plus récentes en premier</value></data>
+  <data name="RegisterAppearance.TransferDebit" xml:space="preserve"><value>Débit lié à un virement. Voir l’autre compte.</value></data>
+  <data name="RegisterAppearance.TransferCredit" xml:space="preserve"><value>Virement entrant. Voir l’autre compte.</value></data>
+  <data name="WindowCaption.Minimize" xml:space="preserve"><value>Réduire</value></data>
+  <data name="WindowCaption.Maximize" xml:space="preserve"><value>Agrandir</value></data>
+  <data name="WindowCaption.Restore" xml:space="preserve"><value>Restaurer</value></data>
+  <data name="WindowCaption.Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="WindowCaption.SystemMenu" xml:space="preserve"><value>Menu système</value></data>
 </root>

@@ -5003,6 +5003,15 @@ File: {1}</value>
   <data name="SqliteRateCache.UnrecognizedCacheDiagram" xml:space="preserve">
     <value>Unrecognized cache diagram.</value>
   </data>
+  <data name="TransactionCalendar.NextPeriod" xml:space="preserve">
+    <value>Next period</value>
+  </data>
+  <data name="TransactionCalendar.Open" xml:space="preserve">
+    <value>Open calendar</value>
+  </data>
+  <data name="TransactionCalendar.PreviousPeriod" xml:space="preserve">
+    <value>Previous period</value>
+  </data>
   <data name="TransactionWindow.Accuracy0DecimalsWithoutRoundingZeroIsAllowed" xml:space="preserve">
     <value>Accuracy: {0} decimals, without rounding. Zero is allowed.</value>
   </data>
@@ -5677,4 +5686,14 @@ Cost: - {0} on {1}</value>
   <data name="RateDisplay.AppliedQuotes" xml:space="preserve">
     <value>Quotes used ({0}). </value>
   </data>
+  <data name="LedgerDateSort.Error" xml:space="preserve"><value>Could not sort the register</value></data>
+  <data name="LedgerDateSort.HeaderHelp" xml:space="preserve"><value>Reverse the transaction date order. When clearing dates are shown, use the View menu.</value></data>
+  <data name="LedgerDateSort.NewestFirst" xml:space="preserve"><value>Newest transactions first</value></data>
+  <data name="RegisterAppearance.TransferDebit" xml:space="preserve"><value>Debit linked to a transfer. Go to the other account.</value></data>
+  <data name="RegisterAppearance.TransferCredit" xml:space="preserve"><value>Incoming transfer. Go to the other account.</value></data>
+  <data name="WindowCaption.Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="WindowCaption.Maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="WindowCaption.Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="WindowCaption.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="WindowCaption.SystemMenu" xml:space="preserve"><value>System menu</value></data>
 </root>

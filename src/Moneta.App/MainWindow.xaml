@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Moneta.App"
-        Title="Moneta" Width="1280" Height="800" MinWidth="780" MinHeight="450"
+        xmlns:core="clr-namespace:Moneta.Core;assembly=Moneta.Core"
+        Title="Moneta" Width="1280" Height="800" MinWidth="760" MinHeight="450"
         WindowStartupLocation="CenterScreen" Style="{StaticResource {x:Type Window}}"
         FocusManager.FocusedElement="{Binding ElementName=AccountsSelector}" Language="{loc:LocalizedLanguage}">
     <Window.CommandBindings>
@@ -68,7 +69,9 @@
         <Geometry x:Key="ChartIcon">M3,3 V21 H22 M7,17 V11 H10 V17 M14,17 V6 H17 V17</Geometry>
         <Geometry x:Key="FilterIcon">M3,4 H21 L14,12 V19 L10,21 V12 Z</Geometry>
         <Geometry x:Key="ScheduleIcon">M4,5 H20 V21 H4 Z M4,10 H20 M8,2 V8 M16,2 V8 M8,14 H10 M14,14 H16 M8,18 H10</Geometry>
-        <Geometry x:Key="TransferIcon">M3,7 H20 M16,3 L20,7 L16,11 M21,17 H4 M8,13 L4,17 L8,21</Geometry>
+        <Geometry x:Key="TransferIcon">M4,8 H20 M15.5,3.5 L20,8 L15.5,12.5 M20,16 H4 M8.5,11.5 L4,16 L8.5,20.5</Geometry>
+        <Geometry x:Key="TransferIncomingIcon">M21,12 H7 M12,7 L7,12 L12,17 M3,5 V19</Geometry>
+        <Geometry x:Key="TransferOutgoingIcon">M7,12 H21 M16,7 L21,12 L16,17 M3,5 V19</Geometry>
         <Style x:Key="ToolIcon" TargetType="Path">
             <Setter Property="Width" Value="20" /><Setter Property="Height" Value="20" />
             <Setter Property="Stretch" Value="Uniform" /><Setter Property="StrokeThickness" Value="1.6" />
@@ -102,15 +105,64 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="RegisterPointingButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Padding" Value="5,3" />
-            <Setter Property="MinHeight" Value="26" />
+        <Style x:Key="RegisterAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ActionBackground" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ActionBackground" Property="Background" Value="{DynamicResource SelectionBrush}" /><Setter Property="Foreground" Value="{DynamicResource SelectionTextBrush}" /></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="ActionBackground" Property="Background" Value="{DynamicResource SelectionBrush}" /><Setter Property="Foreground" Value="{DynamicResource SelectionTextBrush}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RegisterTransferButton" TargetType="Button" BasedOn="{StaticResource RegisterAction}">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
             <Style.Triggers>
-                <DataTrigger Binding="{Binding IsCompactRegister, RelativeSource={RelativeSource AncestorType=local:MainWindow}}" Value="True">
-                    <Setter Property="Padding" Value="5,1" />
-                    <Setter Property="MinHeight" Value="22" />
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource SelectionTextBrush}" />
                 </DataTrigger>
             </Style.Triggers>
+        </Style>
+        <Style x:Key="RegisterTransferNavigation" TargetType="Button" BasedOn="{StaticResource RegisterTransferButton}">
+            <Setter Property="ToolTip" Value="{loc:LocalizedText RegisterAppearance.TransferDebit}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Debit}" Value="{x:Null}">
+                    <Setter Property="ToolTip" Value="{loc:LocalizedText RegisterAppearance.TransferCredit}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="RegisterPointingButton" TargetType="Button" BasedOn="{StaticResource RegisterAction}">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Transaction.Status}" Value="{x:Static core:ReconciliationStatus.Marked}">
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Transaction.Status}" Value="{x:Static core:ReconciliationStatus.Reconciled}">
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource SelectionTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="RegisterGlyph" TargetType="Path" BasedOn="{StaticResource ToolIcon}">
+            <Setter Property="Width" Value="14" /><Setter Property="Height" Value="14" />
+            <Setter Property="Margin" Value="0" /><Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="RegisterDateHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+            <Setter Property="ToolTip" Value="{loc:LocalizedText LedgerDateSort.HeaderHelp}" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="IsTabStop" Value="True" />
         </Style>
         <Style x:Key="BalanceCaption" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
             <Style.Triggers>
@@ -141,17 +193,15 @@
             </Style.Triggers>
         </Style>
     </Window.Resources>
-    <Grid Background="{DynamicResource CanvasBrush}">
+    <DockPanel Background="{DynamicResource CanvasBrush}">
+        <local:WindowCaption x:Name="MonetaCaption" DockPanel.Dock="Top" />
+        <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
             <RowDefinition Height="*" /><RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
             <DockPanel Margin="10,4">
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,16,0">
-                    <Image Source="{StaticResource BrandSymbolSmall}" Width="24" Height="24" />
-                    <TextBlock Text="Moneta" FontWeight="SemiBold" VerticalAlignment="Center" Margin="7,0,0,0" />
-                </StackPanel>
                 <Menu KeyboardNavigation.TabNavigation="Once" VerticalAlignment="Center" AutomationProperties.AutomationId="MainMenu">
                     <MenuItem Header="{loc:LocalizedText MainWindow.FileAccessKey}">
                         <MenuItem Header="{loc:LocalizedText MainWindow.NewDocumentAccessKey}" Command="{x:Static local:WindowCommands.New}" AutomationProperties.AutomationId="NewDocumentCommand" />
@@ -204,6 +254,8 @@
                         <Separator />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ViewOn2LinesAccessKey}" InputGestureText="F4" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem x:Name="ShowMarkingDatesItem" Header="{loc:LocalizedText MainWindow.ClearingDates}" IsCheckable="True" IsChecked="{Binding ShowMarkingDates, Mode=OneWay}" Command="{x:Static local:WindowCommands.ShowMarkingDates}" InputGestureText="{loc:LocalizedText Gestures.F11Registre}" AutomationProperties.AutomationId="ShowMarkingDatesCommand" />
+                        <MenuItem x:Name="NewestFirstRegisterItem" Header="{loc:LocalizedText LedgerDateSort.NewestFirst}"
+                                  IsCheckable="True" Click="ToggleRegisterOrder_Click" AutomationProperties.AutomationId="NewestFirstRegister" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.AdvancedFilters}" Command="{x:Static local:WindowCommands.SearchFilters}" />
                         <MenuItem Header="{loc:LocalizedText Common.ClearFilters}" Command="{x:Static local:WindowCommands.ClearSearch}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.HideUnnecessaryLines}" InputGestureText="Ctrl+H" Style="{StaticResource UnavailableMenuItem}" />
@@ -463,9 +515,9 @@
                           ToolTip="{loc:LocalizedText MainWindow.AdjustTheWidthOfTheAccountPanelLeft}">
                 <GridSplitter.Template><ControlTemplate TargetType="GridSplitter"><Border x:Name="Grip" Background="{TemplateBinding Background}"><Border Width="1" Height="40" Background="{DynamicResource BorderBrush}" /></Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Grip" Property="Background" Value="{DynamicResource AccentSoftBrush}" /></Trigger></ControlTemplate.Triggers></ControlTemplate></GridSplitter.Template>
             </GridSplitter>
-            <Grid Grid.Column="2">
+            <Grid x:Name="RegisterHost" Grid.Column="2" SizeChanged="RegisterLayout_SizeChanged">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <StackPanel Margin="3,0,3,10">
+                <StackPanel x:Name="RegisterSearchArea" Margin="3,0,3,10" SizeChanged="RegisterLayout_SizeChanged">
                     <TextBlock Text="{loc:LocalizedText MainWindow.RegisterOfTransactions}" Style="{StaticResource WindowHeading}" FontSize="22" />
                     <DockPanel Margin="0,7,0,0" LastChildFill="True">
                         <Button x:Name="SearchContext" DockPanel.Dock="Right" Content="{loc:LocalizedText MainWindow.ReturnToResults}" Click="ReturnToResults_Click" Margin="6,0,0,0" Visibility="Collapsed"/>
@@ -477,14 +529,16 @@
                         <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Margin" Value="0,6,0,0" /><Style.Triggers><DataTrigger Binding="{Binding LedgerErrorText}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger><DataTrigger Binding="{Binding LedgerErrorText}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                     </TextBlock>
                 </StackPanel>
-                <DataGrid x:Name="TransactionsGrid" Grid.Row="1" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=OneWay}"
+                <Border x:Name="RegisterViewport" Grid.Row="1" CornerRadius="8" SizeChanged="RegisterViewport_SizeChanged"
+                        Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1">
+                <DataGrid x:Name="TransactionsGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=OneWay}"
                           SelectionChanged="TransactionSelectionChanged" MouseDoubleClick="Transaction_DoubleClick" PreviewMouseRightButtonDown="Register_PreviewRightClick" AutoGenerateColumns="False" IsReadOnly="True"
-                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" CanUserResizeColumns="True" CanUserReorderColumns="False"
+                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="True" Sorting="Register_Sorting" CanUserResizeColumns="True" CanUserReorderColumns="False"
                           SelectionMode="Extended" SelectionUnit="FullRow" IsSynchronizedWithCurrentItem="False" ClipboardCopyMode="None"
                           EnableRowVirtualization="True" EnableColumnVirtualization="True" VirtualizingPanel.IsVirtualizing="True"
                           VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"
                           ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
-                          HeadersVisibility="Column" RowHeight="42" ColumnHeaderHeight="36" GridLinesVisibility="Horizontal"
+                          HeadersVisibility="Column" RowHeight="42" ColumnHeaderHeight="36" GridLinesVisibility="Horizontal" BorderThickness="0"
                           AutomationProperties.AutomationId="TransactionsGrid" AutomationProperties.Name="{loc:LocalizedText MainWindow.SelectedAccountRegistry}"
                           AutomationProperties.HelpText="{loc:LocalizedText MainWindow.CtrlOrShiftToSelectSeveralLinesFrom}">
                     <DataGrid.InputBindings>
@@ -515,9 +569,10 @@
                         </ContextMenu>
                     </DataGrid.ContextMenu>
                     <DataGrid.Columns>
-                        <DataGridTextColumn x:Name="RegisterDateColumn" Header="{loc:LocalizedText Common.Date}" Binding="{Binding DisplayDateText}" Width="102" MinWidth="90" ElementStyle="{StaticResource CellText}" />
-                        <DataGridTextColumn Header="{loc:LocalizedText MainWindow.Mode}" Binding="{Binding PaymentModeName}" Width="112" MinWidth="95" ElementStyle="{StaticResource CellText}" />
-                        <DataGridTemplateColumn Header="{loc:LocalizedText MainWindow.PayeeWording}" Width="2*" MinWidth="170">
+                        <DataGridTextColumn x:Name="RegisterDateColumn" Header="{loc:LocalizedText Common.Date}" Binding="{Binding DisplayDateText}" Width="102" MinWidth="90"
+                                            ElementStyle="{StaticResource CellText}" HeaderStyle="{StaticResource RegisterDateHeader}" />
+                        <DataGridTextColumn Header="{loc:LocalizedText MainWindow.Mode}" Binding="{Binding PaymentModeName}" Width="112" MinWidth="95" ElementStyle="{StaticResource CellText}" CanUserSort="False" />
+                        <DataGridTemplateColumn Header="{loc:LocalizedText MainWindow.PayeeWording}" Width="2*" MinWidth="170" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Style="{StaticResource RegisterCellStack}">
                                 <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding PayeeName}">
                                     <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
@@ -532,43 +587,71 @@
                                 </TextBlock>
                                 <DockPanel>
                                     <DockPanel.Style><Style TargetType="DockPanel"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsTransfer}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></DockPanel.Style>
-                                    <Button Content="↔" Command="{x:Static local:WindowCommands.NavigateTransfer}" CommandParameter="{Binding}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}}" DockPanel.Dock="Right"
-                                            Focusable="False" IsTabStop="False" Padding="3,0" MinHeight="18" Height="18" Margin="4,0,0,0" AutomationProperties.AutomationId="NavigateTransferCell" AutomationProperties.Name="{loc:LocalizedText Common.OtherSideOfTransfer}" ToolTip="{loc:LocalizedText MainWindow.ShowTheOtherAccountAndSelectTheLinked}" />
+                                    <Button Command="{x:Static local:WindowCommands.NavigateTransfer}" CommandParameter="{Binding}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}}" DockPanel.Dock="Right"
+                                            Focusable="False" IsTabStop="False" Padding="5,1" Margin="4,0,0,0" Style="{StaticResource RegisterTransferNavigation}"
+                                            AutomationProperties.AutomationId="NavigateTransferCell" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
+                                        <Path>
+                                            <Path.Style><Style TargetType="Path" BasedOn="{StaticResource RegisterGlyph}">
+                                                <Setter Property="Data" Value="{StaticResource TransferOutgoingIcon}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Debit}" Value="{x:Null}"><Setter Property="Data" Value="{StaticResource TransferIncomingIcon}" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style></Path.Style>
+                                        </Path>
+                                    </Button>
                                     <Button Content="{Binding TransferText}" Command="{x:Static local:WindowCommands.OpenTransfer}" CommandParameter="{Binding}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                            HorizontalAlignment="Left" Focusable="False" IsTabStop="False" Padding="0" MinHeight="18" Height="18" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource AccentBrush}"
+                                            HorizontalAlignment="Left" Focusable="False" IsTabStop="False" Style="{StaticResource RegisterTransferButton}"
                                             AutomationProperties.AutomationId="OpenTransferCell" AutomationProperties.Name="{loc:LocalizedText Common.OpenTheLinkedTransfer}" ToolTip="{loc:LocalizedText MainWindow.ConsultOrModifyTheEntireTransferNeverA}" />
                                 </DockPanel>
                                 <TextBlock Text="{Binding Label}" Style="{StaticResource RegisterSecondaryText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}" />
                             </StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="{loc:LocalizedText Common.Category}" Width="*" MinWidth="135">
+                        <DataGridTemplateColumn Header="{loc:LocalizedText Common.Category}" Width="*" MinWidth="135" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Style="{StaticResource RegisterCellStack}">
                                 <TextBlock Text="{Binding CategoryName}" TextTrimming="CharacterEllipsis" ToolTip="{Binding CategoryName}" />
                                 <TextBlock Text="{Binding SubcategoryName}" Style="{StaticResource RegisterSecondaryText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding SubcategoryName}" />
                             </StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="{loc:LocalizedText MainWindow.Flow}" Binding="{Binding DebitText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" />
-                        <DataGridTextColumn Header="{loc:LocalizedText MainWindow.Credit}" Binding="{Binding CreditText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" />
-                        <DataGridTemplateColumn Header="{loc:LocalizedText Common.ClearedStatus}" Width="150" MinWidth="115">
+                        <DataGridTextColumn Header="{loc:LocalizedText MainWindow.Flow}" Binding="{Binding DebitText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
+                        <DataGridTextColumn Header="{loc:LocalizedText MainWindow.Credit}" Binding="{Binding CreditText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
+                        <DataGridTemplateColumn Header="{loc:LocalizedText Common.ClearedStatus}" Width="130" MinWidth="115" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                <Button Content="{Binding MarkText}" Command="{x:Static local:WindowCommands.TogglePointing}" CommandParameter="{Binding}"
+                                <Button Command="{x:Static local:WindowCommands.TogglePointing}" CommandParameter="{Binding}"
                                         CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                        Focusable="False" IsTabStop="False" Margin="4,1" Style="{StaticResource RegisterPointingButton}"
-                                        ToolTip="{loc:LocalizedText MainWindow.ClickUnmarkedACloseUpTransactionRequiresAn}"
-                                        ToolTipService.ShowOnDisabled="True" AutomationProperties.AutomationId="PointingCell" AutomationProperties.Name="{Binding MarkText}" />
+                                        Focusable="False" IsTabStop="False" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Style="{StaticResource RegisterPointingButton}"
+                                        ToolTip="{Binding MarkText}" AutomationProperties.HelpText="{loc:LocalizedText MainWindow.ClickUnmarkedACloseUpTransactionRequiresAn}"
+                                        ToolTipService.ShowOnDisabled="True" AutomationProperties.AutomationId="PointingCell" AutomationProperties.Name="{Binding MarkText}">
+                                    <DockPanel>
+                                        <Path DockPanel.Dock="Left" Margin="0,0,5,0">
+                                            <Path.Style><Style TargetType="Path" BasedOn="{StaticResource RegisterGlyph}">
+                                                <Setter Property="Data" Value="M7,1 A6,6 0 0 1 7,13 A6,6 0 0 1 7,1 Z" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Transaction.Status}" Value="{x:Static core:ReconciliationStatus.Marked}">
+                                                        <Setter Property="Data" Value="M2,7 L5.5,10.5 L12,3.5" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Transaction.Status}" Value="{x:Static core:ReconciliationStatus.Reconciled}">
+                                                        <Setter Property="Data" Value="M1,7 L4,10 L10,4 M7,9 L8.5,10.5 L14.5,4.5" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style></Path.Style>
+                                        </Path>
+                                        <TextBlock Text="{Binding MarkText}" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </Button>
                             </DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
+                </Border>
                 <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" Padding="12,8" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                     <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Rows.Count}" Value="0" /><Condition Binding="{Binding LedgerErrorText}" Value="" /></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible" /></MultiDataTrigger></Style.Triggers></Style></Border.Style>
                     <TextBlock Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap">
                         <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="Aucune opération sur ce compte. Utilisez Nouvelle pour commencer." /><Style.Triggers><DataTrigger Binding="{Binding IsDemo}" Value="True"><Setter Property="Text" Value="Aucune opération fictive sur ce compte." /></DataTrigger><DataTrigger Binding="{Binding SelectedAccount}" Value="{x:Null}"><Setter Property="Text" Value="Ajoutez d’abord un compte depuis le menu Comptes." /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                     </TextBlock>
                 </Border>
-                <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="6" Margin="0,8,0,0" Padding="10,7">
+                <Border x:Name="RegisterQuickPanel" Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="6" Margin="0,8,0,0" Padding="10,7">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,7">
+                        <DockPanel x:Name="RegisterQuickActions" Margin="0,0,0,7" SizeChanged="RegisterLayout_SizeChanged">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <Button Content="‹" Width="30" Padding="5,3" Click="PreviousPage_Click" IsEnabled="{Binding CanPreviousPage}" AutomationProperties.AutomationId="PreviousLedgerPage" AutomationProperties.Name="{loc:LocalizedText Common.PreviousPage}" />
                                 <TextBlock Text="{Binding PageStatusText}" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource MutedBrush}" />
@@ -580,7 +663,10 @@
                                 <TextBlock Text="{loc:LocalizedText MainWindow.DraftCtrlS}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,4,6,4" />
                             </WrapPanel>
                         </DockPanel>
-                        <local:QuickEntry x:Name="QuickTransaction" IsEnabled="False" />
+                        <ScrollViewer x:Name="QuickEntryScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      AutomationProperties.Name="{loc:LocalizedText QuickEntry.Name}">
+                            <local:QuickEntry x:Name="QuickTransaction" IsEnabled="False" />
+                        </ScrollViewer>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -597,5 +683,6 @@
                 <TextBlock x:Name="DevelopmentNotice" Grid.Column="2" Text="{loc:LocalizedText MainWindow.DevelopmentVersionFictitiousData}" Style="{StaticResource MutedText}" Margin="16,0,0,0" VerticalAlignment="Center" AutomationProperties.AutomationId="DevelopmentNotice" />
             </Grid>
         </Border>
-    </Grid>
+        </Grid>
+    </DockPanel>
 </Window>

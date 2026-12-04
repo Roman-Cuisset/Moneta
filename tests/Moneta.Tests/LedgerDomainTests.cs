@@ -321,6 +321,8 @@ public sealed class LedgerDomainTests
         var rows = model.Rows;
         var changes = model.PendingChanges.ToArray();
         model.SetLedgerSource(new UnavailableLedger());
+        Assert.ThrowsException<IOException>(() => model.NewestFirst = true);
+        Assert.IsFalse(model.NewestFirst);
         Assert.ThrowsException<IOException>(() => model.SelectedAccount = second);
         Assert.ThrowsException<IOException>(() => model.AddAccount("Impossible", Euro, null, 30m, null));
         Assert.AreSame(first, model.SelectedAccount);
@@ -377,10 +379,30 @@ public sealed class LedgerDomainTests
         finally { Directory.Delete(directory, recursive: true); }
     }
 
+    [TestMethod]
+    public void PendingNewestFirstShowsTheGlobalTailWithoutRecomputingBalancesInReverse()
+    {
+        var model = new MainViewModel(Document(opening: 5m)) { NewestFirst = true };
+        var transactions = Enumerable.Range(0, 105).Select(index => model.AddTransaction(
+            Draft(1m, TransactionDirection.Credit) with { Date = Day.AddDays(index) })).ToArray();
+        Assert.IsFalse(model.CanPreviousPage);
+        Assert.AreEqual(transactions[^1], model.Rows[0].Transaction);
+        Assert.AreEqual(110m, model.Rows[0].Balance);
+        Assert.AreEqual(11m, model.Rows[^1].Balance);
+
+        model.NextPage();
+
+        Assert.IsFalse(model.CanNextPage);
+        CollectionAssert.AreEqual(transactions.Take(5).Reverse().ToArray(), model.Rows.Select(row => row.Transaction).ToArray());
+        CollectionAssert.AreEqual(new[] { 10m, 9m, 8m, 7m, 6m }, model.Rows.Select(row => row.Balance).ToArray());
+        Assert.AreEqual(105, model.PendingChanges.Count);
+        Assert.AreEqual(110m, model.SelectedAccount!.Balance);
+    }
+
     private sealed class UnavailableLedger : ILedgerSource
     {
         public LedgerPage ReadPage(Account account, int offset, int pageSize,
-            IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null) =>
+            IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null, bool newestFirst = false) =>
             throw new IOException("Lecture synthétique indisponible.");
     }
 }

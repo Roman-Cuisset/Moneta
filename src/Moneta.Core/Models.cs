@@ -31,7 +31,7 @@ public sealed record AccountProperties(string Name, string? Type, string? Notes,
 public interface IAccountHistorySource
 {
     bool HasAccountHistory(Guid accountId);
-    Guid? FindAccountOperation(Guid accountId, string query, Guid? afterId);
+    Guid? FindAccountOperation(Guid accountId, string query, Guid? afterId, bool newestFirst = false);
 }
 
 public sealed record Category(string Name)

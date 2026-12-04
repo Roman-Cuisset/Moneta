@@ -36,8 +36,12 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,12,0">
                         <Label Content="{loc:LocalizedText TransactionWindow.DateMmDdYyyyAccessKey}" Target="{Binding ElementName=EntryDate}" />
-                        <TextBox x:Name="EntryDate" MaxLength="10" AutomationProperties.AutomationId="EntryDate"
-                                 AutomationProperties.Name="{loc:LocalizedText TransactionWindow.DateOfTransactionInFormatDayMonthYear}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBox x:Name="EntryDate" MaxLength="10" AutomationProperties.AutomationId="EntryDate"
+                                     AutomationProperties.Name="{loc:LocalizedText TransactionWindow.DateOfTransactionInFormatDayMonthYear}" />
+                            <loc:TransactionCalendar Grid.Column="1" Margin="4,0,0,0" DateInput="{Binding ElementName=EntryDate}" />
+                        </Grid>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="0,0,12,0">
                         <Label Content="{loc:LocalizedText TransactionWindow.SenseAccessKey}" Target="{Binding ElementName=EntryDirection}" />

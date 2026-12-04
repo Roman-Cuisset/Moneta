@@ -101,7 +101,7 @@ public sealed partial class MainViewModel
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         if (SelectedAccount is not { Account.IsArchived: true } summary || _source is not IAccountHistorySource source)
             throw new InvalidOperationException(L.Get("MainViewModel.SelectASavedArchivedAccount"));
-        if (source.FindAccountOperation(summary.Account.Id, text.Trim(), SelectedRow?.Transaction.Id) is not { } id)
+        if (source.FindAccountOperation(summary.Account.Id, text.Trim(), SelectedRow?.Transaction.Id, NewestFirst) is not { } id)
             return false;
         var page = ReadPage(summary.Account, 0, PendingChanges, id);
         var rows = BuildRows(page);

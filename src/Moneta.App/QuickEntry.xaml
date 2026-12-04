@@ -4,25 +4,33 @@
     xmlns:loc="clr-namespace:Moneta.App"
     PreviewKeyDown="Entry_PreviewKeyDown" AutomationProperties.AutomationId="QuickEntry"
     AutomationProperties.Name="{loc:LocalizedText QuickEntry.Name}">
+    <UserControl.Resources>
+        <Style TargetType="{x:Type loc:UpwardComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}" />
+    </UserControl.Resources>
     <StackPanel>
         <WrapPanel KeyboardNavigation.TabNavigation="Continue">
             <WrapPanel.Resources>
                 <Style TargetType="StackPanel"><Setter Property="Margin" Value="0,0,7,5" /></Style>
             </WrapPanel.Resources>
-            <StackPanel Width="98">
+            <StackPanel Width="132">
                 <TextBlock Text="{loc:LocalizedText Common.Date}" Style="{StaticResource MutedText}" />
-                <TextBox x:Name="EntryDate" MaxLength="10" AutomationProperties.AutomationId="QuickDate"
-                         AutomationProperties.Name="{loc:LocalizedText TransactionWindow.DateOfTransactionInFormatDayMonthYear}" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBox x:Name="EntryDate" MaxLength="10" AutomationProperties.AutomationId="QuickDate"
+                             AutomationProperties.Name="{loc:LocalizedText TransactionWindow.DateOfTransactionInFormatDayMonthYear}" />
+                    <loc:TransactionCalendar x:Name="EntryCalendar" Grid.Column="1" Margin="4,0,0,0"
+                                             DateInput="{Binding ElementName=EntryDate}" Placement="Top" />
+                </Grid>
             </StackPanel>
             <StackPanel Width="112">
                 <TextBlock Text="{loc:LocalizedText MainWindow.Mode}" Style="{StaticResource MutedText}" />
-                <ComboBox x:Name="EntryMode" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.AutomationId="QuickMode"
-                          AutomationProperties.Name="{loc:LocalizedText Common.PaymentMethod}" />
+                <loc:UpwardComboBox x:Name="EntryMode" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.AutomationId="QuickMode"
+                                    AutomationProperties.Name="{loc:LocalizedText Common.PaymentMethod}" />
             </StackPanel>
             <StackPanel Width="113">
                 <TextBlock Text="{loc:LocalizedText Common.Payee}" Style="{StaticResource MutedText}" />
-                <ComboBox x:Name="EntryPayee" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.AutomationId="QuickPayee"
-                          AutomationProperties.Name="{loc:LocalizedText Common.Payee}" />
+                <loc:UpwardComboBox x:Name="EntryPayee" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.AutomationId="QuickPayee"
+                                    AutomationProperties.Name="{loc:LocalizedText Common.Payee}" />
             </StackPanel>
             <StackPanel Width="148">
                 <TextBlock Text="{loc:LocalizedText QuickEntry.Label}" Style="{StaticResource MutedText}" />
@@ -31,21 +39,21 @@
             </StackPanel>
             <StackPanel Width="112">
                 <TextBlock Text="{loc:LocalizedText Common.Category}" Style="{StaticResource MutedText}" />
-                <ComboBox x:Name="EntryCategory" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.AutomationId="QuickCategory"
-                          AutomationProperties.Name="{loc:LocalizedText Common.Category}" />
+                <loc:UpwardComboBox x:Name="EntryCategory" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.AutomationId="QuickCategory"
+                                    AutomationProperties.Name="{loc:LocalizedText Common.Category}" />
             </StackPanel>
             <StackPanel Width="112">
                 <TextBlock Text="{loc:LocalizedText QuickEntry.Subcategory}" Style="{StaticResource MutedText}" />
-                <ComboBox x:Name="EntrySubcategory" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.AutomationId="QuickSubcategory"
-                          AutomationProperties.Name="{loc:LocalizedText QuickEntry.Subcategory}" />
+                <loc:UpwardComboBox x:Name="EntrySubcategory" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.AutomationId="QuickSubcategory"
+                                    AutomationProperties.Name="{loc:LocalizedText QuickEntry.Subcategory}" />
             </StackPanel>
             <StackPanel Width="102">
                 <TextBlock Text="{loc:LocalizedText QuickEntry.Direction}" Style="{StaticResource MutedText}" />
-                <ComboBox x:Name="EntryDirection" SelectedIndex="0" AutomationProperties.AutomationId="QuickDirection"
-                          AutomationProperties.Name="{loc:LocalizedText QuickEntry.Direction}">
+                <loc:UpwardComboBox x:Name="EntryDirection" SelectedIndex="0" AutomationProperties.AutomationId="QuickDirection"
+                                    AutomationProperties.Name="{loc:LocalizedText QuickEntry.Direction}">
                     <ComboBoxItem Content="{loc:LocalizedText Common.Expense}" />
                     <ComboBoxItem Content="{loc:LocalizedText Common.Income2}" />
-                </ComboBox>
+                </loc:UpwardComboBox>
             </StackPanel>
             <StackPanel Width="105">
                 <TextBlock x:Name="AmountCaption" Style="{StaticResource MutedText}" />

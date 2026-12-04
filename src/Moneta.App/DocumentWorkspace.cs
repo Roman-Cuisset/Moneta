@@ -10,6 +10,7 @@ namespace Moneta.App;
 // Owns one folder at a time; the view asks save/discard/cancel before replacing it.
 public sealed class DocumentWorkspace : IDisposable
 {
+    private readonly Func<bool> _newestFirst;
     private MonetaFile? _file;
     public MainViewModel? Model { get; private set; }
     public string? FilePath => _file?.FilePath;
@@ -19,8 +20,12 @@ public sealed class DocumentWorkspace : IDisposable
     public bool CanBackup => _file is not null && CanSave;
     public event EventHandler? Changed;
 
-    public void New(string name) => Replace(new MainViewModel(FinancialDocument.New(name)), null);
-    public void OpenDemo() => Replace(new MainViewModel(DemoData.Create()), null);
+    public DocumentWorkspace() : this(() => false) { }
+
+    internal DocumentWorkspace(Func<bool> newestFirst) => _newestFirst = newestFirst;
+
+    public void New(string name) => Replace(new MainViewModel(FinancialDocument.New(name), newestFirst: _newestFirst()), null);
+    public void OpenDemo() => Replace(new MainViewModel(DemoData.Create(), newestFirst: _newestFirst()), null);
 
     public void Open(string path)
     {
@@ -74,9 +79,9 @@ public sealed class DocumentWorkspace : IDisposable
         using var restored = MonetaBackup.Restore(source, destination);
     }
 
-    private static MainViewModel CreateModel(MonetaFile file)
+    private MainViewModel CreateModel(MonetaFile file)
     {
-        var model = new MainViewModel(file.Snapshot, file);
+        var model = new MainViewModel(file.Snapshot, file, _newestFirst());
         model.SelectedAccount ??= model.VisibleAccounts.FirstOrDefault();
         return model;
     }
