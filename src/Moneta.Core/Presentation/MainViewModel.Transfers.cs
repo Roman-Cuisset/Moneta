@@ -34,8 +34,15 @@ public sealed partial class MainViewModel
     {
         var metadata = TransferContext();
         var previous = EditableTransfer(transferId, expectedRevision);
+        var (deleted, expected, discardedFee) = TransferDeletion(metadata, previous);
+        StageTransfer(metadata, deleted, expected, remove: expected == 0, discardedFee: discardedFee);
+    }
+
+    private (TransferDetails Deleted, long Expected, Transaction? DiscardedFee) TransferDeletion(
+        FinancialDocument metadata, TransferDetails previous)
+    {
         foreach (var leg in TransferLegs(previous)) _ = ActiveTransferAccount(metadata, leg.AccountId);
-        var expected = _pendingTransfers.TryGetValue(transferId, out var pending) ? pending.ExpectedRevision : previous.Value.Revision;
+        var expected = _pendingTransfers.TryGetValue(previous.Value.Id, out var pending) ? pending.ExpectedRevision : previous.Value.Revision;
         var discardedFee = expected != 0 && previous.Fee is { } newFee &&
             _pending.TryGetValue(newFee.Id, out var feeChange) && feeChange.ExpectedRevision == 0 ? newFee : null;
         if (discardedFee is not null)
@@ -48,7 +55,7 @@ public sealed partial class MainViewModel
             Credit = NextRevision(previous.Credit with { IsDeleted = true }, previous.Credit),
             Fee = previous.Fee is { } fee ? NextRevision(fee with { IsDeleted = true }, fee) : null
         };
-        StageTransfer(metadata, deleted, expected, remove: expected == 0, discardedFee: discardedFee);
+        return (deleted, expected, discardedFee);
     }
 
     public TransferDetails GetTransfer(Guid transferId)
@@ -109,10 +116,10 @@ public sealed partial class MainViewModel
         return CaptureDocument();
     }
 
-    private TransferDetails EditableTransfer(Guid id, long revision)
+    private TransferDetails EditableTransfer(Guid id, long revision, TransferDetails? known = null)
     {
         ProtectScheduledDraft(id, transfer: true);
-        var details = GetTransfer(id);
+        var details = known ?? GetTransfer(id);
         if (details.Value.IsDeleted) throw new InvalidOperationException(L.Get("MainViewModel.ThisTransferShallBeDeleted"));
         if (details.Value.Revision != revision)
             throw new InvalidOperationException(L.Get("MainViewModel.ThisTransferHasChangedOpenItsCurrentVersion"));
@@ -169,9 +176,22 @@ public sealed partial class MainViewModel
     private void StageTransfer(FinancialDocument metadata, TransferDetails details, long expectedRevision,
         bool remove = false, Transaction? discardedFee = null)
     {
-        TransferRules.Validate(details, metadata);
         var proposed = new Dictionary<Guid, TransactionChange>(_pending);
         var transfers = new Dictionary<Guid, TransferChange>(_pendingTransfers);
+        AddTransferChanges(metadata, details, expectedRevision, remove, discardedFee, proposed, transfers);
+        var selected = _selectedAccount ?? _ledgers[details.Debit.AccountId].Summary;
+        var legs = TransferLegs(details).ToArray();
+        var selectedId = !remove && !details.Value.IsDeleted
+            ? legs.FirstOrDefault(leg => leg.AccountId == selected.Account.Id)?.Id : null;
+        var affected = legs.Select(leg => leg.AccountId).Append(discardedFee?.AccountId ?? selected.Account.Id);
+        PublishLedgerChanges(metadata, proposed, transfers, selected, affected,
+            id => !remove && !details.Value.IsDeleted ? legs.FirstOrDefault(leg => leg.AccountId == id)?.Id : null, selectedId);
+    }
+
+    private static void AddTransferChanges(FinancialDocument metadata, TransferDetails details, long expectedRevision,
+        bool remove, Transaction? discardedFee, Dictionary<Guid, TransactionChange> proposed, Dictionary<Guid, TransferChange> transfers)
+    {
+        TransferRules.Validate(details, metadata);
         if (discardedFee is not null) proposed.Remove(discardedFee.Id);
         foreach (var leg in TransferLegs(details))
         {
@@ -185,15 +205,18 @@ public sealed partial class MainViewModel
         }
         if (remove) transfers.Remove(details.Value.Id);
         else transfers[details.Value.Id] = new TransferChange(details.Value, expectedRevision);
+    }
+
+    private void PublishLedgerChanges(FinancialDocument metadata, Dictionary<Guid, TransactionChange> proposed,
+        Dictionary<Guid, TransferChange> transfers, AccountSummary selected, IEnumerable<Guid> affected,
+        Func<Guid, Guid?> anchorForAccount, Guid? selectedId)
+    {
         var pending = proposed.Values.ToArray();
-        var selected = _selectedAccount ?? _ledgers[details.Debit.AccountId].Summary;
-        var affected = TransferLegs(details).Select(leg => leg.AccountId).Append(selected.Account.Id)
-            .Append(discardedFee?.AccountId ?? selected.Account.Id).Distinct();
         var pages = new Dictionary<Guid, (LedgerPage Page, IReadOnlyList<LedgerRow> Rows)>();
-        foreach (var id in affected)
+        foreach (var id in affected.Append(selected.Account.Id).Distinct())
         {
             var account = _ledgers[id].Summary.Account;
-            var anchor = !remove && !details.Value.IsDeleted ? TransferLegs(details).FirstOrDefault(leg => leg.AccountId == id)?.Id : null;
+            var anchor = anchorForAccount(id);
             if (id == selected.Account.Id) anchor ??= _selectedRow?.Transaction.Id;
             var page = ReadPage(account, id == selected.Account.Id ? _pageOffset : 0, pending, anchor);
             var rows = BuildRows(page, transfers);
@@ -206,8 +229,6 @@ public sealed partial class MainViewModel
         foreach (var (id, prepared) in pages) _ledgers[id].Summary.UpdateBalance(prepared.Page.AccountBalance);
         var visible = pages[selected.Account.Id];
         SelectAccount(selected, visible.Page, visible.Rows);
-        var selectedId = !remove && !details.Value.IsDeleted
-            ? TransferLegs(details).FirstOrDefault(leg => leg.AccountId == selected.Account.Id)?.Id : null;
         ApplyPage(visible.Page, visible.Rows, selectedId);
         SetLedgerError(string.Empty);
         MarkDirty();

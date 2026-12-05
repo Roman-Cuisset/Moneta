@@ -351,23 +351,6 @@ public partial class MainWindow : Window
         }
         CommandManager.InvalidateRequerySuggested();
     }
-    private void DeleteTransaction_Executed(object sender, ExecutedRoutedEventArgs e)
-    {
-        if (!CanEditLedger || _workspace.Model is not { } model ||
-            SingleSelectedRow is not { Transaction.Status: not ReconciliationStatus.Reconciled } row) return;
-        if (row.TransferId is { } transferId) { DeleteWholeTransfer(transferId); return; }
-        var value = row.Transaction;
-        if (MessageBox.Show(this,
-            L.Format("MainWindow.Remove0From12TheDeletionWill", (value.Label), (row.DateText), ((value.Status == ReconciliationStatus.Marked ? "Cette opération est pointée : le solde pointé sera recalculé.\n\n" : ""))),
-            L.Get("MainWindow.MonetaConfirmDeletion"), MessageBoxButton.YesNo, MessageBoxImage.Question,
-            MessageBoxResult.No) != MessageBoxResult.Yes) return;
-        try { model.DeleteTransaction(value.Id, value.Revision); }
-        catch (Exception error) when (error is DocumentException or ArgumentException or InvalidOperationException or OverflowException)
-        {
-            MessageBox.Show(this, error.Message, L.Get("MainWindow.MonetaDiscontinuedDeletion"), MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-        CommandManager.InvalidateRequerySuggested();
-    }
     private void Transaction_DoubleClick(object sender, MouseButtonEventArgs e)
     {
         var origin = e.OriginalSource as DependencyObject;

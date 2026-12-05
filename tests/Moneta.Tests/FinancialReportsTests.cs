@@ -58,6 +58,85 @@ public sealed class FinancialReportsTests
     }
 
     [TestMethod]
+    public async Task AnnualCalendarIncludesBookedFutureFlowsInNativeCurrencyWithoutChangingHistoricalProof()
+    {
+        using var work = CreateRegistry();
+        var seeded = Seed(work);
+        var model = work.Model!;
+        var last = new DateOnly(2026, 12, 31);
+        model.SelectedAccount = model.Accounts[0];
+        var native = model.AddTransaction(new(last, 24m, TransactionDirection.Credit, "Recette future"));
+        model.SelectedAccount = model.Accounts[1];
+        var foreign = model.AddTransaction(new(last, 100m, TransactionDirection.Debit, "Dépense future"));
+        work.Save();
+        var criteria = Criteria([seeded.Eur, seeded.Byn, seeded.Rub]) with { Through = last };
+        var cache = OpenCache();
+        cache.Store(HistoricalValuationTests.Nbrb(Day, 3));
+        cache.Store(HistoricalValuationTests.Nbrb(Day.AddDays(1), 4));
+        // Even a synthetic quote dated on the future transaction does not enter the calendar.
+        cache.Store(HistoricalValuationTests.Nbrb(last, 2));
+        var snapshot = MonetaFile.Inspect(PathToDocument);
+        var historical = MonetaFile.ReadReport(PathToDocument, snapshot, criteria, balances: false);
+        var expanded = MonetaFile.ReadReport(PathToDocument, snapshot, criteria, balances: false, includeFutureBookedFlows: true);
+        Assert.AreEqual(6, historical.Flows.Count);
+        Assert.AreEqual(8, expanded.Flows.Count);
+        var report = await Engine(cache).GenerateAsync(criteria, historical, HistoricalRateAccess.CacheOnly);
+        report.Verify();
+        var future = ReportContent.CalendarFutureFlows(expanded.Flows.Where(row => row.Input.Date > ClockDay), criteria.Target);
+        Assert.AreEqual(24m, future.Single(row => row.Input.SubjectId == native.Id).Converted);
+        var unvalued = future.Single(row => row.Input.SubjectId == foreign.Id);
+        Assert.AreEqual(-100m, unvalued.Input.NativeAmount);
+        Assert.IsNull(unvalued.Converted);
+        Assert.AreEqual(HistoricalFailure.Future, unvalued.Failure);
+
+        var calendar = report.Calendar(ReportGrouping.Category, future, ClockDay);
+        Assert.AreEqual(12, calendar.Months.Count);
+        Assert.AreEqual(3, calendar.MonthlyPeriods, "January, February, and December with saved entries.");
+        Assert.AreEqual(1, calendar.AnnualPeriods);
+        Assert.AreEqual(2, calendar.FutureEntries);
+        Assert.AreEqual(1, calendar.Missing);
+        var income = calendar.Rows.Single(row => row.Group is null && row.Metric == ReportCalendarMetric.Income);
+        Assert.AreEqual(124m, income.Total.Amount);
+        Assert.AreEqual(41.33m, income.Total.Average(calendar.MonthlyPeriods, criteria.Target));
+        Assert.IsFalse(income.Months.ContainsKey(new(2026, 2, 1)));
+        var expense = calendar.Rows.Single(row => row.Group is null && row.Metric == ReportCalendarMetric.Expense);
+        Assert.AreEqual(22.03m, expense.Total.Amount, "Historical quotes and the separately recorded fee are preserved.");
+        Assert.AreEqual(1, expense.Months[new(2026, 12, 1)].Missing);
+        Assert.AreEqual(100m, report.Totals().Income);
+
+        var filtered = MonetaFile.ReadReport(PathToDocument, snapshot, criteria with { CategoryId = seeded.Leaf2 },
+            balances: false, includeFutureBookedFlows: true);
+        Assert.AreEqual(1, filtered.Flows.Count);
+        Assert.AreEqual(1, report.Group(ReportGrouping.NativeCurrency).Count(group => group.Key == "RUB"));
+        Assert.IsFalse(model.IsDirty);
+        Assert.AreEqual(snapshot.LedgerDigest, MonetaFile.Inspect(PathToDocument).LedgerDigest);
+    }
+
+    [TestMethod]
+    public void EmptyCalendarOnNewYearsDayLeapMonthAndMultiYearScope()
+    {
+        var criteria = Criteria([Guid.NewGuid()]) with { From = new(2028, 1, 1), Through = new(2028, 12, 31), ObservedThrough = new(2028, 1, 1) };
+        var report = new ReportContent(ReportContent.CurrentVersion, criteria, [], [], []);
+        var calendar = report.Calendar(ReportGrouping.Subcategory, [], new(2028, 1, 1));
+        Assert.AreEqual(12, calendar.Months.Count);
+        Assert.AreEqual(new DateOnly(2028, 1, 1), calendar.Months[0]);
+        Assert.AreEqual(new DateOnly(2028, 12, 1), calendar.Months[^1]);
+        Assert.AreEqual(1, calendar.MonthlyPeriods);
+        Assert.AreEqual(0m, calendar.Rows[2].Total.Amount);
+        Assert.AreEqual(0, calendar.Rows[2].Months.Count);
+
+        var leap = report with { Criteria = criteria with { From = new(2028, 2, 29), Through = new(2029, 2, 28) } };
+        var twoYears = leap.Calendar(ReportGrouping.Account, [], new(2029, 1, 1));
+        Assert.AreEqual(13, twoYears.Months.Count);
+        Assert.AreEqual(12, twoYears.MonthlyPeriods);
+        Assert.AreEqual(2, twoYears.AnnualPeriods);
+        var completeYear = report.Calendar(ReportGrouping.Month, [], new(2029, 1, 1));
+        Assert.AreEqual(12, completeYear.MonthlyPeriods);
+        Assert.AreEqual(1, completeYear.AnnualPeriods);
+        Assert.AreEqual(0, report.Calendar(ReportGrouping.Month, [], new(2027, 12, 31)).MonthlyPeriods);
+    }
+
+    [TestMethod]
     public async Task CategoryIdsParentUnionMonthlyBudgetAndIncompleteTotalsKeepTheirMeaning()
     {
         using var work = CreateRegistry();

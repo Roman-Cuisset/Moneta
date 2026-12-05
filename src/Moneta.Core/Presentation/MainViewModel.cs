@@ -241,26 +241,6 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         return value;
     }
 
-    public void DeleteTransaction(Guid id, long expectedRevision)
-    {
-        var account = EditableAccount();
-        var previous = FindEditable(id, expectedRevision, account);
-        EnsureOrdinaryTransaction(id);
-        EnsureNotReconciled(previous);
-        if (_pending.TryGetValue(id, out var pending) && pending.ExpectedRevision == 0)
-        {
-            Stage(CaptureDocument(), null, null, id);
-            return;
-        }
-        var originalRevision = pending?.ExpectedRevision ?? previous.Revision;
-        var now = DateTimeOffset.UtcNow;
-        if (now < previous.ModifiedUtc) now = previous.ModifiedUtc;
-        Stage(CaptureDocument(), new TransactionChange(previous with
-        {
-            IsDeleted = true, ModifiedUtc = now, Revision = checked(originalRevision + 1)
-        }, originalRevision), null);
-    }
-
     public void NextPage()
     {
         if (CanNextPage) ChangePage(checked(_pageOffset + PageSize));
@@ -293,17 +273,15 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         return value;
     }
 
-    private void Stage(FinancialDocument metadata, TransactionChange? change, Guid? anchorId, Guid? removeId = null)
+    private void Stage(FinancialDocument metadata, TransactionChange change, Guid? anchorId)
     {
         FinancialRules.ValidateCatalog(metadata);
-        if (change is not null) FinancialRules.ValidateTransaction(change.Value, metadata);
-        var proposed = new Dictionary<Guid, TransactionChange>(_pending);
-        if (removeId is { } removed) proposed.Remove(removed);
-        if (change is not null) proposed[change.Value.Id] = change;
+        FinancialRules.ValidateTransaction(change.Value, metadata);
+        var proposed = new Dictionary<Guid, TransactionChange>(_pending) { [change.Value.Id] = change };
         var pending = proposed.Values.ToArray();
-        var selected = _selectedAccount ?? _ledgers[change!.Value.AccountId].Summary;
+        var selected = _selectedAccount ?? _ledgers[change.Value.AccountId].Summary;
         LedgerPage? affected = null;
-        if (change is not null && change.Value.AccountId != selected.Account.Id)
+        if (change.Value.AccountId != selected.Account.Id)
         {
             affected = ReadPage(_ledgers[change.Value.AccountId].Summary.Account, 0, pending);
             anchorId = _selectedRow?.Transaction.Id;
@@ -313,7 +291,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         // Publish only after validation, source reads and exact progressive balances succeeded.
         _document = metadata;
         _pending = proposed;
-        if (affected is not null) _ledgers[change!.Value.AccountId].Summary.UpdateBalance(affected.AccountBalance);
+        if (affected is not null) _ledgers[change.Value.AccountId].Summary.UpdateBalance(affected.AccountBalance);
         SelectAccount(selected, page, rows);
         ApplyPage(page, rows, anchorId);
         SetLedgerError(string.Empty);

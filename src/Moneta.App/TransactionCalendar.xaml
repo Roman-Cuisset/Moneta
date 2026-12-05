@@ -54,12 +54,12 @@
                             <DockPanel Margin="0,0,0,4">
                                 <Button x:Name="PART_PreviousButton" DockPanel.Dock="Left" Width="28"
                                         Style="{StaticResource CalendarCell}" AutomationProperties.Name="{loc:LocalizedText TransactionCalendar.PreviousPeriod}">
-                                    <Path Data="M8,1 L3,6 L8,11" Width="8" Height="12" Stretch="Uniform"
+                                    <Path Data="{StaticResource ChevronLeft}" Width="8" Height="10" Stretch="Uniform" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" />
                                 </Button>
                                 <Button x:Name="PART_NextButton" DockPanel.Dock="Right" Width="28"
                                         Style="{StaticResource CalendarCell}" AutomationProperties.Name="{loc:LocalizedText TransactionCalendar.NextPeriod}">
-                                    <Path Data="M3,1 L8,6 L3,11" Width="8" Height="12" Stretch="Uniform"
+                                    <Path Data="{StaticResource ChevronRight}" Width="8" Height="10" Stretch="Uniform" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" />
                                 </Button>
                                 <Button x:Name="PART_HeaderButton" Style="{StaticResource CalendarCell}" FontWeight="SemiBold" />
@@ -99,7 +99,7 @@
         </Style>
     </UserControl.Resources>
     <Grid>
-        <Button x:Name="OpenCalendar" Width="30" Padding="6,4" Click="Open_Click"
+        <Button x:Name="OpenCalendar" Width="28" Padding="5,3" Click="Open_Click"
                 ToolTip="{loc:LocalizedText TransactionCalendar.Open}"
                 AutomationProperties.Name="{loc:LocalizedText TransactionCalendar.Open}"
                 AutomationProperties.AutomationId="OpenTransactionCalendar">
@@ -118,7 +118,7 @@
                         <Calendar x:Name="Days" Width="228" Language="{loc:LocalizedLanguage}"
                                   CalendarItemStyle="{StaticResource CalendarPage}" CalendarDayButtonStyle="{StaticResource CalendarDay}"
                                   CalendarButtonStyle="{StaticResource CalendarPeriod}" />
-                        <Button x:Name="TodayButton" Margin="0,5,0,0" Height="29" Padding="6,2" Click="Today_Click"
+                    <Button x:Name="TodayButton" Margin="0,5,0,0" Height="27" Padding="6,2" Click="Today_Click"
                                 Content="{loc:LocalizedText Schedule.Today}" AutomationProperties.AutomationId="TransactionCalendarToday" />
                     </StackPanel>
                 </ScrollViewer>

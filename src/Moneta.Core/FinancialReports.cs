@@ -70,7 +70,7 @@ public sealed record BudgetUsage(BudgetPlan Plan, decimal Planned, decimal Known
     }
 }
 
-public sealed record ReportContent(int Version, ReportCriteria Criteria, IReadOnlyList<HistoricalQuotation> Quotations,
+public sealed partial record ReportContent(int Version, ReportCriteria Criteria, IReadOnlyList<HistoricalQuotation> Quotations,
     IReadOnlyList<ReportLine> Flows, IReadOnlyList<ReportLine> Balances)
 {
     public const int CurrentVersion = 1;

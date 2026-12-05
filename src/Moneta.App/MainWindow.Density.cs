@@ -23,8 +23,8 @@ public partial class MainWindow
     {
         var compact = App.Settings.Current.CompactRegister;
         SetValue(IsCompactRegisterPropertyKey, compact);
-        TransactionsGrid.MinRowHeight = compact ? 30 : 0;
-        TransactionsGrid.RowHeight = compact ? double.NaN : 42;
+        TransactionsGrid.MinRowHeight = compact ? 28 : 0;
+        TransactionsGrid.RowHeight = compact ? double.NaN : 37;
         StandardRegisterItem.IsChecked = !compact;
         CompactRegisterItem.IsChecked = compact;
     }

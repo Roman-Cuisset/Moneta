@@ -7,7 +7,7 @@ namespace Moneta.Infrastructure.Storage;
 public sealed partial class MonetaFile
 {
     public static ReportSource ReadReport(string path, FinancialDocument snapshot, ReportCriteria criteria,
-        bool balances = true, CancellationToken cancellationToken = default)
+        bool balances = true, CancellationToken cancellationToken = default, bool includeFutureBookedFlows = false)
     {
         criteria.Validate();
         if (criteria.Accounts.Count > ReportContent.MaximumBalanceAccounts)
@@ -28,7 +28,7 @@ public sealed partial class MonetaFile
                 query.Parameters.AddWithValue(accountParameters[index], criteria.Accounts[index].ToString("D"));
             query.Parameters.AddWithValue("$from", criteria.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             var observed = criteria.ObservedThrough ?? DateOnly.FromDateTime(DateTime.Today);
-            var through = criteria.Through < observed ? criteria.Through : observed;
+            var through = includeFutureBookedFlows || criteria.Through < observed ? criteria.Through : observed;
             query.Parameters.AddWithValue("$through", through.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
             query.Parameters.AddWithValue("$category", SqlId(criteria.CategoryId));
             query.Parameters.AddWithValue("$limit", HistoricalValuation.MaximumBatchSize + 1);

@@ -5696,4 +5696,76 @@ Cost: - {0} on {1}</value>
   <data name="WindowCaption.Restore" xml:space="preserve"><value>Restore</value></data>
   <data name="WindowCaption.Close" xml:space="preserve"><value>Close</value></data>
   <data name="WindowCaption.SystemMenu" xml:space="preserve"><value>System menu</value></data>
+  <data name="LedgerDeletion.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="LedgerDeletion.Confirm" xml:space="preserve">
+    <value>Selected rows: {0}. Total entries to delete: {1}. Continue?</value>
+  </data>
+  <data name="LedgerDeletion.Transfers" xml:space="preserve">
+    <value>Linked transfers affected: {0}. Both legs and their associated fees ({1}) will be deleted together.</value>
+  </data>
+  <data name="LedgerDeletion.TransferEntryCount" xml:space="preserve">
+    <value>Affected entries: {0}.</value>
+  </data>
+  <data name="LedgerDeletion.Marked" xml:space="preserve">
+    <value>Cleared entries affected: {0}. Cleared balances will be recalculated.</value>
+  </data>
+  <data name="LedgerDeletion.SaveDraft" xml:space="preserve">
+    <value>The deletion remains a draft until you save (Ctrl+S).</value>
+  </data>
+  <data name="LedgerDeletion.NoneDeleted" xml:space="preserve">
+    <value>No entries in this selection were deleted.</value>
+  </data>
+  <data name="ReportCalendar.Title" xml:space="preserve">
+    <value>Totals and reports</value>
+  </data>
+  <data name="ReportCalendar.Tab" xml:space="preserve">
+    <value>Totals table</value>
+  </data>
+  <data name="ReportCalendar.Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="ReportCalendar.Income" xml:space="preserve">
+    <value>Income</value>
+  </data>
+  <data name="ReportCalendar.Expenses" xml:space="preserve">
+    <value>Expenses</value>
+  </data>
+  <data name="ReportCalendar.Aggregation" xml:space="preserve">
+    <value>Totals and averages calculation</value>
+  </data>
+  <data name="ReportCalendar.AverageMonth" xml:space="preserve">
+    <value>Monthly average</value>
+  </data>
+  <data name="ReportCalendar.AverageYear" xml:space="preserve">
+    <value>Annual average</value>
+  </data>
+  <data name="ReportCalendar.AverageRule" xml:space="preserve">
+    <value>Averages count periods that have started and periods with saved entries.</value>
+  </data>
+  <data name="ReportCalendar.BlankFuture" xml:space="preserve">
+    <value>Future months with no entries are blank.</value>
+  </data>
+  <data name="ReportCalendar.FutureDetails" xml:space="preserve">
+    <value>Saved future entries appear in “Flows and rates” with their native amounts.</value>
+  </data>
+  <data name="ReportCalendar.FutureTableNote" xml:space="preserve">
+    <value>See “Flows and rates” for native future amounts.</value>
+  </data>
+  <data name="ReportCalendar.FutureRate" xml:space="preserve">
+    <value>Saved future entry. No historical rate applies to this date.</value>
+  </data>
+  <data name="ReportCalendar.Partial" xml:space="preserve">
+    <value>* Known amounts only. Entries without valuation: {0}.</value>
+  </data>
+  <data name="ReportCalendar.ValidYear" xml:space="preserve">
+    <value>Enter a year between 1 and 9999.</value>
+  </data>
+  <data name="ReportCalendar.ChooseAccounts" xml:space="preserve">
+    <value>Select at least one account in the report filters.</value>
+  </data>
+  <data name="ReportCalendar.TableReady" xml:space="preserve">
+    <value>Table refreshed from the displayed report.</value>
+  </data>
 </root>

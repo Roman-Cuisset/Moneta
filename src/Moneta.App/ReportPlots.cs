@@ -8,12 +8,14 @@ namespace Moneta.App;
 public sealed class ReportPlots : FrameworkElement
 {
     private static CultureInfo DisplayCulture => L.Culture;
-    internal static string GroupLabel(ReportGroup group)
+    internal static string GroupLabel(ReportGroup group) => GroupLabel(group.Key, group.Label);
+
+    internal static string GroupLabel(string key, string label)
     {
-        if (group.Key == "others") return L.Get("Reports.OtherCategories");
-        if (group.Key == "uncategorized") return L.Get("ReportsWindow.WithoutCategory");
-        return DateOnly.TryParseExact(group.Key + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture,
-            DateTimeStyles.None, out var month) ? month.ToString("MMM yyyy", DisplayCulture) : group.Label;
+        if (key == "others") return L.Get("Reports.OtherCategories");
+        if (key == "uncategorized") return L.Get("ReportsWindow.WithoutCategory");
+        return DateOnly.TryParseExact(key + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture,
+            DateTimeStyles.None, out var month) ? month.ToString("MMM yyyy", DisplayCulture) : label;
     }
 
     private static readonly Typeface Face = new("Segoe UI");

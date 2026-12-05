@@ -11,6 +11,7 @@ namespace Moneta.App;
 
 public partial class ReportsWindow : Window
 {
+    public const int CalendarView = -1;
     private static CultureInfo DisplayCulture => L.Culture;
     private readonly DocumentWorkspace _workspace;
     private readonly MainViewModel _model;
@@ -39,16 +40,27 @@ public partial class ReportsWindow : Window
             .Concat(BudgetEditorWindow.CategoryChoices(snapshot)).ToArray();
         Category.SelectedIndex = 0;
         Provider.SelectedIndex = provider == RateProvider.Cbr ? 1 : 0;
-        Period.SelectedIndex = 0;
+        var calendar = tab == CalendarView;
+        PeriodMonth.ItemsSource = Enumerable.Range(1, 12).Select(DisplayCulture.DateTimeFormat.GetMonthName).ToArray();
+        Period.SelectedIndex = calendar ? 2 : 0;
         SetPeriod(Today);
         Grouping.SelectedIndex = PlotMode.SelectedIndex = 0;
+        CalendarGrouping.SelectedIndex = CalendarAverage.SelectedIndex = 0;
         PopulateAccounts(selectAll: true);
         BudgetMonth.Text = Today.ToString("MM/yyyy", DisplayCulture);
         UpdateBudgetRows([]);
         UpdateArchives();
-        Views.SelectedIndex = Math.Clamp(tab, 0, Views.Items.Count - 1);
+        Views.SelectedIndex = calendar ? 0 : Math.Clamp(tab + 1, 1, Views.Items.Count - 1);
+        ScopePanel.IsExpanded = !calendar;
+        if (calendar) ReportTitle.Text = L.Get("ReportCalendar.Title");
         Status.Text = L.Get("ReportsWindow.ChooseThePerimeterThenGenerateTheReportSaved");
-        Loaded += (_, _) => Generate.Focus();
+        BuildCalendarColumns(ReportContent.CalendarMonths(ScheduleEditorWindow.ReadDate(StartDate.Text),
+            ScheduleEditorWindow.ReadDate(EndDate.Text)));
+        Loaded += (_, _) =>
+        {
+            if (calendar) Generate_Click(Generate, new RoutedEventArgs());
+            else Generate.Focus();
+        };
         Closed += (_, _) => { _closed = true; _operation?.Cancel(); };
         UpdateActions();
     }
@@ -73,8 +85,41 @@ public partial class ReportsWindow : Window
     private void Period_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (StartDate is null || EndDate is null) return;
-        var date = DateOnly.TryParseExact(StartDate.Text, L.DatePattern, DisplayCulture, DateTimeStyles.None, out var choice) ? choice : Today;
-        if (Period.SelectedIndex < 3) SetPeriod(date);
+        var isCustom = Period.SelectedIndex == 3;
+        var selected = ReadKnownDate();
+        if (e.RemovedItems.Count > 0 && !ReferenceEquals(e.RemovedItems[0], Period.Items[3]) &&
+            TryPresetDate(out var preset))
+        {
+            var oldIndex = Period.Items.IndexOf(e.RemovedItems[0]);
+            selected = PresetBounds(preset, oldIndex).Start;
+            if (isCustom)
+            {
+                var previous = PresetBounds(preset, oldIndex);
+                ShowPeriod(previous.Start, previous.End);
+            }
+        }
+        if (!isCustom) SetPeriod(selected);
+        CustomPeriod.Visibility = isCustom ? Visibility.Visible : Visibility.Collapsed;
+        PresetPeriod.Visibility = isCustom ? Visibility.Collapsed : Visibility.Visible;
+        PeriodMonthPicker.Visibility = Period.SelectedIndex == 2 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private DateOnly ReadKnownDate() => DateOnly.TryParseExact(StartDate.Text, L.DatePattern, DisplayCulture,
+        DateTimeStyles.None, out var parsed) ? parsed : Today;
+
+    private bool TryPresetDate(out DateOnly date)
+    {
+        date = default;
+        if (!int.TryParse(PeriodYear.Text, NumberStyles.None, DisplayCulture, out var year) || year is < 1 or > 9999) return false;
+        date = new(year, Math.Max(1, PeriodMonth.SelectedIndex + 1), 1);
+        return true;
+    }
+
+    private void PeriodYear_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        Generate_Click(Generate, new RoutedEventArgs());
     }
     private void PreviousPeriod_Click(object sender, RoutedEventArgs e) => ShiftPeriod(-1);
     private void NextPeriod_Click(object sender, RoutedEventArgs e) => ShiftPeriod(1);
@@ -83,25 +128,33 @@ public partial class ReportsWindow : Window
         if (_operation is not null) return;
         try
         {
-            var start = ScheduleEditorWindow.ReadDate(StartDate.Text);
+            var (start, end) = PeriodBounds();
             if (Period.SelectedIndex == 3)
             {
-                var end = ScheduleEditorWindow.ReadDate(EndDate.Text);
                 var length = end.DayNumber - start.DayNumber + 1;
                 if (length < 1) throw new ArgumentException(L.Get("ReportsWindow.CheckTheOrderOfTheDatesOfThe"));
                 ShowPeriod(start.AddDays(step * length), end.AddDays(step * length));
             }
             else SetPeriod(start.AddMonths(step * (Period.SelectedIndex == 2 ? 12 : Period.SelectedIndex == 1 ? 3 : 1)));
+            if (Views.SelectedItem == CalendarTab) Generate_Click(Generate, new RoutedEventArgs());
         }
         catch (ArgumentException error) { Status.Text = error.Message; }
     }
 
     private void SetPeriod(DateOnly date)
     {
-        var firstMonth = Period.SelectedIndex == 2 ? 1 : Period.SelectedIndex == 1 ? (date.Month - 1) / 3 * 3 + 1 : date.Month;
-        var months = Period.SelectedIndex == 2 ? 12 : Period.SelectedIndex == 1 ? 3 : 1;
+        var (start, end) = PresetBounds(date, Period.SelectedIndex);
+        PeriodYear.Text = date.Year.ToString(DisplayCulture);
+        PeriodMonth.SelectedIndex = date.Month - 1;
+        ShowPeriod(start, end);
+    }
+
+    private static (DateOnly Start, DateOnly End) PresetBounds(DateOnly date, int index)
+    {
+        var firstMonth = index == 2 ? 1 : index == 1 ? (date.Month - 1) / 3 * 3 + 1 : date.Month;
+        var months = index == 2 ? 12 : index == 1 ? 3 : 1;
         var lastMonth = firstMonth + months - 1;
-        ShowPeriod(new(date.Year, firstMonth, 1), new(date.Year, lastMonth, DateTime.DaysInMonth(date.Year, lastMonth)));
+        return (new(date.Year, firstMonth, 1), new(date.Year, lastMonth, DateTime.DaysInMonth(date.Year, lastMonth)));
     }
 
     private void ShowPeriod(DateOnly start, DateOnly end)
@@ -110,16 +163,34 @@ public partial class ReportsWindow : Window
         EndDate.Text = end.ToString(L.DatePattern, DisplayCulture);
     }
 
+    private (DateOnly Start, DateOnly End) PeriodBounds()
+    {
+        if (Period.SelectedIndex == 3)
+            return (ScheduleEditorWindow.ReadDate(StartDate.Text), ScheduleEditorWindow.ReadDate(EndDate.Text));
+        if (!TryPresetDate(out var date)) throw new ArgumentException(L.Get("ReportCalendar.ValidYear"));
+        return PresetBounds(date, Period.SelectedIndex);
+    }
+
     private ReportCriteria ReadCriteria()
     {
         var chosen = (BudgetEditorWindow.Choice)Category.SelectedItem;
-        return new(ScheduleEditorWindow.ReadDate(StartDate.Text), ScheduleEditorWindow.ReadDate(EndDate.Text),
+        var period = PeriodBounds();
+        return new(period.Start, period.End,
             Accounts.SelectedItems.Cast<BudgetEditorWindow.Choice>().Select(item => item.Id).Order().ToArray(),
             Archived.IsChecked == true, chosen.Id == Guid.Empty ? null : chosen.Id, (Currency)Target.SelectedItem, SelectedProvider);
     }
 
     private async void Generate_Click(object sender, RoutedEventArgs e) => await Run(L.Get("ReportsWindow.ReportGeneration"), async token =>
-        await GenerateReport(ReadCriteria(), Access, null, token));
+    {
+        var criteria = ReadCriteria();
+        if (criteria.Accounts.Count == 0 && Views.SelectedItem == CalendarTab)
+        {
+            if (_calendar is null) ClearCalendar(criteria);
+            Status.Text = L.Get("ReportCalendar.ChooseAccounts");
+            return;
+        }
+        await GenerateReport(criteria, Access, null, token);
+    });
 
     private async Task GenerateReport(ReportCriteria criteria, HistoricalRateAccess access, Guid? predecessor, CancellationToken token)
     {
@@ -127,11 +198,15 @@ public partial class ReportsWindow : Window
         var path = _workspace.FilePath!;
         criteria = criteria with { ObservedThrough = Today };
         var drafts = DraftPostings();
+        var grouping = (ReportGrouping)CalendarGrouping.SelectedIndex;
         var data = await Task.Run(async () =>
         {
-            var source = MonetaFile.ReadReport(path, snapshot, criteria, cancellationToken: token);
+            var source = MonetaFile.ReadReport(path, snapshot, criteria, cancellationToken: token, includeFutureBookedFlows: true);
+            var future = ReportContent.CalendarFutureFlows(source.Flows.Where(row => row.Input.Date > criteria.ObservedThrough), criteria.Target);
+            if (future.Length > 0)
+                source = source with { Flows = source.Flows.Where(row => row.Input.Date <= criteria.ObservedThrough).ToArray() };
             var report = await _engine.GenerateAsync(criteria, source, access, token).ConfigureAwait(false);
-            return RenderedReport.Create(report);
+            return RenderedReport.Create(report, future, grouping, criteria.ObservedThrough.Value, token);
         }, token);
         token.ThrowIfCancellationRequested();
         ShowReport(data, predecessor, false);
@@ -150,6 +225,9 @@ public partial class ReportsWindow : Window
         _report = value;
         _fromArchive = frozen;
         _predecessor = predecessor;
+        ShowCalendar(value.Calendar);
+        FutureFlowsNotice.Visibility = value.Future.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        FutureFlowsNotice.Text = L.Get("ReportCalendar.FutureDetails");
         var criteria = value.Content.Criteria;
         var target = criteria.Target;
         var total = value.Total;
@@ -375,10 +453,12 @@ public partial class ReportsWindow : Window
     {
         if (ArchiveGrid.SelectedItem is not ArchiveView archive) return;
         var stored = await LoadArchive(archive.Value, token);
-        var view = await Task.Run(() => RenderedReport.Create(stored), token);
+        var grouping = (ReportGrouping)CalendarGrouping.SelectedIndex;
+        var observed = stored.Criteria.ObservedThrough ?? Today;
+        var view = await Task.Run(() => RenderedReport.Create(stored, [], grouping, observed, token), token);
         token.ThrowIfCancellationRequested();
         ShowReport(view, archive.Value.Id, true);
-        Views.SelectedIndex = 0;
+        Views.SelectedItem = SummaryTab;
         Status.Text = L.Get("ReportsWindow.ReportReproducedOfflineSinceItsEvidence");
     });
 
@@ -389,7 +469,7 @@ public partial class ReportsWindow : Window
         var access = Network.IsChecked == true ? HistoricalRateAccess.Refresh : HistoricalRateAccess.CacheOnly;
         ReportName.Text = archive.Value.Name;
         await GenerateReport(stored.Criteria, access, archive.Value.Id, token);
-        Views.SelectedIndex = 7;
+        Views.SelectedItem = ArchivesTab;
     });
 
     private Task<ReportContent> LoadArchive(FrozenReport entry, CancellationToken token)
@@ -437,6 +517,7 @@ public partial class ReportsWindow : Window
         _operation = operation;
         UpdateActions();
         CancelRun.IsEnabled = cancellable;
+        CancelRun.Visibility = cancellable ? Visibility.Visible : Visibility.Collapsed;
         Status.Text = message;
         try { await work(operation.Token); }
         catch (OperationCanceledException) { if (!_closed) Status.Text = L.Get("Common.CalculationCanceled"); }
@@ -445,7 +526,12 @@ public partial class ReportsWindow : Window
         finally
         {
             _operation = null;
-            if (!_closed) { CancelRun.IsEnabled = false; UpdateActions(); }
+            if (!_closed)
+            {
+                CancelRun.IsEnabled = false;
+                CancelRun.Visibility = Visibility.Collapsed;
+                UpdateActions();
+            }
         }
     }
 
@@ -454,6 +540,7 @@ public partial class ReportsWindow : Window
         if (Freeze is null || BudgetGrid is null || ArchiveGrid is null || SaveDraft is null) return;
         var ready = _operation is null;
         Generate.IsEnabled = Project.IsEnabled = BudgetCalculate.IsEnabled = NewBudget.IsEnabled = ready;
+        PeriodFields.IsEnabled = ScopePanel.IsEnabled = CalendarGrouping.IsEnabled = ready;
         EditBudget.IsEnabled = DuplicateBudget.IsEnabled = DeleteBudget.IsEnabled = ready && BudgetGrid.SelectedItem is not null;
         Replay.IsEnabled = Recalculate.IsEnabled = ready && ArchiveGrid.SelectedItem is not null;
         Freeze.IsEnabled = ready && _report is not null && !_fromArchive;
@@ -473,7 +560,9 @@ public partial class ReportsWindow : Window
         public decimal? Value => Line.Converted;
         public string Native => $"{NativeAmount.ToString("G29", DisplayCulture)} {Line.Input.SourceCode}";
         public string Display => Value is { } value ? Money(value, Content.Criteria.Target) : L.Get("ReportsWindow.NotAvailable");
-        public string Status => Quote is { } quote ? $"{RateRules.ProviderName(quote.Provider)} · {quote.EffectiveDate.ToString(L.DatePattern, DisplayCulture)}"
+        public string Status => Line.Failure == HistoricalFailure.Future && Line.Input.Use == HistoricalUse.Flow
+            ? L.Get("ReportCalendar.FutureRate")
+            : Quote is { } quote ? $"{RateRules.ProviderName(quote.Provider)} · {quote.EffectiveDate.ToString(L.DatePattern, DisplayCulture)}"
             : Value.HasValue ? L.Get("Common.SameCurrency") : $"{RateRules.ProviderName(Content.Criteria.Provider)} · {L.Diagnostic(Line.Detail ?? "")}";
         public string Evidence => Quote is { } quote
             ? L.Format("Reports.RequestedRateDate", Status, Date.ToString(L.DatePattern, DisplayCulture))
@@ -551,15 +640,16 @@ public partial class ReportsWindow : Window
 
     private sealed record RenderedReport(ReportContent Content, ReportTotal Total, decimal? Consolidated,
         Dictionary<ReportGrouping, IReadOnlyList<ReportGroup>> Groups, IReadOnlyList<ReportGroup> Donut,
-        LineView[] Lines, LineView[] Missing)
+        LineView[] Lines, LineView[] Missing, ReportLine[] Future, ReportCalendar Calendar)
     {
-        public static RenderedReport Create(ReportContent content)
+        public static RenderedReport Create(ReportContent content, ReportLine[] future, ReportGrouping grouping, DateOnly observed, CancellationToken token)
         {
             var total = content.Totals();
             var groups = Enum.GetValues<ReportGrouping>().ToDictionary(mode => mode, content.Group);
             var donut = content.ExpenseDistribution();
-            var lines = content.Flows.Select(row => new LineView(content, row)).ToArray();
-            return new(content, total, content.ConsolidatedBalance(), groups, donut, lines, lines.Where(row => !row.Value.HasValue).ToArray());
+            var lines = content.Flows.Concat(future).Select(row => new LineView(content, row)).ToArray();
+            return new(content, total, content.ConsolidatedBalance(), groups, donut, lines,
+                lines.Where(row => !row.Value.HasValue).ToArray(), future, content.Calendar(grouping, future, observed, token));
         }
     }
 }

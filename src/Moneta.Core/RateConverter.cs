@@ -60,6 +60,9 @@ public static class RateConverter
     internal static decimal Percentage(decimal amount, decimal planned) =>
         (Fraction.FromDecimal(amount) * Fraction.FromDecimal(100) / Fraction.FromDecimal(planned)).Round(1);
 
+    internal static decimal Average(decimal total, int periods, Currency target) =>
+        (Fraction.FromDecimal(total) / Fraction.FromDecimal(periods)).Round(target.DecimalPlaces);
+
     private static OfficialRateQuote? FindQuote(string code, OfficialRateSet rates)
     {
         if (code == rates.ReferenceCurrency) return null;

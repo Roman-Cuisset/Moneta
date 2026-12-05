@@ -10,32 +10,81 @@
             <Setter Property="EnableColumnVirtualization" Value="True" /><Setter Property="SelectionMode" Value="Single" />
         </Style>
         <Style x:Key="NumberCell" TargetType="TextBlock"><Setter Property="TextAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,8,0" /></Style>
+        <Style x:Key="CalendarLabel" TargetType="TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="ToolTip" Value="{Binding Label}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSummary}" Value="True"><Setter Property="FontWeight" Value="SemiBold" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CalendarNumber" TargetType="TextBlock">
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style x:Key="CalendarTotal" TargetType="TextBlock" BasedOn="{StaticResource CalendarNumber}">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="CalendarTotalCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        </Style>
+        <Style x:Key="CalendarTotalHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style x:Key="CalendarNumberHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+        </Style>
     </Window.Resources>
-    <Grid Margin="16">
+    <Grid Margin="12">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <StackPanel x:Name="Header">
-            <TextBlock Text="{loc:LocalizedText ReportsWindow.ReportsAndBudgets}" Style="{StaticResource WindowHeading}" Margin="0,0,0,5" />
-            <Expander x:Name="ScopePanel" IsExpanded="True" Margin="0,0,0,7">
+            <TextBlock x:Name="ReportTitle" Text="{loc:LocalizedText ReportsWindow.ReportsAndBudgets}" Style="{StaticResource WindowHeading}" Margin="0,0,0,6" />
+            <Border Style="{StaticResource SurfaceCard}" Padding="8,2,8,6" Margin="0,0,0,6">
+                <WrapPanel>
+                    <StackPanel x:Name="PeriodFields" Orientation="Horizontal">
+                        <StackPanel Margin="0,0,7,0"><Label Content="{loc:LocalizedText ReportsWindow.PeriodAccessKey}" Target="{Binding ElementName=Period}" />
+                            <ComboBox x:Name="Period" Width="115" SelectionChanged="Period_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.TypeOfPeriod}">
+                                <ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Quarter}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Year}"/><ComboBoxItem Content="{loc:LocalizedText Common.Custom}"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel x:Name="PresetPeriod" Orientation="Horizontal">
+                            <StackPanel Margin="0,0,7,0"><Label Content="{loc:LocalizedText ReportsWindow.Year}" Target="{Binding ElementName=PeriodYear}" />
+                                <TextBox x:Name="PeriodYear" Width="58" MaxLength="4" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.Year}" KeyDown="PeriodYear_KeyDown" />
+                            </StackPanel>
+                            <StackPanel x:Name="PeriodMonthPicker" Margin="0,0,7,0"><Label Content="{loc:LocalizedText ReportsWindow.Month}" Target="{Binding ElementName=PeriodMonth}" />
+                                <ComboBox x:Name="PeriodMonth" Width="116" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.Month}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel x:Name="CustomPeriod" Orientation="Horizontal" Visibility="Collapsed">
+                            <StackPanel Margin="0,0,7,0"><Label Content="{loc:LocalizedText ReportsWindow.OfMmDdYyyyAccessKey}" Target="{Binding ElementName=StartDate}" />
+                                <TextBox x:Name="StartDate" Width="108" MaxLength="10" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.StartOfPeriod}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,7,0"><Label Content="{loc:LocalizedText ReportsWindow.InMmDdYyyyAccessKey}" Target="{Binding ElementName=EndDate}" />
+                                <TextBox x:Name="EndDate" Width="108" MaxLength="10" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.EndOfPeriod}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Content="‹" Margin="0,0,4,0" VerticalAlignment="Bottom" Click="PreviousPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.PreviousPeriod}" />
+                        <Button Content="›" Margin="0,0,7,0" VerticalAlignment="Bottom" Click="NextPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.NextPeriod}" />
+                    </StackPanel>
+                    <Button x:Name="Generate" Content="{loc:LocalizedText ReportsWindow.GenerateAccessKey}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom" Click="Generate_Click" Margin="0,0,6,0" />
+                    <Button x:Name="CancelRun" Content="{loc:LocalizedText Common.CancelCalculation}" VerticalAlignment="Bottom"
+                            Click="CancelRun_Click" IsEnabled="False" Visibility="Collapsed" />
+                </WrapPanel>
+            </Border>
+            <Expander x:Name="ScopePanel" IsExpanded="True" Margin="0,0,0,6">
                 <Expander.Header><TextBlock Text="{loc:LocalizedText ReportsWindow.PerimeterAndRate}" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
                 <Grid Margin="0,2,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="205" /></Grid.ColumnDefinitions>
                     <StackPanel>
                         <WrapPanel>
-                            <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText ReportsWindow.PeriodAccessKey}" Target="{Binding ElementName=Period}" /><ComboBox x:Name="Period" Width="132" SelectionChanged="Period_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.TypeOfPeriod}">
-                                <ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Quarter}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Year}"/><ComboBoxItem Content="{loc:LocalizedText Common.Custom}"/>
-                            </ComboBox></StackPanel>
-                            <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText ReportsWindow.OfMmDdYyyyAccessKey}" Target="{Binding ElementName=StartDate}" /><TextBox x:Name="StartDate" Width="108" MaxLength="10" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.StartOfPeriod}" /></StackPanel>
-                            <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText ReportsWindow.InMmDdYyyyAccessKey}" Target="{Binding ElementName=EndDate}" /><TextBox x:Name="EndDate" Width="108" MaxLength="10" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.EndOfPeriod}" /></StackPanel>
-                            <Button Content="‹" Margin="0,0,4,4" VerticalAlignment="Bottom" Click="PreviousPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.PreviousPeriod}" />
-                            <Button Content="›" Margin="0,0,7,4" VerticalAlignment="Bottom" Click="NextPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.NextPeriod}" />
                             <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText ReportsWindow.TargetVisitAccessKey}" Target="{Binding ElementName=Target}" /><ComboBox x:Name="Target" Width="80" DisplayMemberPath="Code" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.CurrencyOfReport}" /></StackPanel>
                             <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText ReportsWindow.SourceAccessKey}" Target="{Binding ElementName=Provider}" /><ComboBox x:Name="Provider" Width="87" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.ExchangeRateProvider}"><ComboBoxItem Content="NBRB"/><ComboBoxItem Content="CBR"/></ComboBox></StackPanel>
                         </WrapPanel>
                         <WrapPanel Margin="0,2,0,3">
                             <StackPanel Margin="0,0,8,0"><Label Content="{loc:LocalizedText ReportsWindow.FlowCategoryAccessKey}" Target="{Binding ElementName=Category}" /><ComboBox x:Name="Category" Width="178" DisplayMemberPath="Label" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.FilterOnCategory}" /></StackPanel>
                             <CheckBox x:Name="Network" Content="{loc:LocalizedText ReportsWindow.SearchForMissingRatesOnline}" VerticalAlignment="Bottom" Margin="0,0,8,7" />
-                            <Button x:Name="Generate" Content="{loc:LocalizedText ReportsWindow.GenerateAccessKey}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom" Click="Generate_Click" Margin="0,0,6,0" />
-                            <Button x:Name="CancelRun" Content="{loc:LocalizedText Common.CancelCalculation}" VerticalAlignment="Bottom" Click="CancelRun_Click" IsEnabled="False" />
                         </WrapPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="10,0,0,0">
@@ -50,7 +99,26 @@
             </Expander>
         </StackPanel>
         <TabControl x:Name="Views" Grid.Row="1" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.ViewsOfTheReport}">
-            <TabItem Header="{loc:LocalizedText ReportsWindow.ExecutiveSummary}">
+            <TabItem x:Name="CalendarTab" Header="{loc:LocalizedText ReportCalendar.Tab}">
+                <DockPanel Margin="8">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,7">
+                        <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <ComboBox x:Name="CalendarGrouping" Width="126" Margin="0,0,6,0" SelectionChanged="CalendarGrouping_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.FinancialConsolidation}">
+                                <ComboBoxItem Content="{loc:LocalizedText Common.Category}"/><ComboBoxItem Content="{loc:LocalizedText Common.Subcategory}"/><ComboBoxItem Content="{loc:LocalizedText Common.Account}"/><ComboBoxItem Content="{loc:LocalizedText Common.NativeCurrency}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}"/>
+                            </ComboBox>
+                            <ComboBox x:Name="CalendarAverage" Width="152" SelectionChanged="CalendarAverage_Changed" AutomationProperties.Name="{loc:LocalizedText ReportCalendar.Aggregation}">
+                                <ComboBoxItem Content="{loc:LocalizedText ReportCalendar.Total}"/><ComboBoxItem Content="{loc:LocalizedText ReportCalendar.AverageMonth}"/><ComboBoxItem Content="{loc:LocalizedText ReportCalendar.AverageYear}"/>
+                            </ComboBox>
+                        </WrapPanel>
+                        <TextBlock x:Name="CalendarScope" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock x:Name="CalendarNotice" DockPanel.Dock="Bottom" Style="{StaticResource BodyMuted}" Margin="2,4" Visibility="Collapsed" />
+                    <DataGrid x:Name="CalendarGrid" Style="{StaticResource ReportGrid}" FrozenColumnCount="1"
+                              HeadersVisibility="Column" CanUserSortColumns="False" CanUserReorderColumns="False" RowHeight="32"
+                              AutomationProperties.AutomationId="ReportCalendarGrid" AutomationProperties.Name="{loc:LocalizedText ReportCalendar.Tab}" />
+                </DockPanel>
+            </TabItem>
+            <TabItem x:Name="SummaryTab" Header="{loc:LocalizedText ReportsWindow.ExecutiveSummary}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12">
                     <TextBlock x:Name="ScopeText" Style="{StaticResource SectionHeading}" />
                     <Border x:Name="CoverageCard" Style="{StaticResource MetricCard}" Margin="0,7,0,12" Visibility="Collapsed">
@@ -69,6 +137,7 @@
             </TabItem>
             <TabItem Header="{loc:LocalizedText ReportsWindow.FlowAndPrice}"><DockPanel Margin="8">
                 <CheckBox x:Name="MissingOnly" DockPanel.Dock="Top" Content="{loc:LocalizedText ReportsWindow.ShowOnlyUnvaluedStreams}" Checked="Missing_Changed" Unchecked="Missing_Changed" Margin="0,0,0,7" />
+                <TextBlock x:Name="FutureFlowsNotice" DockPanel.Dock="Top" Style="{StaticResource BodyMuted}" Margin="0,0,0,6" Visibility="Collapsed" />
                 <TextBlock x:Name="FlowEvidence" DockPanel.Dock="Bottom" TextWrapping="Wrap" Margin="0,6,0,0" />
                 <DataGrid x:Name="Flows" Style="{StaticResource ReportGrid}" SelectionChanged="Detail_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.PriceFlowAndCoverage}">
                     <DataGrid.Columns>
@@ -165,7 +234,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel></TabItem>
-            <TabItem Header="{loc:LocalizedText ReportsWindow.ReportSnapshots}"><DockPanel Margin="8">
+            <TabItem x:Name="ArchivesTab" Header="{loc:LocalizedText ReportsWindow.ReportSnapshots}"><DockPanel Margin="8">
                 <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,7">
                     <Label Content="{loc:LocalizedText ReportsWindow.NewVersionName}" Target="{Binding ElementName=ReportName}" /><TextBox x:Name="ReportName" MinWidth="180" MaxLength="120" Margin="0,0,7,0" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.NameOfFrozenReport}" />
                     <Button x:Name="Freeze" Content="{loc:LocalizedText ReportsWindow.FrozenResults}" Click="Freeze_Click" Margin="0,0,5,0" /><Button x:Name="Replay" Content="{loc:LocalizedText ReportsWindow.ReplayOffline}" Click="Replay_Click" Margin="0,0,5,0" /><Button x:Name="Recalculate" Content="{loc:LocalizedText ReportsWindow.RecalculateFromDocument}" Click="Recalculate_Click" />

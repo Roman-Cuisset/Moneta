@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moneta.App;
 using Moneta.Core;
+using Moneta.Core.Presentation;
 using Moneta.Infrastructure.Storage;
 
 namespace Moneta.Tests;
@@ -98,6 +99,90 @@ public sealed class TransferWorkspaceTests
         Assert.AreEqual(200m, model.Accounts.Single(account => account.Account.Id == draft.DestinationAccountId).Balance);
         Assert.AreEqual(300m, model.Accounts.Single(account => account.Account.Id == draft.FeeAccountId).Balance);
         Assert.AreEqual(1L, model.CaptureDocument().TransferCount);
+    }
+
+    [TestMethod]
+    public void BatchDeletionDeduplicatesTransferAndFeeAndSavesAllBalancesTogether()
+    {
+        using var workspace = new DocumentWorkspace();
+        var draft = Prepare(workspace);
+        var model = workspace.Model!;
+        var transfer = model.CreateTransfer(draft with { FeeAccountId = draft.SourceAccountId });
+        var expense = model.AddTransaction(new(Day, 5m, TransactionDirection.Debit, "Frais hors virement"));
+        workspace.Save(FileName("selection"));
+        model.SetPointing([new(expense.Id, expense.Revision)], true, Day);
+        workspace.Save();
+        var current = model.Rows.Single(row => row.Transaction.Id == expense.Id).Transaction;
+        var selection = new TransactionSelection[] { new(current.Id, current.Revision), new(transfer.Debit.Id, 1), new(transfer.Fee!.Id, 1) };
+        Assert.AreEqual(new LedgerDeletionImpact(3, 4, 1, 1, 1), model.DescribeDeletion(selection));
+        Assert.IsFalse(workspace.HasUnsavedChanges, "Confirmation can be canceled without touching the model.");
+        model.DeleteTransactions(selection);
+        Assert.AreEqual(4, model.PendingChanges.Count);
+        Assert.AreEqual(1, model.PendingTransfers.Count);
+        Assert.AreEqual(0, model.Rows.Count);
+        Assert.AreEqual(100m, model.PointedBalance);
+        Assert.AreEqual(83m, MonetaFile.Inspect(FileName("selection")).AccountBalances![draft.SourceAccountId]);
+
+        workspace.Save();
+        workspace.New("Réouverture");
+        workspace.Open(FileName("selection"));
+        model = workspace.Model!;
+        var deleted = model.GetTransfer(transfer.Value.Id);
+        Assert.IsTrue(deleted.Value.IsDeleted && deleted.Debit.IsDeleted && deleted.Credit.IsDeleted && deleted.Fee!.IsDeleted);
+        Assert.AreEqual(transfer.Value.Id, model.FindTransferId(transfer.Fee.Id));
+        Assert.AreEqual(100m, model.Accounts[0].Balance);
+        Assert.AreEqual(200m, model.Accounts[1].Balance);
+        Assert.IsFalse(workspace.HasUnsavedChanges);
+    }
+
+    [TestMethod]
+    public void BatchDeletionRejectsReconciledCounterpartAndMixedSelectionWithoutStagingAnything()
+    {
+        using var workspace = new DocumentWorkspace();
+        var draft = Prepare(workspace);
+        var model = workspace.Model!;
+        var transfer = model.CreateTransfer(draft);
+        var expense = model.AddTransaction(new(Day, 5m, TransactionDirection.Debit, "Écriture ordinaire"));
+        workspace.Save(FileName("selection"));
+        model.SelectedAccount = model.Accounts[1];
+        model.SetPointing([new(transfer.Credit.Id, 1)], true, Day);
+        workspace.Save();
+        model.StageReconciliation(new(Day, 235m), [transfer.Credit.Id]);
+        workspace.Save();
+        model.SelectedAccount = model.Accounts[0];
+        var selection = new TransactionSelection[] { new(expense.Id, expense.Revision), new(transfer.Debit.Id, 1) };
+        Assert.ThrowsException<InvalidOperationException>(() => model.DescribeDeletion(selection));
+        Assert.ThrowsException<InvalidOperationException>(() => model.DeleteTransactions(selection));
+        Assert.AreEqual(0, model.PendingChanges.Count);
+        Assert.AreEqual(0, model.PendingTransfers.Count);
+        Assert.AreEqual(85m, model.Accounts[0].Balance);
+        Assert.AreEqual(235m, model.Accounts[1].Balance);
+        Assert.IsFalse(workspace.HasUnsavedChanges);
+    }
+
+    [TestMethod]
+    public void StaleLaterRevisionRollsBackEarlierDeletionInSQLite()
+    {
+        using var workspace = new DocumentWorkspace();
+        Prepare(workspace);
+        var model = workspace.Model!;
+        var first = model.AddTransaction(new(Day, 5m, TransactionDirection.Debit, "Première écriture"));
+        var second = model.AddTransaction(new(Day.AddDays(1), 10m, TransactionDirection.Debit, "Deuxième écriture"));
+        workspace.Save(FileName("rollback"));
+        model.DeleteTransactions([new(first.Id, 1), new(second.Id, 1)]);
+        var staged = model.PendingChanges.ToArray();
+        workspace.New("Libérer le fichier");
+        using var file = MonetaFile.Open(FileName("rollback"));
+        Assert.AreEqual(first.Id, staged[0].Value.Id);
+        var before = file.Snapshot;
+        var stale = new TransactionChange(staged[1].Value with { Revision = 3 }, 2);
+        Assert.ThrowsException<DocumentException>(() => file.Save(before, [staged[0], stale]));
+        Assert.AreEqual(first, file.GetTransaction(first.Id));
+        Assert.AreEqual(second, file.GetTransaction(second.Id));
+        Assert.AreEqual(before.LedgerDigest, file.Snapshot.LedgerDigest);
+        file.Save(before, staged);
+        Assert.IsTrue(file.GetTransaction(first.Id, includeDeleted: true)!.IsDeleted);
+        Assert.IsTrue(file.GetTransaction(second.Id, includeDeleted: true)!.IsDeleted);
     }
 
     [TestMethod]

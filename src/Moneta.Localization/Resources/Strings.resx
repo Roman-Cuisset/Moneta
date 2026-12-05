@@ -5696,4 +5696,76 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   <data name="WindowCaption.Restore" xml:space="preserve"><value>Restaurer</value></data>
   <data name="WindowCaption.Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="WindowCaption.SystemMenu" xml:space="preserve"><value>Menu système</value></data>
+  <data name="LedgerDeletion.Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="LedgerDeletion.Confirm" xml:space="preserve">
+    <value>Lignes sélectionnées : {0}. Nombre total de mouvements à supprimer : {1}. Continuer ?</value>
+  </data>
+  <data name="LedgerDeletion.Transfers" xml:space="preserve">
+    <value>Virements liés concernés : {0}. Leurs deux jambes et leurs frais associés ({1}) seront supprimés ensemble.</value>
+  </data>
+  <data name="LedgerDeletion.TransferEntryCount" xml:space="preserve">
+    <value>Mouvements concernés : {0}.</value>
+  </data>
+  <data name="LedgerDeletion.Marked" xml:space="preserve">
+    <value>Mouvements pointés concernés : {0}. Les soldes pointés seront recalculés.</value>
+  </data>
+  <data name="LedgerDeletion.SaveDraft" xml:space="preserve">
+    <value>La suppression reste en brouillon jusqu’à l’enregistrement (Ctrl+S).</value>
+  </data>
+  <data name="LedgerDeletion.NoneDeleted" xml:space="preserve">
+    <value>Aucun mouvement supprimé dans cette sélection.</value>
+  </data>
+  <data name="ReportCalendar.Title" xml:space="preserve">
+    <value>Totaux et rapports</value>
+  </data>
+  <data name="ReportCalendar.Tab" xml:space="preserve">
+    <value>Tableau des totaux</value>
+  </data>
+  <data name="ReportCalendar.Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="ReportCalendar.Income" xml:space="preserve">
+    <value>Recettes</value>
+  </data>
+  <data name="ReportCalendar.Expenses" xml:space="preserve">
+    <value>Dépenses</value>
+  </data>
+  <data name="ReportCalendar.Aggregation" xml:space="preserve">
+    <value>Calcul des totaux et moyennes</value>
+  </data>
+  <data name="ReportCalendar.AverageMonth" xml:space="preserve">
+    <value>Moyenne mensuelle</value>
+  </data>
+  <data name="ReportCalendar.AverageYear" xml:space="preserve">
+    <value>Moyenne annuelle</value>
+  </data>
+  <data name="ReportCalendar.AverageRule" xml:space="preserve">
+    <value>Les moyennes comptent les périodes commencées et celles qui contiennent des opérations enregistrées.</value>
+  </data>
+  <data name="ReportCalendar.BlankFuture" xml:space="preserve">
+    <value>Les mois futurs sans mouvement restent vides.</value>
+  </data>
+  <data name="ReportCalendar.FutureDetails" xml:space="preserve">
+    <value>Les opérations futures enregistrées figurent dans « Flux et cours », avec leur montant natif.</value>
+  </data>
+  <data name="ReportCalendar.FutureTableNote" xml:space="preserve">
+    <value>Montants natifs futurs dans « Flux et cours ».</value>
+  </data>
+  <data name="ReportCalendar.FutureRate" xml:space="preserve">
+    <value>Opération future enregistrée. Aucun cours historique applicable pour cette date.</value>
+  </data>
+  <data name="ReportCalendar.Partial" xml:space="preserve">
+    <value>* Montants connus seulement. Mouvements sans valorisation : {0}.</value>
+  </data>
+  <data name="ReportCalendar.ValidYear" xml:space="preserve">
+    <value>Saisissez une année comprise entre 1 et 9999.</value>
+  </data>
+  <data name="ReportCalendar.ChooseAccounts" xml:space="preserve">
+    <value>Sélectionnez au moins un compte dans les filtres du rapport.</value>
+  </data>
+  <data name="ReportCalendar.TableReady" xml:space="preserve">
+    <value>Tableau actualisé à partir du rapport affiché.</value>
+  </data>
 </root>
