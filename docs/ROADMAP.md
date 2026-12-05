@@ -37,6 +37,10 @@ Les sections d’historique et la planification technique numérotée conservent
 
 ## Historique des missions
 
+### Interface compacte, tableau des totaux et suppression groupée — mission 26B
+
+La branche de développement harmonise les contrôles WPF dans les deux thèmes. Le bouton **Totaux** ouvre le tableau de l’année civile avec ses douze mois, ses regroupements et sa colonne Total. Le registre permet de supprimer en un brouillon une sélection qui comprend des opérations simples, des virements et leurs frais. Les protections financières s’appliquent à l’ensemble de la sélection. [Tableau des totaux](BUDGETS_AND_REPORTS.md#tableau-des-totaux) · [Commandes](UI_MENU_MAP.md) · [Interface](VISUAL_IDENTITY.md)
+
 ### Ergonomie de la fenêtre et du registre — mission 26
 
 La branche de développement ajoute une barre de titre Moneta avec les commandes système, un registre arrondi, le tri global par date d’opération et une préférence d’ordre persistante. La saisie rapide ouvre les listes et le calendrier vers le haut. Les icônes de virement et les trois états de pointage restent lisibles sur une ligne sélectionnée. La carte « Solde actuel » conserve le résumé et les alertes, avec le détail du cours à la demande. Les dialogues personnalisés, la gestion complète des comptes et Annuler/Refaire restent des étapes distinctes du jalon 0.3.0. [Commandes et gestes](UI_MENU_MAP.md) · [Interface et accessibilité](VISUAL_IDENTITY.md)

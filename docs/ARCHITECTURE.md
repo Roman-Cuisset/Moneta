@@ -139,6 +139,10 @@ Composition explicite, sans conteneur DI, bus, ORM, chargeur de plugins ni repos
 
 Les rapports, budgets et éventuelles représentations graphiques doivent utiliser les **mêmes données et règles de sélection** que les tableaux : aucun registre financier parallèle, aucun graphique redondant présentant les mêmes données sans besoin utilisateur validé. Une projection dérivée éventuelle doit rester recalculable et ne jamais devenir une seconde vérité comptable.
 
+Le tableau des totaux de la mission 26B projette le même instantané de rapport par mois et regroupement. La lecture de travail peut inclure les écritures futures enregistrées, séparées de la preuve historique avant la valorisation. Le tableau reprend leur montant dans la devise du rapport lorsqu’elle correspond à leur devise native. Pour les autres, il propage une absence de cours et garde le montant natif dans le détail des flux. [Périmètre et agrégation](BUDGETS_AND_REPORTS.md#tableau-des-totaux)
+
+La suppression groupée propose les changements avant leur publication dans le modèle de présentation. Chaque virement est résolu une fois, avec ses jambes et frais. Les protections et les projections de solde sont vérifiées pour les comptes concernés avant la publication du brouillon. Ctrl+S applique ses révisions et liens dans la transaction SQLite existante.
+
 ## 3. Modèle métier : socle réalisé et extensions envisagées
 
 | Ensemble proposé | Données et invariants envisagés | Besoin de parité / inconnus |

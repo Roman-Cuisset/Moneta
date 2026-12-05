@@ -6,6 +6,16 @@ Ouvrir **Rapports** depuis un dossier enregistré. Les onglets donnent accès à
 
 Choisir un mois, un trimestre, une année ou des dates personnalisées inclusives. Sélectionner un ou plusieurs comptes, la devise cible et la banque centrale. L’option d’archivage rend les comptes archivés sélectionnables. Le filtre de catégorie porte sur les flux. Le relevé de soldes couvre chaque compte sélectionné à la date de fin. **Générer** analyse les écritures actives déjà enregistrées. Les écritures futures comptent dans le réalisé à partir de leur date métier. La présentation distingue le net des flux du solde consolidé des comptes.
 
+## Tableau des totaux
+
+Depuis la mission 26B, le bouton **Totaux** affiche d’emblée l’année civile en cours, de janvier à décembre, avec une colonne **Total**. Les flèches changent la période, le champ Année donne accès aux années précédentes et la liste Mois choisit un mois ou situe un trimestre. **Personnalisée** accepte deux dates inclusives. Les onglets de synthèse, flux et cours, répartition, graphiques, soldes à date, prévisions, budgets et rapports figés conservent leurs fonctions.
+
+Les trois premières lignes donnent les recettes, les dépenses et le net. Le sélecteur de regroupement affiche ensuite le net par catégorie, sous-catégorie, compte, devise d’origine ou mois. Les libellés restent visibles pendant le défilement horizontal. La devise affichée dans le titre s’applique à tous les montants du tableau. Les mois commencés sans mouvement affichent zéro et les cellules des mois futurs sans mouvement restent vides.
+
+La colonne **Total** cumule les montants connus de la période. Les modes **Moyenne mensuelle** et **Moyenne annuelle** ajoutent une colonne. Le dénominateur compte les mois ou années commencés qui intersectent la période et ceux où des opérations ont déjà été enregistrées. Une période partielle compte une fois, sans extrapolation. Chaque moyenne est arrondie au pair dans la devise du rapport. Un astérisque indique une valorisation partielle et le tiret avec astérisque signale une cellule dont aucun mouvement n’a de valeur dans cette devise.
+
+Les écritures datées du futur et déjà enregistrées sont intégrées au tableau si leur devise native correspond à celle du rapport. Les autres apparaissent comme non valorisées et leur montant d’origine reste disponible dans **Flux et cours**. Les virements internes sont exclus des flux et leurs frais suivent la règle historique. Les preuves historiques figent le réalisé à leur date d’observation. Le tableau d’une preuve rejouée est calculé à partir de ses seules écritures figées.
+
 ## Flux, soldes et arrondis
 
 Les flux utilisent la date de l’opération, et chaque solde est d’abord recalculé en devise native, arrêté inclus. Un cours officiel NBRB ou CBR applicable à cette date suffit selon les règles du fournisseur sélectionné. Les conversions utilisent les fractions exactes et l’arrondi au pair de la mission 15. Les recettes et les dépenses sont additionnées séparément après l’arrondi de chaque flux. Les deux jambes d’un virement interne sont exclues du réalisé de recettes et dépenses, même lorsqu’un seul compte est sélectionné. Les frais restent des dépenses dans leur catégorie enregistrée. Les frais sans catégorie sont présentés sous **Sans catégorie**. [Contrat historique](HISTORICAL_FX_ENGINE.md)
@@ -39,7 +49,7 @@ Le schéma 8 ajoute quatre tables. La migration d’un dossier plus ancien produ
 
 Un rapport accepte au plus 120 mois calendaires, 50 000 flux et 1 000 comptes. Une preuve est bornée à 32 Mio. Les analyses sont locales et les fournisseurs ne reçoivent que les paramètres publics des requêtes de cours. Les rapports et preuves contiennent des données privées dans le dossier financier. Le budget annuel dédié, l’impression et l’export, le graphique temporel des soldes, la gestion des catégories archivées et le regroupement par tiers restent hors de cette livraison. Le modèle de catégories existant conserve leurs identifiants. Une version figée garde les libellés vus au moment de sa génération.
 
-## Validation Windows et performances
+## Validation Windows et performances de la mission 16
 
 Les builds Debug et Release terminent sans avertissement. Les deux suites complètes comptent **666 tests réussis**. Les six nouveaux tests couvrent le périmètre multicomptes, les virements et frais, les catégories homonymes, la couverture, le cycle budgétaire, les prévisions, la migration et les versions figées. Ils exercent aussi le refus d’une sauvegarde si une preuve a été altérée.
 

@@ -25,13 +25,13 @@ La marque utilise `#08152B` (bleu nuit), `#35D5BE` (turquoise) et `#FFFFFF` (bla
 
 | Rôle | Clair | Sombre |
 |---|---|---|
-| Texte / surface | `#08152B` / `#FFFFFF` · 18,22:1 | `#F0F7FA` / `#16222D` · 14,91:1 |
-| Secondaire / fond | `#485C6C` / `#EFF4F7` · 6,27:1 | `#AABEC9` / `#101820` · 9,30:1 |
-| Accent / surface | `#00665B` / `#FFFFFF` · 6,88:1 | `#65E7D4` / `#16222D` · 10,71:1 |
-| Texte de sélection / sélection | `#103C35` / `#CCEEE7` · 9,86:1 | `#F3FFFF` / `#235247` · 8,68:1 |
+| Texte / surface | `#08152B` / `#FFFFFF` · 18,22:1 | `#F0F7FA` / `#17222D` · 14,88:1 |
+| Secondaire / fond | `#485C6C` / `#F1F4F7` · 6,29:1 | `#AABEC9` / `#10171F` · 9,38:1 |
+| Accent / surface | `#00665B` / `#FFFFFF` · 6,88:1 | `#65E7D4` / `#17222D` · 10,69:1 |
+| Texte de sélection / sélection | `#103C35` / `#D6F0EA` · 10,18:1 | `#F3FFFF` / `#235247` · 8,68:1 |
 | Texte / bouton principal | `#FFFFFF` / `#006B5E` · 6,43:1 | `#08152B` / `#35D5BE` · 9,90:1 |
 | Avertissement / encart | `#804514` / `#FFF2DD` · 6,84:1 | `#FFD393` / `#382B22` · 9,75:1 |
-| Contour de champ / surface | `#8194A2` / `#FFFFFF` · 3,14:1 | `#718895` / `#16222D` · 4,35:1 |
+| Contour de champ / surface | `#8194A2` / `#FFFFFF` · 3,14:1 | `#718895` / `#17222D` · 4,34:1 |
 
 Le contraste élevé prend ses surfaces, son texte, son accent et la sélection dans `SystemColors`. L’interface conserve les libellés NP/P/R, les signes et les noms de séries. Les nuances du graphique regroupé correspondent aux catégories de la légende. L’onglet **Répartition** présente les mêmes regroupements sous forme de tableau.
 
@@ -53,7 +53,13 @@ La barre de titre reprend le logo, le nom du dossier et les commandes système. 
 
 Le clip arrondi englobe le registre, ses en-têtes et ses barres de défilement. Les lignes restent virtualisées. Les formes de pointage sont un cercle vide, une coche et une double coche, accompagnées d’un libellé. Les virements utilisent des flèches vectorielles et les commandes de ligne reprennent la couleur du texte sélectionné.
 
-### Qualification Windows en Release
+### Harmonisation des contrôles — mission 26B
+
+Les contrôles partagés gardent la palette Moneta et resserrent les espacements. Les boutons et champs courants partent de 27 DIP, les en-têtes de grille de 31 DIP et le registre standard de 37 DIP. Les icônes de la barre d’outils font 16 DIP. Les menus, listes et infobulles utilisent des angles discrets et des chevrons communs. Les onglets marquent la sélection par un soulignement. Les contours de focus, la sélection contrastée et les noms accessibles restent disponibles. La barre de titre continue d’utiliser les interactions Windows de la mission 26.
+
+La recherche rapide partage l’en-tête du registre. Les commandes de saisie, de suppression et de pagination restent en bas. Le tableau des totaux aligne ses chiffres à droite, fixe la colonne des libellés et distingue le cumul par un fond d’accent. [Périodes, filtres et moyennes](BUDGETS_AND_REPORTS.md#tableau-des-totaux)
+
+### Qualification Windows en Release — mission 17
 
 - Builds Debug et Release avec zéro erreur et zéro avertissement. Les 666 tests MSTest existants passent dans chaque configuration. Les contrôles WPF ci-dessous ont été exécutés séparément et utilisent des dossiers fictifs locaux.
 - Parcours exécutés dans les vraies fenêtres WPF, en clair et sombre, sous Windows 11, sur un moniteur 1920 × 1080 à **125 % natifs**. Vérifications avec comptes fictifs EUR/BYN/RUB, création et modification, recette et dépense, virement lié avec frais sur un troisième compte, pointage P, rapprochement R, recherche multicompte depuis une autre page, échéancier, historique des sauvegardes et réouverture d’une copie restaurée. Les empreintes de l’instantané source et de l’instantané restauré concordent au schéma 8. La consultation laisse le dossier propre.
