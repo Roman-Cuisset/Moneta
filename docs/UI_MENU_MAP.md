@@ -2,6 +2,8 @@
 
 ## Contrat documentaire
 
+**Mission 27 — Dialogues.** Tab et Maj+Tab parcourent les contrôles. Entrée active le bouton ciblé. Par défaut, une suppression donne le focus à **Non** et un dossier avec brouillon à **Annuler**. Échap, la croix et Alt+F4 donnent le même résultat de refus ou d’annulation. Le dialogue de mise à jour demande **Confirmer** après le téléchargement vérifié et **Annuler** libère la préparation. Le panneau **Détails techniques**, lorsqu’il est proposé, permet de copier le texte affiché.
+
 **Mission 26B — Totaux.** Le bouton de la barre d’outils ouvre le tableau des douze mois de l’année civile en cours. **Outils → Totaux par catégories** et **Ctrl+T** continuent d’ouvrir la répartition. Les sélecteurs de période sont au-dessus des onglets. Déplier le périmètre pour choisir les comptes, les archives, la catégorie, la devise et la source du cours. [Périodes et moyennes](BUDGETS_AND_REPORTS.md#tableau-des-totaux)
 
 **Mission 26B — Suppression.** Sélectionner une ou plusieurs lignes de la page avec Ctrl ou Maj. Utiliser **Opérations → Supprimer**, **Supprimer** au clic droit, le bouton sous le registre, ou **Suppr / Ctrl+Suppr** avec le focus dans le registre. Le clic droit sur une ligne déjà sélectionnée conserve le lot. La confirmation indique le nombre de lignes, les mouvements des virements et les frais concernés. Les écritures rapprochées bloquent le lot entier. Les opérations pointées restent supprimables selon la règle existante et le solde pointé est recalculé. **Ctrl+S** enregistre le brouillon en une transaction.

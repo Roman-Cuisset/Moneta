@@ -40,6 +40,8 @@ Les états de réalisation ci-dessous ont été revus à partir des commandes WP
 
 **Branche de développement — mission 26B.** **Totaux** ouvre l’année civile courante avec les douze mois et leur cumul. Les périodes mensuelle, trimestrielle, annuelle et personnalisée, la répartition détaillée et les rapports figés restent accessibles. La suppression par sélection du registre applique Ctrl+S à l’ensemble du lot, avec les deux jambes et les frais des virements concernés. Une écriture protégée bloque tout le lot. [Budgets et rapports](BUDGETS_AND_REPORTS.md) · [Commandes de sélection](UI_MENU_MAP.md)
 
+**Branche de développement — mission 27.** Les confirmations, alertes et résultats adoptent les dialogues Moneta. Les choix explicites de sauvegarde, d’abandon ou d’annulation conservent leurs effets. L’offre de mise à jour affiche les deux versions et demande une confirmation après la vérification du téléchargement. [Commandes et clavier](UI_MENU_MAP.md)
+
 **Protection des données.** Les sauvegardes versionnées et la restauration vérifiée sont disponibles. Le verrouillage du dossier est présenté par une commande désactivée. La protection renforcée reste au programme de la 0.7.0.
 
 **Import BankPerfect V5.** Un courriel a été adressé à Fabio Chelly le **24 novembre 2026** au sujet des fichiers V5. La réponse reste attendue. Le périmètre EUR qualifié et les refus documentés restent la référence pour la 0.2.0. La consolidation relève de la 0.8.0. [Matrice de compatibilité](BANKPERFECT_COMPATIBILITY_MATRIX.md)

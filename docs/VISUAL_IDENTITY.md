@@ -38,7 +38,7 @@ Le contraste élevé prend ses surfaces, son texte, son accent et la sélection 
 ### Typographie et interactions
 
 - Segoe UI Variable Text, avec repli Segoe UI, à 13 DIP pour la lecture. Titres jusqu’à 26 DIP, sections à 16 ou 18 DIP, chiffres tabulaires dans les cartes et montants du registre alignés à droite.
-- Boutons aux coins arrondis, avec styles principal, secondaire et destructif. Survol et appui ont des teintes distinctes. Le focus clavier reste visible par le contour ou le cadre pointillé. Les confirmations système conservent leur présentation native.
+- Boutons aux coins arrondis, avec styles principal, secondaire et destructif. Survol et appui ont des teintes distinctes. Le focus clavier reste visible par son contour.
 - En-têtes de tableaux à 36 DIP, lignes de 40 DIP par défaut et 42 DIP pour le registre à deux lignes. Sélection contrastée, séparateurs fins, lignes virtualisées et défilement conservés. Les formulaires longs offrent un défilement indépendant de leurs boutons de validation.
 - Le registre conserve ses colonnes, ses menus et ses raccourcis. **Nouvelle**, **Modifier** et la pagination restent hors de la zone défilante des champs. Au besoin, les commandes secondaires de la barre d’outils passent dans son menu de débordement.
 - La synthèse des rapports regroupe recettes, dépenses et flux net en cartes. Une couverture incomplète reste nommée dans un encart distinct. Les prévisions, les valeurs absentes et les séries conservent leurs libellés.
@@ -58,6 +58,12 @@ Le clip arrondi englobe le registre, ses en-têtes et ses barres de défilement.
 Les contrôles partagés gardent la palette Moneta et resserrent les espacements. Les boutons et champs courants partent de 27 DIP, les en-têtes de grille de 31 DIP et le registre standard de 37 DIP. Les icônes de la barre d’outils font 16 DIP. Les menus, listes et infobulles utilisent des angles discrets et des chevrons communs. Les onglets marquent la sélection par un soulignement. Les contours de focus, la sélection contrastée et les noms accessibles restent disponibles. La barre de titre continue d’utiliser les interactions Windows de la mission 26.
 
 La recherche rapide partage l’en-tête du registre. Les commandes de saisie, de suppression et de pagination restent en bas. Le tableau des totaux aligne ses chiffres à droite, fixe la colonne des libellés et distingue le cumul par un fond d’accent. [Périodes, filtres et moyennes](BUDGETS_AND_REPORTS.md#tableau-des-totaux)
+
+### Dialogues — mission 27
+
+Les boîtes de message associent un intitulé de catégorie et une icône vectorielle. Le contenu long défile au-dessus de la rangée de boutons. Les formulaires modaux partagent la barre de titre Moneta, avec fermeture et menu système. Les thèmes clair et sombre utilisent les ressources communes du registre.
+
+Dans un futur dialogue, préciser l’action et ses conséquences dans le message visible. Passer les détails techniques séparément lorsqu’ils sont utiles et peuvent être copiés. Pour les choix irréversibles, utiliser le style destructif et conserver le refus comme action par défaut. Indiquer un propriétaire et fournir un accès clavier aux actions. Les sélecteurs de fichiers et de dossiers, l’UAC et l’alerte de secours du programme de mise à jour restent natifs.
 
 ### Qualification Windows en Release — mission 17
 

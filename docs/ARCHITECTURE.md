@@ -143,6 +143,8 @@ Le tableau des totaux de la mission 26B projette le même instantané de rapport
 
 La suppression groupée propose les changements avant leur publication dans le modèle de présentation. Chaque virement est résolu une fois, avec ses jambes et frais. Les protections et les projections de solde sont vérifiées pour les comptes concernés avant la publication du brouillon. Ctrl+S applique ses révisions et liens dans la transaction SQLite existante.
 
+Les messages de l’application passent par `MonetaDialog`. `DialogActions` associe des réponses typées aux boutons localisés et fixe la réponse sûre pour le focus initial et la fermeture. Les appelants appliquent la réponse à leur mécanisme métier existant. `MonetaDialogWindow` fournit le cadre commun aux messages et aux formulaires. La fenêtre d’offre de mise à jour utilise les résultats du client signé et ne confie la préparation au flux d’installation qu’après confirmation. [Conventions des dialogues](VISUAL_IDENTITY.md#dialogues--mission-27)
+
 ## 3. Modèle métier : socle réalisé et extensions envisagées
 
 | Ensemble proposé | Données et invariants envisagés | Besoin de parité / inconnus |
