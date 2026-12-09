@@ -105,10 +105,10 @@ public partial class TransactionWindow : Window
                 var previous = _model.Rows.FirstOrDefault(row => row.Transaction.Id == id)?.Transaction;
                 if (previous is { Status: ReconciliationStatus.Marked } &&
                     (previous.Date != draft.Date || previous.Amount != draft.Amount || previous.Direction != draft.Direction) &&
-                    MessageBox.Show(this,
+                    MonetaDialog.Show(this,
                         L.Get("TransactionWindow.ThisTransactionIsMarkedItsDateAmountOr"),
-                        L.Get("TransactionWindow.MonetaCorrectAClearedTransaction"), MessageBoxButton.YesNo,
-                        MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                        L.Get("TransactionWindow.MonetaCorrectAClearedTransaction"), DialogButtons.YesNo,
+                        DialogKind.Question) != DialogChoice.Yes) return;
                 _model.EditTransaction(id, _editingRevision, draft);
             }
             else

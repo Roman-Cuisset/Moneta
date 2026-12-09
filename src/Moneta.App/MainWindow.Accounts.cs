@@ -46,12 +46,13 @@ public partial class MainWindow
         ManageAccount((model, summary) =>
         {
             model.ValidateAccountDeletion(summary.Account.Id);
-            if (ConfirmAccountChange(L.Format("Accounts.Delete0TheRemovalOfTheBlankAccount", (summary.DisplayName)), L.Get("Accounts.RemoveTheBlankAccount")))
+            if (MonetaDialog.Show(this, L.Format("Accounts.Delete0TheRemovalOfTheBlankAccount", summary.DisplayName),
+                L.Get("Accounts.RemoveTheBlankAccount"), DialogButtons.YesNo, DialogKind.Destructive) == DialogChoice.Yes)
                 model.DeleteEmptyAccount(summary.Account.Id);
         });
 
     private bool ConfirmAccountChange(string message, string title) =>
-        MessageBox.Show(this, message, title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+        MonetaDialog.Show(this, message, title, DialogButtons.YesNo, DialogKind.Question) == DialogChoice.Yes;
 
     private void ManageAccount(Action<MainViewModel, AccountSummary> action)
     {

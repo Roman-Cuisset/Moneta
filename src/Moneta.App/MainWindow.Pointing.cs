@@ -99,10 +99,9 @@ public partial class MainWindow
         if (!CanEditLedger) return;
         if (_workspace.HasUnsavedChanges)
         {
-            if (MessageBox.Show(this,
+            if (MonetaDialog.Show(this,
                 L.Get("Pointing.TheReconciliationUsesTheRecordedTransactionsFirstSave"),
-                L.Get("Pointing.MonetaBeforeReconciliation"), MessageBoxButton.YesNo, MessageBoxImage.Question,
-                MessageBoxResult.No) != MessageBoxResult.Yes || !await SaveAsync()) return;
+                L.Get("Pointing.MonetaBeforeReconciliation"), DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes || !await SaveAsync()) return;
         }
         if (_workspace.Model is not { CanReconcile: true } model) return;
         ShowReconciliation(model);
@@ -120,16 +119,15 @@ public partial class MainWindow
         if (!CanEditLedger || _workspace.Model is not { } model || SingleSelectedRow is not { } row) return;
         if (!model.CanReconcile)
         {
-            MessageBox.Show(this, L.Get("Pointing.FirstSaveTheFileAndAllItsDrafts"),
-                L.Get("Pointing.MonetaPriorToReview"), MessageBoxButton.OK, MessageBoxImage.Information);
+            MonetaDialog.Show(this, L.Get("Pointing.FirstSaveTheFileAndAllItsDrafts"),
+                L.Get("Pointing.MonetaPriorToReview"), DialogButtons.Ok, DialogKind.Information);
             return;
         }
         var reason = new ReopenReasonWindow(L.Get("Pointing.ReconsiderAnInheritedReconciliation"),
             L.Get("Pointing.ThisCloseStateIsNotLinkedToAny")) { Owner = this };
         if (reason.ShowDialog() != true) return;
-        if (MessageBox.Show(this, L.Get("Pointing.ConfirmTheReleaseOfThisInheritedStateTo"),
-            L.Get("Pointing.MonetaConfirmReview"), MessageBoxButton.YesNo, MessageBoxImage.Question,
-            MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (MonetaDialog.Show(this, L.Get("Pointing.ConfirmTheReleaseOfThisInheritedStateTo"),
+            L.Get("Pointing.MonetaConfirmReview"), DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes) return;
         try { model.ReleaseLegacyReconciliation(new(row.Transaction.Id, row.Transaction.Revision), reason.Reason); }
         catch (Exception error) when (IsLedgerError(error)) { ShowLedgerError(error, L.Get("Pointing.ReExaminationDiscontinued")); }
         CommandManager.InvalidateRequerySuggested();
@@ -150,5 +148,5 @@ public partial class MainWindow
         or InvalidOperationException or OverflowException or System.IO.IOException or UnauthorizedAccessException;
 
     private void ShowLedgerError(Exception error, string action) =>
-        MessageBox.Show(this, error.Message, "Moneta — " + action, MessageBoxButton.OK, MessageBoxImage.Warning);
+        MonetaDialog.Show(this, error.Message, "Moneta — " + action, DialogButtons.Ok, DialogKind.Warning);
 }

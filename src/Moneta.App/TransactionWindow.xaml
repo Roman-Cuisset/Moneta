@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{loc:LocalizedText Common.NewTransaction}" Width="680" Height="760" MinWidth="540" MinHeight="520"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Style="{StaticResource {x:Type Window}}"
+        Style="{StaticResource MonetaDialogWindow}"
         AutomationProperties.AutomationId="TransactionWindow" Language="{loc:LocalizedLanguage}">
     <Grid Margin="24">
         <Grid.RowDefinitions>

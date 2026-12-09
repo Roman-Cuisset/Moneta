@@ -64,18 +64,8 @@ public partial class App : Application
         }
     }
 
-    private static void ShowSettingsError(string message, Window? owner = null)
-    {
-        owner ??= Current?.MainWindow;
-        if (owner is null)
-        {
-            MessageBox.Show(message, L.Get("App.LocalPreferencesMoneta"), MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-        else
-        {
-            MessageBox.Show(owner, message, L.Get("App.LocalPreferencesMoneta"), MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-    }
+    private static void ShowSettingsError(string message, Window? owner = null) =>
+        MonetaDialog.Show(owner ?? Current?.MainWindow, message, L.Get("App.LocalPreferencesMoneta"), kind: DialogKind.Warning);
 
     internal static void ApplyLanguage(string language)
     {
@@ -99,20 +89,19 @@ public partial class App : Application
 
         ApplyLanguage(Settings.Current.Language);
         base.OnStartup(e);
+        ThemeController.Apply(Settings.Current.Theme);
 
         var activation = _fileActivation = new FileActivation();
         var path = e.Args.Length == 1 && !e.Args[0].StartsWith("--", StringComparison.Ordinal) ? e.Args[0] : string.Empty;
         if (!activation.IsPrimary)
         {
             if (!await activation.ForwardAsync(path))
-                MessageBox.Show(L.Get("FileActivation.HandoffFailed"), L.Get("FileActivation.Title"),
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                MonetaDialog.Show(null, L.Get("FileActivation.HandoffFailed"), L.Get("FileActivation.Title"), kind: DialogKind.Warning);
             Shutdown();
             return;
         }
 
         _running = new Mutex(false, UpdateChannel.RunningMutex);
-        ThemeController.Apply(Settings.Current.Theme);
         var window = new MainWindow();
         MainWindow = window;
         window.Show();

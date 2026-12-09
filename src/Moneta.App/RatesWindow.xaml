@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{loc:LocalizedText RatesWindow.ExchangeRatesMoneta}" Width="980" Height="780" MinWidth="720" MinHeight="500"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Language="{loc:LocalizedLanguage}"
-        Style="{StaticResource {x:Type Window}}" AutomationProperties.AutomationId="RatesWindow">
+        Style="{StaticResource MonetaDialogWindow}" AutomationProperties.AutomationId="RatesWindow">
     <Window.Resources>
         <Style x:Key="QuoteText" TargetType="TextBlock">
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />

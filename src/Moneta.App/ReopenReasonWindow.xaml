@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{loc:LocalizedText Common.Reason}" Width="560" Height="400" MinWidth="440" MinHeight="330"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Style="{StaticResource {x:Type Window}}" AutomationProperties.AutomationId="ReopenReasonWindow" Language="{loc:LocalizedLanguage}">
+        Style="{StaticResource MonetaDialogWindow}" AutomationProperties.AutomationId="ReopenReasonWindow" Language="{loc:LocalizedLanguage}">
     <Grid Margin="24">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <TextBlock x:Name="ReasonNotice" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" AutomationProperties.AutomationId="ReopenReasonNotice" />

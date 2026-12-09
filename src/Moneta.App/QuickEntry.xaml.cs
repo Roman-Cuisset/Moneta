@@ -149,9 +149,8 @@ public partial class QuickEntry : UserControl
         e.Handled = true;
         if (e.IsRepeat) return;
         if (e.Key == Key.Enter) Stage();
-        else if (ReadFields() != _baseline && MessageBox.Show(Window.GetWindow(this), L.Get("QuickEntry.DiscardEntry"),
-                     L.Get("QuickEntry.Name"), MessageBoxButton.YesNo, MessageBoxImage.Question,
-                     MessageBoxResult.No) == MessageBoxResult.Yes)
+        else if (ReadFields() != _baseline && MonetaDialog.Show(Window.GetWindow(this), L.Get("QuickEntry.DiscardEntry"),
+                     L.Get("QuickEntry.Name"), DialogButtons.YesNo, DialogKind.Question) == DialogChoice.Yes)
             SetFields(_baseline);
     }
 

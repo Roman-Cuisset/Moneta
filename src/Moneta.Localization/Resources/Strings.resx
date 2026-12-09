@@ -5768,4 +5768,79 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   <data name="ReportCalendar.TableReady" xml:space="preserve">
     <value>Tableau actualisé à partir du rapport affiché.</value>
   </data>
+  <data name="Dialog.Kind.Information" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Dialog.Kind.Success" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="Dialog.Kind.Question" xml:space="preserve">
+    <value>Question</value>
+  </data>
+  <data name="Dialog.Kind.Confirmation" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="Dialog.Kind.Warning" xml:space="preserve">
+    <value>Attention</value>
+  </data>
+  <data name="Dialog.Kind.Error" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
+  <data name="Dialog.Kind.Destructive" xml:space="preserve">
+    <value>Suppression</value>
+  </data>
+  <data name="Dialog.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog.Yes" xml:space="preserve">
+    <value>_Oui</value>
+  </data>
+  <data name="Dialog.No" xml:space="preserve">
+    <value>_Non</value>
+  </data>
+  <data name="Dialog.Confirm" xml:space="preserve">
+    <value>_Confirmer</value>
+  </data>
+  <data name="Dialog.Retry" xml:space="preserve">
+    <value>_Réessayer</value>
+  </data>
+  <data name="Dialog.Discard" xml:space="preserve">
+    <value>Ne pas enregistrer</value>
+  </data>
+  <data name="Dialog.Delete" xml:space="preserve">
+    <value>_Supprimer</value>
+  </data>
+  <data name="Dialog.Details" xml:space="preserve">
+    <value>Détails techniques</value>
+  </data>
+  <data name="Dialog.Copy" xml:space="preserve">
+    <value>Copier les détails</value>
+  </data>
+  <data name="Dialog.Copied" xml:space="preserve">
+    <value>Détails copiés.</value>
+  </data>
+  <data name="Dialog.CopyUnavailable" xml:space="preserve">
+    <value>Le presse-papiers est indisponible.</value>
+  </data>
+  <data name="Dialog.Update.Checking" xml:space="preserve">
+    <value>Recherche de mises à jour…</value>
+  </data>
+  <data name="Dialog.Update.CheckIntegrity" xml:space="preserve">
+    <value>Les informations de mise à jour n’ont pas pu être vérifiées.</value>
+  </data>
+  <data name="Dialog.Update.CheckFailed" xml:space="preserve">
+    <value>La recherche de mises à jour n’a pas abouti.</value>
+  </data>
+  <data name="Dialog.Update.DownloadIntegrity" xml:space="preserve">
+    <value>Le téléchargement a échoué à la vérification d’intégrité.</value>
+  </data>
+  <data name="Dialog.Update.DownloadFailed" xml:space="preserve">
+    <value>Le téléchargement de la mise à jour n’a pas abouti.</value>
+  </data>
+  <data name="Dialog.Update.StartFailed" xml:space="preserve">
+    <value>L’installation n’a pas été lancée.</value>
+  </data>
+  <data name="Dialog.Update.InstallReady" xml:space="preserve">
+    <value>Moneta {0} a été téléchargée et vérifiée. Confirmer l’installation et la fermeture de Moneta ?</value>
+  </data>
 </root>

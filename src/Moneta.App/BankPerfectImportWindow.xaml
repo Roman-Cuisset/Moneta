@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{loc:LocalizedText BankPerfectImportWindow.ImportABankperfectFile}" Width="760" Height="530"
         MinWidth="560" MinHeight="415" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Style="{StaticResource {x:Type Window}}" Language="{loc:LocalizedLanguage}">
+        Style="{StaticResource MonetaDialogWindow}" Language="{loc:LocalizedLanguage}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>

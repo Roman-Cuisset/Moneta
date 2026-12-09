@@ -4,7 +4,7 @@
         xmlns:loc="clr-namespace:Moneta.App"
         Title="{loc:LocalizedText SettingsWindow.OptionsMoneta}" Width="780" Height="560" MinWidth="700" MinHeight="460"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        Style="{StaticResource {x:Type Window}}" Language="{loc:LocalizedLanguage}">
+        Style="{StaticResource MonetaDialogWindow}" Language="{loc:LocalizedLanguage}">
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

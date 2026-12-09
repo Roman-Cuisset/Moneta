@@ -146,7 +146,7 @@ public partial class MainWindow : Window
         {
             // A failed binding setter must never leave one account's caption over another account's rows.
             selector.GetBindingExpression(System.Windows.Controls.Primitives.Selector.SelectedItemProperty)?.UpdateTarget();
-            MessageBox.Show(this, error.Message, L.Get("MainWindow.MonetaAccountChangeInterrupted"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            MonetaDialog.Show(this, error.Message, L.Get("MainWindow.MonetaAccountChangeInterrupted"), DialogButtons.Ok, DialogKind.Warning);
         }
         CommandManager.InvalidateRequerySuggested();
     }
@@ -164,7 +164,7 @@ public partial class MainWindow : Window
         }
         catch (Exception error) when (error is DocumentException or IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
-            MessageBox.Show(this, error is DocumentException ? error.Message : L.Get("MainWindow.TheTransactionDidNotSucceedMemoryChangesAre"), L.Get("MainWindow.MonetaTransactionInterrupted"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            MonetaDialog.Show(this, error is DocumentException ? error.Message : L.Get("MainWindow.TheTransactionDidNotSucceedMemoryChangesAre"), L.Get("MainWindow.MonetaTransactionInterrupted"), DialogButtons.Ok, DialogKind.Warning);
             return false;
         }
         finally
@@ -201,12 +201,12 @@ public partial class MainWindow : Window
 
     private async Task<bool> ConfirmReplacement()
     {
-        if (QuickTransaction.HasUnvalidatedInput && MessageBox.Show(this, L.Get("QuickEntry.DiscardBeforeClosing"),
-            L.Get("QuickEntry.Name"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+        if (QuickTransaction.HasUnvalidatedInput && MonetaDialog.Show(this, L.Get("QuickEntry.DiscardBeforeClosing"),
+            L.Get("QuickEntry.Name"), DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes)
             return false;
         if (!_workspace.HasUnsavedChanges) return true;
-        var answer = MessageBox.Show(this, L.Get("MainWindow.ThisDocumentContainsUnrecordedChangesDoYouWant"), L.Get("MainWindow.MonetaPendingChanges"), MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
-        return answer == MessageBoxResult.No || (answer == MessageBoxResult.Yes && await SaveAsync());
+        var answer = MonetaDialog.Show(this, L.Get("MainWindow.ThisDocumentContainsUnrecordedChangesDoYouWant"), L.Get("MainWindow.MonetaPendingChanges"), DialogButtons.SaveDiscardCancel, DialogKind.Question);
+        return answer == DialogChoice.No || (answer == DialogChoice.Yes && await SaveAsync());
     }
 
     private async void New_Executed(object sender, ExecutedRoutedEventArgs e)
@@ -240,7 +240,7 @@ public partial class MainWindow : Window
             catch (DocumentException error) when (error.Error == DocumentError.MigrationRequired) { migration = true; }
         }, L.Get("MainWindow.CheckingAndOpening"));
         if (!migration) return;
-        if (MessageBox.Show(this, L.Get("MainWindow.MonetaCanOpenAMigratedAndVerifiedCopy"), L.Get("MainWindow.MonetaMigrationByCopy"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (MonetaDialog.Show(this, L.Get("MainWindow.MonetaCanOpenAMigratedAndVerifiedCopy"), L.Get("MainWindow.MonetaMigrationByCopy"), DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes) return;
         var target = Destination(L.Get("MainWindow.MigratedCopy"), L.Get("MainWindow.FileMigratedMoneta"));
         if (target.ShowDialog(this) == true)
             await RunIo(() => _workspace.OpenMigratedCopy(path, target.FileName), L.Get("MainWindow.MigrationOnANewCopy"));
@@ -269,7 +269,7 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true) return;
         await _backupWork;
         if (await RunIo(() => _workspace.Backup(dialog.FileName), L.Get("MainWindow.SqliteBackupAndVerification")))
-            MessageBox.Show(this, L.Get("MainWindow.CheckedConsistentBackupKeepTogetherTheMonetaFile"), L.Get("MainWindow.MonetaBackup"), MessageBoxButton.OK, MessageBoxImage.Information);
+            MonetaDialog.Show(this, L.Get("MainWindow.CheckedConsistentBackupKeepTogetherTheMonetaFile"), L.Get("MainWindow.MonetaBackup"), kind: DialogKind.Success);
     }
     private async void Restore_Executed(object sender, ExecutedRoutedEventArgs e)
     {
@@ -278,7 +278,7 @@ public partial class MainWindow : Window
         var target = Destination(L.Get("MainWindow.RestoreToANewDocument"), L.Get("Common.DocumentRestoredMoneta"));
         if (target.ShowDialog(this) != true) return;
         if (await RunIo(() => DocumentWorkspace.Restore(source.FileName, target.FileName), L.Get("MainWindow.RestorationReopeningAndComparison")))
-            MessageBox.Show(this, L.Get("MainWindow.TheNewCopyHasBeenReopenedAndVerified"), L.Get("MainWindow.MonetaVerifiedRestoration"), MessageBoxButton.OK, MessageBoxImage.Information);
+            MonetaDialog.Show(this, L.Get("MainWindow.TheNewCopyHasBeenReopenedAndVerified"), L.Get("MainWindow.MonetaVerifiedRestoration"), kind: DialogKind.Success);
     }
 
     protected override async void OnClosing(CancelEventArgs e)
@@ -380,7 +380,7 @@ public partial class MainWindow : Window
         }
         catch (Exception error) when (error is DocumentException or InvalidOperationException or OverflowException)
         {
-            MessageBox.Show(this, error.Message, L.Get("MainWindow.MonetaRegisterUnavailable"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            MonetaDialog.Show(this, error.Message, L.Get("MainWindow.MonetaRegisterUnavailable"), DialogButtons.Ok, DialogKind.Warning);
         }
     }
     private void Theme_Executed(object sender, ExecutedRoutedEventArgs e)

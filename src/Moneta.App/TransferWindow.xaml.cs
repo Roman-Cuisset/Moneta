@@ -257,10 +257,10 @@ public partial class TransferWindow : Window
             if (current?.HasReconciledLeg == true) throw new InvalidOperationException(ReconciledMessage);
             if (!TryBuildDraft(out var draft)) return;
             if (current is not null && ChangesMarkedFinancialData(current, draft)
-                && MessageBox.Show(this,
+                && MonetaDialog.Show(this,
                     L.Get("TransferWindow.APClearedLegWillChangeDateOr"),
-                    L.Get("TransferWindow.MonetaCorrectAClearedTransfer"), MessageBoxButton.YesNo,
-                    MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                    L.Get("TransferWindow.MonetaCorrectAClearedTransfer"), DialogButtons.YesNo,
+                    DialogKind.Question) != DialogChoice.Yes) return;
             if (_editing is null) _model.CreateTransfer(draft);
             else _model.EditTransfer(_editing.Value.Id, _editing.Value.Revision, draft);
             staged = true;

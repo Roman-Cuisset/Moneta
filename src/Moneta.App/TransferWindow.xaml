@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{loc:LocalizedText TransferWindow.NewTransfer}" Width="720" Height="760" MinWidth="420" MinHeight="360"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Language="{loc:LocalizedLanguage}"
-        Style="{StaticResource {x:Type Window}}"
+        Style="{StaticResource MonetaDialogWindow}"
         AutomationProperties.AutomationId="TransferWindow">
     <Grid Margin="20">
         <Grid.RowDefinitions>

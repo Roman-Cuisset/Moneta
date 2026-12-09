@@ -199,9 +199,9 @@ public partial class ScheduleWindow : Window
 
     private void Retire_Click(object sender, RoutedEventArgs e)
     {
-        if (Plans.SelectedItem is not PlanRow row || MessageBox.Show(this,
+        if (Plans.SelectedItem is not PlanRow row || MonetaDialog.Show(this,
             L.Format("ScheduleWindow.DeleteProgramming0AndItsFutureScheduledTransactions", (row.Label)),
-            L.Get("Common.ScheduledTransactions"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            L.Get("Common.ScheduledTransactions"), DialogButtons.YesNo, DialogKind.Destructive) != DialogChoice.Yes) return;
         Apply(() => _model.RetireSchedule(row.Plan.Id), L.Get("ScheduleWindow.RemovalOfDraftProgramming"));
     }
 
@@ -222,9 +222,9 @@ public partial class ScheduleWindow : Window
 
     private void Skip_Click(object sender, RoutedEventArgs e)
     {
-        if (Occurrences.SelectedItem is not UpcomingRow row || MessageBox.Show(this,
+        if (Occurrences.SelectedItem is not UpcomingRow row || MonetaDialog.Show(this,
             L.Format("ScheduleWindow.Ignore0ExpectedOn1TheDecisionWill", (row.Label), (row.Date)), L.Get("Common.ScheduledTransactions"),
-            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes) return;
         Apply(() => _model.SkipScheduleOccurrence(row.Occurrence), L.Get("ScheduleWindow.OccurrenceIgnoredInDraft"));
     }
 
@@ -293,7 +293,7 @@ internal sealed class ScheduleReportWindow : Window
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
-        Style = (Style)Application.Current.FindResource(typeof(Window));
+        SetResourceReference(StyleProperty, "MonetaDialogWindow");
         var panel = new StackPanel { Margin = new Thickness(18) };
         var date = new TextBox { Text = suggested.ToString(L.DatePattern, L.Culture), MaxLength = 10 };
         System.Windows.Automation.AutomationProperties.SetName(date, L.Get("ScheduleWindow.NewDateOfPostponement"));

@@ -192,8 +192,8 @@ public partial class MainWindow
     {
         var failures = _backupNotices.Values.Select(notice => notice.Failure).OfType<string>().Distinct().ToArray();
         if (failures.Length == 0) return;
-        MessageBox.Show(this, string.Join(Environment.NewLine + Environment.NewLine, failures),
-            L.Get("Backups.MonetaBackupsToCheck"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        MonetaDialog.Show(this, string.Join(Environment.NewLine + Environment.NewLine, failures),
+            L.Get("Backups.MonetaBackupsToCheck"), DialogButtons.Ok, DialogKind.Warning);
         foreach (var key in _backupNotices.Keys.ToArray())
             _backupNotices[key] = Notice(key) with { Failure = null };
     }

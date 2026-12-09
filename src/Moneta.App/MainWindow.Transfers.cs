@@ -93,8 +93,8 @@ public partial class MainWindow
                 ? L.Format("Transfers.Cost0On1", (MoneyFormatter.Format(value.Amount, value.Currency)), (Name(value.AccountId))) : string.Empty;
             var message = L.Format("Transfers.DeleteTheEntireTransfer0123", (Name(details.Debit.AccountId)), (MoneyFormatter.Format(details.Debit.Amount, details.Debit.Currency)), (Name(details.Credit.AccountId)), (MoneyFormatter.Format(details.Credit.Amount, details.Credit.Currency)), (fee));
             message += "\n\n" + L.Format("LedgerDeletion.TransferEntryCount", details.Fee is null ? 2 : 3);
-            if (MessageBox.Show(this, message, L.Get("Transfers.MonetaDeleteTheEntireTransfer"), MessageBoxButton.YesNo,
-                MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (MonetaDialog.Show(this, message, L.Get("Transfers.MonetaDeleteTheEntireTransfer"), DialogButtons.YesNo,
+                DialogKind.Destructive) != DialogChoice.Yes) return;
             model.DeleteTransfer(id, details.Value.Revision);
         }
         catch (Exception error) when (IsLedgerError(error)) { ShowLedgerError(error, L.Get("Transfers.RemovalOfTheInterruptedTransfer")); }

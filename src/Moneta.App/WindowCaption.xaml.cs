@@ -16,6 +16,12 @@ public partial class WindowCaption : UserControl
 
     public WindowCaption() => InitializeComponent();
 
+    public bool DialogCaption
+    {
+        get => CaptionMinimize.Visibility == Visibility.Collapsed;
+        set => CaptionMinimize.Visibility = CaptionMaximize.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     internal void Attach(Window window)
     {
         WindowChrome.SetWindowChrome(window, new WindowChrome

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{loc:LocalizedText HistoricalValuationWindow.HistoricalValuationMoneta}" Width="760" MinWidth="575" Height="620" MinHeight="440"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Language="{loc:LocalizedLanguage}"
-        Style="{StaticResource {x:Type Window}}" AutomationProperties.AutomationId="HistoricalFxWindow">
+        Style="{StaticResource MonetaDialogWindow}" AutomationProperties.AutomationId="HistoricalFxWindow">
     <Grid Margin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" />

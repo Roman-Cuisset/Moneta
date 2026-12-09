@@ -71,5 +71,5 @@ public partial class AboutWindow : Window
     }
 
     private void ShowOpenError(string message) =>
-        MessageBox.Show(this, message, L.Get("Common.AboutMoneta"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        MonetaDialog.Show(this, message, L.Get("Common.AboutMoneta"), DialogButtons.Ok, DialogKind.Warning);
 }

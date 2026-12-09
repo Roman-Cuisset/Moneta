@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Input;
 using Moneta.Updates;
 
 namespace Moneta.App;
@@ -20,6 +21,7 @@ public partial class UpdateWindow : Window
         _offer = offer;
         _installed = installed;
         InitializeComponent();
+        WindowWorkArea.Attach(this);
         Versions.Text = L.Format("UpdateWindow.InstalledVersion0NewVersion1", (installed.ToString(3)), (offer.Manifest.Version));
         Notes.Text = offer.Manifest.ReleaseNotes;
         Install.IsEnabled = UpdateChannel.SupportsInstall;
@@ -37,6 +39,7 @@ public partial class UpdateWindow : Window
         DownloadProgress.Value = 0;
         DownloadProgress.Visibility = Visibility.Visible;
         Status.Text = L.Get("UpdateWindow.DownloadingAndChecking");
+        Exception? failure = null;
         try
         {
             Stage = await _client.DownloadAsync(_offer, _installed,
@@ -48,12 +51,13 @@ public partial class UpdateWindow : Window
         }
         catch (Exception error) when (error is HttpRequestException or InvalidDataException or IOException or UnauthorizedAccessException)
         {
-            Status.Text = L.Format("UpdateWindow.TheUpdateCouldNotBePrepared0", (error.Message));
+            failure = error;
+            Status.Text = L.Get(error is InvalidDataException ? "Dialog.Update.DownloadIntegrity" : "Dialog.Update.DownloadFailed");
         }
         finally
         {
             _download = null;
-            Later.Content = "_Plus tard";
+            Later.Content = L.Get("UpdateWindow.LaterAccessKey");
             Install.IsEnabled = true;
             DownloadProgress.Visibility = Visibility.Collapsed;
         }
@@ -64,10 +68,34 @@ public partial class UpdateWindow : Window
             Stage = null;
             Close();
         }
-        else if (Stage is not null) DialogResult = true;
+        else if (failure is not null)
+        {
+            MonetaDialog.Show(this, Status.Text, Title, kind: DialogKind.Error, details: failure.Message);
+        }
+        else if (Stage is { } stage)
+        {
+            if (MonetaDialog.Show(this, L.Format("Dialog.Update.InstallReady", _offer.Manifest.Version), Title,
+                DialogButtons.ConfirmCancel, DialogKind.Confirmation) == DialogChoice.Confirm)
+            {
+                DialogResult = true;
+            }
+            else
+            {
+                stage.Clean();
+                Stage = null;
+                Status.Text = L.Get("Updates.TheInstallationHasBeenCancelled");
+            }
+        }
     }
 
     private void Later_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void KeyPressed(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape) return;
+        e.Handled = true;
+        Close();
+    }
 
     protected override void OnClosing(CancelEventArgs e)
     {

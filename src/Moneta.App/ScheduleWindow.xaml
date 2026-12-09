@@ -1,7 +1,7 @@
 <Window xmlns:loc="clr-namespace:Moneta.App" x:Class="Moneta.App.ScheduleWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{loc:LocalizedText ScheduleWindow.ScheduleMoneta}" Width="1050" Height="610" MinWidth="640" MinHeight="420"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Style="{StaticResource {x:Type Window}}"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Style="{StaticResource MonetaDialogWindow}"
         PreviewKeyDown="Window_KeyDown" Language="{loc:LocalizedLanguage}">
     <Window.Resources>
         <Style x:Key="MoneyCell" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">

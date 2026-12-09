@@ -40,7 +40,7 @@ public partial class MainWindow
                 try { path = FileActivation.NormalizePath(requested); }
                 catch (ArgumentException error)
                 {
-                    MessageBox.Show(this, error.Message, L.Get("FileActivation.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MonetaDialog.Show(this, error.Message, L.Get("FileActivation.Title"), DialogButtons.Ok, DialogKind.Warning);
                     continue;
                 }
                 await OpenMonetaAsync(path);

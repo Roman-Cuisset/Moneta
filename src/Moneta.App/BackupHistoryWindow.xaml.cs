@@ -162,8 +162,8 @@ public partial class BackupHistoryWindow : Window
             var details = L.Format("BackupHistoryWindow.Restore01Schema2", (snapshot.Name), (row.Date), (snapshot.SchemaVersion)) +
                 L.Format("BackupHistoryWindow.0AccountS1TransactionS2Transfer", (snapshot.Accounts.Count), (snapshot.OperationCount), (snapshot.TransferCount)) +
                 L.Format("BackupHistoryWindow.TheCopyWillBeCreatedAndVerifiedIn", (dialog.FileName));
-            if (MessageBox.Show(this, details, L.Get("BackupHistoryWindow.MonetaRestorationByCopy"), MessageBoxButton.YesNo,
-                MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (MonetaDialog.Show(this, details, L.Get("BackupHistoryWindow.MonetaRestorationByCopy"), DialogButtons.YesNo,
+                DialogKind.Question) != DialogChoice.Yes) return;
             HistoryState.Text = L.Get("BackupHistoryWindow.RestoringAndReopeningTheCopy");
             await Task.Run(() => _library.Restore(_policy, _document, row.Entry.SnapshotId, dialog.FileName));
             HistoryState.Text = L.Get("BackupHistoryWindow.NewCopyRestoredAndVerifiedOpenItFrom");

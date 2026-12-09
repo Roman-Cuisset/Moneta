@@ -428,8 +428,8 @@ public partial class ReportsWindow : Window
 
     private void DeleteBudget_Click(object sender, RoutedEventArgs e)
     {
-        if (BudgetGrid.SelectedItem is not BudgetView row || MessageBox.Show(this, L.Format("ReportsWindow.DeleteBudget0", (row.Plan.Name)),
-            "Budget mensuel", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (BudgetGrid.SelectedItem is not BudgetView row || MonetaDialog.Show(this, L.Format("ReportsWindow.DeleteBudget0", (row.Plan.Name)),
+            L.Get("Common.Budget"), DialogButtons.YesNo, DialogKind.Destructive) != DialogChoice.Yes) return;
         _model.RemoveBudget(row.Plan.Id);
         UpdateBudgetRows([]);
         Status.Text = L.Get("ReportsWindow.DraftRemovalCtrlSSavesTheDocument");

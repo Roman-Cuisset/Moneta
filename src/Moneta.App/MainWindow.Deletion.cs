@@ -42,14 +42,14 @@ public partial class MainWindow
             if (impact.Transfers > 0) message += "\n\n" + L.Format("LedgerDeletion.Transfers", impact.Transfers, impact.Fees);
             if (impact.MarkedRows > 0) message += "\n\n" + L.Format("LedgerDeletion.Marked", impact.MarkedRows);
             message += "\n\n" + L.Get("LedgerDeletion.SaveDraft");
-            if (MessageBox.Show(this, message, L.Get("MainWindow.MonetaConfirmDeletion"),
-                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (MonetaDialog.Show(this, message, L.Get("MainWindow.MonetaConfirmDeletion"),
+                DialogButtons.YesNo, DialogKind.Destructive) != DialogChoice.Yes) return;
             model.DeleteTransactions(selection);
         }
         catch (Exception error) when (IsLedgerError(error))
         {
-            MessageBox.Show(this, L.Get("LedgerDeletion.NoneDeleted") + "\n\n" + error.Message,
-                L.Get("MainWindow.MonetaDiscontinuedDeletion"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            MonetaDialog.Show(this, L.Get("LedgerDeletion.NoneDeleted") + "\n\n" + error.Message,
+                L.Get("MainWindow.MonetaDiscontinuedDeletion"), DialogButtons.Ok, DialogKind.Warning);
         }
         finally { CommandManager.InvalidateRequerySuggested(); }
     }

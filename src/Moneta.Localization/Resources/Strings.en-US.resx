@@ -5768,4 +5768,79 @@ Cost: - {0} on {1}</value>
   <data name="ReportCalendar.TableReady" xml:space="preserve">
     <value>Table refreshed from the displayed report.</value>
   </data>
+  <data name="Dialog.Kind.Information" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Dialog.Kind.Success" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Dialog.Kind.Question" xml:space="preserve">
+    <value>Question</value>
+  </data>
+  <data name="Dialog.Kind.Confirmation" xml:space="preserve">
+    <value>Confirmation</value>
+  </data>
+  <data name="Dialog.Kind.Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Dialog.Kind.Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Dialog.Kind.Destructive" xml:space="preserve">
+    <value>Deletion</value>
+  </data>
+  <data name="Dialog.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog.Yes" xml:space="preserve">
+    <value>_Yes</value>
+  </data>
+  <data name="Dialog.No" xml:space="preserve">
+    <value>_No</value>
+  </data>
+  <data name="Dialog.Confirm" xml:space="preserve">
+    <value>_Confirm</value>
+  </data>
+  <data name="Dialog.Retry" xml:space="preserve">
+    <value>_Retry</value>
+  </data>
+  <data name="Dialog.Discard" xml:space="preserve">
+    <value>Don’t save</value>
+  </data>
+  <data name="Dialog.Delete" xml:space="preserve">
+    <value>_Delete</value>
+  </data>
+  <data name="Dialog.Details" xml:space="preserve">
+    <value>Technical details</value>
+  </data>
+  <data name="Dialog.Copy" xml:space="preserve">
+    <value>Copy details</value>
+  </data>
+  <data name="Dialog.Copied" xml:space="preserve">
+    <value>Details copied.</value>
+  </data>
+  <data name="Dialog.CopyUnavailable" xml:space="preserve">
+    <value>The clipboard is unavailable.</value>
+  </data>
+  <data name="Dialog.Update.Checking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="Dialog.Update.CheckIntegrity" xml:space="preserve">
+    <value>The update information could not be verified.</value>
+  </data>
+  <data name="Dialog.Update.CheckFailed" xml:space="preserve">
+    <value>The update check did not complete.</value>
+  </data>
+  <data name="Dialog.Update.DownloadIntegrity" xml:space="preserve">
+    <value>The download failed integrity verification.</value>
+  </data>
+  <data name="Dialog.Update.DownloadFailed" xml:space="preserve">
+    <value>The update download did not complete.</value>
+  </data>
+  <data name="Dialog.Update.StartFailed" xml:space="preserve">
+    <value>Installation did not start.</value>
+  </data>
+  <data name="Dialog.Update.InstallReady" xml:space="preserve">
+    <value>Moneta {0} has been downloaded and verified. Install it and close Moneta?</value>
+  </data>
 </root>

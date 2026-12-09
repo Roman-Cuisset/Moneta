@@ -37,6 +37,7 @@ public partial class MainWindow
     {
         if (_checkingUpdates || _closingPrompt) return;
         _checkingUpdates = true;
+        if (manual) UpdateActivity.Visibility = Visibility.Visible;
         CommandManager.InvalidateRequerySuggested();
         var token = _updateLifetime.Token;
         try
@@ -44,11 +45,12 @@ public partial class MainWindow
             if (!manual) await Task.Delay(TimeSpan.FromSeconds(2), token);
             using var client = new UpdateClient(UpdateChannel.Current);
             var offer = await client.CheckAsync(ProductVersion, token);
+            UpdateActivity.Visibility = Visibility.Collapsed;
             if (token.IsCancellationRequested || _closingPrompt || _busy ||
                 (!manual && OwnedWindows.Cast<Window>().Any(window => window.IsVisible && window.IsActive))) return;
             if (offer is null)
             {
-                if (manual) MessageBox.Show(this, L.Get("Updates.NoMoreRecentPublishedVersionWasFound"), L.Get("Updates.MonetaUpdates"));
+                if (manual) MonetaDialog.Show(this, L.Get("Updates.NoMoreRecentPublishedVersionWasFound"), L.Get("Updates.MonetaUpdates"));
                 return;
             }
 
@@ -62,12 +64,13 @@ public partial class MainWindow
         catch (Exception error) when (error is HttpRequestException or InvalidDataException or IOException or OperationCanceledException or UnauthorizedAccessException)
         {
             if (manual && !token.IsCancellationRequested)
-                MessageBox.Show(this, L.Format("Updates.TheSearchForUpdatesDidNotSucceed0", (error.Message)), L.Get("Updates.MonetaUpdates"),
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                MonetaDialog.Show(this, L.Get(error is InvalidDataException ? "Dialog.Update.CheckIntegrity" : "Dialog.Update.CheckFailed"),
+                    L.Get("Updates.MonetaUpdates"), kind: DialogKind.Error, details: error.Message);
         }
         finally
         {
             _checkingUpdates = false;
+            UpdateActivity.Visibility = Visibility.Collapsed;
             CommandManager.InvalidateRequerySuggested();
         }
     }
@@ -90,8 +93,7 @@ public partial class MainWindow
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException)
         {
-            MessageBox.Show(this, L.Format("Updates.InstallationCouldNotStart0", (error.Message)), L.Get("Updates.MonetaUpdate"),
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+            MonetaDialog.Show(this, L.Get("Dialog.Update.StartFailed"), L.Get("Updates.MonetaUpdate"), kind: DialogKind.Error, details: error.Message);
             return false;
         }
     }
@@ -106,8 +108,7 @@ public partial class MainWindow
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, L.Format("Updates.TheInstallationWasNotLaunched0", (error.Message)), L.Get("Updates.MonetaUpdate"),
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+            MonetaDialog.Show(this, L.Get("Dialog.Update.StartFailed"), L.Get("Updates.MonetaUpdate"), kind: DialogKind.Error, details: error.Message);
             return false;
         }
     }
@@ -132,7 +133,7 @@ public partial class MainWindow
             "restart" => L.Get("Updates.WindowsMustRestartToCompleteTheInstallation"),
             _ => L.Get("Updates.InstallationFailedCheckTheVersionAndTryAgain")
         };
-        MessageBox.Show(this, message, L.Get("Updates.MonetaUpdate"), MessageBoxButton.OK,
-            result == "installed" ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        MonetaDialog.Show(this, message, L.Get("Updates.MonetaUpdate"), DialogButtons.Ok,
+            result == "installed" ? DialogKind.Success : DialogKind.Warning);
     }
 }

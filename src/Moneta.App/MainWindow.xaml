@@ -697,6 +697,8 @@
             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <TextBlock x:Name="StatusText" Text="{Binding StatusText, FallbackValue='Fichier → Nouveau dossier ou Ouvrir pour commencer'}" Style="{StaticResource MutedText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" AutomationProperties.AutomationId="StatusText" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                    <TextBlock x:Name="UpdateActivity" Text="{loc:LocalizedText Dialog.Update.Checking}" Style="{StaticResource MutedText}"
+                               Margin="0,0,10,0" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
                     <TextBlock x:Name="BackupStatus" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                MaxWidth="340" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
                     <Button x:Name="BackupCancel" Content="{loc:LocalizedText Common.CancelBackup}" Click="BackupCancel_Click"

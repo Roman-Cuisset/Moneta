@@ -367,9 +367,9 @@ public partial class ReconciliationWindow : Window
             if (reasonWindow.ShowDialog() != true)
                 return;
             _reopenReason = reasonWindow.Reason;
-            if (MessageBox.Show(this,
+            if (MonetaDialog.Show(this,
                 L.Format("ReconciliationWindow.ReopenTheStatementOf01Reason2", (session.StatementDate.ToString(L.DatePattern, DisplayCulture)), (session.StatementNumber), (reasonWindow.Reason)),
-                L.Get("ReconciliationWindow.ConfirmReopening"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+                L.Get("ReconciliationWindow.ConfirmReopening"), DialogButtons.YesNo, DialogKind.Warning) != DialogChoice.Yes)
                 return;
             _model.ReopenReconciliation(session.Id, session.Revision, reasonWindow.Reason);
             staged = true;

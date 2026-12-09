@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{loc:LocalizedText Common.BankReconciliation}" Width="1120" Height="780" MinWidth="840" MinHeight="520"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Style="{StaticResource {x:Type Window}}" AutomationProperties.AutomationId="ReconciliationWindow" Language="{loc:LocalizedLanguage}">
+        Style="{StaticResource MonetaDialogWindow}" AutomationProperties.AutomationId="ReconciliationWindow" Language="{loc:LocalizedLanguage}">
     <Grid Margin="24">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <StackPanel Margin="0,0,0,12">
