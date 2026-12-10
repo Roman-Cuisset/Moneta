@@ -1,5 +1,9 @@
 # Audit de performances et qualification WPF — mission 9
 
+## Mission 31 — périmètre des mesures
+
+L’Alpha 0.3.0 embarque .NET 10.0.16 et SQLite 3.55.0. Les mesures de la mission 30 décrites ci-dessous proviennent du runtime alors utilisé. La qualification de la distribution a vérifié la pagination du registre, la sauvegarde et la restitution des données avec le runtime livré. [Qualification de l’Alpha](ALPHA_QUALIFICATION.md)
+
 ## Périmètre et état des preuves
 
 Point de départ : `06184df`, arbre propre et synchronisé. Builds Debug/Release sans erreur ni avertissement ; **516 tests réussis, aucun échec/ignoré dans chaque configuration**, avant toute modification. Les chiffres des anciennes missions restent historiques et ne constituent pas une comparaison causale.

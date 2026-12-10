@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.2.0/Moneta-0.2.0-win-x64.exe"><strong>Download Moneta Alpha 0.2.0 for Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.3.0/Moneta-0.3.0-win-x64.exe"><strong>Download Moneta Alpha 0.3.0 for Windows</strong></a><br>
   <sub>Windows 11 x64 · standalone installer · .NET runtime included · no SDK required</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.2.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.2.0"><img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-0e7490?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0"><img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-0e7490?style=flat-square"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
   <img alt="Platform: Windows 11 x64" src="https://img.shields.io/badge/platform-Windows%2011%20x64-0b1f3a?style=flat-square">
 </p>
@@ -26,12 +26,19 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Official website</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">All releases</a> ·
-  <a href="docs/releases/0.2.0.md">What’s new</a> ·
+  <a href="docs/releases/0.3.0.md">What’s new</a> ·
   <a href="docs/ALPHA_GUIDE.md">Alpha guide</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 Moneta brings your accounts, operations, currencies, budgets, and backups together in one desktop application. Your financial documents remain local files that you choose and control — no online account is required.
+
+## New in Alpha 0.3.0
+
+- A modern title bar and dialogs that fit smaller windows. Quick entry stays on one line and can scroll horizontally.
+- Date sorting across the whole register, annual totals and batch deletion with linked-transfer safeguards.
+- Account editing, archiving, reactivation and protected deletion. Currency and opening balance changes are checked against account history.
+- Ctrl+Z and Ctrl+Y undo and redo staged changes before Ctrl+S. A successful save clears the draft history.
 
 ## A look at Moneta
 
@@ -39,6 +46,8 @@ Moneta brings your accounts, operations, currencies, budgets, and backups togeth
   <img src="docs/screenshots/moneta-light.png" alt="Moneta account register in the light theme" width="900">
 </p>
 <p align="center"><sub>The account register in the light theme. The screenshot uses a fictional demonstration document; the interface is in French.</sub></p>
+
+See the [screenshot gallery](docs/screenshots/README.md) for the updated account editor, annual totals, transfers and small-screen layout.
 
 ## What Moneta helps you do
 
@@ -73,7 +82,7 @@ Open BankPerfect V5 documents that fall within the supported scope and convert t
 
 ### Updates without leaving the app
 
-**Aide → Rechercher les mises à jour…** displays the signed release notes and can download and install a new version from inside Moneta. You decide when to install. The automatic check at startup can be disabled in the options.
+**Help → Check for updates…** displays the signed release notes and can download and install a new version from inside Moneta. You decide when to install. The automatic check at startup can be disabled in the options.
 
 ### Your data stays with you
 
@@ -86,7 +95,7 @@ Moneta does not require an online account and does not send your financial docum
 
 ## Install and first steps
 
-1. Download **[Moneta-0.2.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.2.0/Moneta-0.2.0-win-x64.exe)** and run it. It installs for your Windows user account and includes the .NET runtime; no Visual Studio or .NET SDK is required.
+1. Download **[Moneta-0.3.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.3.0/Moneta-0.3.0-win-x64.exe)** and run it. It installs for your Windows user account and includes the .NET runtime; no Visual Studio or .NET SDK is required.
 2. Open **Moneta** from the Start menu.
 3. To explore without creating a document, choose **Fichier → Mode démonstration**. The demo uses fictional data and cannot save financial changes.
 4. To start your own document, choose **Fichier → Nouveau dossier**, then **Comptes → Ajouter un compte**.
@@ -96,11 +105,11 @@ To import a compatible BankPerfect document, use **Fichier → Importer → Bank
 
 The application is available in French and US English; the menu names above are shown in French.
 
-If you use Alpha 0.1.0, download and install Alpha 0.2.0 manually. The earlier 0.1.0 release remains available on the releases page.
+From Alpha 0.2.0, choose **Help → Check for updates**, or close Moneta and run the verified installer. If you use Alpha 0.1.0, follow the [manual upgrade to 0.2.0](docs/releases/0.2.0.md) first. Make a verified backup before upgrading.
 
-Moneta 0.2.0 is not yet Authenticode-signed, and Windows may show a SmartScreen warning about an unknown publisher. You can check the installer against the published [SHA-256 checksum](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.2.0/SHA256SUMS.txt). If you are unsure, do not run the file. Do not disable Windows protections to install Moneta.
+Moneta 0.3.0 is not yet Authenticode-signed, and Windows may show a SmartScreen warning about an unknown publisher. You can check the installer against the published [SHA-256 checksum](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.3.0/SHA256SUMS.txt). If you are unsure, do not run the file. Do not disable Windows protections to install Moneta.
 
-## Alpha 0.2.0
+## Alpha 0.3.0
 
 Moneta is usable, but still early. **Windows 11 x64** is the only qualified target, and its interface is available in **French and US English**. Some features may change. BankPerfect import covers only the supported V5 scope and refuses unsupported files. Conversions need an official rate or a valid local cache, and a few historical amounts below the smallest currency unit are rejected rather than rounded. Documents and backups are stored unencrypted, and the installer is not yet Authenticode-signed.
 
@@ -108,13 +117,13 @@ Try Moneta with a fictional document first, keep independent backups, and verify
 
 ## French and English
 
-Version 0.2.0 supports French and US English. Choose **Tools → Options → Language** in English or **Outils → Options → Langue** in French. The interface previews your choice immediately. Save to use it on your next launch. [Language and regional formats](docs/LOCALIZATION.md)
+Version 0.3.0 supports French and US English. Choose **Tools → Options → Language** in English or **Outils → Options → Langue** in French. The interface previews your choice immediately. Save to use it on your next launch. [Language and regional formats](docs/LOCALIZATION.md)
 
 ## Documentation and feedback
 
 - [Alpha guide](docs/ALPHA_GUIDE.md) — installation, first steps, and recovery (French).
 - [Technical documentation](docs/) — architecture, file formats, BankPerfect import, and reports (French).
-- [Changelog](CHANGELOG.md) and [release notes](docs/releases/0.2.0.md).
+- [Changelog](CHANGELOG.md) and [release notes](docs/releases/0.3.0.md).
 - [Report an issue](https://github.com/Roman-Cuisset/Moneta/issues).
 - [Earlier technical README](README_ARCHIVE.md) — detailed mission-by-mission verification record (French).
 

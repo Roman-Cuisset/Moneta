@@ -1,25 +1,15 @@
-# Public screenshots
+# Moneta Alpha 0.3.0 screenshots
 
-These images are used by the public README. They show a fictional demonstration document created for qualification; account names and amounts are not real.
+These screenshots show the Windows application running with a fictional document. The desktop and other applications are outside the captures.
 
-| File | View |
+| View | Screenshot |
 |---|---|
-| `moneta-light.png` | Account register, light theme |
-| `moneta-dark.png` | Account register, dark theme |
-| `moneta-schedule.png` | Schedule with upcoming occurrences |
+| Register and quick entry | [Light](moneta-light.png) · [Dark](moneta-dark.png) |
+| Detailed transaction editor | [Edit transaction](moneta-edit.png) |
+| Account management and confirmation | [Account properties](moneta-account.png) · [Archive confirmation](moneta-dialog.png) |
+| Reports and scheduled transactions | [Annual totals](moneta-totals.png) · [Schedule](moneta-schedule.png) |
+| Linked transfers | [Multicurrency transfer](moneta-transfer.png) |
+| Draft history | [Undo and redo](moneta-draft.png) |
+| Small-window layout | [Compact register](moneta-compact.png) |
 
-## Replacing or adding screenshots
-
-- Use only a demonstration or otherwise entirely fictional document.
-- Do not include real names, account numbers, balances, file paths, e-mail addresses, or notifications.
-- Capture the application window itself, without the desktop or personal taskbar content.
-- Keep the interface in its real state; do not retouch data, controls, or labels.
-- Prefer PNG and a readable width around 1200–1600 pixels for the main window.
-- Keep the set small. Two or three images are enough for the landing page.
-
-Useful additions, once suitable data exists:
-
-- Budgets or a report with visible results, rather than an empty month.
-- A multi-currency transfer or the conversion view.
-- The BankPerfect import preview.
-- The update window with signed release notes.
+Use fictional data when replacing an image. Capture the application window and keep its controls, labels and data intact. The website uses the two register screenshots and the schedule, encoded as lossless WebP.

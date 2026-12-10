@@ -1,5 +1,7 @@
 # Annuler et refaire le brouillon
 
+L’Alpha 0.3.0 inclut ces commandes dans le menu Édition et dans la barre d’outils. Consultez les [notes de version](releases/0.3.0.md) pour le parcours de mise à niveau.
+
 Utilisez **Édition → Annuler** ou **Refaire**, les boutons de la barre d’outils, ou **Ctrl+Z** et **Ctrl+Y** dans la fenêtre principale. **Ctrl+Maj+Z** rétablit aussi la dernière action annulée. Les infobulles indiquent la prochaine action. Dans un champ de texte ou une liste éditable, les raccourcis conservent leur comportement d’édition WPF.
 
 Le journal appartient au dossier courant. Changer de compte, de page, de tri, de sélection, de filtre, de langue, de thème ou de devise de présentation conserve le journal. Une nouvelle modification après une annulation retire les actions rétablissables. Une validation refusée ou un formulaire sans changement effectif ne crée aucune entrée.

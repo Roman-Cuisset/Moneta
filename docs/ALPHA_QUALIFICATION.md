@@ -1,5 +1,11 @@
 # Qualification du candidat Moneta Alpha 0.1.0
 
+## Alpha 0.3.0
+
+Le candidat Windows 11 x64 a été compilé avec zéro erreur et zéro avertissement. Les suites Debug et Release ont chacune réussi 748 tests. La restauration d’un dossier synthétique a conservé le schéma 8, les comptes, les écritures liées et l’échéancier. [Release v0.3.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0)
+
+L’essai d’installation et de reprise en Windows Sandbox est distinct de la matrice WPF. Le laboratoire de mise à jour emploie une clé et une installation isolées. Les contrôles à 100 %–200 % simulent la surface utile sur un seul écran physique. Le changement de DPI intermoniteur, Snap et le Narrateur demandent une validation matérielle dédiée.
+
 ## Contrôles de la première publication
 
 Le 22 novembre 2026, GitHub a publié `v0.1.0` comme préversion, sur le commit `47b493d`. Les quatre fichiers de livraison ont répondu en HTTPS sans authentification. L’installateur téléchargé correspond à la taille et au SHA-256 du candidat scellé. Le moteur de mise à jour du candidat a vérifié l’installateur et la signature ECDSA du catalogue public. Les notes GitHub correspondent au texte signé. GitHub reconnaît la licence MIT. [Release Alpha 0.1.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.1.0)

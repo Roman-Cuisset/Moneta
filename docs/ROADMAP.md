@@ -2,13 +2,13 @@
 
 ## Versions et périmètre validés
 
-État au 29 novembre 2026. Les deux premières versions sont des préversions Alpha publiques. Le dépôt courant déclare la version **0.2.0** et le format financier SQLite **schéma 8**.
+État au 2026-12-10. Les versions 0.1.0, 0.2.0 et 0.3.0 sont des préversions Alpha publiques. Le format financier reste au schéma SQLite 8.
 
 | Version | État | Périmètre |
 | --- | --- | --- |
 | **0.1.0** | **Publiée** le 22 novembre 2026 | Première Alpha publique pour Windows 11 x64. [Release v0.1.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.1.0) |
 | **0.2.0** | **Publiée** le 25 novembre 2026 | Internationalisation FR/EN, ergonomie du registre et de la saisie, association Windows et détection des futures préversions Alpha avec catalogue signé. La mise à niveau depuis 0.1.0 est exceptionnellement manuelle. [Release v0.2.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.2.0) · [Notes de version](releases/0.2.0.md) |
-| **0.3.0** | Prévue | Suppression des bordures noires parasites, barre de titre personnalisée, boutons de fenêtre Moneta, dialogues personnalisés et coins arrondis du registre. Carte « Solde actuel » simplifiée, avec détails du cours sur demande. Gestion complète des comptes, incluant modification, suppression, devise et solde initial. Annuler/Refaire pour les actions financières. |
+| **0.3.0** | **Publiée** le 2026-12-10 | Suppression des bordures noires parasites, barre de titre personnalisée, boutons de fenêtre Moneta, dialogues personnalisés et coins arrondis du registre. Carte « Solde actuel » simplifiée, avec détails du cours sur demande. Gestion complète des comptes, incluant modification, suppression, devise et solde initial. Annuler/Refaire dans le brouillon. [Release v0.3.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0) · [Notes de version](releases/0.3.0.md) |
 | **0.4.0** | Prévue | Gestion avancée des opérations, copier/coller, modification groupée, ventilation et gestion des catégories, tiers et modes de paiement. |
 | **0.5.0** | Prévue | Import/export CSV, QIF et OFX, échanges avec un tableur et impression. |
 | **0.6.0** | Prévue | Budget annuel, rapports avancés, total multidevise, calculatrice et simulateur de crédit. |

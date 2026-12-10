@@ -1,5 +1,7 @@
 # Identité visuelle Moneta — décisions et principes
 
+La [galerie 0.3.0](screenshots/README.md) montre le registre clair et sombre, le formulaire d’opération, les comptes, les totaux, le calendrier des échéances et une fenêtre compacte. Les vues sont produites avec des données fictives.
+
 ## Identité officielle de la mission 17
 
 ![Symbole officiel Moneta](../assets/branding/moneta-128.png)

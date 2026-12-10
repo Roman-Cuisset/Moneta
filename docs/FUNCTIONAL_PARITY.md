@@ -1,5 +1,7 @@
 # Fidélité fonctionnelle à BankPerfect
 
+L’Alpha 0.3.0 livre le registre modernisé, la gestion protégée des comptes et l’historique Annuler/Refaire du brouillon. [Notes de version](releases/0.3.0.md)
+
 ## Portée et légende
 
 La mission 30 requalifie la saisie rapide, la modification détaillée, les comptes, la pagination, les brouillons et les totaux de Moneta. La saisie rapide déduit son libellé du tiers ou d’un texte par défaut localisé. Le formulaire détaillé conserve un libellé indépendant. Les règles et les variantes V5 qualifiées restent celles de la matrice d’import. [Interface](VISUAL_IDENTITY.md#finitions--mission-30) · [Périmètre BankPerfect](BANKPERFECT_COMPATIBILITY_MATRIX.md)

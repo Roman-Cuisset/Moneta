@@ -1,5 +1,13 @@
 # Préparer une release Moneta Alpha
 
+## Distribution de l’Alpha 0.3.0
+
+L’installateur Windows 11 x64 autonome inclut .NET 10.0.16, WPF 10.0.16 et SQLite 3.55.0. Il se distribue comme préversion avec un catalogue ECDSA P-256 et la somme SHA-256. Windows conserve ses vérifications d’exécution. [Release v0.3.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0) · [Notes de version](releases/0.3.0.md)
+
+Le SHA-256 de Moneta-0.3.0-win-x64.exe est 32fdbef11e803371eada15fc805797d0d4e038e5b72511c1c130cc3e806ccb4e. Le chemin pris en charge depuis 0.1.0 commence par le passage manuel vers la 0.2.0. La 0.2.0 peut ensuite vérifier le catalogue signé de la 0.3.0.
+
+Le catalogue ECDSA authentifie la version proposée et l’empreinte du paquet téléchargé. L’installateur est dépourvu de signature Authenticode. Les contrôles de Windows, dont SmartScreen, restent actifs.
+
 > Ce guide conserve les commandes historiques de l’Alpha 0.1.0. Pour une nouvelle version, remplacez le numéro, les chemins, les empreintes et les notes par les artefacts qualifiés du candidat.
 
 ## Construction du candidat Windows

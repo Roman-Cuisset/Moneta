@@ -1,5 +1,7 @@
 # Moneta — architecture et décisions de conception
 
+L’Alpha 0.3.0 autonome est construite avec le SDK .NET 10.0.405 et embarque les runtimes .NET et WPF 10.0.16. La bibliothèque SQLite native 3.55.0 reste utilisée via le fournisseur Microsoft.Data.Sqlite et le bundle SQLitePCLRaw. [Qualification](ALPHA_QUALIFICATION.md)
+
 ## Statut et limites de cette étude
 
 Le registre parcourt les écritures nécessaires aux soldes et au classement chronologique dans une transaction de lecture. Il matérialise les lignes de la page, bornée à 100. La validation exhaustive à l’ouverture contrôle le schéma, la structure SQLite, les clés étrangères, les invariants financiers et l’empreinte du registre. L’ouverture effectue ces vérifications d’abord en lecture seule, puis sur la connexion de travail. [Format et intégrité](FILE_FORMATS.md) · [Mesures](PERFORMANCE_AUDIT.md#mission-30--qualification-du-registre)
