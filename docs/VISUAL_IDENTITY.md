@@ -77,6 +77,14 @@ La qualification Release a utilisé un écran physique 1920 × 1080 à 125 %. Le
 
 Les deux boutons partagent le style de la barre d’outils, ses icônes vectorielles et son menu de débordement. Leurs noms accessibles restent stables. L’infobulle décrit l’action disponible dans la langue active. Le menu Édition et le clavier donnent accès aux mêmes commandes. [Touches et périmètre](UNDO_REDO.md)
 
+### Finitions — mission 30
+
+Les originaux dans `assets/branding` sont `moneta.svg` pour le logo principal et `moneta-compact.svg` jusqu’à 24 px. Les anciennes branches verticales mesuraient 22 unités sur la grille de 256 et 2,3 unités sur celle de 24. Elles mesurent désormais **30,664** et **2,994** unités, selon l’épaisseur normale maximale des anciens segments obliques droits. Leurs contours sont parallèles et les angles extérieurs, la symétrie, les couleurs et les autres éléments du dessin sont préservés.
+
+Le script `tools/Export-MonetaBranding.ps1` produit les PNG 16, 20, 24, 32, 48, 64, 128, 256, 512 et 1024 px. Le fichier ICO reprend les huit images jusqu’à 256 px pour le Shell Windows, l’exécutable et Inno Setup. La barre de titre WPF utilise le PNG 24 px et À propos utilise le PNG 256 px. Pour une future harmonisation du site FR/EN, le dépôt du site réutilise `public/brand/moneta.svg`, `public/brand/moneta-128.png` et `public/brand/moneta.ico`.
+
+Le menu principal réduit son espacement horizontal lorsque la fenêtre mesure moins de 510 DIP de haut. Le texte, les raccourcis et les menus déroulants gardent leurs dimensions. Sur l’écran Windows 1920 × 1080 à 125 %, les simulations couvrent 6 résolutions et 5 échelles en Light et Dark, français et anglais. À 512 × 360 DIP, la hauteur du registre passe de 61,6 à 85,6 DIP dans le cas reproduit, avec une ligne d’écriture entière sous les titres. Le contrôle complémentaire de 19 fenêtres à faible hauteur a vérifié la visibilité des commandes de formulaire. Snap au survol, changements physiques de DPI entre moniteurs et lecteur d’écran restent à qualifier.
+
 ### Qualification Windows en Release — mission 17
 
 - Builds Debug et Release avec zéro erreur et zéro avertissement. Les 666 tests MSTest existants passent dans chaque configuration. Les contrôles WPF ci-dessous ont été exécutés séparément et utilisent des dossiers fictifs locaux.

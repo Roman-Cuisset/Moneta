@@ -301,3 +301,7 @@ L’actualisation et son cache sont hors transaction financière : ils ne change
 | S12 | [Microsoft — Default Programs](https://learn.microsoft.com/en-us/windows/win32/shell/default-programs) et [changement Windows 10](https://blogs.windows.com/windows-insider/2015/05/20/announcing-windows-10-insider-preview-build-10122-for-pcs/) | Limite des anciennes API et contrôle utilisateur du défaut ; vérifier l'intégration sur les Windows supportés lors de sa réalisation |
 
 Les règles du format natif et celles de lecture BankPerfect sont indépendantes : voir [BANKPERFECT_IMPORT_STRATEGY.md](BANKPERFECT_IMPORT_STRATEGY.md). Le présent document ne transforme aucune inconnue `.bp` en connaissance SQLite.
+
+## Intégrité — mission 30
+
+Les contrôles `integrity_check`, `foreign_key_check` et les vérifications financières restent appliqués au schéma 8. Les essais constituent des dossiers EUR, BYN et RUB avec des écritures, un virement lié avec frais et une échéance. Ils comparent le SHA-256 avant et après lecture et le digest du registre après sauvegarde et restauration. Les tests vérifient également le rejet sans réécriture des UUID non canoniques, des horodatages écrits autrement qu’en UTC canonique et des objets hors liste blanche.

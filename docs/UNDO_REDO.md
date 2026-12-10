@@ -34,3 +34,5 @@ Le rejeu prépare les nouvelles valeurs, contrôle les références et calcule l
 Le journal conserve au plus **200 actions** et **16 Mio de coût estimé**. L’estimation couvre les valeurs avant/après, leurs textes et leurs références. Elle peut compter plusieurs fois une valeur partagée. Les actions les plus anciennes sont retirées en premier et l’interface signale la limite. Une action qui dépasse seule le budget reste dans le brouillon avec un message indiquant que le journal est réinitialisé. Le budget du journal est indépendant des données nécessaires au brouillon lui-même.
 
 Le schéma SQLite 8 reste utilisé. Une éventuelle annulation après enregistrement demanderait un mécanisme distinct de correction durable et auditable.
+
+La mission 30 exerce les deux piles avec une action qui dépasse seule le budget estimé. Un déplacement à travers une longue liste de comptes archivés efface le journal, conserve l’ordre et les soldes de la liste résultante, laisse le brouillon modifié et affiche le motif de la réinitialisation.

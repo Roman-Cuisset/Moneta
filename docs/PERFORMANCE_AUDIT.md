@@ -148,3 +148,21 @@ Ce sont des observations locales, pas des garanties de latence. La validation in
 Rapports numériques, trace synthétique et résultats des parcours finaux conservés localement dans `screenshots-private/mission9-measurements/`, avec les captures privées de qualification ; aucun de ces éléments n'est versionné. Les TRX restent dans `tests/Moneta.Tests/TestResults/`, également ignorés. Le projet de sonde temporaire et ses bases synthétiques sont retirés après fermeture des accès ; les préférences initiales restent inchangées.
 
 Le contrôle d'exclusions a aussi révélé que `*.bp[0-9]` n'excluait pas les sauvegardes à plusieurs chiffres. Le motif devient `*.bp[0-9]*` ; contrôles `bp0`, `bp10` et `bp200`, `.moneta`/journaux/manifeste, cache SQLite, captures et référence concluants. Cette protection ne prétend pas effacer l'historique existant.
+
+## Mission 30 — qualification du registre
+
+Les contrôles canoniques des UUID et dates UTC comparent la valeur SQLite à la forme reconstituée dans un tampon local. La projection réutilise la même chaîne UUID lue dans SQLite. Le gain mesuré porte surtout sur les allocations temporaires. Le registre conserve la validation, la précision des montants et une page de 100 lignes. Aucun cache de solde n’est introduit.
+
+Trois nouveaux processus par version, en alternance, lisent le même dossier synthétique de 50 000 écritures réparties sur trois comptes en EUR, BYN et RUB. Le premier affichage hors rendu WPF alloue 22,7 puis 11,2 Mio sur le fil instrumenté. L’ouverture SQLite complète alloue 195,9 puis 160,7 Mio. Les allocations cumulées incluent les objets temporaires et se distinguent de la mémoire résidente. Les mesures sur le Core i5-1235U sous Windows 11 et .NET 10.0.12 se dispersent davantage en temps réel.
+
+| Action | Référence, médiane [min.–max.] | Mission 30, médiane [min.–max.] |
+|---|---:|---:|
+| Première projection de page | 542 [452–715] ms | 484 [466–611] ms |
+| Page suivante | 339 [219–1 056] ms | 336 [195–840] ms |
+| Correction du solde initial | 461 [303–1 084] ms | 403 [261–899] ms |
+| Annuler un ajout | 345 [228–720] ms | 309 [208–495] ms |
+| Refaire un ajout | 332 [238–1 861] ms | 306 [195–563] ms |
+
+Il y a trois observations pour la première page et quinze pour les autres lignes. La machine effectuait d’autres travaux durant cette campagne. Les intervalles se recouvrent, ce qui borne les conclusions sur la latence. La validation à l’ouverture reste le poste dominant sur un registre important. Les vérifications SQLite et la lecture intégrale du registre contribuent au coût. Les totaux ont été remesurés sur les 5 490 flux historiques synthétiques de la mission 26B, avec les huit vues conservées. Les mesures d’une fenêtre complète ne permettent pas d’attribuer l’écart historique au calcul, au rendu ou à la mémoire d’un composant précis.
+
+Sur huit cycles d’ouverture de dossier et de fermeture des totaux, la mémoire managée après collecte reste autour de 11,2 Mio à partir du troisième cycle. Les handles passent de 550 à 557. Cette observation courte porte sur le banc WPF et son dossier de 1 000 écritures. Au repos après 45 secondes de chauffe, les trois intervalles de dix secondes ont une médiane CPU de 0 % avec le registre visible et réduit. Les premières secondes suivant l’ouverture ont un coût CPU transitoire mesurable. Les résultats bruts, captures et tests sont dans `private/mission-30/`, ignoré par Git.

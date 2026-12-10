@@ -2,6 +2,8 @@
 
 ## Statut et limites de cette étude
 
+Le registre parcourt les écritures nécessaires aux soldes et au classement chronologique dans une transaction de lecture. Il matérialise les lignes de la page, bornée à 100. La validation exhaustive à l’ouverture contrôle le schéma, la structure SQLite, les clés étrangères, les invariants financiers et l’empreinte du registre. L’ouverture effectue ces vérifications d’abord en lecture seule, puis sur la connexion de travail. [Format et intégrité](FILE_FORMATS.md) · [Mesures](PERFORMANCE_AUDIT.md#mission-30--qualification-du-registre)
+
 La mission 20 centralise les textes d’interface dans `Moneta.Localization`. La culture d’affichage observable alimente les liaisons WPF. Les vues ouvertes actualisent les libellés de présentation à partir de leurs données en mémoire. La préférence est stockée dans les options locales. Les montants, dates, codes et preuves persistants conservent leurs représentations canoniques. [Langues et formats régionaux](LOCALIZATION.md)
 
 La mission 17 est confinée à la présentation WPF. `Themes/Controls.xaml` définit les styles et le focus communs. `ThemeController` substitue les dictionnaires de couleurs et donne la priorité au contraste élevé Windows. `WindowWorkArea` borne la taille des fenêtres selon la zone de travail du moniteur et les unités WPF, y compris lors d’un changement de DPI. Les tableaux conservent leur pagination et leur virtualisation. Le même ICO multirésolution alimente l’exécutable et la propriété `Window.Icon`. La persistance financière reste au schéma SQLite 8. [Identité visuelle et validation](VISUAL_IDENTITY.md)

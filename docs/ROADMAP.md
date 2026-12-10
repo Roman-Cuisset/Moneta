@@ -37,6 +37,12 @@ Les sections d’historique et la planification technique numérotée conservent
 
 ## Historique des missions
 
+### Audit de la 0.3.0 — mission 30
+
+L’audit couvre le registre, les brouillons, les comptes, les sauvegardes, l’import V5 et les dépendances. Les marges du menu principal libèrent une ligne de registre supplémentaire dans la configuration étroite testée. Les branches du M ont une épaisseur uniforme mesurée perpendiculairement à leur axe. Les réserves de qualification Windows et les mesures de charge sont suivies dans les documents dédiés. [Identité visuelle](VISUAL_IDENTITY.md#finitions--mission-30) · [Performances](PERFORMANCE_AUDIT.md#mission-30--qualification-du-registre) · [Contrôles de distribution](ALPHA_RELEASE.md#revue-des-dépendances--mission-30)
+
+Les suites Debug et Release comptent chacune 748 tests réussis, avec des compilations à zéro erreur et zéro avertissement. L’avis technique pour la qualification finale est favorable sous réserve des contrôles Windows physiques restants et de la revue du SQLite livré.
+
 ### Annuler et refaire le brouillon — mission 29
 
 Le journal par dossier permet de rejouer les modifications validées, y compris les suppressions groupées, virements avec frais, comptes et occurrences. L’enregistrement réussi crée une nouvelle référence. Les rapprochements formels et les rapports figés délimitent l’historique. [Périmètre et garanties](UNDO_REDO.md)

@@ -2,6 +2,8 @@
 
 ## Portée et légende
 
+La mission 30 requalifie la saisie rapide, la modification détaillée, les comptes, la pagination, les brouillons et les totaux de Moneta. La saisie rapide déduit son libellé du tiers ou d’un texte par défaut localisé. Le formulaire détaillé conserve un libellé indépendant. Les règles et les variantes V5 qualifiées restent celles de la matrice d’import. [Interface](VISUAL_IDENTITY.md#finitions--mission-30) · [Périmètre BankPerfect](BANKPERFECT_COMPATIBILITY_MATRIX.md)
+
 La mission 10E ajoute des preuves de reprise, de concurrence et de charge pour l’import EUR V5 qualifié. Les états de pointage et les dates source sont documentés avec les variantes BP8, le registre Moneta et la provenance de l’import. [Qualification avancée](BANKPERFECT_QUALIFICATION_10E.md)
 
 Les cours officiels NBRB/CBR, l’historique hors ligne, le convertisseur indicatif et l’estimation du solde sélectionné sont en service depuis la mission 8. La matrice indique pour chaque commande les preuves BankPerfect et l’état dans Moneta.
