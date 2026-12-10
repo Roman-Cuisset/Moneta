@@ -37,13 +37,14 @@
             <Setter Property="HorizontalContentAlignment" Value="Right" />
         </Style>
     </Window.Resources>
-    <Grid Margin="12">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="12">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <StackPanel x:Name="Header">
+        <ScrollViewer Style="{StaticResource DialogFilterScroll}">
+        <StackPanel>
             <TextBlock x:Name="ReportTitle" Text="{loc:LocalizedText ReportsWindow.ReportsAndBudgets}" Style="{StaticResource WindowHeading}" Margin="0,0,0,6" />
             <Border Style="{StaticResource SurfaceCard}" Padding="8,2,8,6" Margin="0,0,0,6">
                 <WrapPanel>
-                    <StackPanel x:Name="PeriodFields" Orientation="Horizontal">
+                    <WrapPanel x:Name="PeriodFields">
                         <StackPanel Margin="0,0,7,0"><Label Content="{loc:LocalizedText ReportsWindow.PeriodAccessKey}" Target="{Binding ElementName=Period}" />
                             <ComboBox x:Name="Period" Width="115" SelectionChanged="Period_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.TypeOfPeriod}">
                                 <ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Quarter}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Year}"/><ComboBoxItem Content="{loc:LocalizedText Common.Custom}"/>
@@ -67,7 +68,7 @@
                         </StackPanel>
                         <Button Content="‹" Margin="0,0,4,0" VerticalAlignment="Bottom" Click="PreviousPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.PreviousPeriod}" />
                         <Button Content="›" Margin="0,0,7,0" VerticalAlignment="Bottom" Click="NextPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.NextPeriod}" />
-                    </StackPanel>
+                    </WrapPanel>
                     <Button x:Name="Generate" Content="{loc:LocalizedText ReportsWindow.GenerateAccessKey}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom" Click="Generate_Click" Margin="0,0,6,0" />
                     <Button x:Name="CancelRun" Content="{loc:LocalizedText Common.CancelCalculation}" VerticalAlignment="Bottom"
                             Click="CancelRun_Click" IsEnabled="False" Visibility="Collapsed" />
@@ -98,6 +99,7 @@
                 </Grid>
             </Expander>
         </StackPanel>
+        </ScrollViewer>
         <TabControl x:Name="Views" Grid.Row="1" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.ViewsOfTheReport}">
             <TabItem x:Name="CalendarTab" Header="{loc:LocalizedText ReportCalendar.Tab}">
                 <DockPanel Margin="8">
@@ -253,7 +255,19 @@
         </TabControl>
         <DockPanel Grid.Row="2" Margin="0,8,0,0">
             <WrapPanel DockPanel.Dock="Right"><Button x:Name="SaveDraft" Content="{loc:LocalizedText ReportsWindow.SaveDocumentCtrlS}" Click="Save_Click" Margin="0,0,7,0" /><Button Content="{loc:LocalizedText ReportsWindow.ReturnToRegister}" IsCancel="True" /></WrapPanel>
-            <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"
+                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <Trigger Property="loc:WindowWorkArea.IsCompact" Value="True">
+                                <Setter Property="MaxHeight" Value="38" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
         </DockPanel>
     </Grid>
 </Window>

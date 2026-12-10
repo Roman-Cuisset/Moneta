@@ -4,7 +4,7 @@
         Title="{loc:LocalizedText Common.ClearingDate}" Width="520" Height="300" MinWidth="440" MinHeight="290"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Style="{StaticResource MonetaDialogWindow}" AutomationProperties.AutomationId="MarkingDateWindow" Language="{loc:LocalizedLanguage}">
-    <Grid Margin="24">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="24">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <TextBlock Text="{loc:LocalizedText MarkingDateWindow.TheDateOfVerificationCannotBeFutureModification}"
                    TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" AutomationProperties.AutomationId="MarkingDateNotice" />

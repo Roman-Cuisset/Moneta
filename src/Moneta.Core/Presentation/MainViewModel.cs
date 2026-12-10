@@ -90,7 +90,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
     {
         ArgumentNullException.ThrowIfNull(document);
         _document = document;
-        _savedScheduleState = document;
+        _savedDocument = document;
         FinancialRules.ValidateCatalog(document);
         _source = source;
         _newestFirst = newestFirst;
@@ -175,7 +175,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         FinancialRules.ValidateCatalog(snapshot);
         // SQL has already committed. A refresh error must not resurrect committed drafts.
         _document = snapshot;
-        _savedScheduleState = snapshot;
+        _savedDocument = snapshot;
         _pending.Clear();
         _pendingTransfers.Clear();
         _pendingReconciliations = ReconciliationBatch.Empty;

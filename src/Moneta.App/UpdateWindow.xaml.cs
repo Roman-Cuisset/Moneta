@@ -21,7 +21,6 @@ public partial class UpdateWindow : Window
         _offer = offer;
         _installed = installed;
         InitializeComponent();
-        WindowWorkArea.Attach(this);
         Versions.Text = L.Format("UpdateWindow.InstalledVersion0NewVersion1", (installed.ToString(3)), (offer.Manifest.Version));
         Notes.Text = offer.Manifest.ReleaseNotes;
         Install.IsEnabled = UpdateChannel.SupportsInstall;

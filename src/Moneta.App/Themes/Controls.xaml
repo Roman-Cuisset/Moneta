@@ -33,6 +33,7 @@
     </Style>
     <Style x:Key="MonetaDialogWindow" TargetType="Window" BasedOn="{StaticResource {x:Type Window}}">
         <Setter Property="WindowStyle" Value="None" />
+        <Setter Property="local:WindowWorkArea.FitDialog" Value="True" />
         <Setter Property="shell:WindowChrome.WindowChrome">
             <Setter.Value>
                 <shell:WindowChrome CaptionHeight="30" ResizeBorderThickness="6" GlassFrameThickness="0"
@@ -51,6 +52,14 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+    <Style x:Key="DialogLayout" TargetType="Grid">
+        <Setter Property="Margin" Value="{Binding Path=(local:WindowWorkArea.RegularMargin), RelativeSource={RelativeSource Self}}" />
+        <Style.Triggers>
+            <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
+                <Setter Property="Margin" Value="8" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="SectionHeading" TargetType="TextBlock">
         <Setter Property="FontSize" Value="16" /><Setter Property="FontWeight" Value="SemiBold" />
@@ -380,7 +389,7 @@
                     <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6">
                         <Path Data="{StaticResource ChevronDown}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                              HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0" />
+                              HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger>
@@ -412,7 +421,7 @@
                                           VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}"
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
                         <TextBox x:Name="PART_EditableTextBox" Style="{StaticResource {x:Type TextBox}}"
-                                 Visibility="Collapsed" Margin="3,1,25,1" MinHeight="0" Padding="5,3"
+                                 Visibility="Collapsed" Margin="{TemplateBinding Padding}" MinHeight="0" Padding="0"
                                  Background="{TemplateBinding Background}" Foreground="{TemplateBinding Foreground}"
                                  BorderThickness="0" IsReadOnly="{TemplateBinding IsReadOnly}"
                                  AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}" />
@@ -654,6 +663,19 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+    <Style x:Key="DialogFormScroll" TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}">
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="CanContentScroll" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style x:Key="DialogFilterScroll" TargetType="ScrollViewer" BasedOn="{StaticResource DialogFormScroll}">
+        <Style.Triggers>
+            <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
+                <Setter Property="MaxHeight" Value="118" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style TargetType="DataGrid">
         <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />

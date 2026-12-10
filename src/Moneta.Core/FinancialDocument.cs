@@ -13,6 +13,7 @@ public sealed record FinancialDocument(
     public IReadOnlyList<ScheduleDecision> ScheduleHistory { get; init; } = Array.Empty<ScheduleDecision>();
     public IReadOnlyList<BudgetPlan> Budgets { get; init; } = Array.Empty<BudgetPlan>();
     public IReadOnlyList<FrozenReport> FrozenReports { get; init; } = Array.Empty<FrozenReport>();
+    public IReadOnlyDictionary<Guid, int>? FrozenAccountUses { get; init; }
     public Guid? SelectedAccountId { get; init; }
     public IReadOnlyList<LedgerCategory> Categories { get; init; } = Array.Empty<LedgerCategory>();
     public IReadOnlyList<LedgerPayee> Payees { get; init; } = Array.Empty<LedgerPayee>();

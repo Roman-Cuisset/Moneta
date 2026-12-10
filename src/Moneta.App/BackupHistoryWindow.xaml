@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{loc:LocalizedText BackupHistoryWindow.HistoryOfBackupsMoneta}" Width="980" Height="570" MinWidth="650" MinHeight="420"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Style="{StaticResource MonetaDialogWindow}" Language="{loc:LocalizedLanguage}">
-    <Grid Margin="18">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" />
             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
@@ -35,7 +35,7 @@
             <Button x:Name="Reload" Content="{loc:LocalizedText Common.UpdateAccessKey}" Click="Reload_Click" Margin="0,0,8,4" />
             <Button x:Name="Verify" Content="{loc:LocalizedText BackupHistoryWindow.VerifyAccessKey}" Click="Verify_Click" Margin="0,0,8,4" />
             <Button x:Name="Restore" Content="{loc:LocalizedText BackupHistoryWindow.RestoreToANewFileAccessKey}" Click="Restore_Click" Margin="0,0,8,4" />
-            <Button Content="_Fermer" IsCancel="True" Margin="0,0,0,4" />
+            <Button Content="{loc:LocalizedText Common.CloseAccessKey}" IsCancel="True" Margin="0,0,0,4" />
         </WrapPanel>
     </Grid>
 </Window>

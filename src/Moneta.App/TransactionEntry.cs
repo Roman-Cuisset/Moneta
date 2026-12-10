@@ -8,6 +8,12 @@ internal sealed record TransactionEntry(string Date, int Direction, string Amoun
 {
     internal static string DatePattern(CultureInfo culture) => culture.Name == L.English ? "MM/dd/yyyy" : "dd/MM/yyyy";
 
+    internal TransactionDraft CreateQuickDraft(Currency currency, CultureInfo culture)
+    {
+        var label = string.IsNullOrWhiteSpace(Payee) ? L.Get("QuickEntry.DefaultLabel", culture) : Payee.Trim();
+        return (this with { Label = label }).CreateDraft(currency, culture);
+    }
+
     internal TransactionDraft CreateDraft(Currency currency, CultureInfo culture)
     {
         if (!DateOnly.TryParseExact(Date.Trim(), DatePattern(culture), culture, DateTimeStyles.None, out var date) || date == default)

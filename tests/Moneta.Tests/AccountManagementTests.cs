@@ -83,6 +83,94 @@ public sealed class AccountManagementTests
     }
 
     [TestMethod]
+    public void EmptyAccountRequiresAnExplicitNewNativeAmountAndCanReceiveNewEntriesAfterCorrection()
+    {
+        using var workspace = NewWorkspace();
+        var model = workspace.Model!;
+        var summary = Add(model, "EUR", "Ouverture", 100m);
+        workspace.Save(FileName);
+        var id = summary.Account.Id;
+        var byn = model.CurrencyRegistry.Get("BYN");
+        var properties = new AccountProperties("Ouverture corrigée", null, null);
+        Assert.ThrowsException<ArgumentException>(() => model.EditAccount(id, properties, byn, null));
+        Assert.ThrowsException<ArgumentException>(() => model.EditAccount(id, properties, byn, 0.001m));
+        Assert.IsFalse(workspace.HasUnsavedChanges);
+
+        model.EditAccount(id, properties, byn, -5m);
+        Assert.AreEqual(byn, model.DisplayCurrency);
+        Assert.AreEqual(-5m, summary.Balance);
+        Assert.AreEqual("EUR", MonetaFile.Inspect(FileName).Accounts.Single().Currency.Code);
+        var credit = model.AddTransaction(new(Day, 8.25m, TransactionDirection.Credit, "Recette fictive"));
+        Assert.ThrowsException<InvalidOperationException>(() => model.EditAccount(id, properties, model.CurrencyRegistry.Get("RUB"), 0m));
+        workspace.Save();
+        workspace.New("Fermer");
+        workspace.Open(FileName);
+        model = workspace.Model!;
+        Assert.AreEqual(id, model.SelectedAccountId);
+        Assert.AreEqual(byn, model.SelectedAccount!.Account.Currency);
+        Assert.AreEqual(3.25m, model.SelectedAccount.Balance);
+        Assert.AreEqual(credit, model.Rows.Single().Transaction);
+        model.DisplayCurrency = model.CurrencyRegistry.Get("EUR");
+        Assert.AreEqual(byn, model.SelectedAccount.Account.Currency);
+        Assert.IsFalse(workspace.HasUnsavedChanges);
+    }
+
+    [TestMethod]
+    public void OpeningCorrectionRecalculatesPointedHistoryAndKeepsTransferLegsAndFees()
+    {
+        using var workspace = NewWorkspace();
+        var model = workspace.Model!;
+        var eur = Add(model, "EUR", "Courant", 100m);
+        var byn = Add(model, "BYN", "Destination");
+        var rub = Add(model, "RUB", "Frais", 20m);
+        var linked = model.CreateTransfer(new(eur.Account.Id, byn.Account.Id, Day, 20m, 60m,
+            "Virement fictif", "", Day, "Taux déclaré", rub.Account.Id, 1m));
+        workspace.Save(FileName);
+        model.SelectedAccount = eur;
+        model.SetPointing([new(linked.Debit.Id, linked.Debit.Revision)], true, Day);
+        workspace.Save();
+        var original = model.GetTransfer(linked.Value.Id);
+        var digest = MonetaFile.Inspect(FileName).LedgerDigest;
+        Assert.ThrowsException<InvalidOperationException>(() =>
+            model.EditAccount(rub.Account.Id, new("Frais", null, null), byn.Account.Currency, 0m));
+        model.EditAccount(eur.Account.Id, new("Courant corrigé", null, null), eur.Account.Currency, -5m);
+        Assert.AreEqual(-25m, eur.Balance);
+        Assert.AreEqual(-25m, model.PointedBalance);
+        Assert.AreEqual(-25m, model.Rows.Single().Balance);
+        Assert.AreEqual(original.Debit.Id, model.Rows.Single().Transaction.Id);
+        Assert.AreEqual(60m, byn.Balance);
+        Assert.AreEqual(19m, rub.Balance);
+        workspace.Save();
+        Assert.AreEqual(digest, MonetaFile.Inspect(FileName).LedgerDigest);
+        var saved = model.GetTransfer(linked.Value.Id);
+        Assert.AreEqual(original.Debit, saved.Debit);
+        Assert.AreEqual(original.Credit, saved.Credit);
+        Assert.AreEqual(original.Fee, saved.Fee);
+    }
+
+    [TestMethod]
+    public void ScheduleReferenceBlocksCurrencyAndDeletionWhileArchivePreservesThePlan()
+    {
+        using var workspace = NewWorkspace();
+        var model = workspace.Model!;
+        var account = Add(model, "EUR", "Plan");
+        var plan = model.AddSchedule(new(ScheduleKind.Expense, account.Account.Id, 500, "Charge fictive"),
+            new(ScheduleUnit.Month), Day);
+        workspace.Save(FileName);
+
+        Assert.AreEqual(1, model.CountAccountActiveSchedules(account.Account.Id));
+        Assert.ThrowsException<InvalidOperationException>(() =>
+            model.EditAccount(account.Account.Id, new("Plan", null, null), model.CurrencyRegistry.Get("RUB"), 0m));
+        Assert.ThrowsException<InvalidOperationException>(() => model.DeleteEmptyAccount(account.Account.Id));
+        model.SetAccountArchived(account.Account.Id, true);
+        workspace.Save();
+        Assert.AreEqual(plan, MonetaFile.Inspect(FileName).Schedules.Single());
+        model.SetAccountArchived(account.Account.Id, false);
+        workspace.Save();
+        Assert.AreEqual(plan, MonetaFile.Inspect(FileName).Schedules.Single());
+    }
+
+    [TestMethod]
     public void ArchivedTransferAndFeesRemainReadableAndReactivateWithoutReplacingLegs()
     {
         using var workspace = NewWorkspace();
@@ -150,6 +238,16 @@ public sealed class AccountManagementTests
         model.ReopenReconciliation(session.Id, session.Revision, "Motif fictif");
         workspace.Save();
         Assert.AreEqual(ReconciliationSessionState.Reopened, model.ReconciliationSource.ReadReconciliation(session.Id).Session.State);
+        Assert.ThrowsException<InvalidOperationException>(() =>
+            model.EditAccount(account.Account.Id, new("Relevé", null, null), account.Account.Currency, 1m));
+        Assert.IsFalse(workspace.HasUnsavedChanges);
+        workspace.New("Fermer");
+        using var store = MonetaFile.Open(FileName);
+        var snapshot = store.Snapshot;
+        var replaced = snapshot.Accounts.Single() with { OpeningBalance = 1m };
+        Assert.AreEqual(DocumentError.InvalidData,
+            Assert.ThrowsException<DocumentException>(() => store.Save(snapshot with { Accounts = [replaced] })).Error);
+        Assert.AreEqual(snapshot.Accounts.Single(), store.Snapshot.Accounts.Single());
     }
 
     [TestMethod]
@@ -166,6 +264,8 @@ public sealed class AccountManagementTests
         workspace.Save();
         Assert.ThrowsException<InvalidOperationException>(() => model.DeleteEmptyAccount(nonzero.Account.Id));
         Assert.ThrowsException<InvalidOperationException>(() => model.DeleteEmptyAccount(tombstone.Account.Id));
+        model.EditAccount(nonzero.Account.Id, new("Ouverture", null, null), nonzero.Account.Currency, 0m);
+        Assert.ThrowsException<InvalidOperationException>(() => model.DeleteEmptyAccount(nonzero.Account.Id));
         model.SelectedAccount = empty;
         model.DeleteEmptyAccount(empty.Account.Id);
         Assert.AreEqual(3, MonetaFile.Inspect(FileName).Accounts.Count);
@@ -174,6 +274,9 @@ public sealed class AccountManagementTests
         CollectionAssert.AreEqual(new[] { nonzero.Account.Id, tombstone.Account.Id }, saved.Accounts.Select(item => item.Id).ToArray());
         Assert.AreEqual(1L, saved.OperationCount);
         Assert.AreEqual(nonzero.Account.Id, saved.SelectedAccountId);
+        model.DeleteEmptyAccount(nonzero.Account.Id);
+        workspace.Save();
+        Assert.AreEqual(tombstone.Account.Id, MonetaFile.Inspect(FileName).Accounts.Single().Id);
     }
 
     [TestMethod]
@@ -247,6 +350,8 @@ public sealed class AccountManagementTests
         workspace.OpenMigratedCopy(FileName, migrated);
         var model = workspace.Model!;
         Assert.ThrowsException<InvalidOperationException>(() => model.DeleteEmptyAccount(account.Id));
+        Assert.ThrowsException<InvalidOperationException>(() =>
+            model.EditAccount(account.Id, new("Origine protégée", null, null), model.CurrencyRegistry.Get("BYN"), 0m));
         model.EditAccount(account.Id, new("Renommé dans Moneta", null, null, "Banque fictive"));
         model.SetAccountArchived(account.Id, true);
         workspace.Save();

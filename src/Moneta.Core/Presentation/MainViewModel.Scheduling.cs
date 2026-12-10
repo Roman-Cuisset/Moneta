@@ -4,14 +4,14 @@ namespace Moneta.Core.Presentation;
 
 public sealed partial class MainViewModel
 {
-    private FinancialDocument? _savedScheduleState;
+    private FinancialDocument? _savedDocument;
 
     public IReadOnlyList<SchedulePlan> Schedules => _document?.Schedules ?? [];
     public IReadOnlyList<ScheduleDecision> ScheduleHistory => _document?.ScheduleHistory ?? [];
     public ScheduleCalendar ScheduleCalendar() => new(Schedules, ScheduleHistory);
 
     public bool IsScheduleDecisionSaved(ScheduleDecision decision) =>
-        _savedScheduleState?.ScheduleHistory.Contains(decision) == true;
+        _savedDocument?.ScheduleHistory.Contains(decision) == true;
 
     public SchedulePlan AddSchedule(ScheduleTerms terms, ScheduleRule rule, DateOnly first, DateOnly? end = null)
     {
@@ -146,10 +146,6 @@ public sealed partial class MainViewModel
     }
 
     private void NotifySchedules() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Schedules)));
-
-    private bool ScheduleUsesAccount(Guid id) =>
-        Schedules.Any(plan => plan.Terms.Uses(id)) || ScheduleHistory.Any(item => item.Terms.Uses(id)) ||
-        _savedScheduleState?.Schedules.Any(plan => plan.Terms.Uses(id)) == true;
 
     private void ProtectScheduledDraft(Guid id, bool transfer)
     {

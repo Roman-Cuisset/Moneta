@@ -4,10 +4,11 @@
         Title="{loc:LocalizedText HistoricalValuationWindow.HistoricalValuationMoneta}" Width="760" MinWidth="575" Height="620" MinHeight="440"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Language="{loc:LocalizedLanguage}"
         Style="{StaticResource MonetaDialogWindow}" AutomationProperties.AutomationId="HistoricalFxWindow">
-    <Grid Margin="18">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
+        <ScrollViewer Style="{StaticResource DialogFilterScroll}">
         <StackPanel>
             <TextBlock x:Name="Heading" Style="{StaticResource WindowHeading}" />
             <TextBlock x:Name="Scope" TextWrapping="Wrap" Margin="0,5,0,8" Foreground="{DynamicResource MutedBrush}" />
@@ -43,7 +44,8 @@
             </WrapPanel>
             <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,10,0,8">
+        </ScrollViewer>
+        <ScrollViewer Grid.Row="1" Style="{StaticResource DialogFormScroll}" Margin="0,10,0,8">
             <StackPanel>
                 <TextBlock x:Name="ValueText" Style="{StaticResource WindowHeading}" TextWrapping="Wrap" AutomationProperties.Name="{loc:LocalizedText HistoricalValuationWindow.ConvertedAmount}" />
                 <TextBlock x:Name="Evidence" TextWrapping="Wrap" Margin="0,8,0,0" />
@@ -52,7 +54,7 @@
         <WrapPanel Grid.Row="2">
             <Button x:Name="Export" Content="{loc:LocalizedText HistoricalValuationWindow.SaveTheEvidence}" Click="Export_Click" IsEnabled="False" Margin="0,0,7,0" />
             <Button x:Name="Replay" Content="{loc:LocalizedText HistoricalValuationWindow.ReproduceFromEvidence}" Click="Replay_Click" Margin="0,0,7,0" />
-            <Button Content="Fermer" IsCancel="True" />
+            <Button Content="{loc:LocalizedText Common.Close}" IsCancel="True" />
         </WrapPanel>
     </Grid>
 </Window>

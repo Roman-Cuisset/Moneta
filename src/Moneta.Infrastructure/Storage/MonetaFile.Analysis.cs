@@ -96,16 +96,23 @@ public sealed partial class MonetaFile
             }
 
         var reports = new List<FrozenReport>();
+        var frozenAccounts = new Dictionary<Guid, int>();
         query.CommandText = "SELECT report_id,predecessor_id,name,captured_utc,sha256,payload FROM FrozenReports ORDER BY report_id;";
         using (var reader = query.ExecuteReader())
             while (reader.Read())
             {
                 var report = ReadFrozenReportHeader(reader);
-                _ = report.Reproduce(reader.GetString(5));
+                var content = report.Reproduce(reader.GetString(5));
+                foreach (var id in content.Criteria.Accounts)
+                    frozenAccounts[id] = frozenAccounts.GetValueOrDefault(id) + 1;
                 reports.Add(report);
             }
         ValidateReportFamily(reports);
-        return snapshot with { Budgets = budgets.AsReadOnly(), FrozenReports = reports.AsReadOnly() };
+        return snapshot with
+        {
+            Budgets = budgets.AsReadOnly(), FrozenReports = reports.AsReadOnly(),
+            FrozenAccountUses = new System.Collections.ObjectModel.ReadOnlyDictionary<Guid, int>(frozenAccounts)
+        };
     }
 
     private static FrozenReport ReadFrozenReportHeader(SqliteDataReader reader) => new(ReadGuid(reader.GetString(0)),

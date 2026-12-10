@@ -481,6 +481,7 @@ public sealed partial class MonetaFile
                 INSERT INTO Accounts(account_id,name,type,native_code,opening_minor,notes,created_utc,modified_utc,ordinal,is_archived,bank_name,bank_reference,holder)
                 VALUES($id,$name,$type,$currency,$minor,$notes,$created,$modified,$ordinal,$archived,$bank,$reference,$holder)
                 ON CONFLICT(account_id) DO UPDATE SET name=excluded.name,type=excluded.type,
+                    native_code=excluded.native_code,opening_minor=excluded.opening_minor,
                     notes=excluded.notes,modified_utc=excluded.modified_utc,ordinal=excluded.ordinal,is_archived=excluded.is_archived,
                     bank_name=excluded.bank_name,bank_reference=excluded.bank_reference,holder=excluded.holder;
                 """;

@@ -147,10 +147,8 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         {
             if (!accounts.TryGetValue(previous.Id, out var current))
                 continue; // Removals are checked against persisted history inside the write transaction.
-            if (current.Currency.Code != previous.Currency.Code || current.CreatedUtc != previous.CreatedUtc || current.ModifiedUtc < previous.ModifiedUtc)
-                throw Error(DocumentError.InvalidData, L.Get("MonetaFile.NativeCurrencyAndCreationOfTheImmutableAccount"));
-            if (current.OpeningBalance != previous.OpeningBalance)
-                throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheInitialBalanceIsSetAtCreationEnter"));
+            if (current.CreatedUtc != previous.CreatedUtc || current.ModifiedUtc < previous.ModifiedUtc)
+                throw Error(DocumentError.InvalidData, L.Get("AccountManagement.AccountTimestamps"));
         }
         foreach (var previous in Snapshot.Currencies)
             if (!currencies.TryGetValue(previous.Code, out var current) || current.DecimalPlaces != previous.DecimalPlaces)
@@ -168,7 +166,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             if (!SameSnapshot(Snapshot, persisted))
                 throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheDocumentHasBeenModifiedByAnotherSqlite"));
             RemoveObsoleteBudgets(Connection, transaction, snapshot, persisted);
-            ValidateAndRemoveAccounts(persisted, accounts, changes, reconciliation, transaction);
+            ValidateAccountChanges(persisted, snapshot, accounts, changes, reconciliation, transaction);
             ValidateReconciliationChanges(Connection, snapshot, changes, reconciliation, transaction, creating: false, baseline: persisted);
             ValidateTransferChanges(Connection, snapshot, changes, transfers, transaction, creating: false, baseline: persisted);
             WriteSnapshot(Connection, snapshot, transaction);

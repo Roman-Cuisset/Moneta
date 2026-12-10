@@ -134,7 +134,6 @@ public sealed class ThemeController : IDisposable
     {
         if (sender is Window window && Application.Current is App)
         {
-            _ = WindowWorkArea.Attach(window);
             App.ThemeController.RefreshCaption(window);
         }
     }

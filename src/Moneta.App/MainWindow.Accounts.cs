@@ -25,7 +25,8 @@ public partial class MainWindow
     }
 
     private void AccountProperties_Executed(object sender, ExecutedRoutedEventArgs e) =>
-        ManageAccount((model, summary) => new AccountWindow(model, summary.Account) { Owner = this }.ShowDialog());
+        ManageAccount((model, summary) => new AccountWindow(model, summary.Account,
+            QuickTransaction.HasUnvalidatedInputFor(summary.Account.Id)) { Owner = this }.ShowDialog());
 
     private void SetAccountArchived_Executed(object sender, ExecutedRoutedEventArgs e)
     {
@@ -34,6 +35,9 @@ public partial class MainWindow
         {
             var action = archive ? L.Get("Accounts.Archiver") : L.Get("Accounts.Reactivating");
             var effect = archive ? L.Get("Accounts.TheRegisterAndItsLinksRemainSearchable") : L.Get("Accounts.ThisAccountBecomesAvailableAgainForEntry");
+            var schedules = archive ? model.CountAccountActiveSchedules(summary.Account.Id) : 0;
+            if (schedules > 0)
+                effect += "\n\n" + L.Format("AccountManagement.ArchiveSchedule", schedules);
             if (ConfirmAccountChange(L.Format("Accounts.ConfirmAccountChange", action, summary.DisplayName, effect), action))
                 model.SetAccountArchived(summary.Account.Id, archive);
         });
@@ -45,7 +49,18 @@ public partial class MainWindow
     private void DeleteAccount_Executed(object sender, ExecutedRoutedEventArgs e) =>
         ManageAccount((model, summary) =>
         {
-            model.ValidateAccountDeletion(summary.Account.Id);
+            var usage = model.DescribeAccount(summary.Account.Id);
+            if (usage.DeletionBlocker is not null || QuickTransaction.HasUnvalidatedInputFor(summary.Account.Id))
+            {
+                var history = usage.History;
+                var reason = usage.DeletionBlocker ?? L.Get("AccountManagement.QuickEntryLock");
+                var message = reason + "\n\n" + L.Format("AccountManagement.Usage", history.Entries, history.DeletedEntries,
+                    history.IncomingTransfers, history.OutgoingTransfers, history.TransferFees, history.Reconciliations,
+                    usage.Schedules, usage.Budgets, usage.FrozenReports, usage.DraftEntries);
+                if (history.Imported) message += "\n" + L.Get("AccountManagement.Imported");
+                MonetaDialog.Show(this, message, L.Get("Accounts.RemoveTheBlankAccount"), kind: DialogKind.Warning);
+                return;
+            }
             if (MonetaDialog.Show(this, L.Format("Accounts.Delete0TheRemovalOfTheBlankAccount", summary.DisplayName),
                 L.Get("Accounts.RemoveTheBlankAccount"), DialogButtons.YesNo, DialogKind.Destructive) == DialogChoice.Yes)
                 model.DeleteEmptyAccount(summary.Account.Id);

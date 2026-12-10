@@ -12,26 +12,28 @@ namespace Moneta.App;
 /// corrected before it is shown when possible, and only when its current
 /// physical rectangle is not valid.
 /// </summary>
-internal sealed class WindowWorkArea
+public sealed class WindowWorkArea
 {
     private static readonly ConditionalWeakTable<Window, WindowWorkArea> Instances = new();
+    public static readonly DependencyProperty FitDialogProperty = DependencyProperty.RegisterAttached(
+        "FitDialog", typeof(bool), typeof(WindowWorkArea), new PropertyMetadata(false, OnFitDialogChanged));
+    public static readonly DependencyProperty RegularMarginProperty = DependencyProperty.RegisterAttached(
+        "RegularMargin", typeof(Thickness), typeof(WindowWorkArea), new PropertyMetadata(new Thickness(16)));
+    private static readonly DependencyPropertyKey IsCompactPropertyKey = DependencyProperty.RegisterAttachedReadOnly(
+        "IsCompact", typeof(bool), typeof(WindowWorkArea), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+    public static readonly DependencyProperty IsCompactProperty = IsCompactPropertyKey.DependencyProperty;
+
     private readonly Window _window;
-    private readonly double _minWidth;
-    private readonly double _minHeight;
-    private readonly double _maxWidth;
-    private readonly double _maxHeight;
+    private (double MinWidth, double MinHeight, double MaxWidth, double MaxHeight)? _limits;
     private nint _monitor;
     private bool _applying;
 
     private WindowWorkArea(Window window)
     {
         _window = window;
-        _minWidth = window.MinWidth;
-        _minHeight = window.MinHeight;
-        _maxWidth = window.MaxWidth;
-        _maxHeight = window.MaxHeight;
         window.SourceInitialized += OnSourceInitialized;
         window.Loaded += OnLoaded;
+        window.SizeChanged += OnSizeChanged;
         window.DpiChanged += OnDpiChanged;
         window.LocationChanged += OnLocationChanged;
         window.StateChanged += OnStateChanged;
@@ -39,12 +41,26 @@ internal sealed class WindowWorkArea
         SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
     }
 
-    internal static WindowWorkArea Attach(Window window) =>
-        Instances.GetValue(window, static view => new WindowWorkArea(view));
+    public static bool GetFitDialog(DependencyObject target) => (bool)target.GetValue(FitDialogProperty);
+    public static void SetFitDialog(DependencyObject target, bool value) => target.SetValue(FitDialogProperty, value);
+    public static Thickness GetRegularMargin(DependencyObject target) => (Thickness)target.GetValue(RegularMarginProperty);
+    public static void SetRegularMargin(DependencyObject target, Thickness value) => target.SetValue(RegularMarginProperty, value);
+    public static bool GetIsCompact(DependencyObject target) => (bool)target.GetValue(IsCompactProperty);
+
+    private static void OnFitDialogChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
+    {
+        if (target is Window window && e.NewValue is true) Attach(window);
+    }
+
+    internal static void Attach(Window window) =>
+        Instances.GetValue(window, static view => new WindowWorkArea(view)).Apply(force: true);
 
     private void OnSourceInitialized(object? sender, EventArgs e) => Apply(force: true);
 
     private void OnLoaded(object sender, RoutedEventArgs e) => Apply(force: true);
+
+    private void OnSizeChanged(object sender, SizeChangedEventArgs e) =>
+        _window.SetValue(IsCompactPropertyKey, e.NewSize.Height < 510);
 
     private void OnDpiChanged(object sender, DpiChangedEventArgs e) => Apply(force: true);
 
@@ -69,6 +85,7 @@ internal sealed class WindowWorkArea
         SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
         _window.SourceInitialized -= OnSourceInitialized;
         _window.Loaded -= OnLoaded;
+        _window.SizeChanged -= OnSizeChanged;
         _window.DpiChanged -= OnDpiChanged;
         _window.LocationChanged -= OnLocationChanged;
         _window.StateChanged -= OnStateChanged;
@@ -91,14 +108,15 @@ internal sealed class WindowWorkArea
         {
             _monitor = monitor;
             var dpi = VisualTreeHelper.GetDpi(_window);
+            var limits = _limits ??= (_window.MinWidth, _window.MinHeight, _window.MaxWidth, _window.MaxHeight);
             _window.SetCurrentValue(FrameworkElement.MinWidthProperty,
-                Math.Min(_minWidth, work.Width / dpi.DpiScaleX));
+                Math.Min(limits.MinWidth, work.Width / dpi.DpiScaleX));
             _window.SetCurrentValue(FrameworkElement.MinHeightProperty,
-                Math.Min(_minHeight, work.Height / dpi.DpiScaleY));
+                Math.Min(limits.MinHeight, work.Height / dpi.DpiScaleY));
             _window.SetCurrentValue(FrameworkElement.MaxWidthProperty,
-                Math.Min(_maxWidth, work.Width / dpi.DpiScaleX));
+                Math.Min(limits.MaxWidth, work.Width / dpi.DpiScaleX));
             _window.SetCurrentValue(FrameworkElement.MaxHeightProperty,
-                Math.Min(_maxHeight, work.Height / dpi.DpiScaleY));
+                Math.Min(limits.MaxHeight, work.Height / dpi.DpiScaleY));
 
             if (_window.WindowState is WindowState.Minimized or WindowState.Maximized) return;
 
@@ -108,7 +126,7 @@ internal sealed class WindowWorkArea
                 current.Top,
                 current.Right - current.Left,
                 current.Bottom - current.Top);
-            var fitted = WindowPlacement.Fit(desired, work, _minWidth, _minHeight,
+            var fitted = WindowPlacement.Fit(desired, work, limits.MinWidth, limits.MinHeight,
                 dpi.DpiScaleX, dpi.DpiScaleY);
             if (fitted == desired) return;
 

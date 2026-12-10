@@ -4,7 +4,7 @@
         Title="{loc:LocalizedText BankPerfectImportWindow.ImportABankperfectFile}" Width="760" Height="530"
         MinWidth="560" MinHeight="415" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Style="{StaticResource MonetaDialogWindow}" Language="{loc:LocalizedLanguage}">
-    <Grid Margin="20">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
@@ -23,13 +23,13 @@
         <TextBlock Grid.Row="3" x:Name="StatusText" TextWrapping="Wrap" Margin="0,12,0,8"
                    Foreground="{DynamicResource MutedBrush}" AutomationProperties.LiveSetting="Polite"
                    AutomationProperties.AutomationId="BankPerfectImportStatus"/>
-        <DockPanel Grid.Row="4" LastChildFill="False">
-            <Button DockPanel.Dock="Right" x:Name="CloseButton" Content="Fermer" Click="Close_Click" MinWidth="86"
-                    AutomationProperties.AutomationId="CloseBankPerfectImport"/>
-            <Button DockPanel.Dock="Right" x:Name="ImportButton" Visibility="Collapsed" Content="{loc:LocalizedText BankPerfectImportWindow.CreateDocumentAccessKey}"
-                    Click="Import_Click" Margin="0,0,8,0" AutomationProperties.AutomationId="ConfirmBankPerfectImport"/>
-            <Button DockPanel.Dock="Right" x:Name="OpenButton" Visibility="Collapsed" Content="{loc:LocalizedText BankPerfectImportWindow.OpenImportedDocumentAccessKey}"
+        <WrapPanel Grid.Row="4" HorizontalAlignment="Right">
+            <Button x:Name="OpenButton" Visibility="Collapsed" Content="{loc:LocalizedText BankPerfectImportWindow.OpenImportedDocumentAccessKey}"
                     Click="Open_Click" Margin="0,0,8,0" AutomationProperties.AutomationId="OpenBankPerfectResult"/>
-        </DockPanel>
+            <Button x:Name="ImportButton" Visibility="Collapsed" Content="{loc:LocalizedText BankPerfectImportWindow.CreateDocumentAccessKey}"
+                    Click="Import_Click" Margin="0,0,8,0" AutomationProperties.AutomationId="ConfirmBankPerfectImport"/>
+            <Button x:Name="CloseButton" Content="{loc:LocalizedText Common.Close}" Click="Close_Click" MinWidth="86"
+                    AutomationProperties.AutomationId="CloseBankPerfectImport"/>
+        </WrapPanel>
     </Grid>
 </Window>

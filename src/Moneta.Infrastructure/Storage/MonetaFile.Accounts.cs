@@ -24,16 +24,37 @@ public sealed partial class MonetaFile
         transaction.Commit();
     }
 
-    public bool HasAccountHistory(Guid accountId)
+    public AccountHistory ReadAccountHistory(Guid accountId)
     {
         ObjectDisposedException.ThrowIf(closed, this);
-        using var transaction = Connection.BeginTransaction(deferred: true);
-        var account = Snapshot.Accounts.SingleOrDefault(account => account.Id == accountId)
-            ?? throw Error(DocumentError.InvalidData, L.Get("MonetaFile.AccountMissingFromRegisteredFile"));
-        var result = account.OpeningBalance != 0 || HasLedgerHistory(accountId, transaction) ||
-            ImportedAccountIds(Snapshot, transaction).Contains(accountId);
-        transaction.Commit();
-        return result;
+        try
+        {
+            if (!Snapshot.Accounts.Any(account => account.Id == accountId))
+                throw Error(DocumentError.InvalidData, L.Get("MonetaFile.AccountMissingFromRegisteredFile"));
+            using var transaction = Connection.BeginTransaction(deferred: true);
+            var imported = ImportedAccountIds(Snapshot, transaction).Contains(accountId);
+            using var command = Connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = """
+                SELECT count(*) FILTER (WHERE t.is_deleted=0), count(*) FILTER (WHERE t.is_deleted=1),
+                       count(*) FILTER (WHERE t.is_deleted=0 AND l.role=1),
+                       count(*) FILTER (WHERE t.is_deleted=0 AND l.role=0),
+                       count(*) FILTER (WHERE t.is_deleted=0 AND l.role=2),
+                       (SELECT count(*) FROM Reconciliations WHERE account_id=$id),
+                       EXISTS(SELECT 1 FROM Transactions WHERE account_id=$id AND status=2 AND reconciliation_id IS NULL)
+                FROM Transactions t LEFT JOIN TransferLegs l ON l.transaction_id=t.transaction_id
+                WHERE t.account_id=$id;
+                """;
+            command.Parameters.AddWithValue("$id", accountId.ToString("D"));
+            using var reader = command.ExecuteReader();
+            if (!reader.Read()) throw Error(DocumentError.VerificationFailed, L.Get("MonetaFile.AccountMissingFromRegisteredFile"));
+            var result = new AccountHistory(reader.GetInt64(0), reader.GetInt64(1), reader.GetInt64(2), reader.GetInt64(3),
+                reader.GetInt64(4), reader.GetInt64(5), reader.GetInt64(6) != 0, imported);
+            reader.Close();
+            transaction.Commit();
+            return result;
+        }
+        catch (Exception error) when (error is not DocumentException) { throw Translate(error, DocumentError.InvalidData); }
     }
 
     public Guid? FindAccountOperation(Guid accountId, string query, Guid? afterId, bool newestFirst = false)
@@ -67,20 +88,35 @@ public sealed partial class MonetaFile
         return first;
     }
 
-    private void ValidateAndRemoveAccounts(FinancialDocument persisted, Dictionary<Guid, Account> target,
+    private void ValidateAccountChanges(FinancialDocument persisted, FinancialDocument desired, Dictionary<Guid, Account> target,
         IReadOnlyCollection<TransactionChange> changes, ReconciliationBatch reconciliation, SqliteTransaction transaction)
     {
         HashSet<Guid>? imported = null;
+        bool IsImported(Guid id) => (imported ??= ImportedAccountIds(persisted, transaction)).Contains(id);
+        bool HasProof(Guid id) => persisted.FrozenAccountUses?.ContainsKey(id) == true ||
+            desired.FrozenReports.Any(report => report.DraftPayload is { } payload && report.Reproduce(payload).Criteria.Accounts.Contains(id));
+        bool HasReconciliationDraft(Guid id) => reconciliation.Sessions.Any(change => change.Value.AccountId == id) ||
+            reconciliation.Events.Any(change => change.OperationBefore?.AccountId == id);
         foreach (var previous in persisted.Accounts)
         {
-            if (target.ContainsKey(previous.Id)) continue;
-            if (previous.OpeningBalance != 0 || HasLedgerHistory(previous.Id, transaction) ||
-                (imported ??= ImportedAccountIds(persisted, transaction)).Contains(previous.Id) ||
-                changes.Any(change => change.Value.AccountId == previous.Id) ||
-                reconciliation.Sessions.Any(change => change.Value.AccountId == previous.Id) ||
-                reconciliation.Events.Any(change => change.OperationBefore?.AccountId == previous.Id))
+            var id = previous.Id;
+            if (target.TryGetValue(id, out var current))
+            {
+                var currencyChanged = previous.Currency.Code != current.Currency.Code;
+                if (!currencyChanged && previous.OpeningBalance == current.OpeningBalance) continue;
+                if (previous.IsArchived && current.IsArchived)
+                    throw Error(DocumentError.InvalidData, L.Get("AccountManagement.ReactivateToEdit"));
+                if (HasReconciliationDraft(id) || HasAccountRecords(id, transaction, reconciliationOnly: true))
+                    throw Error(DocumentError.InvalidData, L.Get("AccountManagement.OpeningLocked"));
+                if (currencyChanged && (HasAccountRecords(id, transaction, reconciliationOnly: false) ||
+                    IsImported(id) || HasProof(id) || persisted.Budgets.Any(budget => budget.Accounts.Contains(id)) ||
+                    persisted.Schedules.Any(plan => plan.Terms.Uses(id)) || persisted.ScheduleHistory.Any(decision => decision.Terms.Uses(id))))
+                    throw Error(DocumentError.InvalidData, L.Get("AccountManagement.CurrencyLocked"));
+                continue;
+            }
+            if (previous.OpeningBalance != 0 || HasAccountRecords(id, transaction, reconciliationOnly: false) ||
+                IsImported(id) || HasProof(id) || changes.Any(change => change.Value.AccountId == id) || HasReconciliationDraft(id))
                 throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheAccountHasAnInitialBalanceOrHistory"));
-
             using var command = Connection.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = "DELETE FROM Accounts WHERE account_id=$id;";
@@ -90,12 +126,15 @@ public sealed partial class MonetaFile
         }
     }
 
-    private bool HasLedgerHistory(Guid accountId, SqliteTransaction transaction)
+    private bool HasAccountRecords(Guid accountId, SqliteTransaction transaction, bool reconciliationOnly)
     {
         // Deliberately includes tombstones. Transfer legs, including fees, all refer to transactions.
         using var command = Connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = """
+        command.CommandText = reconciliationOnly ? """
+            SELECT EXISTS(SELECT 1 FROM Transactions WHERE account_id=$id AND status=2) OR
+                   EXISTS(SELECT 1 FROM Reconciliations WHERE account_id=$id);
+            """ : """
             SELECT EXISTS(SELECT 1 FROM Transactions WHERE account_id=$id) OR
                    EXISTS(SELECT 1 FROM Reconciliations WHERE account_id=$id);
             """;

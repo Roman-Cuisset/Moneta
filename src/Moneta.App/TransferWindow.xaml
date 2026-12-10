@@ -5,7 +5,7 @@
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Language="{loc:LocalizedLanguage}"
         Style="{StaticResource MonetaDialogWindow}"
         AutomationProperties.AutomationId="TransferWindow">
-    <Grid Margin="20">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -16,7 +16,7 @@
             <TextBlock x:Name="DraftNotice" Text="{loc:LocalizedText TransferWindow.DraftCtrlSToRecordBothMovementsAnd}"
                        TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0" />
         </StackPanel>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer Grid.Row="1" Style="{StaticResource DialogFormScroll}">
             <StackPanel Margin="0,0,8,0">
                 <TextBlock x:Name="AccountNotice" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8" />
                 <Label Content="{loc:LocalizedText TransferWindow.SourceAccountDebitAccessKey}" Target="{Binding ElementName=SourceAccount}" />

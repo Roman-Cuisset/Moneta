@@ -5,7 +5,7 @@
         Title="{loc:LocalizedText SettingsWindow.OptionsMoneta}" Width="780" Height="560" MinWidth="700" MinHeight="460"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Style="{StaticResource MonetaDialogWindow}" Language="{loc:LocalizedLanguage}">
-    <Grid Margin="24">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

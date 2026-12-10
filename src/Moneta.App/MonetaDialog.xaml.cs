@@ -32,7 +32,6 @@ public partial class MonetaDialog : Window
     internal MonetaDialog(string message, string title, DialogButtons buttons, DialogKind kind, string? details)
     {
         InitializeComponent();
-        WindowWorkArea.Attach(this);
         Title = title;
         Message.Text = message;
         KindLabel.Text = L.Get($"Dialog.Kind.{kind}");

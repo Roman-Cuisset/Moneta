@@ -5,7 +5,7 @@
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Style="{StaticResource MonetaDialogWindow}"
         AutomationProperties.AutomationId="TransactionWindow" Language="{loc:LocalizedLanguage}">
-    <Grid Margin="24">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -17,7 +17,7 @@
                        TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0"
                        AutomationProperties.AutomationId="TransactionDraftNotice" />
         </StackPanel>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer Grid.Row="1" Style="{StaticResource DialogFormScroll}">
             <StackPanel Margin="0,0,8,0">
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="160" /></Grid.ColumnDefinitions>
@@ -99,12 +99,12 @@
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{DynamicResource NegativeBrush}"
                        AutomationProperties.AutomationId="TransactionError" AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
                        AutomationProperties.LiveSetting="Assertive" />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <WrapPanel HorizontalAlignment="Right" Margin="0,8,0,0">
                 <Button x:Name="CancelTransaction" Content="{loc:LocalizedText Common.Cancel}" IsCancel="True" MinWidth="90" Margin="0,0,8,0"
                         AutomationProperties.AutomationId="CancelTransaction" />
                 <Button x:Name="ConfirmTransaction" Content="{loc:LocalizedText Common.ValidateDraft}" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Confirm_Click"
                         AutomationProperties.AutomationId="ConfirmTransaction" AutomationProperties.Name="{loc:LocalizedText TransactionWindow.ValidateDraftWithoutRecordingToDisc}" />
-            </StackPanel>
+            </WrapPanel>
         </StackPanel>
     </Grid>
 </Window>

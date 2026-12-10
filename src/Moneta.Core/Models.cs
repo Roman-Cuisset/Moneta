@@ -13,8 +13,8 @@ public sealed record CurrencyDisplayRules(
 
 public sealed record Account(Guid Id, string Name, Currency Currency, decimal OpeningBalance)
 {
-    // Native currency is fixed when the account is created, never by a display preference.
-    public Currency Currency { get; } = Currency;
+    private Currency _currency = Currency;
+    public Currency Currency => _currency;
     public string? Type { get; init; }
     public string? Notes { get; init; }
     public string? BankName { get; init; }
@@ -23,6 +23,13 @@ public sealed record Account(Guid Id, string Name, Currency Currency, decimal Op
     public bool IsArchived { get; init; }
     public DateTimeOffset CreatedUtc { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset ModifiedUtc { get; init; } = DateTimeOffset.UtcNow;
+
+    internal Account WithOpening(Currency currency, decimal amount)
+    {
+        var proposed = this with { OpeningBalance = amount };
+        proposed._currency = currency;
+        return proposed;
+    }
 }
 
 public sealed record AccountProperties(string Name, string? Type, string? Notes,
@@ -30,7 +37,7 @@ public sealed record AccountProperties(string Name, string? Type, string? Notes,
 
 public interface IAccountHistorySource
 {
-    bool HasAccountHistory(Guid accountId);
+    AccountHistory ReadAccountHistory(Guid accountId);
     Guid? FindAccountOperation(Guid accountId, string query, Guid? afterId, bool newestFirst = false);
 }
 

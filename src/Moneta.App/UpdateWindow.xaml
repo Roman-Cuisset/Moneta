@@ -4,7 +4,7 @@
         Title="{loc:LocalizedText UpdateWindow.MonetaUpdate}" Width="620" Height="490" MinWidth="470" MinHeight="340"
         Style="{StaticResource MonetaDialogWindow}" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         PreviewKeyDown="KeyPressed" Language="{loc:LocalizedLanguage}">
-    <Grid Margin="16">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" />
         </Grid.RowDefinitions>

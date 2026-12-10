@@ -55,7 +55,7 @@ public sealed class MonetaFileTests
             };
             AssertDocument(original, MonetaFile.Inspect(FileName));
             var invalid = changed with { Accounts = changed.Accounts.Select(account =>
-                account.Id == original.Accounts[0].Id ? account with { OpeningBalance = -1234.56m } : account).ToArray() };
+                account.Id == original.Accounts[0].Id ? account with { OpeningBalance = -1234.567m } : account).ToArray() };
             Assert.AreEqual(DocumentError.InvalidData, Assert.ThrowsException<DocumentException>(() => file.Save(invalid)).Error);
             AssertDocument(original, MonetaFile.Inspect(FileName));
             file.Save(changed);

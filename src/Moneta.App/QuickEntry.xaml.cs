@@ -11,6 +11,12 @@ namespace Moneta.App;
 
 public partial class QuickEntry : UserControl
 {
+    private static readonly DependencyPropertyKey IsCompactPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(IsCompact), typeof(bool), typeof(QuickEntry), new PropertyMetadata(true));
+    public static readonly DependencyProperty IsCompactProperty = IsCompactPropertyKey.DependencyProperty;
+
+    public bool IsCompact => (bool)GetValue(IsCompactProperty);
+
     private sealed record Buffer(TransactionEntry Fields, TransactionEntry Baseline, CultureInfo Culture);
     private readonly Dictionary<Guid, Buffer> _buffers = new();
     private MainViewModel? _model;
@@ -27,7 +33,12 @@ public partial class QuickEntry : UserControl
         EntryCategory.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(Category_TextChanged));
     }
 
+    private void EntryViewport_SizeChanged(object sender, SizeChangedEventArgs e) =>
+        SetValue(IsCompactPropertyKey, e.NewSize.Width < 850);
+
     internal bool HasUnvalidatedInput => _buffers.Count > 0 || _account is not null && ReadFields() != _baseline;
+
+    internal bool HasUnvalidatedInputFor(Guid id) => _buffers.ContainsKey(id) || _account?.Id == id && ReadFields() != _baseline;
 
     internal void SetDocument(MainViewModel? model)
     {
@@ -105,7 +116,7 @@ public partial class QuickEntry : UserControl
             previous, DateTimeStyles.None, out var date) ? date.ToString(L.DatePattern, L.Culture) : text;
 
     private TransactionEntry ReadFields() => new(EntryDate.Text, EntryDirection.SelectedIndex, EntryAmount.Text,
-        EntryLabel.Text, EntryMode.Text, EntryPayee.Text, EntryCategory.Text, EntrySubcategory.Text);
+        "", EntryMode.Text, EntryPayee.Text, EntryCategory.Text, EntrySubcategory.Text);
 
     private void SetFields(TransactionEntry fields)
     {
@@ -120,7 +131,6 @@ public partial class QuickEntry : UserControl
             EntryDate.Text = fields.Date;
             EntryDirection.SelectedIndex = fields.Direction;
             EntryAmount.Text = fields.Amount;
-            EntryLabel.Text = fields.Label;
             EntryMode.Text = fields.PaymentMode;
             EntryPayee.Text = fields.Payee;
             EntryCategory.Text = fields.Category;
@@ -164,7 +174,7 @@ public partial class QuickEntry : UserControl
         _staging = true;
         try
         {
-            var draft = fields.CreateDraft(_account.Currency, _inputCulture);
+            var draft = fields.CreateQuickDraft(_account.Currency, _inputCulture);
             _model.AddTransaction(draft);
             _baseline = BlankEntry() with { Date = fields.Date, Direction = fields.Direction };
             SetFields(_baseline);

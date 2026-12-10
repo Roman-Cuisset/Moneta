@@ -21,12 +21,18 @@ public sealed class AccountSummary : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    internal void UpdateAccount(Account value)
+    internal void UpdateAccount(Account value, decimal? balance = null)
     {
+        var currencyChanged = Account.Currency != value.Currency;
+        var balanceChanged = balance is { } amount && Balance != amount;
         Account = value;
+        if (balance is { } projected) Balance = projected;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Account)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayName)));
+        if (currencyChanged) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrencyCode)));
+        if (balanceChanged) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Balance)));
+        if (currencyChanged || balanceChanged) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BalanceText)));
     }
 
     internal void UpdateOrdinal(int ordinal)

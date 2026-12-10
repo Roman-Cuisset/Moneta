@@ -2,9 +2,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="{loc:LocalizedText BudgetEditorWindow.MonthlyBudgetMoneta}"
         Width="650" Height="590" MinWidth="500" MinHeight="420" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Style="{StaticResource MonetaDialogWindow}" AutomationProperties.AutomationId="BudgetEditor" Language="{loc:LocalizedLanguage}">
-    <Grid Margin="18">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="18">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <StackPanel>
+        <ScrollViewer Style="{StaticResource DialogFilterScroll}"><StackPanel>
             <TextBlock x:Name="Heading" Style="{StaticResource WindowHeading}" />
             <Label Content="{loc:LocalizedText Common.NameAccessKey}" Target="{Binding ElementName=NameInput}" />
             <TextBox x:Name="NameInput" MaxLength="120" AutomationProperties.Name="{loc:LocalizedText BudgetEditorWindow.NameOfBudget}" />
@@ -13,7 +13,7 @@
                 <StackPanel Margin="0,0,12,0"><Label Content="{loc:LocalizedText BudgetEditorWindow.CurrencyAccessKey}" Target="{Binding ElementName=CurrencyInput}" /><ComboBox x:Name="CurrencyInput" Width="84" DisplayMemberPath="Code" AutomationProperties.Name="{loc:LocalizedText BudgetEditorWindow.BudgetCurrency}" /></StackPanel>
                 <StackPanel><Label Content="{loc:LocalizedText BudgetEditorWindow.BudgetedAmountAccessKey}" Target="{Binding ElementName=AmountInput}" /><TextBox x:Name="AmountInput" Width="145" MaxLength="60" AutomationProperties.Name="{loc:LocalizedText BudgetEditorWindow.BudgetedAmount}" /></StackPanel>
             </WrapPanel>
-        </StackPanel>
+        </StackPanel></ScrollViewer>
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>

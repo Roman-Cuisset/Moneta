@@ -10,18 +10,18 @@
             <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
         </Style>
     </Window.Resources>
-    <Grid Margin="20">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="20">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" />
-            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <StackPanel>
+        <ScrollViewer Style="{StaticResource DialogFilterScroll}"><StackPanel>
             <TextBlock Text="{loc:LocalizedText RatesWindow.OfficialRatesAndIndicativeConversions}" Style="{StaticResource WindowHeading}" />
             <TextBlock Text="{loc:LocalizedText RatesWindow.ValorizationOnlyTheAccountsTransactionsAndAmountsOf}"
                        TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,12" />
             <WrapPanel>
                 <StackPanel Margin="0,0,16,0">
-                    <Label Content="_Fournisseur" Target="{Binding ElementName=ProviderChoice}" />
+                    <Label Content="{loc:LocalizedText RatesWindow.ProviderAccessKey}" Target="{Binding ElementName=ProviderChoice}" />
                     <ComboBox x:Name="ProviderChoice" MinWidth="245" SelectionChanged="Provider_Changed"
                               AutomationProperties.AutomationId="RatesProvider" AutomationProperties.Name="{loc:LocalizedText RatesWindow.OfficialSourceSelected}">
                         <ComboBoxItem Content="{loc:LocalizedText RatesWindow.NbrbBynReference}" Tag="NBRB" />
@@ -39,14 +39,14 @@
                 <Button x:Name="CancelRefreshButton" Content="{loc:LocalizedText RatesWindow.CancelRequest}" Click="CancelRefresh_Click" VerticalAlignment="Bottom"
                         AutomationProperties.AutomationId="CancelRatesRefresh" />
             </WrapPanel>
-        </StackPanel>
-        <StackPanel Grid.Row="1" Margin="0,12,0,10">
+        <StackPanel Margin="0,12,0,10">
             <TextBlock x:Name="RateStatus" TextWrapping="Wrap" AutomationProperties.AutomationId="RatesStatus"
                        AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="RateDates" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"
                        AutomationProperties.AutomationId="RatesDates" />
         </StackPanel>
-        <TabControl Grid.Row="2">
+        </StackPanel></ScrollViewer>
+        <TabControl Grid.Row="1">
             <TabItem Header="{loc:LocalizedText RatesWindow.RatingsAccessKey}">
                 <DataGrid x:Name="QuotesGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                           CanUserDeleteRows="False" EnableRowVirtualization="True" EnableColumnVirtualization="True"
@@ -80,7 +80,7 @@
                 </Grid>
             </TabItem>
         </TabControl>
-        <StackPanel Grid.Row="3" Margin="0,12,0,0">
+        <ScrollViewer Grid.Row="2" Style="{StaticResource DialogFilterScroll}"><StackPanel Margin="0,8,0,0">
             <TextBlock Text="{loc:LocalizedText RatesWindow.ConvertAnAmountResultRoundedOnlyOnceAu}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
             <WrapPanel Margin="0,6,0,0">
                 <TextBox x:Name="ConvertInput" Width="150" Text="1000,00" TextAlignment="Right" Margin="0,0,8,0"
@@ -93,10 +93,11 @@
             <TextBlock x:Name="ConversionResult" Margin="0,6,0,0" TextWrapping="Wrap" AutomationProperties.AutomationId="RateConversionResult" />
             <TextBlock x:Name="ErrorText" Foreground="{DynamicResource NegativeBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
                        AutomationProperties.AutomationId="RatesError" AutomationProperties.LiveSetting="Assertive" />
-        </StackPanel>
-        <DockPanel Grid.Row="4" Margin="0,12,0,0">
-            <TextBlock x:Name="TraceInformation" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,0,12,0" />
-            <Button Content="_Fermer" IsCancel="True" MinWidth="100" HorizontalAlignment="Right" AutomationProperties.AutomationId="CloseRates" />
+        </StackPanel></ScrollViewer>
+        <DockPanel Grid.Row="3" Margin="0,8,0,0">
+            <Button DockPanel.Dock="Right" Content="{loc:LocalizedText Common.CloseAccessKey}" IsCancel="True" MinWidth="100" VerticalAlignment="Center" AutomationProperties.AutomationId="CloseRates" />
+            <TextBlock x:Name="TraceInformation" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                       Foreground="{DynamicResource MutedBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
         </DockPanel>
     </Grid>
 </Window>

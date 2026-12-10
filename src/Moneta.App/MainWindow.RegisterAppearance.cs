@@ -67,13 +67,39 @@ public partial class MainWindow
     private void RegisterLayout_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (QuickEntryScroller is null) return;
-        // Keep the header and a standard-height row visible even with the horizontal scrollbar.
-        const double minimumRegisterHeight = 96;
+        if (ReferenceEquals(sender, AccountRegisterLayout) && e.WidthChanged)
+            AccountPanelColumn.MaxWidth = Math.Clamp(e.NewSize.Width - 470, 150, 340);
+        if (ReferenceEquals(sender, RegisterHost) && e.WidthChanged)
+            FitRegisterCommands(e.NewSize.Width);
+
         var fixedHeight = RegisterSearchArea.ActualHeight + Vertical(RegisterSearchArea.Margin)
             + RegisterQuickActions.ActualHeight + Vertical(RegisterQuickActions.Margin)
             + Vertical(RegisterQuickPanel.Margin) + Vertical(RegisterQuickPanel.Padding)
             + Vertical(RegisterQuickPanel.BorderThickness);
-        QuickEntryScroller.MaxHeight = Math.Max(0, RegisterHost.ActualHeight - fixedHeight - minimumRegisterHeight);
+        var available = RegisterHost.ActualHeight - fixedHeight;
+        // At low heights reserve room for the input row and its horizontal scrollbar.
+        var minimumRegisterHeight = Math.Clamp(available - 60, 0, 96);
+        QuickEntryScroller.MaxHeight = Math.Max(0, available - minimumRegisterHeight);
+    }
+
+    private void FitRegisterCommands(double width)
+    {
+        RegisterTitle.MaxWidth = Math.Max(0, width - 210);
+        var compact = width < 440;
+        foreach (var button in RegisterEntryCommands.Children.OfType<Button>())
+        {
+            if (compact) button.Padding = new Thickness(5, 4, 5, 4);
+            else button.ClearValue(Control.PaddingProperty);
+        }
+        foreach (var button in RegisterPager.Children.OfType<Button>())
+            button.Width = compact ? 24 : 30;
+        RegisterPageStatus.Margin = new Thickness(compact ? 4 : 8, 0, compact ? 4 : 8, 0);
+
+        var narrow = width < 305;
+        Grid.SetRow(RegisterPager, narrow ? 1 : 0);
+        Grid.SetColumn(RegisterPager, narrow ? 0 : 1);
+        Grid.SetColumnSpan(RegisterEntryCommands, narrow ? 2 : 1);
+        RegisterPager.Margin = new Thickness(0, narrow ? 3 : 0, 0, 0);
     }
 
     private static double Vertical(Thickness thickness) => thickness.Top + thickness.Bottom;

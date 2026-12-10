@@ -198,7 +198,17 @@
             <RowDefinition Height="*" /><RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
-            <DockPanel Margin="10,2">
+            <DockPanel>
+                <DockPanel.Style>
+                    <Style TargetType="DockPanel">
+                        <Setter Property="Margin" Value="10,2" />
+                        <Style.Triggers>
+                            <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
+                                <Setter Property="Margin" Value="8,0" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DockPanel.Style>
                 <Menu KeyboardNavigation.TabNavigation="Once" VerticalAlignment="Center" AutomationProperties.AutomationId="MainMenu">
                     <MenuItem Header="{loc:LocalizedText MainWindow.FileAccessKey}">
                         <MenuItem Header="{loc:LocalizedText MainWindow.NewDocumentAccessKey}" Command="{x:Static local:WindowCommands.New}" AutomationProperties.AutomationId="NewDocumentCommand" />
@@ -374,10 +384,20 @@
                     <Button Command="{x:Static local:WindowCommands.NewTransfer}" Style="{StaticResource ToolbarButton}" AutomationProperties.Name="{loc:LocalizedText Common.Transfer}" AutomationProperties.AutomationId="NewTransferButton" ToolTip="{loc:LocalizedText MainWindow.LinkedTransferToFileTwoExactNativeAmounts}"><StackPanel><Path Data="{StaticResource TransferIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText Common.Transfer}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
                 </ToolBar>
         </Border>
-        <Grid Grid.Row="2" Margin="12,10,12,8">
+        <Grid x:Name="AccountRegisterLayout" Grid.Row="2" SizeChanged="RegisterLayout_SizeChanged">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Margin" Value="12,10,12,8" />
+                    <Style.Triggers>
+                        <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
+                            <Setter Property="Margin" Value="8,4,8,4" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="AccountPanelColumn" Width="252" MinWidth="190" MaxWidth="340" />
-                <ColumnDefinition Width="9" /><ColumnDefinition Width="*" MinWidth="470" />
+                <ColumnDefinition x:Name="AccountPanelColumn" Width="252" MinWidth="150" MaxWidth="340" />
+                <ColumnDefinition Width="9" /><ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <Border Style="{StaticResource SurfaceCard}" Padding="12">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" Focusable="True" FocusVisualStyle="{StaticResource KeyboardFocus}" AutomationProperties.Name="{loc:LocalizedText MainWindow.ScrollingAccountSummary}">
@@ -431,6 +451,8 @@
                         </ListBox>
                         <CheckBox Content="{loc:LocalizedText MainWindow.ShowArchivedAccounts}" IsChecked="{Binding ShowArchivedAccounts, Mode=TwoWay}"
                                   Margin="0,5,0,10" AutomationProperties.AutomationId="ShowArchivedAccounts"/>
+                        <Button Content="{loc:LocalizedText Common.AccountProperties}" Command="{x:Static local:WindowCommands.AccountProperties}"
+                                HorizontalAlignment="Left" Margin="0,0,0,8" AutomationProperties.AutomationId="EditSelectedAccount" />
                         <TextBlock Text="{Binding SelectedAccount.Name}" Style="{StaticResource SectionHeading}" TextWrapping="Wrap" />
                         <TextBlock Text="{loc:LocalizedText MainWindow.ArchivedConsultation}" Foreground="{DynamicResource MutedBrush}">
                             <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
@@ -514,11 +536,22 @@
             </GridSplitter>
             <Grid x:Name="RegisterHost" Grid.Column="2" SizeChanged="RegisterLayout_SizeChanged">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <StackPanel x:Name="RegisterSearchArea" Margin="3,0,3,8" SizeChanged="RegisterLayout_SizeChanged">
+                <StackPanel x:Name="RegisterSearchArea" SizeChanged="RegisterLayout_SizeChanged">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Margin" Value="3,0,3,8" />
+                            <Style.Triggers>
+                                <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
+                                    <Setter Property="Margin" Value="3,0,3,4" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <TextBlock Text="{loc:LocalizedText MainWindow.RegisterOfTransactions}"
-                                   Style="{StaticResource WindowHeading}" FontSize="21" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock x:Name="RegisterTitle" Text="{loc:LocalizedText MainWindow.RegisterOfTransactions}"
+                                   Style="{StaticResource WindowHeading}" FontSize="21" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{loc:LocalizedText MainWindow.RegisterOfTransactions}" />
                         <DockPanel Grid.Column="1" LastChildFill="True">
                             <Button DockPanel.Dock="Right" Content="{loc:LocalizedText Common.Search}" Command="{x:Static local:WindowCommands.Search}" Margin="5,0,0,0"/>
                             <TextBox x:Name="QuickSearch" MaxLength="240" KeyDown="QuickSearch_KeyDown" AutomationProperties.Name="{loc:LocalizedText MainWindow.QuickSearchInTheSelectedAccount}"
@@ -669,22 +702,56 @@
                         <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="Aucune opération sur ce compte. Utilisez Nouvelle pour commencer." /><Style.Triggers><DataTrigger Binding="{Binding IsDemo}" Value="True"><Setter Property="Text" Value="Aucune opération fictive sur ce compte." /></DataTrigger><DataTrigger Binding="{Binding SelectedAccount}" Value="{x:Null}"><Setter Property="Text" Value="Ajoutez d’abord un compte depuis le menu Comptes." /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                     </TextBlock>
                 </Border>
-                <Border x:Name="RegisterQuickPanel" Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="8" Margin="0,7,0,0" Padding="9,6">
+                <Border x:Name="RegisterQuickPanel" Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="8">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Margin" Value="0,7,0,0" />
+                            <Setter Property="Padding" Value="9,6" />
+                            <Style.Triggers>
+                                <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
+                                    <Setter Property="Margin" Value="0,4,0,0" />
+                                    <Setter Property="Padding" Value="6,3" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <StackPanel>
-                        <DockPanel x:Name="RegisterQuickActions" Margin="0,0,0,7" SizeChanged="RegisterLayout_SizeChanged">
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Grid x:Name="RegisterQuickActions" SizeChanged="RegisterLayout_SizeChanged">
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Margin" Value="0,0,0,7" />
+                                    <Style.Triggers>
+                                        <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
+                                            <Setter Property="Margin" Value="0,0,0,3" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <StackPanel x:Name="RegisterPager" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                 <Button Content="‹" Width="30" Padding="5,3" Click="PreviousPage_Click" IsEnabled="{Binding CanPreviousPage}" AutomationProperties.AutomationId="PreviousLedgerPage" AutomationProperties.Name="{loc:LocalizedText Common.PreviousPage}" />
-                                <TextBlock Text="{Binding PageStatusText}" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource MutedBrush}" />
+                                <TextBlock x:Name="RegisterPageStatus" Text="{Binding PageStatusText}" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource MutedBrush}" />
                                 <Button Content="›" Width="30" Padding="5,3" Click="NextPage_Click" IsEnabled="{Binding CanNextPage}" AutomationProperties.AutomationId="NextLedgerPage" AutomationProperties.Name="{loc:LocalizedText Common.NextPage}" />
                             </StackPanel>
-                            <WrapPanel>
+                            <WrapPanel x:Name="RegisterEntryCommands">
                                 <Button Content="{loc:LocalizedText MainWindow.New}" Command="{x:Static local:WindowCommands.NewTransaction}" Style="{StaticResource PrimaryButton}" Margin="0,0,5,0" AutomationProperties.AutomationId="NewTransactionButton" />
                                 <Button Content="{loc:LocalizedText MainWindow.Modify}" Command="{x:Static local:WindowCommands.EditTransaction}" Margin="0,0,5,0" AutomationProperties.AutomationId="EditTransactionButton" />
                                 <Button Content="{loc:LocalizedText LedgerDeletion.Delete}" Command="{x:Static local:WindowCommands.DeleteTransaction}"
                                         Style="{StaticResource DangerButton}" Margin="0,0,8,0" AutomationProperties.AutomationId="DeleteSelectionButton" />
-                                <TextBlock Text="{loc:LocalizedText MainWindow.DraftCtrlS}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,4,6,4" />
+                                <TextBlock Text="{loc:LocalizedText MainWindow.DraftCtrlS}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,4,6,4">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </WrapPanel>
-                        </DockPanel>
+                        </Grid>
                         <ScrollViewer x:Name="QuickEntryScroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                       AutomationProperties.Name="{loc:LocalizedText QuickEntry.Name}">
                             <local:QuickEntry x:Name="QuickTransaction" IsEnabled="False" />
@@ -693,7 +760,17 @@
                 </Border>
             </Grid>
         </Grid>
-        <Border Grid.Row="3" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="12,6">
+        <Border Grid.Row="3" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Padding" Value="12,6" />
+                    <Style.Triggers>
+                        <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
+                            <Setter Property="Padding" Value="8,3" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <TextBlock x:Name="StatusText" Text="{Binding StatusText, FallbackValue='Fichier → Nouveau dossier ou Ouvrir pour commencer'}" Style="{StaticResource MutedText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" AutomationProperties.AutomationId="StatusText" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">

@@ -30,6 +30,59 @@ public sealed partial class MainViewModel
         UpdateAccount(summary, ApplyAccountProperties(summary.Account, properties, existing: true));
     }
 
+    public void EditAccount(Guid id, AccountProperties properties, Currency currency, decimal? openingBalance)
+    {
+        ArgumentNullException.ThrowIfNull(properties);
+        ArgumentNullException.ThrowIfNull(currency);
+        var summary = ManagedAccount(id);
+        var account = summary.Account;
+        if (!CurrencyRegistry.TryGet(currency.Code, out var registered) || registered != currency)
+            throw new ArgumentException(L.Get("MainViewModel.ChooseACurrencyFromTheRepository"), nameof(currency));
+        var currencyChanged = currency != account.Currency;
+        if (currencyChanged && openingBalance is null)
+            throw new ArgumentException(L.Get("AccountManagement.ExplicitOpening"), nameof(openingBalance));
+        var amount = openingBalance ?? account.OpeningBalance;
+        if (!currencyChanged && amount == account.OpeningBalance)
+        {
+            EditAccount(id, properties);
+            return;
+        }
+        if (account.IsArchived)
+            throw new InvalidOperationException(L.Get("AccountManagement.ReactivateToEdit"));
+        _ = ExactMoney.ToMinorUnits(amount, currency);
+        var usage = DescribeAccount(id);
+        if ((currencyChanged ? usage.CurrencyBlocker : usage.OpeningBlocker) is { } blocked)
+            throw new InvalidOperationException(blocked);
+
+        var updated = ApplyAccountProperties(account, properties, existing: true).WithOpening(currency, amount);
+        var selected = ReferenceEquals(summary, SelectedAccount);
+        var anchor = selected ? SelectedRow?.Transaction.Id : null;
+        var page = ReadPage(updated, selected ? _pageOffset : 0, PendingChanges, anchor);
+        var rows = selected ? BuildRows(page) : null;
+        // Validate the full financial projection before publishing properties or the new balance.
+        if (selected && currencyChanged && IsNativeDisplay) _displayCurrency = currency;
+        UpdateAccount(summary, updated, page, rows, anchor);
+    }
+
+    public AccountUsage DescribeAccount(Guid id)
+    {
+        var account = ManagedAccount(id).Account;
+        var original = SavedAccount(id);
+        var history = original is not null && _source is IAccountHistorySource source ? source.ReadAccountHistory(id) : new AccountHistory();
+        var schedules = Schedules.Concat(_savedDocument?.Schedules ?? []).Where(plan => plan.Terms.Uses(id)).Select(plan => plan.Id)
+            .Concat(ScheduleHistory.Where(item => item.Terms.Uses(id)).Select(item => item.PlanId)).Distinct().Count();
+        var frozen = (_savedDocument?.FrozenAccountUses?.GetValueOrDefault(id) ?? 0) +
+            FrozenReports.Count(report => report.DraftPayload is { } payload && report.Reproduce(payload).Criteria.Accounts.Contains(id));
+        return new(history, _pending.Values.Count(change => change.Value.AccountId == id), schedules,
+            CountAccountActiveSchedules(id), Budgets.Count(plan => plan.Accounts.Contains(id)), frozen,
+            HasReconciliationDraft(id), original is not null && _source is not IAccountHistorySource,
+            _savedDocument?.Budgets.Any(budget => budget.Accounts.Contains(id)) == true, account.OpeningBalance, original?.OpeningBalance ?? 0);
+    }
+
+    public int CountAccountActiveSchedules(Guid id) => _document is null ? 0 : AccountUsage.CountActiveSchedules(_document, id);
+
+    private Account? SavedAccount(Guid id) => _savedDocument?.Accounts.FirstOrDefault(account => account.Id == id);
+
     public void SetAccountArchived(Guid id, bool archived)
     {
         var summary = ManagedAccount(id);
@@ -71,15 +124,8 @@ public sealed partial class MainViewModel
 
     public void ValidateAccountDeletion(Guid id)
     {
-        var account = ManagedAccount(id).Account;
-        if (ScheduleUsesAccount(id))
-            throw new InvalidOperationException(L.Get("MainViewModel.ThisAccountIsUsedByTheTimelineArchive"));
-        if (Budgets.Any(item => item.Accounts.Contains(id)))
-            throw new InvalidOperationException(L.Get("MainViewModel.ThisAccountIsUsedByABudgetRemove"));
-        var persisted = _document!.Accounts.Any(item => item.Id == id);
-        if (account.OpeningBalance != 0 || HasAccountDrafts(id) ||
-            (persisted && (_source is not IAccountHistorySource history || history.HasAccountHistory(id))))
-            throw new InvalidOperationException(L.Get("MainViewModel.OnlyAnAccountWithoutInitialBalanceHistoryOr"));
+        if (DescribeAccount(id).DeletionBlocker is { } blocked)
+            throw new InvalidOperationException(blocked);
     }
 
     public void DeleteEmptyAccount(Guid id)
@@ -117,18 +163,20 @@ public sealed partial class MainViewModel
         return ledger.Summary;
     }
 
-    private bool HasAccountDrafts(Guid id) =>
-        _pending.Values.Any(change => change.Value.AccountId == id) ||
-        _pendingReconciliations.Sessions.Any(change => change.Value.AccountId == id) ||
+    private bool HasAccountDrafts(Guid id) => _pending.Values.Any(change => change.Value.AccountId == id) || HasReconciliationDraft(id);
+
+    private bool HasReconciliationDraft(Guid id) => _pendingReconciliations.Sessions.Any(change => change.Value.AccountId == id) ||
         _pendingReconciliations.Events.Any(change => change.OperationBefore?.AccountId == id);
 
-    private void UpdateAccount(AccountSummary summary, Account updated)
+    private void UpdateAccount(AccountSummary summary, Account updated, LedgerPage? page = null,
+        IReadOnlyList<LedgerRow>? rows = null, Guid? anchor = null)
     {
         if (updated == summary.Account) return;
         var now = DateTimeOffset.UtcNow;
-        summary.UpdateAccount(updated with { ModifiedUtc = now > updated.ModifiedUtc ? now : updated.ModifiedUtc });
+        summary.UpdateAccount(updated with { ModifiedUtc = now > updated.ModifiedUtc ? now : updated.ModifiedUtc }, page?.AccountBalance);
         if (ReferenceEquals(summary, SelectedAccount))
         {
+            if (page is not null) ApplyPage(page, rows!, anchor);
             PropertyChanged?.Invoke(this, StatusChanged);
             PropertyChanged?.Invoke(this, AccountChanged);
         }

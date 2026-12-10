@@ -825,6 +825,9 @@ Provenance SHA-256 {1}
   <data name="Common.Close" xml:space="preserve">
     <value>Fermer</value>
   </data>
+  <data name="Common.CloseAccessKey" xml:space="preserve">
+    <value>_Fermer</value>
+  </data>
   <data name="Common.CancelBackup" xml:space="preserve">
     <value>Annuler la sauvegarde</value>
   </data>
@@ -5611,8 +5614,8 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   <data name="QuickEntry.Name" xml:space="preserve">
     <value>Saisie rapide</value>
   </data>
-  <data name="QuickEntry.Label" xml:space="preserve">
-    <value>Libellé</value>
+  <data name="QuickEntry.DefaultLabel" xml:space="preserve">
+    <value>Opération</value>
   </data>
   <data name="QuickEntry.Subcategory" xml:space="preserve">
     <value>Sous-catégorie</value>
@@ -5842,5 +5845,74 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   </data>
   <data name="Dialog.Update.InstallReady" xml:space="preserve">
     <value>Moneta {0} a été téléchargée et vérifiée. Confirmer l’installation et la fermeture de Moneta ?</value>
+  </data>
+  <data name="AccountManagement.CurrencyLocked" xml:space="preserve">
+    <value>La devise native est verrouillée par des écritures, l’historique ou des données liées. Créez un compte dans la nouvelle devise pour vos prochains mouvements.</value>
+  </data>
+  <data name="AccountManagement.OpeningLocked" xml:space="preserve">
+    <value>Un rapprochement enregistré, même rouvert, verrouille le solde initial. Si seules des écritures importées sont rapprochées, libérez leur état et enregistrez avant de réessayer.</value>
+  </data>
+  <data name="AccountManagement.DeletionOpening" xml:space="preserve">
+    <value>Le solde initial doit être nul pour supprimer ce compte.</value>
+  </data>
+  <data name="AccountManagement.SaveZeroOpening" xml:space="preserve">
+    <value>Enregistrez le solde initial nul (Ctrl+S) avant de supprimer ce compte.</value>
+  </data>
+  <data name="AccountManagement.DeletionLocked" xml:space="preserve">
+    <value>Ce compte contient des données ou conserve des liens historiques. Vous pouvez l’archiver pour le retirer de la liste des comptes actifs.</value>
+  </data>
+  <data name="AccountManagement.AccountTimestamps" xml:space="preserve">
+    <value>Dates de création ou de modification du compte incompatibles avec le dossier.</value>
+  </data>
+  <data name="AccountManagement.ReactivateToEdit" xml:space="preserve">
+    <value>Réactivez le compte avant de modifier sa devise ou son solde initial.</value>
+  </data>
+  <data name="AccountManagement.ExplicitOpening" xml:space="preserve">
+    <value>Saisissez un nouveau solde initial dans la devise choisie, même s’il est nul.</value>
+  </data>
+  <data name="AccountManagement.NativeCurrencyLabel" xml:space="preserve">
+    <value>_Devise native</value>
+  </data>
+  <data name="AccountManagement.OpeningLabel" xml:space="preserve">
+    <value>_Solde initial</value>
+  </data>
+  <data name="AccountManagement.EditNotice" xml:space="preserve">
+    <value>Les modifications deviennent durables après enregistrement du dossier (Ctrl+S).</value>
+  </data>
+  <data name="AccountManagement.QuickEntryLock" xml:space="preserve">
+    <value>Validez ou effacez d’abord la saisie rapide de ce compte.</value>
+  </data>
+  <data name="AccountManagement.CurrentOpening" xml:space="preserve">
+    <value>Solde initial actuel · {0}</value>
+  </data>
+  <data name="AccountManagement.OpeningWithCurrency" xml:space="preserve">
+    <value>_Solde initial ({0})</value>
+  </data>
+  <data name="AccountManagement.ConfirmCurrency" xml:space="preserve">
+    <value>Remplacer le solde initial {0} par {1} dans la nouvelle devise native ?</value>
+  </data>
+  <data name="AccountManagement.ConfirmOpening" xml:space="preserve">
+    <value>Remplacer le solde initial {0} par {1} ? L’écart de {2} se répercute sur les soldes du registre. Les écritures existantes gardent leurs montants et leur pointage.</value>
+  </data>
+  <data name="AccountManagement.ArchiveSchedule" xml:space="preserve">
+    <value>Ce compte est utilisé par {0} programmation(s) active(s). Les occurrences qui en dépendent pourront être comptabilisées après réactivation.</value>
+  </data>
+  <data name="AccountManagement.Usage" xml:space="preserve">
+    <value>Écritures actives {0}  ·  supprimées {1}
+Virements émis {2}  ·  reçus {3}  ·  frais {4}
+Rapprochements {5}  ·  programmations {6}  ·  budgets {7}
+Justificatifs figés {8}  ·  écritures en brouillon {9}</value>
+  </data>
+  <data name="AccountManagement.Imported" xml:space="preserve">
+    <value>Le compte conserve une référence d’import BankPerfect.</value>
+  </data>
+  <data name="AccountManagement.OpeningDelta" xml:space="preserve">
+    <value>Écart de solde · {0}</value>
+  </data>
+  <data name="QuickEntry.AddCompact" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="RatesWindow.ProviderAccessKey" xml:space="preserve">
+    <value>_Fournisseur</value>
   </data>
 </root>

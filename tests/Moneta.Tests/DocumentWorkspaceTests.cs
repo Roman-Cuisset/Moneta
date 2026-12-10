@@ -89,6 +89,49 @@ public sealed class DocumentWorkspaceTests
     }
 
     [TestMethod]
+    public void QuickDraftDerivesOnlyNewLabelsAndPreservesSearchablePayeesAndCustomLabels()
+    {
+        using var workspace = new DocumentWorkspace();
+        workspace.New("Saisie rapide fictive");
+        var model = workspace.Model!;
+        var euro = model.CurrencyRegistry.Get("EUR");
+        model.AddAccount("Courant fictif", euro, null, 0m, null);
+        var date = new DateOnly(2026, 4, 12);
+        var original = model.AddTransaction(new(date, 5m, TransactionDirection.Credit, "Libellé historique", "Commerçant"));
+        var path = FileName("Libellés fictifs");
+        workspace.Save(path);
+
+        var fr = System.Globalization.CultureInfo.GetCultureInfo(L.French);
+        var en = System.Globalization.CultureInfo.GetCultureInfo(L.English);
+        var input = new TransactionEntry("12/04/2026", 0, "2", "", "", " Commerçant ", "", "");
+        var existing = model.AddTransaction(input.CreateQuickDraft(euro, fr));
+        var fresh = model.AddTransaction((input with { Payee = "Nouveau tiers" }).CreateQuickDraft(euro, fr));
+        var blank = model.AddTransaction((input with { Payee = " " }).CreateQuickDraft(euro, fr));
+        Assert.AreEqual(original.PayeeId, existing.PayeeId);
+        Assert.AreEqual("Commerçant", existing.Label);
+        Assert.AreEqual("Nouveau tiers", fresh.Label);
+        Assert.IsNotNull(fresh.PayeeId);
+        Assert.AreEqual("Opération", blank.Label);
+        Assert.IsNull(blank.PayeeId);
+        Assert.AreEqual("Transaction", (input with { Date = "04/12/2026", Payee = "" }).CreateQuickDraft(euro, en).Label);
+        Assert.AreEqual(1L, MonetaFile.Inspect(path).OperationCount);
+
+        model.EditTransaction(fresh.Id, fresh.Revision,
+            (input with { Label = "Facture privée fictive", Payee = "Tiers détaillé" }).CreateDraft(euro, fr));
+        workspace.Save();
+        workspace.New("Fermer");
+        workspace.Open(path);
+        model = workspace.Model!;
+        Assert.AreEqual(-1m, model.SelectedAccount!.Balance);
+        Assert.AreEqual(original, model.Rows.Single(row => row.Transaction.Id == original.Id).Transaction);
+        Assert.AreEqual("Facture privée fictive", model.Rows.Single(row => row.Transaction.Id == fresh.Id).Label);
+        Assert.AreEqual(fresh.Id, MonetaFile.SearchOperations(path, model.DocumentId,
+            new() { Text = "facture privée", Payee = "tiers détaillé" }, 0, default).Rows.Single().Id);
+        Assert.AreEqual(existing.Id, MonetaFile.SearchOperations(path, model.DocumentId,
+            new() { Text = "commerçant", Payee = "commerçant", Kind = LedgerSearchKind.Expense }, 0, default).Rows.Single().Id);
+    }
+
+    [TestMethod]
     public void SaveAsPreservesTheSourceAndDemoCannotBeSaved()
     {
         using var workspace = new DocumentWorkspace();

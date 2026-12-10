@@ -825,6 +825,9 @@ Source SHA-256 {1}
   <data name="Common.Close" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="Common.CloseAccessKey" xml:space="preserve">
+    <value>_Close</value>
+  </data>
   <data name="Common.CancelBackup" xml:space="preserve">
     <value>Cancel Backup</value>
   </data>
@@ -5611,8 +5614,8 @@ Cost: - {0} on {1}</value>
   <data name="QuickEntry.Name" xml:space="preserve">
     <value>Quick entry</value>
   </data>
-  <data name="QuickEntry.Label" xml:space="preserve">
-    <value>Description</value>
+  <data name="QuickEntry.DefaultLabel" xml:space="preserve">
+    <value>Transaction</value>
   </data>
   <data name="QuickEntry.Subcategory" xml:space="preserve">
     <value>Subcategory</value>
@@ -5842,5 +5845,74 @@ Cost: - {0} on {1}</value>
   </data>
   <data name="Dialog.Update.InstallReady" xml:space="preserve">
     <value>Moneta {0} has been downloaded and verified. Install it and close Moneta?</value>
+  </data>
+  <data name="AccountManagement.CurrencyLocked" xml:space="preserve">
+    <value>Entries, history or linked records lock the native currency. Create an account in the new currency for future transactions.</value>
+  </data>
+  <data name="AccountManagement.OpeningLocked" xml:space="preserve">
+    <value>A saved reconciliation locks the opening balance, even after reopening. If only imported entries are reconciled, clear their status and save before retrying.</value>
+  </data>
+  <data name="AccountManagement.DeletionOpening" xml:space="preserve">
+    <value>The opening balance must be zero to delete this account.</value>
+  </data>
+  <data name="AccountManagement.SaveZeroOpening" xml:space="preserve">
+    <value>Save the zero opening balance (Ctrl+S) before deleting this account.</value>
+  </data>
+  <data name="AccountManagement.DeletionLocked" xml:space="preserve">
+    <value>This account contains data or retains historical links. Archive it to remove it from the list of active accounts.</value>
+  </data>
+  <data name="AccountManagement.AccountTimestamps" xml:space="preserve">
+    <value>The account creation or modification dates are incompatible with the document.</value>
+  </data>
+  <data name="AccountManagement.ReactivateToEdit" xml:space="preserve">
+    <value>Reactivate the account before changing its native currency or opening balance.</value>
+  </data>
+  <data name="AccountManagement.ExplicitOpening" xml:space="preserve">
+    <value>Enter an opening balance in the selected currency, including zero.</value>
+  </data>
+  <data name="AccountManagement.NativeCurrencyLabel" xml:space="preserve">
+    <value>Native _currency</value>
+  </data>
+  <data name="AccountManagement.OpeningLabel" xml:space="preserve">
+    <value>Opening _balance</value>
+  </data>
+  <data name="AccountManagement.EditNotice" xml:space="preserve">
+    <value>Save the document (Ctrl+S) to make these changes permanent.</value>
+  </data>
+  <data name="AccountManagement.QuickEntryLock" xml:space="preserve">
+    <value>Stage or clear this account’s quick entry first.</value>
+  </data>
+  <data name="AccountManagement.CurrentOpening" xml:space="preserve">
+    <value>Current opening balance · {0}</value>
+  </data>
+  <data name="AccountManagement.OpeningWithCurrency" xml:space="preserve">
+    <value>Opening _balance ({0})</value>
+  </data>
+  <data name="AccountManagement.ConfirmCurrency" xml:space="preserve">
+    <value>Replace the opening balance of {0} with {1} in the new native currency?</value>
+  </data>
+  <data name="AccountManagement.ConfirmOpening" xml:space="preserve">
+    <value>Replace the opening balance of {0} with {1}? The difference of {2} applies to register balances. Existing entries keep their amounts and cleared status.</value>
+  </data>
+  <data name="AccountManagement.ArchiveSchedule" xml:space="preserve">
+    <value>This account is used by {0} active schedule(s). Posting affected occurrences requires reactivating the account.</value>
+  </data>
+  <data name="AccountManagement.Usage" xml:space="preserve">
+    <value>Active entries {0}  ·  deleted entries {1}
+Transfers sent {2}  ·  received {3}  ·  fees {4}
+Reconciliations {5}  ·  schedules {6}  ·  budgets {7}
+Frozen evidence {8}  ·  draft entries {9}</value>
+  </data>
+  <data name="AccountManagement.Imported" xml:space="preserve">
+    <value>The account retains a BankPerfect import reference.</value>
+  </data>
+  <data name="AccountManagement.OpeningDelta" xml:space="preserve">
+    <value>Balance difference · {0}</value>
+  </data>
+  <data name="QuickEntry.AddCompact" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="RatesWindow.ProviderAccessKey" xml:space="preserve">
+    <value>_Provider</value>
   </data>
 </root>

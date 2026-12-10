@@ -4,7 +4,7 @@
         Title="{loc:LocalizedText Common.Reason}" Width="560" Height="400" MinWidth="440" MinHeight="330"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Style="{StaticResource MonetaDialogWindow}" AutomationProperties.AutomationId="ReopenReasonWindow" Language="{loc:LocalizedLanguage}">
-    <Grid Margin="24">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="24">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <TextBlock x:Name="ReasonNotice" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" AutomationProperties.AutomationId="ReopenReasonNotice" />
         <Label Grid.Row="1" Content="{loc:LocalizedText ReopenReasonWindow.MandatoryPatternMaximum1000CharactersAccessKey}" Target="{Binding ElementName=ReopenReason}" Margin="0,12,0,0" />
