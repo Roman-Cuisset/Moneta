@@ -23,7 +23,8 @@ $app = Join-Path $run 'app'
 $hostBuild = Join-Path $run 'host'
 $out = Join-Path $run 'artifacts'
 $null = New-Item -ItemType Directory -Force -Path $out
-$properties = @("-p:Version=$Version", "-p:FileVersion=$Version.0", '-p:ContinuousIntegrationBuild=true')
+$expectedRuntime = '10.0.16'
+$properties = @("-p:Version=$Version", "-p:FileVersion=$Version.0", "-p:RuntimeFrameworkVersion=$expectedRuntime", '-p:ContinuousIntegrationBuild=true')
 $labDefine = @()
 if ($LabPublicKey) {
     $keyPath = (Resolve-Path -LiteralPath $LabPublicKey).Path
@@ -53,6 +54,9 @@ $frameworks = $runtime.runtimeOptions.includedFrameworks
 $net = ($frameworks | Where-Object name -eq 'Microsoft.NETCore.App').version
 $desktop = ($frameworks | Where-Object name -eq 'Microsoft.WindowsDesktop.App').version
 $sqlite = ($restore.libraries.Keys | Where-Object { $_ -match '^SQLite/' }) -replace '^SQLite/',''
+if ($net -ne $expectedRuntime -or $desktop -ne $expectedRuntime) {
+    throw "Le candidat doit embarquer .NET et WPF $expectedRuntime."
+}
 foreach ($notice in @(
     @{ Path = "microsoft.netcore.app.runtime.win-x64/$net/LICENSE.TXT"; Name = 'DotNet.LICENSE' },
     @{ Path = "microsoft.netcore.app.runtime.win-x64/$net/THIRD-PARTY-NOTICES.TXT"; Name = 'DotNet.NOTICES' },
