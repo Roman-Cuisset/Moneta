@@ -330,13 +330,19 @@ public sealed partial class MonetaFile
 
     private static Guid ReadGuid(string value)
     {
-        if (!Guid.TryParseExact(value, "D", out var id) || id == Guid.Empty || id.ToString("D") != value) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UidNonCanonical"));
+        Span<char> canonical = stackalloc char[36];
+        if (!Guid.TryParseExact(value, "D", out var id) || id == Guid.Empty ||
+            !id.TryFormat(canonical, out var length, "D") || !value.AsSpan().SequenceEqual(canonical[..length]))
+            throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UidNonCanonical"));
         return id;
     }
 
     private static DateTimeOffset ReadTimestamp(string value)
     {
-        if (!DateTimeOffset.TryParseExact(value, "O", CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp) || timestamp.Offset != TimeSpan.Zero || timestamp.ToString("O", CultureInfo.InvariantCulture) != value)
+        Span<char> canonical = stackalloc char[33];
+        if (!DateTimeOffset.TryParseExact(value, "O", CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp) ||
+            timestamp.Offset != TimeSpan.Zero || !timestamp.TryFormat(canonical, out var length, "O", CultureInfo.InvariantCulture) ||
+            !value.AsSpan().SequenceEqual(canonical[..length]))
             throw Error(DocumentError.Corrupt, L.Get("MonetaFile.NonCanonicalUtcTimeStamping"));
         return timestamp;
     }

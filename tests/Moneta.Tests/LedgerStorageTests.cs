@@ -274,6 +274,8 @@ public sealed class LedgerStorageTests
     [DataRow("PRAGMA ignore_check_constraints=ON; UPDATE Transactions SET amount_minor=-1;")]
     [DataRow("PRAGMA ignore_check_constraints=ON; UPDATE Transactions SET date='2026-02-30';")]
     [DataRow("UPDATE Transactions SET created_utc='2026-02-03T04:05:06Z';")]
+    [DataRow("UPDATE Transactions SET created_utc='2026-02-03T04:05:06.0000000-00:00';")]
+    [DataRow("UPDATE Transactions SET created_utc='2026-02-03T07:05:06.0000000+03:00';")]
     [DataRow("UPDATE Transactions SET transaction_id=upper(transaction_id);")]
     public void TamperedRowsAreRejectedWithoutRewritingSource(string mutation)
     {
@@ -310,7 +312,8 @@ public sealed class LedgerStorageTests
     [DataRow("DROP INDEX Categories_RootNames;")]
     [DataRow("CREATE INDEX UnexpectedLedgerIndex ON Transactions(label);")]
     [DataRow("DROP INDEX Transactions_AccountOrder; CREATE INDEX Transactions_AccountOrder ON Transactions(account_id,date,transaction_id);")]
-    public void LedgerIndexWhitelistRejectsMissingAdditionalAndChangedIndexes(string mutation)
+    [DataRow("CREATE VIEW UnexpectedLedgerView AS SELECT transaction_id FROM Transactions;")]
+    public void LedgerSchemaWhitelistRejectsUnexpectedObjectsAndMissingOrChangedIndexes(string mutation)
     {
         using (MonetaFile.Create(FileName, Document())) { }
         using (var raw = Raw(FileName)) Execute(raw, mutation);

@@ -372,6 +372,43 @@ public sealed class DraftHistoryTests
         Assert.IsFalse(work.Model!.CanRedoDraft);
     }
 
+    [TestMethod]
+    public void OneOversizedActionClearsTheJournalWithoutDiscardingTheDraft()
+    {
+        var saved = FinancialDocument.New("Historique volumineux fictif");
+        var currency = saved.Currencies.Single(item => item.Code == "EUR");
+        var first = new Account(Guid.NewGuid(), "Premier", currency, 100m);
+        var last = new Account(Guid.NewGuid(), "Dernier", currency, 200m);
+        var accounts = new List<Account> { first };
+        // Moving past hidden accounts changes one contiguous slice of the order in the journal.
+        for (var index = 0; index < 2200; index++)
+            accounts.Add(new(Guid.NewGuid(), $"Archivé {index}", currency, 0m)
+            {
+                IsArchived = true, Notes = new string('a', 2000)
+            });
+        accounts.Add(last);
+        var model = new MainViewModel(saved with { Accounts = accounts, SelectedAccountId = first.Id });
+        model.EditAccount(first.Id, new("Premier brouillon", null, null));
+        model.EditAccount(last.Id, new("Autre brouillon", null, null));
+        Assert.IsTrue(model.UndoDraft());
+        Assert.IsTrue(model.CanUndoDraft);
+        Assert.IsTrue(model.CanRedoDraft);
+
+        model.MoveAccount(first.Id, 1);
+
+        Assert.AreEqual(L.Get("UndoRedo.Oversized"), model.DraftHistoryNotice);
+        Assert.IsFalse(model.UndoDraft());
+        Assert.IsFalse(model.RedoDraft());
+        Assert.IsTrue(model.IsDirty);
+        Assert.AreEqual(last.Id, model.Accounts[0].Account.Id);
+        Assert.AreEqual(first.Id, model.Accounts[^1].Account.Id);
+        Assert.AreEqual("Premier brouillon", model.Accounts[^1].Name);
+        Assert.AreEqual(100m, model.Accounts[^1].Balance);
+        Assert.AreEqual(200m, model.Accounts[0].Balance);
+        CollectionAssert.AreEqual(accounts.Skip(1).SkipLast(1).ToArray(),
+            model.Accounts.Skip(1).SkipLast(1).Select(summary => summary.Account).ToArray());
+    }
+
     private DocumentWorkspace CreateSaved()
     {
         var work = new DocumentWorkspace();

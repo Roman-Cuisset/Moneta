@@ -211,6 +211,15 @@
                     </Style>
                 </DockPanel.Style>
                 <Menu KeyboardNavigation.TabNavigation="Once" VerticalAlignment="Center" AutomationProperties.AutomationId="MainMenu">
+                    <Menu.ItemContainerStyle>
+                        <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                            <Style.Triggers>
+                                <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
+                                    <Setter Property="Padding" Value="3,4" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Menu.ItemContainerStyle>
                     <MenuItem Header="{loc:LocalizedText MainWindow.FileAccessKey}">
                         <MenuItem Header="{loc:LocalizedText MainWindow.NewDocumentAccessKey}" Command="{x:Static local:WindowCommands.New}" AutomationProperties.AutomationId="NewDocumentCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.OpenAccessKey}" Command="{x:Static local:WindowCommands.Open}" AutomationProperties.AutomationId="OpenDocumentCommand" />

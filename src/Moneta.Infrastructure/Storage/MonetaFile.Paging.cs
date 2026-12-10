@@ -110,7 +110,8 @@ public sealed partial class MonetaFile
         var nextPending = 0;
         while (reader.Read())
         {
-            var id = ReadGuid(reader.GetString(0));
+            var canonicalId = reader.GetString(0);
+            var id = ReadGuid(canonicalId);
             if (overlay.ContainsKey(id)) continue;
             if (!DateOnly.TryParseExact(reader.GetString(1), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) || date == default)
                 throw Error(DocumentError.Corrupt, L.Get("MonetaFile.DateOfTransactionNotValid"));
@@ -123,7 +124,7 @@ public sealed partial class MonetaFile
             var status = (ReconciliationStatus)checked((int)reader.GetInt64(6));
             if (!Enum.IsDefined(status) || (!reader.IsDBNull(7) && status != ReconciliationStatus.Reconciled))
                 throw Error(DocumentError.Corrupt, L.Get("MonetaFile.IncoherentScoreState"));
-            var value = new LedgerLight(id, reader.GetString(0), date, created, direction == 0 ? -amount : amount, status);
+            var value = new LedgerLight(id, canonicalId, date, created, direction == 0 ? -amount : amount, status);
             while (nextPending < pending.Length && CompareLight(pending[nextPending], value) < 0) yield return pending[nextPending++];
             yield return value;
         }
