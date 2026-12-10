@@ -32,6 +32,7 @@ AppVersion={#ReleaseVersion}
 AppPublisher=Moneta
 VersionInfoCompany=Moneta
 VersionInfoProductName=Moneta
+VersionInfoCopyright=Copyright (c) 2026 Roman Cuisset
 VersionInfoProductVersion={#ReleaseVersion}
 VersionInfoVersion={#ReleaseVersion}
 DefaultDirName={localappdata}\Programs\{#InstallName}
