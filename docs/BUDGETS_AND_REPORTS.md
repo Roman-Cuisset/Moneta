@@ -2,6 +2,8 @@
 
 ## Consulter le dossier
 
+Les modifications d’une définition budgétaire sont réversibles dans le brouillon. Figer un rapport conserve la preuve dans le brouillon et réinitialise le journal. [Annuler et refaire](UNDO_REDO.md)
+
 Ouvrir **Rapports** depuis un dossier enregistré. Les onglets donnent accès à la synthèse, aux flux et cours, à la répartition, aux graphiques, aux soldes à date, aux prévisions, aux budgets et aux rapports figés. Le bouton **Retour au registre** ferme la fenêtre. Moneta reprend les accès BankPerfect **Outils → Budget mensuel** avec **Ctrl+B** et **Totaux par catégories** avec **Ctrl+T**. Les filtres et les graphiques sont propres à Moneta. [Budget BankPerfect](https://chelly.net/bankperfect/wiki/La%20fonction%20Budget.html) · [Historique des rapports et graphiques BankPerfect](https://www.chelly.net/bankperfect/?page=bp_history)
 
 Choisir un mois, un trimestre, une année ou des dates personnalisées inclusives. Sélectionner un ou plusieurs comptes, la devise cible et la banque centrale. L’option d’archivage rend les comptes archivés sélectionnables. Le filtre de catégorie porte sur les flux. Le relevé de soldes couvre chaque compte sélectionné à la date de fin. **Générer** analyse les écritures actives déjà enregistrées. Les écritures futures comptent dans le réalisé à partir de leur date métier. La présentation distingue le net des flux du solde consolidé des comptes.

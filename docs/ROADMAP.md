@@ -37,6 +37,10 @@ Les sections d’historique et la planification technique numérotée conservent
 
 ## Historique des missions
 
+### Annuler et refaire le brouillon — mission 29
+
+Le journal par dossier permet de rejouer les modifications validées, y compris les suppressions groupées, virements avec frais, comptes et occurrences. L’enregistrement réussi crée une nouvelle référence. Les rapprochements formels et les rapports figés délimitent l’historique. [Périmètre et garanties](UNDO_REDO.md)
+
 ### Dialogues personnalisés — mission 27
 
 Les messages et confirmations de Moneta utilisent une boîte modale commune. Elle reprend la barre de titre, les thèmes et le focus des formulaires. Les suppressions, les brouillons et la confirmation finale d’installation proposent un choix sûr par défaut. Les sélecteurs de fichiers et l’élévation restent gérés par Windows. [Conventions des dialogues](VISUAL_IDENTITY.md#dialogues--mission-27)
@@ -51,7 +55,7 @@ La branche de développement harmonise les contrôles WPF dans les deux thèmes.
 
 ### Ergonomie de la fenêtre et du registre — mission 26
 
-La branche de développement ajoute une barre de titre Moneta avec les commandes système, un registre arrondi, le tri global par date d’opération et une préférence d’ordre persistante. La saisie rapide ouvre les listes et le calendrier vers le haut. Les icônes de virement et les trois états de pointage restent lisibles sur une ligne sélectionnée. La carte « Solde actuel » conserve le résumé et les alertes, avec le détail du cours à la demande. Annuler/Refaire reste une étape du jalon 0.3.0. [Commandes et gestes](UI_MENU_MAP.md) · [Interface et accessibilité](VISUAL_IDENTITY.md)
+La branche de développement ajoute une barre de titre Moneta avec les commandes système, un registre arrondi, le tri global par date d’opération et une préférence d’ordre persistante. La saisie rapide ouvre les listes et le calendrier vers le haut. Les icônes de virement et les trois états de pointage restent lisibles sur une ligne sélectionnée. La carte « Solde actuel » conserve le résumé et les alertes, avec le détail du cours à la demande. [Commandes et gestes](UI_MENU_MAP.md) · [Interface et accessibilité](VISUAL_IDENTITY.md)
 
 ### Qualification et publication de la 0.2.0 — mission 25
 

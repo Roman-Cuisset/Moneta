@@ -73,6 +73,10 @@ La grille de saisie rapide utilise une seule ligne, avec davantage d’espace po
 
 La qualification Release a utilisé un écran physique 1920 × 1080 à 125 %. Les zones utiles de six résolutions, de 1024 × 768 à 2560 × 1600, ont été simulées aux cinq échelles 100 %, 125 %, 150 %, 175 % et 200 %. Le registre, le formulaire de modification et les 19 ouvertures de fenêtres secondaires sur le profil compact ont été contrôlés dans chaque combinaison de langue et de thème. La simulation impose les dimensions logiques au client WPF. Elle laisse le DPI système à 125 %.
 
+### Annuler / Refaire — mission 29
+
+Les deux boutons partagent le style de la barre d’outils, ses icônes vectorielles et son menu de débordement. Leurs noms accessibles restent stables. L’infobulle décrit l’action disponible dans la langue active. Le menu Édition et le clavier donnent accès aux mêmes commandes. [Touches et périmètre](UNDO_REDO.md)
+
 ### Qualification Windows en Release — mission 17
 
 - Builds Debug et Release avec zéro erreur et zéro avertissement. Les 666 tests MSTest existants passent dans chaque configuration. Les contrôles WPF ci-dessous ont été exécutés séparément et utilisent des dossiers fictifs locaux.

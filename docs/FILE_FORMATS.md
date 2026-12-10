@@ -10,6 +10,8 @@ La recherche réutilise les tables de comptes, opérations, référentiels et vi
 
 ## Comptes et schéma courant
 
+Le journal de brouillon de la mission 29 reste en mémoire. La persistance des écritures, jambes de virement, événements de rapprochement et métadonnées continue d’utiliser la transaction et le schéma SQLite 8. [Annuler et refaire](UNDO_REDO.md)
+
 La mission 28 utilise les colonnes existantes `native_code` et `opening_minor`. La transaction relit les dépendances avant une correction monétaire ou une suppression et vérifie le dossier après écriture. Les empreintes de sauvegarde continuent de couvrir ces valeurs. Le périmètre des rapports figés est relu à partir de leur contenu vérifié. La génération du libellé dans la saisie rapide utilise la colonne de libellé habituelle. [Gestion des comptes](ACCOUNT_MANAGEMENT.md)
 
 Le schéma **8** ajoute `Budgets`, `BudgetAccounts`, `BudgetCategories` et `FrozenReports`. Le montant prévu est un entier en unités mineures. Les liens budgétaires utilisent des clés étrangères vers les comptes et catégories. Le rapport contient le périmètre, les résultats par ligne et les preuves dans un JSON versionné, limité à 32 Mio et vérifié par SHA-256 et rejeu. Une nouvelle version peut référencer une copie précédente. [Budgets et rapports](BUDGETS_AND_REPORTS.md)

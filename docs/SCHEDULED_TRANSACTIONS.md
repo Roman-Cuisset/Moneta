@@ -2,6 +2,8 @@
 
 ## Programmer et consulter
 
+La mission 29 permet de rejouer une programmation ou une décision de brouillon avant Ctrl+S. La comptabilisation d’une occurrence est réversible avec sa décision, son écriture ou son virement complet. Le rétablissement reprend les mêmes identifiants. [Annuler et refaire](UNDO_REDO.md)
+
 Ouvrir **Comptes → Échéancier…**, le bouton de la barre d’outils ou **Ctrl+E**. Le bouton indique, à l’ouverture du dossier, combien d’échéances restent à traiter aujourd’hui ou sont en retard. Moneta fonctionne hors ligne. L’ouverture du dossier déclenche le rappel et laisse les écritures en attente de confirmation. BankPerfect documentait ce menu, ce raccourci et le rattrapage à l’ouverture. Moneta demande une décision explicite pour chaque occurrence. [Manuel BankPerfect](https://chelly.net/bankperfect/wiki/L-echeancier.html) · [Raccourcis BankPerfect](https://chelly.net/bankperfect/wiki/Recapitulatif%20des%20raccourcis%20clavier.html)
 
 - Une **dépense** prépare un débit. Une **recette** prépare un crédit. Le compte fournit la devise native. Tiers, catégorie, sous-catégorie, mode de paiement et notes sont facultatifs. Le montant est exprimé dans les unités mineures du compte et peut être nul, comme dans le registre.

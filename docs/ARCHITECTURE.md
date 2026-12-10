@@ -115,6 +115,10 @@ Le modèle d’interface prépare les propriétés, la devise et le solde d’ou
 
 Les fenêtres WPF partagent un ajustement à la zone utile du moniteur avant affichage. Les styles de formulaire adaptent les espacements à la hauteur réelle et maintiennent le défilement dans le contenu. La saisie rapide construit un brouillon par le même validateur que le formulaire détaillé, après génération du libellé. [Interface](VISUAL_IDENTITY.md#fenêtres-et-saisie-rapide--mission-28)
 
+### Journal du brouillon — mission 29
+
+Le modèle d’interface journalise des différences d’écriture, de virement, de compte et de métadonnées sur les résultats déjà validés. Une suppression groupée ou la comptabilisation d’une occurrence produit une entrée composite. Le rejeu contrôle la référence SQLite et projette les comptes affectés avant de publier l’état et de déplacer l’entrée. Le commit financier et les preuves gardent leurs propres contrôles. [Contrat et limites](UNDO_REDO.md)
+
 ## 1. Choix techniques sobres
 
 | Orientation retenue | Justification et limites factuelles | Modalités à préciser |

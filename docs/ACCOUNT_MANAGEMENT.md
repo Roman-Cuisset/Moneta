@@ -42,6 +42,8 @@ Les parcours Release sous Windows ont couvert les confirmations et annulations d
 
 Sur un Core i5-1235U et un registre fictif de 50 000 écritures, cinq essais après échauffement donnent une médiane de 0,01 ms pour la modification descriptive, de 72,9 ms pour la lecture des protections et de 456,4 ms pour la projection après correction du solde initial. Ces durées concernent le modèle et le stockage local avant Ctrl+S. Le recalcul du solde initial reste perceptible sur ce volume.
 
+Depuis la mission 29, les corrections de compte sont réversibles pendant le brouillon. Une annulation restaure ensemble la devise et le solde initial. Les dépendances et protections ci-dessus s’appliquent à l’action d’origine. L’enregistrement crée une nouvelle référence pour le journal. [Annuler et refaire](UNDO_REDO.md)
+
 ## Validation Windows historique — mission 11
 
 Debug et Release compilent sans erreur ni avertissement. Chacune des deux configurations réussit 624 tests, dont 8 nouveaux pour les comptes. Le parcours WPF en Release utilise des dossiers fictifs EUR, BYN et RUB sur Windows 11 à 125 %, en thèmes clair et sombre. Il exerce les commandes de compte, l’annulation du dialogue et de la fermeture, la sauvegarde durable, la consultation des relevés archivés, le suivi du virement et la réouverture. Le dossier restauré a été comparé par les propriétés complètes des comptes, le condensat du registre, les jambes du virement et son compte de frais ainsi que le rapprochement. Les chemins des fichiers de sauvegarde, de restauration et de réouverture sont fournis au composant de gestion de dossier.

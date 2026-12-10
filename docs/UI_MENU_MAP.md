@@ -2,6 +2,8 @@
 
 ## Contrat documentaire
 
+**Mission 29 — Annuler / Refaire.** Menu **Édition** et barre d’outils. **Ctrl+Z** annule et **Ctrl+Y** ou **Ctrl+Maj+Z** rétablit dans la fenêtre principale. Avec le focus dans une saisie, ces touches suivent les commandes d’édition du texte. Les infobulles précisent l’action financière disponible. [Règles du brouillon](UNDO_REDO.md)
+
 **Mission 28 — Comptes.** **Propriétés du compte** est accessible dans **Comptes**, au clic droit dans la liste des comptes et depuis le panneau du compte sélectionné. Les commandes d’archivage, de réactivation et de suppression restent proposées dans **Comptes** et au clic droit. Ctrl+S enregistre les corrections autorisées. [Conditions](ACCOUNT_MANAGEMENT.md)
 
 **Mission 28 — Saisie rapide.** Tab suit l’ordre **Date**, **Mode**, **Tiers**, **Catégorie**, **Sous-catégorie**, **Sens**, **Montant** et **Ajouter au brouillon**. Le bouton du calendrier reste accessible près de la date. Entrée valide le brouillon, puis Ctrl+S enregistre le dossier. Pour modifier le libellé indépendamment du tiers, utiliser **Nouvelle** ou **Modifier** dans le registre. Le défilement horizontal donne accès aux champs lorsque la fenêtre est étroite.
