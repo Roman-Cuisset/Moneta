@@ -41,13 +41,17 @@ Les sections d’historique et la planification technique numérotée conservent
 
 Les messages et confirmations de Moneta utilisent une boîte modale commune. Elle reprend la barre de titre, les thèmes et le focus des formulaires. Les suppressions, les brouillons et la confirmation finale d’installation proposent un choix sûr par défaut. Les sélecteurs de fichiers et l’élévation restent gérés par Windows. [Conventions des dialogues](VISUAL_IDENTITY.md#dialogues--mission-27)
 
+### Gestion des comptes et petits écrans — mission 28
+
+Les propriétés du compte sélectionné donnent accès à la correction du solde initial et au changement de devise des comptes vierges éligibles. Les rapprochements, écritures et références historiques déterminent les actions permises. Les dialogues suivent la surface utile du moniteur et les formulaires longs défilent au-dessus des actions. La saisie rapide tient sur une ligne avec un défilement horizontal de secours. Elle déduit le libellé de la nouvelle opération à partir du tiers ou d’un texte localisé. [Gestion des comptes](ACCOUNT_MANAGEMENT.md) · [Interface](VISUAL_IDENTITY.md#fenêtres-et-saisie-rapide--mission-28)
+
 ### Interface compacte, tableau des totaux et suppression groupée — mission 26B
 
 La branche de développement harmonise les contrôles WPF dans les deux thèmes. Le bouton **Totaux** ouvre le tableau de l’année civile avec ses douze mois, ses regroupements et sa colonne Total. Le registre permet de supprimer en un brouillon une sélection qui comprend des opérations simples, des virements et leurs frais. Les protections financières s’appliquent à l’ensemble de la sélection. [Tableau des totaux](BUDGETS_AND_REPORTS.md#tableau-des-totaux) · [Commandes](UI_MENU_MAP.md) · [Interface](VISUAL_IDENTITY.md)
 
 ### Ergonomie de la fenêtre et du registre — mission 26
 
-La branche de développement ajoute une barre de titre Moneta avec les commandes système, un registre arrondi, le tri global par date d’opération et une préférence d’ordre persistante. La saisie rapide ouvre les listes et le calendrier vers le haut. Les icônes de virement et les trois états de pointage restent lisibles sur une ligne sélectionnée. La carte « Solde actuel » conserve le résumé et les alertes, avec le détail du cours à la demande. Les dialogues personnalisés, la gestion complète des comptes et Annuler/Refaire restent des étapes distinctes du jalon 0.3.0. [Commandes et gestes](UI_MENU_MAP.md) · [Interface et accessibilité](VISUAL_IDENTITY.md)
+La branche de développement ajoute une barre de titre Moneta avec les commandes système, un registre arrondi, le tri global par date d’opération et une préférence d’ordre persistante. La saisie rapide ouvre les listes et le calendrier vers le haut. Les icônes de virement et les trois états de pointage restent lisibles sur une ligne sélectionnée. La carte « Solde actuel » conserve le résumé et les alertes, avec le détail du cours à la demande. Annuler/Refaire reste une étape du jalon 0.3.0. [Commandes et gestes](UI_MENU_MAP.md) · [Interface et accessibilité](VISUAL_IDENTITY.md)
 
 ### Qualification et publication de la 0.2.0 — mission 25
 

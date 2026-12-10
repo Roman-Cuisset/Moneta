@@ -65,6 +65,14 @@ Les boîtes de message associent un intitulé de catégorie et une icône vector
 
 Dans un futur dialogue, préciser l’action et ses conséquences dans le message visible. Passer les détails techniques séparément lorsqu’ils sont utiles et peuvent être copiés. Pour les choix irréversibles, utiliser le style destructif et conserver le refus comme action par défaut. Indiquer un propriétaire et fournir un accès clavier aux actions. Les sélecteurs de fichiers et de dossiers, l’UAC et l’alerte de secours du programme de mise à jour restent natifs.
 
+### Fenêtres et saisie rapide — mission 28
+
+Les fenêtres Moneta bornent leurs dimensions à la zone utile du moniteur de leur fenêtre en tenant compte du DPI WPF. Sur une faible hauteur, les marges diminuent et les champs longs défilent dans leur propre panneau. Les commandes de formulaire occupent une rangée indépendante du défilement. Les grands tableaux gardent leur zone de défilement et leur virtualisation. Les sélecteurs natifs conservent leur comportement Windows.
+
+La grille de saisie rapide utilise une seule ligne, avec davantage d’espace pour le tiers, les catégories et le montant. Les listes et le calendrier ouvrent vers le haut. Le bouton affiche **Ajouter** dans une largeur réduite et conserve le nom accessible **Ajouter au brouillon**. Un défilement horizontal intervient à la largeur minimale des champs. [Commandes de saisie](UI_MENU_MAP.md)
+
+La qualification Release a utilisé un écran physique 1920 × 1080 à 125 %. Les zones utiles de six résolutions, de 1024 × 768 à 2560 × 1600, ont été simulées aux cinq échelles 100 %, 125 %, 150 %, 175 % et 200 %. Le registre, le formulaire de modification et les 19 ouvertures de fenêtres secondaires sur le profil compact ont été contrôlés dans chaque combinaison de langue et de thème. La simulation impose les dimensions logiques au client WPF. Elle laisse le DPI système à 125 %.
+
 ### Qualification Windows en Release — mission 17
 
 - Builds Debug et Release avec zéro erreur et zéro avertissement. Les 666 tests MSTest existants passent dans chaque configuration. Les contrôles WPF ci-dessous ont été exécutés séparément et utilisent des dossiers fictifs locaux.

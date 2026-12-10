@@ -2,6 +2,10 @@
 
 ## Contrat documentaire
 
+**Mission 28 — Comptes.** **Propriétés du compte** est accessible dans **Comptes**, au clic droit dans la liste des comptes et depuis le panneau du compte sélectionné. Les commandes d’archivage, de réactivation et de suppression restent proposées dans **Comptes** et au clic droit. Ctrl+S enregistre les corrections autorisées. [Conditions](ACCOUNT_MANAGEMENT.md)
+
+**Mission 28 — Saisie rapide.** Tab suit l’ordre **Date**, **Mode**, **Tiers**, **Catégorie**, **Sous-catégorie**, **Sens**, **Montant** et **Ajouter au brouillon**. Le bouton du calendrier reste accessible près de la date. Entrée valide le brouillon, puis Ctrl+S enregistre le dossier. Pour modifier le libellé indépendamment du tiers, utiliser **Nouvelle** ou **Modifier** dans le registre. Le défilement horizontal donne accès aux champs lorsque la fenêtre est étroite.
+
 **Mission 27 — Dialogues.** Tab et Maj+Tab parcourent les contrôles. Entrée active le bouton ciblé. Par défaut, une suppression donne le focus à **Non** et un dossier avec brouillon à **Annuler**. Échap, la croix et Alt+F4 donnent le même résultat de refus ou d’annulation. Le dialogue de mise à jour demande **Confirmer** après le téléchargement vérifié et **Annuler** libère la préparation. Le panneau **Détails techniques**, lorsqu’il est proposé, permet de copier le texte affiché.
 
 **Mission 26B — Totaux.** Le bouton de la barre d’outils ouvre le tableau des douze mois de l’année civile en cours. **Outils → Totaux par catégories** et **Ctrl+T** continuent d’ouvrir la répartition. Les sélecteurs de période sont au-dessus des onglets. Déplier le périmètre pour choisir les comptes, les archives, la catégorie, la devise et la source du cours. [Périodes et moyennes](BUDGETS_AND_REPORTS.md#tableau-des-totaux)

@@ -8,7 +8,21 @@ Le nom est obligatoire. Le type, les notes, la banque, la référence bancaire e
 
 **Monter** et **Descendre** déplacent le compte par rapport à son voisin affiché. Les comptes masqués gardent leurs positions. L’ordre enregistré est celui des comptes dans le dossier. Le dialogue Appliquer prépare un brouillon, Annuler le laisse intact, et Ctrl+S enregistre la modification. Un conflit avec une écriture SQLite extérieure fait échouer l’enregistrement et laisse le brouillon en mémoire.
 
-La devise native et le solde d’ouverture sont fixés à la création, même sur un compte vierge. L’interface les présente en lecture seule et l’enregistrement vérifie leur intégrité. Le sélecteur d’affichage reste indépendant. Une correction comptable se saisit comme opération explicite dans le registre, avec les protections de pointage et de rapprochement usuelles. Une ouverture importée reste représentée par ses écritures et sa provenance.
+## Devise native et solde initial — mission 28
+
+La mission 11 fixait la devise native et le solde d’ouverture à la création. La boîte **Propriétés du compte** permet désormais les corrections suivantes.
+
+| Action | Conditions | Effet |
+| --- | --- | --- |
+| Modifier les propriétés descriptives | Compte actif ou archivé | L’UUID et les références restent utilisables. Les rapports figés conservent leurs données historiques. |
+| Corriger le solde initial | Compte actif, libre de rapprochement enregistré et de rapprochement en brouillon | Le formulaire affiche le montant actuel et l’écart. En présence d’écritures, la confirmation précise la répercussion sur les soldes. Les montants, dates, frais et états des écritures restent identiques. |
+| Changer la devise native | Compte actif vierge, libre de dépendances financières ou de provenance | Le nouveau solde initial doit être saisi explicitement, même à zéro. La devise de présentation reste un choix indépendant. |
+| Archiver ou réactiver | Les brouillons financiers du compte doivent être enregistrés avant archivage | L’identité et toutes les écritures restent consultables. L’archivage avertit des échéances actives concernées, dont l’inscription exige un compte actif. |
+| Supprimer | Compte vierge, solde initial enregistré à zéro, aucune dépendance | Le dialogue porte sur le compte désigné et choisit **Non** par défaut. La suppression est enregistrée avec le dossier. |
+
+Un rapprochement formel garde son solde d’ouverture de référence après réouverture. Si le verrou vient d’un pointage hérité de l’import, la correction devient possible après libération explicite et enregistrement de cet état. La correction du solde initial ne crée aucune écriture. Une ouverture importée représentée par une écriture reste dans son historique.
+
+Les écritures actives, les suppressions logiques, les jambes de transfert et leurs frais, les échéances et leur historique, les budgets, les rapports figés qui référencent le compte ainsi que la provenance BankPerfect protègent la devise. Pour poursuivre dans une autre devise, créer un nouveau compte, effectuer un virement explicite au besoin et archiver l’ancien compte.
 
 ## Archives et suppression
 
@@ -16,13 +30,19 @@ Un compte archivé reste visible avec **Afficher les comptes archivés**. Son re
 
 La saisie et le pointage sont réservés aux comptes actifs. La correction ou la suppression d’un virement exige que les comptes des deux jambes et des frais soient actifs. Un compte avec des écritures en brouillon doit les enregistrer avant archivage. La réactivation réutilise l’identité et l’ordre existants. Un rapprochement est à nouveau modifiable une fois la réactivation enregistrée, selon les protections habituelles.
 
-**Supprimer le compte vierge…** exige un solde d’ouverture nul et l’absence d’écritures, y compris supprimées logiquement, de rapprochement, de brouillon et de référence d’origine BankPerfect. La confirmation vise le compte et son rang. Le contrôle est relu dans la transaction SQLite de Ctrl+S. Les comptes qui ont un historique restent accessibles par l’archivage.
+**Supprimer le compte vierge…** indique les dépendances qui empêchent la suppression et propose l’archivage lorsque le compte conserve un historique. Une écriture retirée avant son premier enregistrement peut libérer le compte. Une suppression logique enregistrée reste une trace d’audit. Les contrôles sont confirmés par la transaction SQLite de Ctrl+S et les contraintes de références.
 
 ## Format et sauvegardes
 
-Les fichiers schéma 5 sont ouverts sur une copie migrée avec consentement. La transition vers le schéma 6 ajoute trois colonnes facultatives et préserve l’ordre, le registre, les liens, la précision monétaire et le rapport BankPerfect. L’empreinte des nouvelles sauvegardes couvre les trois champs, ainsi que les UUID, l’ordre et l’état d’archivage. Les archives anciennes sont contrôlées avec leur empreinte d’origine avant migration de la copie. Les informations bancaires restent dans le dossier local et ses copies. [Format SQLite](FILE_FORMATS.md)
+En mission 11, les fichiers de schéma 5 étaient ouverts sur une copie migrée avec consentement. La transition vers le schéma 6 ajoutait trois colonnes facultatives et préservait l’ordre, le registre, les liens, la précision monétaire et le rapport BankPerfect. L’empreinte des sauvegardes couvre les propriétés, les UUID, l’ordre, l’état d’archivage et les valeurs monétaires natives. Les archives anciennes sont contrôlées avec leur empreinte d’origine avant migration de la copie. La mission 28 réutilise le schéma financier 8 et ses sauvegardes. Les informations bancaires restent dans le dossier local et ses copies. [Format SQLite](FILE_FORMATS.md)
 
-## Validation Windows
+## Qualification — mission 28
+
+Les parcours Release sous Windows ont couvert les confirmations et annulations du solde initial, le changement de devise d’un compte vierge, l’archivage, la réactivation et la suppression protégée. L’ouverture et la modification sur une copie du dossier de qualification des versions 0.1.0 et 0.2.0 ont conservé ses trois comptes, 111 écritures, un virement et les soldes de référence.
+
+Sur un Core i5-1235U et un registre fictif de 50 000 écritures, cinq essais après échauffement donnent une médiane de 0,01 ms pour la modification descriptive, de 72,9 ms pour la lecture des protections et de 456,4 ms pour la projection après correction du solde initial. Ces durées concernent le modèle et le stockage local avant Ctrl+S. Le recalcul du solde initial reste perceptible sur ce volume.
+
+## Validation Windows historique — mission 11
 
 Debug et Release compilent sans erreur ni avertissement. Chacune des deux configurations réussit 624 tests, dont 8 nouveaux pour les comptes. Le parcours WPF en Release utilise des dossiers fictifs EUR, BYN et RUB sur Windows 11 à 125 %, en thèmes clair et sombre. Il exerce les commandes de compte, l’annulation du dialogue et de la fermeture, la sauvegarde durable, la consultation des relevés archivés, le suivi du virement et la réouverture. Le dossier restauré a été comparé par les propriétés complètes des comptes, le condensat du registre, les jambes du virement et son compte de frais ainsi que le rapprochement. Les chemins des fichiers de sauvegarde, de restauration et de réouverture sont fournis au composant de gestion de dossier.
 

@@ -107,6 +107,14 @@ Migrations connues **1 → 2 → 3 → 4 → 5 → 6**, sur copie consentie. La 
 
 
 
+### Gestion des comptes — mission 28
+
+Le modèle d’interface prépare les propriétés, la devise et le solde d’ouverture. Une correction monétaire projette la page du registre et les soldes à partir du compte proposé avant de publier le brouillon. Une modification descriptive réutilise le registre déjà chargé.
+
+À l’enregistrement, SQLite relit l’instantané durable et vérifie les changements sensibles dans la même transaction que les écritures. Les contrôles incluent le registre actif et supprimé, les rapprochements, les échéances, les budgets, la provenance et le périmètre des rapports figés. Les liens restent fondés sur les UUID et les contraintes de références. Les montants continuent d’être stockés en unités mineures exactes. [Conditions de gestion des comptes](ACCOUNT_MANAGEMENT.md)
+
+Les fenêtres WPF partagent un ajustement à la zone utile du moniteur avant affichage. Les styles de formulaire adaptent les espacements à la hauteur réelle et maintiennent le défilement dans le contenu. La saisie rapide construit un brouillon par le même validateur que le formulaire détaillé, après génération du libellé. [Interface](VISUAL_IDENTITY.md#fenêtres-et-saisie-rapide--mission-28)
+
 ## 1. Choix techniques sobres
 
 | Orientation retenue | Justification et limites factuelles | Modalités à préciser |
