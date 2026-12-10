@@ -21,7 +21,7 @@ public sealed partial class MainViewModel
         plan.Validate(accounts);
         if (plan.Next is null) throw new ArgumentException(L.Get("MainViewModel.TheEndPrecedesTheFirstScheduledTransaction"));
         terms.Validate(accounts, active: true);
-        StageSchedule(document with { Schedules = [.. Schedules, plan] });
+        StageSchedule(document with { Schedules = [.. Schedules, plan] }, "UndoRedo.AddSchedule");
         return plan;
     }
 
@@ -43,33 +43,36 @@ public sealed partial class MainViewModel
             .Select(item => item.OriginalDate).DefaultIfEmpty().Max();
         if (changed.Next is not { } date) throw new ArgumentException(L.Get("MainViewModel.TheEndIsAheadOfTheNextScheduled"));
         if (date <= handled) throw new ArgumentException(L.Get("MainViewModel.TheNextDateMustFollowTheOccurrencesThat"));
-        if (changed != existing) StageSchedule(ReplacePlan(document, changed));
+        if (changed != existing) StageSchedule(ReplacePlan(document, changed), "UndoRedo.EditSchedule");
     }
 
     public void SuspendSchedule(Guid id, bool suspended)
     {
         var plan = FindSchedule(id);
         if (plan.Suspended != suspended)
-            StageSchedule(ReplacePlan(CaptureDocument(), plan with { Suspended = suspended }));
+            StageSchedule(ReplacePlan(CaptureDocument(), plan with { Suspended = suspended }),
+                suspended ? "UndoRedo.SuspendSchedule" : "UndoRedo.ResumeSchedule");
     }
 
     public void RetireSchedule(Guid id)
     {
         var plan = FindSchedule(id);
-        StageSchedule(ReplacePlan(CaptureDocument(), plan with { Retired = true }));
+        StageSchedule(ReplacePlan(CaptureDocument(), plan with { Retired = true }), "UndoRedo.RetireSchedule");
     }
 
     public void DeferScheduleOccurrence(ScheduleOccurrence occurrence, DateOnly date)
     {
         var plan = CheckOccurrence(occurrence);
         if (date <= occurrence.Date) throw new ArgumentException(L.Get("MainViewModel.ChooseAPostScheduledTransactionCarryoverDate"));
-        StageSchedule(RecordDecision(CaptureDocument(), plan, occurrence, date, ScheduleOutcome.Deferred, occurrence.Terms));
+        StageSchedule(RecordDecision(CaptureDocument(), plan, occurrence, date, ScheduleOutcome.Deferred, occurrence.Terms),
+            "UndoRedo.DeferOccurrence");
     }
 
     public void SkipScheduleOccurrence(ScheduleOccurrence occurrence)
     {
         var plan = CheckOccurrence(occurrence);
-        StageSchedule(RecordDecision(CaptureDocument(), plan, occurrence, occurrence.Date, ScheduleOutcome.Skipped, occurrence.Terms));
+        StageSchedule(RecordDecision(CaptureDocument(), plan, occurrence, occurrence.Date, ScheduleOutcome.Skipped, occurrence.Terms),
+            "UndoRedo.SkipOccurrence");
     }
 
     public void PostScheduleOccurrence(ScheduleOccurrence occurrence, ScheduleTerms terms, DateOnly date, string? rateSource = null)
@@ -92,7 +95,7 @@ public sealed partial class MainViewModel
                 RateSource: rateSource, FeeAccountId: terms.FeeAccountId, FeeAmount: fee), document, null);
             var metadata = RecordDecision(document, plan, occurrence, date, ScheduleOutcome.Posted, terms,
                 transfer: transfer.Value.Id, rateSource: transfer.Value.RateSource);
-            StageTransfer(metadata, transfer, 0);
+            StageTransfer(metadata, transfer, 0, "UndoRedo.PostOccurrence");
         }
         else
         {
@@ -102,7 +105,7 @@ public sealed partial class MainViewModel
                 terms.Label, terms.Payee, terms.Category, terms.Subcategory, terms.Method, terms.Notes));
             var metadata = RecordDecision(catalog.Capture(), plan, occurrence, date, ScheduleOutcome.Posted, terms,
                 transaction: transaction.Id);
-            Stage(metadata, new(transaction, 0), transaction.Id);
+            Stage(metadata, new(transaction, 0), transaction.Id, "UndoRedo.PostOccurrence");
         }
         NotifySchedules();
     }
@@ -138,10 +141,11 @@ public sealed partial class MainViewModel
                 outcome, DateTimeOffset.UtcNow, terms, transaction, transfer, rateSource)] };
     }
 
-    private void StageSchedule(FinancialDocument document)
+    private void StageSchedule(FinancialDocument document, string historyAction)
     {
+        var before = DraftHistoryStart();
         _document = document;
-        MarkDirty();
+        CompleteDraft(before, historyAction);
         NotifySchedules();
     }
 

@@ -27,7 +27,7 @@ public sealed partial class MainViewModel
     {
         ArgumentNullException.ThrowIfNull(properties);
         var summary = ManagedAccount(id);
-        UpdateAccount(summary, ApplyAccountProperties(summary.Account, properties, existing: true));
+        UpdateAccount(summary, ApplyAccountProperties(summary.Account, properties, existing: true), "UndoRedo.EditAccount");
     }
 
     public void EditAccount(Guid id, AccountProperties properties, Currency currency, decimal? openingBalance)
@@ -61,7 +61,7 @@ public sealed partial class MainViewModel
         var rows = selected ? BuildRows(page) : null;
         // Validate the full financial projection before publishing properties or the new balance.
         if (selected && currencyChanged && IsNativeDisplay) _displayCurrency = currency;
-        UpdateAccount(summary, updated, page, rows, anchor);
+        UpdateAccount(summary, updated, currencyChanged ? "UndoRedo.ChangeCurrency" : "UndoRedo.ChangeOpening", page, rows, anchor);
     }
 
     public AccountUsage DescribeAccount(Guid id)
@@ -90,7 +90,7 @@ public sealed partial class MainViewModel
         if (archived && HasAccountDrafts(id))
             throw new InvalidOperationException(L.Get("MainViewModel.SaveDraftsFromThisAccountBeforeArchiving"));
         if (archived && ReferenceEquals(SelectedAccount, summary)) ShowArchivedAccounts = true;
-        UpdateAccount(summary, summary.Account with { IsArchived = archived });
+        UpdateAccount(summary, summary.Account with { IsArchived = archived }, archived ? "UndoRedo.ArchiveAccount" : "UndoRedo.ReactivateAccount");
         NotifyVisibleAccounts();
     }
 
@@ -107,11 +107,12 @@ public sealed partial class MainViewModel
         var previous = _accounts.IndexOf(summary);
         var target = AdjacentAccount(previous, step);
         if (target < 0) throw new InvalidOperationException(L.Get("MainViewModel.TheAccountIsAlreadyAtThisLimitOf"));
+        var before = DraftHistoryStart(includeAccounts: true);
         _accounts.Move(previous, target);
         if (Math.Abs(target - previous) > 1) _accounts.Move(target - step, previous);
         _accounts[previous].UpdateOrdinal(previous);
         summary.UpdateOrdinal(target);
-        MarkDirty();
+        CompleteDraft(before, "UndoRedo.MoveAccount");
         NotifyVisibleAccounts();
     }
 
@@ -132,13 +133,14 @@ public sealed partial class MainViewModel
     {
         ValidateAccountDeletion(id);
         var summary = _ledgers[id].Summary;
+        var before = DraftHistoryStart(includeAccounts: true);
         if (ReferenceEquals(summary, SelectedAccount))
             SelectAccount(VisibleAccounts.FirstOrDefault(item => item != summary));
         var index = _accounts.IndexOf(summary);
         _accounts.RemoveAt(index);
         _ledgers.Remove(id);
         for (; index < _accounts.Count; index++) _accounts[index].UpdateOrdinal(index);
-        MarkDirty();
+        CompleteDraft(before, "UndoRedo.DeleteAccount");
         NotifyVisibleAccounts();
     }
 
@@ -168,10 +170,11 @@ public sealed partial class MainViewModel
     private bool HasReconciliationDraft(Guid id) => _pendingReconciliations.Sessions.Any(change => change.Value.AccountId == id) ||
         _pendingReconciliations.Events.Any(change => change.OperationBefore?.AccountId == id);
 
-    private void UpdateAccount(AccountSummary summary, Account updated, LedgerPage? page = null,
+    private void UpdateAccount(AccountSummary summary, Account updated, string historyAction, LedgerPage? page = null,
         IReadOnlyList<LedgerRow>? rows = null, Guid? anchor = null)
     {
         if (updated == summary.Account) return;
+        var before = DraftHistoryStart(includeAccounts: true);
         var now = DateTimeOffset.UtcNow;
         summary.UpdateAccount(updated with { ModifiedUtc = now > updated.ModifiedUtc ? now : updated.ModifiedUtc }, page?.AccountBalance);
         if (ReferenceEquals(summary, SelectedAccount))
@@ -180,7 +183,7 @@ public sealed partial class MainViewModel
             PropertyChanged?.Invoke(this, StatusChanged);
             PropertyChanged?.Invoke(this, AccountChanged);
         }
-        MarkDirty();
+        CompleteDraft(before, historyAction);
         NotifyReconciliationChanged();
     }
 

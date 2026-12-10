@@ -90,7 +90,11 @@ public partial class MainWindow : Window
         UpdateRegisterSearch();
         if (!ReferenceEquals(DataContext, _workspace.Model))
         {
+            if (DataContext is MainViewModel previous)
+                PropertyChangedEventManager.RemoveHandler(previous, DraftHistoryChanged, nameof(MainViewModel.UndoDraftDescription));
             DataContext = _workspace.Model;
+            if (_workspace.Model is { } current)
+                PropertyChangedEventManager.AddHandler(current, DraftHistoryChanged, nameof(MainViewModel.UndoDraftDescription));
             QuickTransaction.SetDocument(_workspace.Model);
         }
         RefreshDocumentLabels();
@@ -112,6 +116,7 @@ public partial class MainWindow : Window
         AccountsSelector.ToolTip = L.Get("MainWindow.ChooseAnAccountOfTheDocumentDisplayed");
         DevelopmentNotice.Text = model is null ? L.Get("MainWindow.DevelopmentVersionOpenOrCreateADocument")
             : model.IsDemo ? L.Get("MainWindow.DevelopmentVersionFictitiousData")
+            : model.DraftHistoryNotice is { Length: > 0 } notice ? notice
             : !model.PendingReconciliations.IsEmpty ? L.Get("MainWindow.DraftApproachCtrlSBeforeChangingTransactions")
             : _workspace.HasUnsavedChanges ? L.Get("MainWindow.DraftCtrlSForLongTermRecording")
             : L.Get("MainWindow.DevelopmentLocalDocumentRegistered");
@@ -138,7 +143,7 @@ public partial class MainWindow : Window
 
     private void AccountSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_busy || _workspace.Model is not { } model ||
+        if (_busy || _workspace.Model is not { IsApplyingDraftHistory: false } model ||
             sender is not System.Windows.Controls.Primitives.Selector selector || selector.SelectedItem is not AccountSummary selected ||
             ReferenceEquals(selected, model.SelectedAccount)) return;
         try { model.SelectedAccount = selected; }

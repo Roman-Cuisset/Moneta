@@ -5,7 +5,8 @@
         xmlns:core="clr-namespace:Moneta.Core;assembly=Moneta.Core"
         Title="Moneta" Width="1280" Height="800" MinWidth="760" MinHeight="450"
         WindowStartupLocation="CenterScreen" Style="{StaticResource {x:Type Window}}"
-        FocusManager.FocusedElement="{Binding ElementName=AccountsSelector}" Language="{loc:LocalizedLanguage}">
+        FocusManager.FocusedElement="{Binding ElementName=AccountsSelector}" Language="{loc:LocalizedLanguage}"
+        PreviewKeyDown="DraftHistory_PreviewKeyDown">
     <Window.CommandBindings>
         <CommandBinding Command="ApplicationCommands.Close" Executed="Close_Executed" />
         <CommandBinding Command="{x:Static local:WindowCommands.About}" Executed="About_Executed" />
@@ -31,8 +32,8 @@
         <CommandBinding Command="{x:Static local:WindowCommands.Search}" Executed="Search_Executed" CanExecute="Search_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.SearchFilters}" Executed="Search_Executed" CanExecute="Search_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.ClearSearch}" Executed="ClearSearch_Executed" CanExecute="Search_CanExecute" />
-        <CommandBinding Command="{x:Static local:WindowCommands.FinancialUndo}" CanExecute="Unavailable_CanExecute" />
-        <CommandBinding Command="{x:Static local:WindowCommands.FinancialRedo}" CanExecute="Unavailable_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.FinancialUndo}" CanExecute="DraftHistory_CanExecute" Executed="DraftHistory_Executed" />
+        <CommandBinding Command="{x:Static local:WindowCommands.FinancialRedo}" CanExecute="DraftHistory_CanExecute" Executed="DraftHistory_Executed" />
         <CommandBinding Command="{x:Static local:WindowCommands.NewTransaction}" Executed="NewTransaction_Executed" CanExecute="NewTransaction_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.EditTransaction}" Executed="EditTransaction_Executed" CanExecute="SelectedTransaction_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.DeleteTransaction}" Executed="DeleteTransaction_Executed" CanExecute="DeleteTransaction_CanExecute" />
@@ -243,8 +244,10 @@
                     <MenuItem Header="{loc:LocalizedText MainWindow.EditAccessKey}">
                         <MenuItem Header="{loc:LocalizedText MainWindow.CopyAccessKey}" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.PasteAccessKey}" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.UndoATransaction}" Command="{x:Static local:WindowCommands.FinancialUndo}" InputGestureText="Ctrl+Z (futur)" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.RedoATransaction}" Command="{x:Static local:WindowCommands.FinancialRedo}" InputGestureText="Ctrl+Y (futur)" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText UndoRedo.Undo}" Command="{x:Static local:WindowCommands.FinancialUndo}" InputGestureText="Ctrl+Z"
+                                  ToolTip="{Binding UndoDraftDescription}" AutomationProperties.HelpText="{Binding UndoDraftDescription}" ToolTipService.ShowOnDisabled="True" />
+                        <MenuItem Header="{loc:LocalizedText UndoRedo.Redo}" Command="{x:Static local:WindowCommands.FinancialRedo}" InputGestureText="Ctrl+Y"
+                                  ToolTip="{Binding RedoDraftDescription}" AutomationProperties.HelpText="{Binding RedoDraftDescription}" ToolTipService.ShowOnDisabled="True" />
                         <MenuItem Header="{loc:LocalizedText Common.SearchAccessKey}" Command="{x:Static local:WindowCommands.Search}" CommandParameter="Focus" />
                     </MenuItem>
                     <MenuItem Header="{loc:LocalizedText MainWindow.ViewAccessKey}">
@@ -372,8 +375,16 @@
                     <Button Command="{x:Static local:WindowCommands.Open}" Style="{StaticResource ToolbarButton}" AutomationProperties.Name="{loc:LocalizedText Common.Open}"><StackPanel><Path Data="{StaticResource OpenIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText Common.Open}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
                     <Button Command="{x:Static local:WindowCommands.Save}" Style="{StaticResource ToolbarButton}" AutomationProperties.Name="{loc:LocalizedText Common.Save}"><StackPanel><Path Data="{StaticResource SaveIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText Common.Save}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
                     <Separator />
-                    <Button Command="{x:Static local:WindowCommands.FinancialUndo}" Style="{StaticResource UnavailableButton}" AutomationProperties.Name="{loc:LocalizedText Common.Cancel}"><StackPanel><Path Data="{StaticResource UndoIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText Common.Cancel}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
-                    <Button Command="{x:Static local:WindowCommands.FinancialRedo}" Style="{StaticResource UnavailableButton}" AutomationProperties.Name="{loc:LocalizedText MainWindow.Redo}"><StackPanel><Path Data="{StaticResource RedoIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText MainWindow.Redo}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
+                    <Button Command="{x:Static local:WindowCommands.FinancialUndo}" Style="{StaticResource ToolbarButton}"
+                            AutomationProperties.Name="{loc:LocalizedText UndoRedo.Undo}" AutomationProperties.AutomationId="UndoDraft"
+                            ToolTip="{Binding UndoDraftDescription}" AutomationProperties.HelpText="{Binding UndoDraftDescription}" ToolTipService.ShowOnDisabled="True">
+                        <StackPanel><Path Data="{StaticResource UndoIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText UndoRedo.Undo}" Style="{StaticResource ToolLabel}" /></StackPanel>
+                    </Button>
+                    <Button Command="{x:Static local:WindowCommands.FinancialRedo}" Style="{StaticResource ToolbarButton}"
+                            AutomationProperties.Name="{loc:LocalizedText UndoRedo.Redo}" AutomationProperties.AutomationId="RedoDraft"
+                            ToolTip="{Binding RedoDraftDescription}" AutomationProperties.HelpText="{Binding RedoDraftDescription}" ToolTipService.ShowOnDisabled="True">
+                        <StackPanel><Path Data="{StaticResource RedoIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText UndoRedo.Redo}" Style="{StaticResource ToolLabel}" /></StackPanel>
+                    </Button>
                     <Button Style="{StaticResource UnavailableButton}" AutomationProperties.Name="{loc:LocalizedText MainWindow.Locking}"><StackPanel><Path Data="{StaticResource LockIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText MainWindow.Lock}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
                     <Separator />
                     <Button Style="{StaticResource ToolbarButton}" Command="{x:Static local:WindowCommands.Budgets}" AutomationProperties.Name="{loc:LocalizedText Common.Budget}"><StackPanel><Path Data="{StaticResource BudgetIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText Common.Budget}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
@@ -781,7 +792,9 @@
                     <Button x:Name="BackupCancel" Content="{loc:LocalizedText Common.CancelBackup}" Click="BackupCancel_Click"
                             Margin="8,0,0,0" Visibility="Collapsed" />
                 </StackPanel>
-                <TextBlock x:Name="DevelopmentNotice" Grid.Column="2" Text="{loc:LocalizedText MainWindow.DevelopmentVersionFictitiousData}" Style="{StaticResource MutedText}" Margin="16,0,0,0" VerticalAlignment="Center" AutomationProperties.AutomationId="DevelopmentNotice" />
+                <TextBlock x:Name="DevelopmentNotice" Grid.Column="2" Text="{loc:LocalizedText MainWindow.DevelopmentVersionFictitiousData}" Style="{StaticResource MutedText}" Margin="16,0,0,0" VerticalAlignment="Center"
+                           MaxWidth="340" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                           AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="DevelopmentNotice" />
             </Grid>
         </Border>
         </Grid>

@@ -26,8 +26,8 @@ public static class WindowCommands
     public static RoutedUICommand Restore { get; } = new(L.Get("WindowCommands.RestoreBackup"), nameof(Restore), typeof(WindowCommands));
     public static RoutedUICommand Demo { get; } = new(L.Get("WindowCommands.OpenTheDemo"), nameof(Demo), typeof(WindowCommands));
     // No Ctrl+Z/Y window bindings: native text editing retains its own undo/redo.
-    public static RoutedUICommand FinancialUndo { get; } = new(L.Get("WindowCommands.CancelWriting"), nameof(FinancialUndo), typeof(WindowCommands));
-    public static RoutedUICommand FinancialRedo { get; } = new(L.Get("WindowCommands.Rewrite"), nameof(FinancialRedo), typeof(WindowCommands));
+    public static RoutedUICommand FinancialUndo { get; } = new(L.Get("UndoRedo.Undo"), nameof(FinancialUndo), typeof(WindowCommands));
+    public static RoutedUICommand FinancialRedo { get; } = new(L.Get("UndoRedo.Redo"), nameof(FinancialRedo), typeof(WindowCommands));
     public static RoutedUICommand Search { get; } = new(L.Get("Common.Search"), nameof(Search), typeof(WindowCommands));
     public static RoutedUICommand SearchFilters { get; } = new(L.Get("Common.AdvancedFilters"), nameof(SearchFilters), typeof(WindowCommands), [new KeyGesture(Key.F7)]);
     public static RoutedUICommand ClearSearch { get; } = new(L.Get("Common.ClearFilters"), nameof(ClearSearch), typeof(WindowCommands), [new KeyGesture(Key.F7, ModifierKeys.Shift)]);

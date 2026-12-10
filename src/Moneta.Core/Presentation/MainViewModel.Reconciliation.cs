@@ -94,7 +94,7 @@ public sealed partial class MainViewModel
             if (value.Status == original.Status && value.MarkedOn == original.MarkedOn) continue;
             updates.Add(NextRevision(value, original));
         }
-        if (updates.Count != 0) PublishStatusChanges(updates, _pendingReconciliations);
+        if (updates.Count != 0) PublishStatusChanges(updates, "UndoRedo.Pointing");
     }
 
     public void ChangeMarkingDate(TransactionSelection selection, DateOnly date)
@@ -105,7 +105,7 @@ public sealed partial class MainViewModel
             throw new InvalidOperationException(L.Get("MainViewModel.OnlyTheDateOfAClearedTransactionCan"));
         ReconciliationRules.ValidatePointing(original, true, date, DateOnly.FromDateTime(DateTime.Today));
         if (original.MarkedOn != date)
-            PublishStatusChanges([NextRevision(original with { MarkedOn = date }, original)], _pendingReconciliations);
+            PublishStatusChanges([NextRevision(original with { MarkedOn = date }, original)], "UndoRedo.MarkingDate");
     }
 
     private Transaction NextRevision(Transaction value, Transaction previous)
@@ -115,7 +115,7 @@ public sealed partial class MainViewModel
         return value with { Revision = expected == 0 ? 1 : checked(expected + 1), ModifiedUtc = now < previous.ModifiedUtc ? previous.ModifiedUtc : now };
     }
 
-    private void PublishStatusChanges(IReadOnlyList<Transaction> updates, ReconciliationBatch batch)
+    private void PublishStatusChanges(IReadOnlyList<Transaction> updates, string historyAction)
     {
         var proposed = new Dictionary<Guid, TransactionChange>(_pending);
         var values = updates.ToDictionary(value => value.Id);
@@ -136,11 +136,11 @@ public sealed partial class MainViewModel
         }
         var rows = Array.AsReadOnly(_rows.Select(row => values.TryGetValue(row.Transaction.Id, out var value)
             ? new LedgerRow(value, row.Balance, _showMarkingDates, row.TransferId) : row).ToArray());
+        var before = DraftHistoryStart();
         _pending = proposed;
-        _pendingReconciliations = batch;
         _totals = totals;
         PublishRows(rows, _selectedRow?.Transaction.Id);
-        MarkDirty();
+        CompleteDraft(before, historyAction);
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingChanges)));
         NotifyReconciliationChanged();
     }
@@ -264,6 +264,7 @@ public sealed partial class MainViewModel
         _pendingReconciliations = batch;
         ApplyPage(page, rows, _selectedRow?.Transaction.Id);
         MarkDirty();
+        SetHistoryBoundary("UndoRedo.ReconciliationBoundary");
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingChanges)));
         NotifyReconciliationChanged();
     }

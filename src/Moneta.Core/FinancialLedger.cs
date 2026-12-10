@@ -29,3 +29,8 @@ public interface ILedgerSource
     LedgerPage ReadPage(Account account, int offset, int pageSize,
         IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null, bool newestFirst = false);
 }
+
+public interface IDraftHistoryBaseline
+{
+    void ValidateDraftHistoryReference();
+}

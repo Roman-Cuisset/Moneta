@@ -89,7 +89,11 @@ public sealed class DocumentWorkspace : IDisposable
     private void Replace(MainViewModel model, MonetaFile? file)
     {
         _file?.Close();
-        if (Model is not null) Model.PropertyChanged -= ModelChanged;
+        if (Model is not null)
+        {
+            Model.PropertyChanged -= ModelChanged;
+            Model.DiscardDraftHistory();
+        }
         _file = file;
         Model = model;
         Model.PropertyChanged += ModelChanged;
@@ -101,5 +105,9 @@ public sealed class DocumentWorkspace : IDisposable
         if (e.PropertyName == nameof(MainViewModel.IsDirty)) Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    public void Dispose() => _file?.Close();
+    public void Dispose()
+    {
+        _file?.Close();
+        Model?.DiscardDraftHistory();
+    }
 }

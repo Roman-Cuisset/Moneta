@@ -6,7 +6,7 @@ using Moneta.Core;
 namespace Moneta.Infrastructure.Storage;
 
 /// <summary>A local, exclusively opened Moneta document. Financial changes are committed only by Save.</summary>
-public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource
+public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline
 {
     public const int CurrentSchemaVersion = 8;
     public const int ApplicationId = 0x4D4E5441;
@@ -14,6 +14,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
     private readonly FileStream ownership;
     private bool closed;
     private LedgerLookup ledgerLookup;
+    private long draftDataVersion;
     internal SqliteConnection Connection { get; }
     public string FilePath { get; }
     public FinancialDocument Snapshot { get; private set; }
@@ -25,6 +26,26 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         this.ownership = ownership;
         Snapshot = snapshot;
         ledgerLookup = new(snapshot);
+        draftDataVersion = ReadDataVersion();
+    }
+
+    public void ValidateDraftHistoryReference()
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        try
+        {
+            if (ReadDataVersion() != draftDataVersion)
+                throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheDocumentHasBeenModifiedByAnotherSqlite"));
+        }
+        catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception, DocumentError.InvalidData); }
+    }
+
+    private long ReadDataVersion(SqliteTransaction? transaction = null)
+    {
+        using var command = Connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "PRAGMA data_version;";
+        return (long)command.ExecuteScalar()!;
     }
 
     /// <summary>Creates a document without reconciliation history; formal reconciliation requires an already saved source.</summary>
@@ -178,9 +199,11 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             WriteAnalysis(Connection, transaction, snapshot, persisted);
             var saved = ReadWithinTransaction(Connection, false, transaction);
             var savedLookup = new LedgerLookup(saved);
+            var savedDataVersion = ReadDataVersion(transaction);
             transaction.Commit();
             Snapshot = saved;
             ledgerLookup = savedLookup;
+            draftDataVersion = savedDataVersion;
         }
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception, DocumentError.WriteFailed); }
     }

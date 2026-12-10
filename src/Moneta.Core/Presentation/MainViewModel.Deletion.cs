@@ -14,7 +14,9 @@ public sealed partial class MainViewModel
         PublishDeletion(PrepareDeletion([new(id, expectedRevision)], includeTransfers: false));
 
     private void PublishDeletion(DeletionDraft draft) => PublishLedgerChanges(draft.Metadata, draft.Transactions,
-        draft.Transfers, _selectedAccount!, draft.Accounts, _ => null, selectedId: null);
+        draft.Transfers, _selectedAccount!, draft.Accounts, _ => null, selectedId: null,
+        draft.Impact.AffectedRows == 1 ? "UndoRedo.DeleteEntry" : "UndoRedo.DeleteEntries",
+        draft.Impact.AffectedRows == 1 ? null : draft.Impact.AffectedRows);
 
     private DeletionDraft PrepareDeletion(IReadOnlyCollection<TransactionSelection> selection, bool includeTransfers)
     {

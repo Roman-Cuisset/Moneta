@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Moneta.Core;
@@ -19,9 +18,7 @@ public partial class MainWindow
     private void Register_DeleteKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Delete || Keyboard.Modifiers is not (ModifierKeys.None or ModifierKeys.Control)) return;
-        for (var origin = e.OriginalSource as DependencyObject; origin is not null && origin != TransactionsGrid;
-             origin = origin is Visual ? VisualTreeHelper.GetParent(origin) : LogicalTreeHelper.GetParent(origin))
-            if (origin is TextBoxBase or PasswordBox) return;
+        if (IsTextEditing(e.OriginalSource as DependencyObject, TransactionsGrid)) return;
 
         e.Handled = true;
         if (!e.IsRepeat && WindowCommands.DeleteTransaction.CanExecute(null, TransactionsGrid))

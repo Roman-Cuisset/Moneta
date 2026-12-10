@@ -5915,4 +5915,124 @@ Justificatifs figés {8}  ·  écritures en brouillon {9}</value>
   <data name="RatesWindow.ProviderAccessKey" xml:space="preserve">
     <value>_Fournisseur</value>
   </data>
+  <data name="UndoRedo.Undo" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="UndoRedo.Redo" xml:space="preserve">
+    <value>Refaire</value>
+  </data>
+  <data name="UndoRedo.UndoDescription" xml:space="preserve">
+    <value>Annuler {0} (Ctrl+Z)</value>
+  </data>
+  <data name="UndoRedo.RedoDescription" xml:space="preserve">
+    <value>Refaire {0} (Ctrl+Y)</value>
+  </data>
+  <data name="UndoRedo.NoUndo" xml:space="preserve">
+    <value>Aucune modification de brouillon à annuler.</value>
+  </data>
+  <data name="UndoRedo.NoRedo" xml:space="preserve">
+    <value>Aucune modification de brouillon à refaire.</value>
+  </data>
+  <data name="UndoRedo.OlderEntries" xml:space="preserve">
+    <value>Limite de l’historique atteinte. Les actions les plus anciennes ont été retirées.</value>
+  </data>
+  <data name="UndoRedo.Oversized" xml:space="preserve">
+    <value>Action trop volumineuse pour Annuler / Refaire. L’historique a été réinitialisé.</value>
+  </data>
+  <data name="UndoRedo.Incompatible" xml:space="preserve">
+    <value>Le brouillon a changé. Cette action ne peut plus être rejouée.</value>
+  </data>
+  <data name="UndoRedo.ReconciliationBoundary" xml:space="preserve">
+    <value>Rapprochement hors historique. Enregistrez le lot avec Ctrl+S.</value>
+  </data>
+  <data name="UndoRedo.FrozenBoundary" xml:space="preserve">
+    <value>Rapport figé hors historique. L’historique précédent a été réinitialisé.</value>
+  </data>
+  <data name="UndoRedo.QuickInput" xml:space="preserve">
+    <value>Validez ou effacez la saisie rapide de ce compte avant de modifier sa devise ou de le retirer.</value>
+  </data>
+  <data name="UndoRedo.AddEntry" xml:space="preserve">
+    <value>la création d’une opération</value>
+  </data>
+  <data name="UndoRedo.EditEntry" xml:space="preserve">
+    <value>la modification d’une opération</value>
+  </data>
+  <data name="UndoRedo.DeleteEntry" xml:space="preserve">
+    <value>la suppression d’une opération</value>
+  </data>
+  <data name="UndoRedo.DeleteEntries" xml:space="preserve">
+    <value>la suppression de {0} écritures</value>
+  </data>
+  <data name="UndoRedo.AddTransfer" xml:space="preserve">
+    <value>la création d’un virement</value>
+  </data>
+  <data name="UndoRedo.EditTransfer" xml:space="preserve">
+    <value>la modification d’un virement</value>
+  </data>
+  <data name="UndoRedo.DeleteTransfer" xml:space="preserve">
+    <value>la suppression d’un virement</value>
+  </data>
+  <data name="UndoRedo.AddAccount" xml:space="preserve">
+    <value>la création d’un compte</value>
+  </data>
+  <data name="UndoRedo.EditAccount" xml:space="preserve">
+    <value>la modification d’un compte</value>
+  </data>
+  <data name="UndoRedo.ChangeCurrency" xml:space="preserve">
+    <value>le changement de devise native</value>
+  </data>
+  <data name="UndoRedo.ChangeOpening" xml:space="preserve">
+    <value>la correction du solde initial</value>
+  </data>
+  <data name="UndoRedo.ArchiveAccount" xml:space="preserve">
+    <value>l’archivage d’un compte</value>
+  </data>
+  <data name="UndoRedo.ReactivateAccount" xml:space="preserve">
+    <value>la réactivation d’un compte</value>
+  </data>
+  <data name="UndoRedo.MoveAccount" xml:space="preserve">
+    <value>le déplacement d’un compte</value>
+  </data>
+  <data name="UndoRedo.DeleteAccount" xml:space="preserve">
+    <value>la suppression d’un compte vierge</value>
+  </data>
+  <data name="UndoRedo.Pointing" xml:space="preserve">
+    <value>la modification du pointage</value>
+  </data>
+  <data name="UndoRedo.MarkingDate" xml:space="preserve">
+    <value>la modification de la date de pointage</value>
+  </data>
+  <data name="UndoRedo.AddSchedule" xml:space="preserve">
+    <value>la création d’un échéancier</value>
+  </data>
+  <data name="UndoRedo.EditSchedule" xml:space="preserve">
+    <value>la modification d’un échéancier</value>
+  </data>
+  <data name="UndoRedo.SuspendSchedule" xml:space="preserve">
+    <value>la suspension d’un échéancier</value>
+  </data>
+  <data name="UndoRedo.ResumeSchedule" xml:space="preserve">
+    <value>la reprise d’un échéancier</value>
+  </data>
+  <data name="UndoRedo.RetireSchedule" xml:space="preserve">
+    <value>la suppression d’un échéancier</value>
+  </data>
+  <data name="UndoRedo.DeferOccurrence" xml:space="preserve">
+    <value>le report d’une occurrence</value>
+  </data>
+  <data name="UndoRedo.SkipOccurrence" xml:space="preserve">
+    <value>l’exclusion d’une occurrence</value>
+  </data>
+  <data name="UndoRedo.PostOccurrence" xml:space="preserve">
+    <value>la comptabilisation d’une occurrence</value>
+  </data>
+  <data name="UndoRedo.AddBudget" xml:space="preserve">
+    <value>la création d’un budget</value>
+  </data>
+  <data name="UndoRedo.EditBudget" xml:space="preserve">
+    <value>la modification d’un budget</value>
+  </data>
+  <data name="UndoRedo.DeleteBudget" xml:space="preserve">
+    <value>la suppression d’un budget</value>
+  </data>
 </root>

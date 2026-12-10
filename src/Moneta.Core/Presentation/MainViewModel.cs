@@ -159,7 +159,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         var document = _document ?? throw new InvalidOperationException(L.Get("MainViewModel.TheDemonstrationCannotBeRecordedInADocument"));
         return document with
         {
-            ModifiedUtc = IsDirty ? DateTimeOffset.UtcNow : document.ModifiedUtc,
+            ModifiedUtc = IsDirty ? DateTimeOffset.UtcNow : _savedDocument!.ModifiedUtc,
             Currencies = CurrencyRegistry.Currencies.ToArray(),
             Accounts = _accounts.Select(summary => summary.Account).ToArray(),
             SelectedAccountId = SelectedAccountId
@@ -179,6 +179,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         _pending.Clear();
         _pendingTransfers.Clear();
         _pendingReconciliations = ReconciliationBatch.Empty;
+        SetHistoryBoundary(null);
         foreach (var summary in _accounts)
             if (snapshot.AccountBalances?.TryGetValue(summary.Account.Id, out var balance) == true)
                 summary.UpdateBalance(balance);
@@ -221,7 +222,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         var account = EditableAccount();
         var catalog = new DraftCatalog(CaptureDocument());
         var value = catalog.Build(account, draft);
-        Stage(catalog.Capture(), new TransactionChange(value, 0), value.Id);
+        Stage(catalog.Capture(), new TransactionChange(value, 0), value.Id, "UndoRedo.AddEntry");
         return value;
     }
 
@@ -237,7 +238,8 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         {
             Revision = originalRevision == 0 ? 1 : checked(originalRevision + 1)
         };
-        Stage(catalog.Capture(), new TransactionChange(value, originalRevision), id);
+        if (SameDraftTransaction(value, previous)) return previous;
+        Stage(catalog.Capture(), new TransactionChange(value, originalRevision), id, "UndoRedo.EditEntry");
         return value;
     }
 
@@ -273,7 +275,10 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         return value;
     }
 
-    private void Stage(FinancialDocument metadata, TransactionChange change, Guid? anchorId)
+    private static bool SameDraftTransaction(Transaction value, Transaction previous) =>
+        (value with { ModifiedUtc = previous.ModifiedUtc, Revision = previous.Revision }) == previous;
+
+    private void Stage(FinancialDocument metadata, TransactionChange change, Guid? anchorId, string historyAction)
     {
         FinancialRules.ValidateCatalog(metadata);
         FinancialRules.ValidateTransaction(change.Value, metadata);
@@ -288,6 +293,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         }
         var page = ReadPage(selected.Account, _pageOffset, pending, anchorId);
         var rows = BuildRows(page);
+        var before = DraftHistoryStart();
         // Publish only after validation, source reads and exact progressive balances succeeded.
         _document = metadata;
         _pending = proposed;
@@ -295,7 +301,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         SelectAccount(selected, page, rows);
         ApplyPage(page, rows, anchorId);
         SetLedgerError(string.Empty);
-        MarkDirty();
+        CompleteDraft(before, historyAction);
         foreach (var property in new[] { nameof(PendingChanges), nameof(Categories), nameof(Payees), nameof(PaymentMethods) })
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
     }
@@ -436,10 +442,11 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         account = ApplyAccountProperties(account, properties, existing: false);
         var page = IsDemo ? null : ReadPage(account, 0, PendingChanges);
         var rows = page is null ? null : BuildRows(page);
+        var before = IsDemo ? null : DraftHistoryStart(includeAccounts: true);
         var summary = AddAccountSummary(account);
         NotifyVisibleAccounts();
         SelectAccount(summary, page, rows);
-        if (!IsDemo) MarkDirty();
+        if (before is not null) CompleteDraft(before, "UndoRedo.AddAccount");
         return summary;
     }
 
@@ -535,6 +542,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         NotifyReconciliationChanged();
         NotifyDisplayCurrencyChanged();
         NotifyPagingChanged();
+        NotifyDraftHistory();
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

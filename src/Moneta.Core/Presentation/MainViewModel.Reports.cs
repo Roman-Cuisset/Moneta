@@ -12,8 +12,12 @@ public sealed partial class MainViewModel
         var document = CaptureDocument();
         value.Validate(document);
         value = value with { Accounts = Array.AsReadOnly(value.Accounts.Order().ToArray()), Categories = Array.AsReadOnly(value.Categories.Order().ToArray()) };
+        var previous = Budgets.FirstOrDefault(item => item.Id == value.Id);
+        if (previous is not null && (value with { Accounts = previous.Accounts, Categories = previous.Categories }) == previous &&
+            value.Accounts.SequenceEqual(previous.Accounts) && value.Categories.SequenceEqual(previous.Categories)) return;
+        var before = DraftHistoryStart();
         _document = document with { Budgets = [.. Budgets.Where(item => item.Id != value.Id), value] };
-        MarkDirty();
+        CompleteDraft(before, previous is null ? "UndoRedo.AddBudget" : "UndoRedo.EditBudget");
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Budgets)));
     }
 
@@ -21,8 +25,9 @@ public sealed partial class MainViewModel
     {
         var document = CaptureDocument();
         if (!Budgets.Any(item => item.Id == id)) throw new ArgumentException("Budget introuvable.", nameof(id));
+        var before = DraftHistoryStart();
         _document = document with { Budgets = Budgets.Where(item => item.Id != id).ToArray() };
-        MarkDirty();
+        CompleteDraft(before, "UndoRedo.DeleteBudget");
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Budgets)));
     }
 
@@ -35,6 +40,7 @@ public sealed partial class MainViewModel
             throw new ArgumentException(L.Get("MainViewModel.ProofOfNewReportOrPreviousVersionNot"));
         _document = document with { FrozenReports = [.. FrozenReports, value] };
         MarkDirty();
+        SetHistoryBoundary("UndoRedo.FrozenBoundary");
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FrozenReports)));
     }
 }

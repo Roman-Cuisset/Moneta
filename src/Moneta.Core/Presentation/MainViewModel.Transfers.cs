@@ -15,7 +15,7 @@ public sealed partial class MainViewModel
     {
         var metadata = TransferContext();
         var details = BuildTransfer(draft, metadata, null);
-        StageTransfer(metadata, details, 0);
+        StageTransfer(metadata, details, 0, "UndoRedo.AddTransfer");
         return details;
     }
 
@@ -24,9 +24,13 @@ public sealed partial class MainViewModel
         var metadata = TransferContext();
         var previous = EditableTransfer(transferId, expectedRevision);
         var details = BuildTransfer(draft, metadata, previous);
+        if ((details.Value with { ModifiedUtc = previous.Value.ModifiedUtc }) == previous.Value &&
+            SameTransferLeg(details.Debit, previous.Debit) && SameTransferLeg(details.Credit, previous.Credit) &&
+            (details.Fee is { } fee && previous.Fee is { } oldFee ? SameTransferLeg(fee, oldFee) : details.Fee == previous.Fee))
+            return previous;
         var expected = _pendingTransfers.TryGetValue(transferId, out var pending) ? pending.ExpectedRevision : previous.Value.Revision;
         details = details with { Value = details.Value with { Revision = expected == 0 ? 1 : checked(expected + 1) } };
-        StageTransfer(metadata, details, expected);
+        StageTransfer(metadata, details, expected, "UndoRedo.EditTransfer");
         return details;
     }
 
@@ -35,8 +39,11 @@ public sealed partial class MainViewModel
         var metadata = TransferContext();
         var previous = EditableTransfer(transferId, expectedRevision);
         var (deleted, expected, discardedFee) = TransferDeletion(metadata, previous);
-        StageTransfer(metadata, deleted, expected, remove: expected == 0, discardedFee: discardedFee);
+        StageTransfer(metadata, deleted, expected, "UndoRedo.DeleteTransfer", remove: expected == 0, discardedFee: discardedFee);
     }
+
+    private static bool SameTransferLeg(Transaction value, Transaction previous) =>
+        SameDraftTransaction(value with { Label = previous.Label }, previous);
 
     private (TransferDetails Deleted, long Expected, Transaction? DiscardedFee) TransferDeletion(
         FinancialDocument metadata, TransferDetails previous)
@@ -173,7 +180,7 @@ public sealed partial class MainViewModel
         return details;
     }
 
-    private void StageTransfer(FinancialDocument metadata, TransferDetails details, long expectedRevision,
+    private void StageTransfer(FinancialDocument metadata, TransferDetails details, long expectedRevision, string historyAction,
         bool remove = false, Transaction? discardedFee = null)
     {
         var proposed = new Dictionary<Guid, TransactionChange>(_pending);
@@ -185,7 +192,7 @@ public sealed partial class MainViewModel
             ? legs.FirstOrDefault(leg => leg.AccountId == selected.Account.Id)?.Id : null;
         var affected = legs.Select(leg => leg.AccountId).Append(discardedFee?.AccountId ?? selected.Account.Id);
         PublishLedgerChanges(metadata, proposed, transfers, selected, affected,
-            id => !remove && !details.Value.IsDeleted ? legs.FirstOrDefault(leg => leg.AccountId == id)?.Id : null, selectedId);
+            id => !remove && !details.Value.IsDeleted ? legs.FirstOrDefault(leg => leg.AccountId == id)?.Id : null, selectedId, historyAction);
     }
 
     private static void AddTransferChanges(FinancialDocument metadata, TransferDetails details, long expectedRevision,
@@ -209,7 +216,7 @@ public sealed partial class MainViewModel
 
     private void PublishLedgerChanges(FinancialDocument metadata, Dictionary<Guid, TransactionChange> proposed,
         Dictionary<Guid, TransferChange> transfers, AccountSummary selected, IEnumerable<Guid> affected,
-        Func<Guid, Guid?> anchorForAccount, Guid? selectedId)
+        Func<Guid, Guid?> anchorForAccount, Guid? selectedId, string historyAction, int? count = null)
     {
         var pending = proposed.Values.ToArray();
         var pages = new Dictionary<Guid, (LedgerPage Page, IReadOnlyList<LedgerRow> Rows)>();
@@ -222,6 +229,7 @@ public sealed partial class MainViewModel
             var rows = BuildRows(page, transfers);
             pages.Add(id, (page, rows));
         }
+        var before = DraftHistoryStart();
         // All validation, source reads, progressive balances and P/NP totals have succeeded.
         _document = metadata;
         _pending = proposed;
@@ -231,7 +239,7 @@ public sealed partial class MainViewModel
         SelectAccount(selected, visible.Page, visible.Rows);
         ApplyPage(visible.Page, visible.Rows, selectedId);
         SetLedgerError(string.Empty);
-        MarkDirty();
+        CompleteDraft(before, historyAction, count);
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingChanges)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingTransfers)));
     }

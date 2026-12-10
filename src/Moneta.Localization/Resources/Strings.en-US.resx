@@ -5915,4 +5915,124 @@ Frozen evidence {8}  ·  draft entries {9}</value>
   <data name="RatesWindow.ProviderAccessKey" xml:space="preserve">
     <value>_Provider</value>
   </data>
+  <data name="UndoRedo.Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="UndoRedo.Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="UndoRedo.UndoDescription" xml:space="preserve">
+    <value>Undo {0} (Ctrl+Z)</value>
+  </data>
+  <data name="UndoRedo.RedoDescription" xml:space="preserve">
+    <value>Redo {0} (Ctrl+Y)</value>
+  </data>
+  <data name="UndoRedo.NoUndo" xml:space="preserve">
+    <value>No draft change to undo.</value>
+  </data>
+  <data name="UndoRedo.NoRedo" xml:space="preserve">
+    <value>No draft change to redo.</value>
+  </data>
+  <data name="UndoRedo.OlderEntries" xml:space="preserve">
+    <value>The history limit was reached. The oldest actions were removed.</value>
+  </data>
+  <data name="UndoRedo.Oversized" xml:space="preserve">
+    <value>This action is too large to undo or redo. The history was cleared.</value>
+  </data>
+  <data name="UndoRedo.Incompatible" xml:space="preserve">
+    <value>The draft has changed. This action cannot be replayed.</value>
+  </data>
+  <data name="UndoRedo.ReconciliationBoundary" xml:space="preserve">
+    <value>Reconciliation is outside draft history. Save the batch with Ctrl+S.</value>
+  </data>
+  <data name="UndoRedo.FrozenBoundary" xml:space="preserve">
+    <value>Frozen reports are outside draft history. Earlier history was cleared.</value>
+  </data>
+  <data name="UndoRedo.QuickInput" xml:space="preserve">
+    <value>Stage or clear this account’s quick entry before changing its currency or removing it.</value>
+  </data>
+  <data name="UndoRedo.AddEntry" xml:space="preserve">
+    <value>the new transaction</value>
+  </data>
+  <data name="UndoRedo.EditEntry" xml:space="preserve">
+    <value>the transaction edit</value>
+  </data>
+  <data name="UndoRedo.DeleteEntry" xml:space="preserve">
+    <value>the transaction deletion</value>
+  </data>
+  <data name="UndoRedo.DeleteEntries" xml:space="preserve">
+    <value>the deletion of {0} entries</value>
+  </data>
+  <data name="UndoRedo.AddTransfer" xml:space="preserve">
+    <value>the new transfer</value>
+  </data>
+  <data name="UndoRedo.EditTransfer" xml:space="preserve">
+    <value>the transfer edit</value>
+  </data>
+  <data name="UndoRedo.DeleteTransfer" xml:space="preserve">
+    <value>the transfer deletion</value>
+  </data>
+  <data name="UndoRedo.AddAccount" xml:space="preserve">
+    <value>the new account</value>
+  </data>
+  <data name="UndoRedo.EditAccount" xml:space="preserve">
+    <value>the account edit</value>
+  </data>
+  <data name="UndoRedo.ChangeCurrency" xml:space="preserve">
+    <value>the native currency change</value>
+  </data>
+  <data name="UndoRedo.ChangeOpening" xml:space="preserve">
+    <value>the opening balance correction</value>
+  </data>
+  <data name="UndoRedo.ArchiveAccount" xml:space="preserve">
+    <value>the account archival</value>
+  </data>
+  <data name="UndoRedo.ReactivateAccount" xml:space="preserve">
+    <value>the account reactivation</value>
+  </data>
+  <data name="UndoRedo.MoveAccount" xml:space="preserve">
+    <value>the account move</value>
+  </data>
+  <data name="UndoRedo.DeleteAccount" xml:space="preserve">
+    <value>the empty account deletion</value>
+  </data>
+  <data name="UndoRedo.Pointing" xml:space="preserve">
+    <value>the change to cleared status</value>
+  </data>
+  <data name="UndoRedo.MarkingDate" xml:space="preserve">
+    <value>the clearing date edit</value>
+  </data>
+  <data name="UndoRedo.AddSchedule" xml:space="preserve">
+    <value>the new schedule</value>
+  </data>
+  <data name="UndoRedo.EditSchedule" xml:space="preserve">
+    <value>the schedule edit</value>
+  </data>
+  <data name="UndoRedo.SuspendSchedule" xml:space="preserve">
+    <value>the schedule suspension</value>
+  </data>
+  <data name="UndoRedo.ResumeSchedule" xml:space="preserve">
+    <value>the schedule resumption</value>
+  </data>
+  <data name="UndoRedo.RetireSchedule" xml:space="preserve">
+    <value>the schedule retirement</value>
+  </data>
+  <data name="UndoRedo.DeferOccurrence" xml:space="preserve">
+    <value>the deferred occurrence</value>
+  </data>
+  <data name="UndoRedo.SkipOccurrence" xml:space="preserve">
+    <value>the skipped occurrence</value>
+  </data>
+  <data name="UndoRedo.PostOccurrence" xml:space="preserve">
+    <value>the posted occurrence</value>
+  </data>
+  <data name="UndoRedo.AddBudget" xml:space="preserve">
+    <value>the new budget</value>
+  </data>
+  <data name="UndoRedo.EditBudget" xml:space="preserve">
+    <value>the budget edit</value>
+  </data>
+  <data name="UndoRedo.DeleteBudget" xml:space="preserve">
+    <value>the budget deletion</value>
+  </data>
 </root>
