@@ -9,6 +9,7 @@
     <Project Path="src/Moneta.UpdateHost/Moneta.UpdateHost.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Moneta.DropDownTests/Moneta.DropDownTests.csproj" />
     <Project Path="tests/Moneta.Tests/Moneta.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">

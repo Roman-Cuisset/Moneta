@@ -73,6 +73,8 @@ Les fenêtres Moneta bornent leurs dimensions à la zone utile du moniteur de le
 
 La grille de saisie rapide utilise une seule ligne, avec davantage d’espace pour le tiers, les catégories et le montant. Les listes et le calendrier ouvrent vers le haut. Le bouton affiche **Ajouter** dans une largeur réduite et conserve le nom accessible **Ajouter au brouillon**. Un défilement horizontal intervient à la largeur minimale des champs. [Commandes de saisie](UI_MENU_MAP.md)
 
+Dans Mode, Tiers, Catégorie et Sous-catégorie, le champ de texte laisse 24 unités WPF à droite pour le bouton. Sens conserve toute sa surface cliquable. Sous Windows, la commande `dotnet run --project tests/Moneta.DropDownTests` ouvre une fenêtre de test avec des données fictives. Elle vérifie les zones cliquables, le sens d’ouverture, le focus, la capture et la sélection. Ce test interactif se lance séparément de `dotnet test`.
+
 La qualification Release a utilisé un écran physique 1920 × 1080 à 125 %. Les zones utiles de six résolutions, de 1024 × 768 à 2560 × 1600, ont été simulées aux cinq échelles 100 %, 125 %, 150 %, 175 % et 200 %. Le registre, le formulaire de modification et les 19 ouvertures de fenêtres secondaires sur le profil compact ont été contrôlés dans chaque combinaison de langue et de thème. La simulation impose les dimensions logiques au client WPF. Elle laisse le DPI système à 125 %.
 
 ### Annuler / Refaire — mission 29

@@ -7,6 +7,12 @@
     <UserControl.Resources>
         <Style TargetType="{x:Type loc:UpwardComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="Padding" Value="5,3,17,3" />
+            <Style.Triggers>
+                <!-- The editable TextBox sits above the toggle and intercepts clicks inside its bounds. -->
+                <Trigger Property="IsEditable" Value="True">
+                    <Setter Property="Padding" Value="5,3,24,3" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
     <StackPanel>

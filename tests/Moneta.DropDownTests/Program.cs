@@ -1,0 +1,152 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Moneta.App;
+
+internal static class Program
+{
+    [STAThread]
+    static int Main()
+    {
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var dictionaries = app.Resources.MergedDictionaries;
+        ResourceDictionary Theme(string name) => new()
+        {
+            Source = new Uri($"/Moneta.App;component/Themes/{name}.xaml", UriKind.Relative)
+        };
+        dictionaries.Add(Theme("Controls"));
+        int failures = 0, cases = 0;
+        foreach (var theme in new[] { "Light", "Dark" })
+        {
+            dictionaries.Add(Theme(theme));
+            var bar = new QuickEntry();
+            var normal = new ComboBox { IsEditable = true, Width = 130, Name = "Standard" };
+            var panel = new StackPanel { Children = { bar, normal } };
+            var boxes = new[] { "Mode", "Payee", "Category", "Subcategory", "Direction" }
+                .Select(name => (ComboBox)bar.FindName("Entry" + name)).Append(normal).ToArray();
+            var window = new Window { Content = panel, Width = 900, Height = 480, Top = 60, Left = 20 };
+            panel.VerticalAlignment = VerticalAlignment.Bottom;
+            window.Show();
+            Pump();
+            foreach (var width in new[] { 1024, 1280, 1366, 1920, 2560 })
+            foreach (var scale in new[] { 1, 1.25, 1.5, 1.75, 2 })
+            {
+                panel.Width = width / scale;
+                panel.UpdateLayout();
+                if (Math.Abs(panel.ActualWidth - width / scale) > 1) throw new InvalidOperationException("layout");
+                foreach (var box in boxes)
+                {
+                    cases++;
+                    var toggle = (ToggleButton)box.Template.FindName("Toggle", box);
+                    var popup = (Popup)box.Template.FindName("PART_Popup", box);
+                    if (popup.Placement != (box == normal ? PlacementMode.Bottom : PlacementMode.Top))
+                        throw new InvalidOperationException(box.Name);
+                    // Probe pixel centers across the whole arrow button, including its left edge.
+                    var missed = false;
+                    for (double x = .5 / scale; x < 23; x += 1 / scale)
+                    foreach (var y in new[] { 5, box.ActualHeight / 2, box.ActualHeight - 5 })
+                    {
+                        var hit = box.InputHitTest(new Point(box.ActualWidth - x, y)) as DependencyObject;
+                        while (hit != null && hit != toggle) hit = VisualTreeHelper.GetParent(hit);
+                        if (hit != toggle) missed = true;
+                    }
+                    if (missed)
+                    {
+                        Console.WriteLine($"{theme} {box.Name} width={width} scale={scale} missed");
+                        failures++;
+                    }
+                }
+            }
+            panel.Width = double.NaN;
+            window.Activate();
+            window.InvalidateMeasure();
+            window.UpdateLayout();
+            Pump();
+            Exercise(boxes);
+            window.Close();
+            dictionaries.RemoveAt(1);
+        }
+        Console.WriteLine($"Failed {failures}/{cases}");
+        return failures == 0 ? 0 : 1;
+    }
+
+    static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+    static void ClickArrow(ComboBox box, double fromRight)
+    {
+        // Start at the window to catch siblings or overlays intercepting the click.
+        var window = Window.GetWindow(box);
+        var point = box.TranslatePoint(new Point(box.ActualWidth - fromRight, box.ActualHeight / 2), window);
+        var target = window.InputHitTest(point);
+        foreach (var action in new[] { Mouse.MouseDownEvent, Mouse.MouseUpEvent })
+        {
+            target.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                { RoutedEvent = action });
+            Pump();
+        }
+    }
+
+    static void Exercise(ComboBox[] boxes)
+    {
+        foreach (var box in boxes)
+        {
+            if (box.IsEditable) box.ItemsSource = new[] { "A", "B" };
+            var popup = (Popup)box.Template.FindName("PART_Popup", box);
+            void Check(bool condition, string action)
+            {
+                if (!condition) throw new InvalidOperationException($"{box.Name}: {action}");
+            }
+            void Press(Key key)
+            {
+                var target = (UIElement)Keyboard.FocusedElement;
+                var args = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(target),
+                    Environment.TickCount, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+                target.RaiseEvent(args);
+                if (!args.Handled)
+                {
+                    args.RoutedEvent = Keyboard.KeyDownEvent;
+                    target.RaiseEvent(args);
+                }
+                Pump();
+            }
+
+            for (int cycle = 0; cycle < 4; cycle++)
+            {
+                box.SelectedIndex = 0;
+                if (cycle == 0) Window.GetWindow(box).Focus();
+                else box.Focus();
+                Pump();
+                ClickArrow(box, new[] { 20, 11, 3, 18 }[cycle]);
+                Pump();
+                Check(box.IsDropDownOpen && popup.IsOpen, "open");
+                Check(Mouse.Captured == box, "capture");
+                Check(box.IsKeyboardFocusWithin, "focus");
+                if (box is UpwardComboBox)
+                    Check(popup.Child.PointToScreen(new Point()).Y < box.PointToScreen(new Point()).Y, "above");
+                if (cycle == 0) Press(Key.Escape);
+                if (cycle == 1)
+                {
+                    Press(Key.Down);
+                    Press(Key.Enter);
+                    Check(box.SelectedIndex == 1, "keyboard selection");
+                }
+                if (cycle == 2) ClickArrow(box, 11);
+                if (cycle == 3)
+                {
+                    var item = (ComboBoxItem)box.ItemContainerGenerator.ContainerFromIndex(1);
+                    var target = popup.Child.InputHitTest(item.TranslatePoint(
+                        new Point(item.ActualWidth / 2, item.ActualHeight / 2), popup.Child));
+                    target.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                        { RoutedEvent = Mouse.MouseUpEvent });
+                    Pump();
+                    Check(box.SelectedIndex == 1, "mouse selection");
+                }
+                Pump();
+                Check(!box.IsDropDownOpen && !popup.IsOpen && Mouse.Captured == null, "close");
+            }
+        }
+    }
+}
