@@ -30,8 +30,8 @@
                     <TextBox x:Name="DateInput" MinWidth="115" MaxLength="10" AutomationProperties.Name="{loc:LocalizedText HistoricalValuationWindow.HistoricalDateDayMonthYear}" />
                 </StackPanel>
                 <StackPanel Margin="0,0,0,8">
-                    <Label Content="{loc:LocalizedText Common.OfficialSourceAccessKey}" Target="{Binding ElementName=ProviderChoice}" />
-                    <ComboBox x:Name="ProviderChoice" MinWidth="155" AutomationProperties.Name="{loc:LocalizedText HistoricalValuationWindow.OfficialSource}">
+                    <Label Content="{loc:LocalizedText Fx.Pair}" Target="{Binding ElementName=ProviderChoice}" />
+                    <ComboBox x:Name="ProviderChoice" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="{loc:LocalizedText Fx.Rule}" MinWidth="155" AutomationProperties.Name="{loc:LocalizedText Fx.Pair}">
                         <ComboBoxItem Content="{loc:LocalizedText HistoricalValuationWindow.NbrbBynReference}" /><ComboBoxItem Content="{loc:LocalizedText HistoricalValuationWindow.CbrRubReference}" />
                     </ComboBox>
                 </StackPanel>

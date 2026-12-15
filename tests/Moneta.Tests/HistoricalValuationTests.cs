@@ -232,7 +232,7 @@ public sealed class HistoricalValuationTests
         return SHA256.HashData(stream);
     }
     private static HistoricalValuation Engine(SqliteRateCache cache, params Source[] sources) =>
-        new(new(cache, sources), new FixedClock());
+        new(new(cache, sources), new FixedClock(), byPair: false); // Verify explicit single-bank publications.
 
     private sealed class FixedClock : TimeProvider
     {

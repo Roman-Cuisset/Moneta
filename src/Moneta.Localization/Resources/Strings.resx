@@ -6035,4 +6035,70 @@ Justificatifs figés {8}  ·  écritures en brouillon {9}</value>
   <data name="UndoRedo.DeleteBudget" xml:space="preserve">
     <value>la suppression d’un budget</value>
   </data>
+  <data name="Fx.Sources" xml:space="preserve">
+    <value>Sources officielles</value>
+  </data>
+  <data name="Fx.Pair" xml:space="preserve">
+    <value>Source RUB ↔ BYN</value>
+  </data>
+  <data name="Fx.Rule" xml:space="preserve">
+    <value>EUR ↔ RUB · Banque centrale de Russie (CBR)
+EUR ↔ BYN · Banque nationale du Bélarus (NBRB)
+Ces deux sources sont automatiques. Seule la paire RUB ↔ BYN est configurable, dans les deux sens.</value>
+  </data>
+  <data name="Fx.Status" xml:space="preserve">
+    <value>{0} · effet le {1:d} · récupéré le {2:g}</value>
+  </data>
+  <data name="Fx.Net" xml:space="preserve">
+    <value>Solde net des comptes</value>
+  </data>
+  <data name="Fx.Archive" xml:space="preserve">
+    <value>Inclure les comptes archivés</value>
+  </data>
+  <data name="Fx.Details" xml:space="preserve">
+    <value>Détail des comptes…</value>
+  </data>
+  <data name="Fx.Incomplete" xml:space="preserve">
+    <value>Total incomplet · cours indisponible</value>
+  </data>
+  <data name="Fx.Empty" xml:space="preserve">
+    <value>Aucun compte inclus</value>
+  </data>
+  <data name="Fx.Native" xml:space="preserve">
+    <value>Solde du registre</value>
+  </data>
+  <data name="Fx.Future" xml:space="preserve">
+    <value>Dont futur (net)</value>
+  </data>
+  <data name="Fx.Converted" xml:space="preserve">
+    <value>Contre-valeur</value>
+  </data>
+  <data name="Fx.Proof" xml:space="preserve">
+    <value>Cours et date d’effet</value>
+  </data>
+  <data name="Fx.Name" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="Fx.Target" xml:space="preserve">
+    <value>Devise d’affichage</value>
+  </data>
+  <data name="Fx.Note" xml:space="preserve">
+    <value>Estimation au {0:d} · tous les comptes inclus dans le périmètre choisi, hors filtres du registre. Le solde du registre inclut les écritures futures saisies et les brouillons validés. Les échéances non inscrites sont exclues. Le total est arrondi après addition des valeurs exactes.</value>
+  </data>
+  <data name="Fx.Today" xml:space="preserve">
+    <value>Hors écritures futures</value>
+  </data>
+  <data name="Fx.Old" xml:space="preserve">
+    <value>Cours antérieur</value>
+  </data>
+  <data name="Fx.Bank" xml:space="preserve">
+    <value>Estimation officielle distincte du taux effectif</value>
+  </data>
+  <data name="Fx.Missing" xml:space="preserve">
+    <value>Indisponible</value>
+  </data>
+  <data name="Fx.Loading" xml:space="preserve">
+    <value>Calcul en cours…</value>
+  </data>
+  <data name="Fx.Partial" xml:space="preserve"><value>Incomplet</value></data>
 </root>

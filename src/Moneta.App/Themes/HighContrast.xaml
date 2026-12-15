@@ -29,4 +29,7 @@
     <SolidColorBrush x:Key="ChartGreenBrush" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" />
     <SolidColorBrush x:Key="ChartRoseBrush" Color="{DynamicResource {x:Static SystemColors.WindowTextColorKey}}" />
     <SolidColorBrush x:Key="TransparentBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CaptionCloseHover" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" />
+    <SolidColorBrush x:Key="CaptionClosePressed" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}" />
+    <SolidColorBrush x:Key="CaptionCloseText" Color="{DynamicResource {x:Static SystemColors.HighlightTextColorKey}}" />
 </ResourceDictionary>

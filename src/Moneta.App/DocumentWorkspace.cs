@@ -24,6 +24,20 @@ public sealed class DocumentWorkspace : IDisposable
 
     internal DocumentWorkspace(Func<bool> newestFirst) => _newestFirst = newestFirst;
 
+    public async Task<BalanceInput[]> ReadBalancesAsync(DateOnly today, CancellationToken token)
+    {
+        var model = Model ?? throw new InvalidOperationException();
+        var balances = model.Accounts.Select(row => new BalanceInput(row.Account, row.Balance)).ToArray();
+        var pending = model.PendingChanges.Select(change => change.Value).ToArray();
+        var demo = model.DemoTransactions.ToArray();
+        var future = FilePath is { } path && SavedSnapshot is { } saved
+            ? await Task.Run(() => MonetaFile.ReadFutureAmounts(path, saved, today,
+                pending.Select(row => row.Id).ToHashSet(), token), token) : new Dictionary<Guid, decimal>();
+        foreach (var row in pending.Concat(demo).Where(row => !row.IsDeleted && row.Date > today))
+            future[row.AccountId] = checked(future.GetValueOrDefault(row.AccountId) + FinancialRules.SignedAmount(row));
+        return balances.Select(row => row with { Future = future.GetValueOrDefault(row.Account.Id) }).ToArray();
+    }
+
     public void New(string name) => Replace(new MainViewModel(FinancialDocument.New(name), newestFirst: _newestFirst()), null);
     public void OpenDemo() => Replace(new MainViewModel(DemoData.Create(), newestFirst: _newestFirst()), null);
 

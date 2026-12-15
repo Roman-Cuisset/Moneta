@@ -416,6 +416,26 @@ public sealed class OfficialRateProviderTests
 
     private static string CbrText() => CbrEncoding().GetString(OfficialRateFixtures.Cbr());
     private static byte[] CbrBytes(string text) => CbrEncoding().GetBytes(text);
+    [TestMethod]
+    public async Task ConcurrentReadersShareTheRequestAndCancelIndependently()
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var handler = new FixtureHandler(async (_, token) =>
+        {
+            await gate.Task.WaitAsync(token);
+            return Ok(OfficialRateFixtures.Nbrb());
+        });
+        using var client = new OfficialRateClient(RateProvider.Nbrb, handler);
+        using var cancelled = new CancellationTokenSource();
+        var first = client.FetchAsync(Date, cancelled.Token);
+        var second = client.FetchAsync(Date);
+        cancelled.Cancel();
+        await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => first);
+        gate.SetResult();
+        Assert.AreEqual(Date, (await second).Rates.RequestedDate);
+        Assert.AreEqual(1, handler.Calls);
+    }
+
     private static HttpResponseMessage Ok(byte[] bytes) => new(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) };
 
     private sealed class FixtureHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler

@@ -6035,4 +6035,70 @@ Frozen evidence {8}  ·  draft entries {9}</value>
   <data name="UndoRedo.DeleteBudget" xml:space="preserve">
     <value>the budget deletion</value>
   </data>
+  <data name="Fx.Sources" xml:space="preserve">
+    <value>Official sources</value>
+  </data>
+  <data name="Fx.Pair" xml:space="preserve">
+    <value>RUB ↔ BYN source</value>
+  </data>
+  <data name="Fx.Rule" xml:space="preserve">
+    <value>EUR ↔ RUB · Bank of Russia (CBR)
+EUR ↔ BYN · National Bank of Belarus (NBRB)
+These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in both directions.</value>
+  </data>
+  <data name="Fx.Status" xml:space="preserve">
+    <value>{0} · effective {1:d} · retrieved {2:g}</value>
+  </data>
+  <data name="Fx.Net" xml:space="preserve">
+    <value>Net account balance</value>
+  </data>
+  <data name="Fx.Archive" xml:space="preserve">
+    <value>Include archived accounts</value>
+  </data>
+  <data name="Fx.Details" xml:space="preserve">
+    <value>Account details…</value>
+  </data>
+  <data name="Fx.Incomplete" xml:space="preserve">
+    <value>Incomplete total · unavailable rate</value>
+  </data>
+  <data name="Fx.Empty" xml:space="preserve">
+    <value>No accounts included</value>
+  </data>
+  <data name="Fx.Native" xml:space="preserve">
+    <value>Ledger balance</value>
+  </data>
+  <data name="Fx.Future" xml:space="preserve">
+    <value>Future portion (net)</value>
+  </data>
+  <data name="Fx.Converted" xml:space="preserve">
+    <value>Equivalent</value>
+  </data>
+  <data name="Fx.Proof" xml:space="preserve">
+    <value>Rate and effective date</value>
+  </data>
+  <data name="Fx.Name" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Fx.Target" xml:space="preserve">
+    <value>Display currency</value>
+  </data>
+  <data name="Fx.Note" xml:space="preserve">
+    <value>Estimate as of {0:d} · all included accounts, independent of ledger filters. Ledger balances include posted future entries and staged drafts. Unposted schedules are excluded. The total is rounded after adding the exact values.</value>
+  </data>
+  <data name="Fx.Today" xml:space="preserve">
+    <value>Excluding future entries</value>
+  </data>
+  <data name="Fx.Old" xml:space="preserve">
+    <value>Earlier rate</value>
+  </data>
+  <data name="Fx.Bank" xml:space="preserve">
+    <value>Official estimate separate from the effective exchange rate</value>
+  </data>
+  <data name="Fx.Missing" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="Fx.Loading" xml:space="preserve">
+    <value>Calculating…</value>
+  </data>
+  <data name="Fx.Partial" xml:space="preserve"><value>Incomplete</value></data>
 </root>

@@ -1,5 +1,16 @@
 # Moneta — architecture et décisions de conception
 
+## Change et solde net du cycle 0.4.0
+
+`OfficialRatePolicy.Resolve` décide de la banque avant la lecture des cotations. `CurrentRates` coordonne deux sessions indépendantes. Chaque client partage une requête en cours pour une même date entre ses lecteurs. Les derniers lecteurs libèrent la requête. Une consultation ou un échec ne modifie pas la préférence RUB/BYN.
+
+`HistoricalValuation` groupe par date et fournisseur. Les rapports v2 vérifient chaque ligne selon la politique de paire. Les preuves v1 restent vérifiables avec leur fournisseur unique. Le format du dossier SQLite reste inchangé.
+
+`DocumentWorkspace.ReadBalancesAsync` utilise les soldes des comptes en mémoire. Une lecture des écritures futures exclut les versions remplacées par le brouillon, puis réintègre les modifications actives. `AccountTotal.Calculate` conserve les montants natifs et les fractions de conversion jusqu’à l’arrondi du net. Le tableau de synthèse et la commande Comptes partagent `AccountTotalsView`.
+
+[Choix de source et préférences](CURRENCIES_AND_SETTINGS.md) · [Totaux et rapports](BUDGETS_AND_REPORTS.md)
+
+
 L’Alpha 0.3.0 autonome est construite avec le SDK .NET 10.0.405 et embarque les runtimes .NET et WPF 10.0.16. La bibliothèque SQLite native 3.55.0 reste utilisée via le fournisseur Microsoft.Data.Sqlite et le bundle SQLitePCLRaw. [Qualification](ALPHA_QUALIFICATION.md)
 
 ## Statut et limites de cette étude

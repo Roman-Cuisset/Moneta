@@ -309,3 +309,9 @@ Le prototype compile ses seules ressources XAML Moneta ; aucun installateur n'es
 ### Résumé de décision
 
 **Ergonomie structurelle rétablie, graphisme indépendant implémenté dans le périmètre mission 4. Aucun asset BP ou pack tiers repris, aucun logo définitif.** Les captures privées documentent les emplacements, jamais les données ou matériaux graphiques à réutiliser. Les validations restantes et mesures effectives sont dans le README.
+
+## Fenêtres et registre du cycle 0.4.0
+
+Le cadre natif conserve sa surface complète en maximisation. Moneta mesure en pixels les débords par rapport à la zone de travail du moniteur et les convertit en unités WPF pour le contenu. DWM gère les ombres et les arrondis des fenêtres restaurées. Les boutons de fermeture partagent les couleurs de survol et de pression, avec priorité aux couleurs système en contraste élevé.
+
+La barre d’outils utilise trois densités en fonction de sa largeur. Les chevrons de pagination sont communs au registre, à la recherche, aux rapports et aux échéanciers. Sans dossier ou sans compte, les commandes de départ remplacent le registre vide.

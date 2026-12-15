@@ -47,8 +47,9 @@ public sealed class HistoricalRateResolver(IHistoricalRateCache cache, IEnumerab
     }
 }
 
-public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimeProvider? clock = null)
+public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimeProvider? clock = null, bool byPair = true)
 {
+    internal bool ByPair => byPair;
     public const int MaximumBatchSize = 50_000;
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
@@ -73,7 +74,7 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
             throw new ArgumentException(L.FormatCanonical("HistoricalRateResolver.LimitEachLotTo0N0EnhancementsAnd", (limit)));
         var today = DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
         var result = new HistoricalResult[inputs.Count];
-        var dates = new Dictionary<DateOnly, List<(int Index, HistoricalInput Input)>>();
+        var dates = new Dictionary<(DateOnly Date, RateProvider Provider), List<(int Index, HistoricalInput Input)>>();
         for (var index = 0; index < inputs.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -84,15 +85,16 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
             else if (input.SourceCode == target.Code) result[index] = Calculate(input, target, null);
             else
             {
-                if (!dates.TryGetValue(input.Date, out var group)) dates.Add(input.Date, group = []);
+                var key = (input.Date, byPair ? OfficialRatePolicy.Resolve(input.SourceCode, target.Code, provider) : provider);
+                if (!dates.TryGetValue(key, out var group)) dates.Add(key, group = []);
                 group.Add((index, input));
             }
         }
-        foreach (var (date, rows) in dates)
+        foreach (var ((date, bank), rows) in dates)
         {
             try
             {
-                var resolved = await resolver.ResolveAsync(provider, date, access, cancellationToken).ConfigureAwait(false);
+                var resolved = await resolver.ResolveAsync(bank, date, access, cancellationToken).ConfigureAwait(false);
                 var rates = resolved.Rates;
                 var quotes = rates.Quotes.ToDictionary(quote => quote.CurrencyCode, StringComparer.Ordinal);
                 var paths = new Dictionary<string, HistoricalQuotation?>(StringComparer.Ordinal);

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
+using Moneta.Core;
 using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
@@ -18,7 +19,13 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         var settings = App.Settings.Current;
         LanguageChoice.SelectedIndex = settings.Language == L.English ? 1 : 0;
-        Closed += (_, _) => App.ApplyLanguage(App.Settings.Current.Language);
+        Loaded += ReadLastRetrievals;
+        App.Rates.Changed += RatesChanged;
+        Closed += (_, _) =>
+        {
+            App.Rates.Changed -= RatesChanged;
+            App.ApplyLanguage(App.Settings.Current.Language);
+        };
         ThemeChoice.SelectedIndex = settings.Theme == "Dark" ? 1 : 0;
         CheckUpdates.IsChecked = settings.CheckUpdatesAtStartup;
         RefreshRates.IsChecked = settings.RefreshRatesAtStartup;
@@ -90,14 +97,43 @@ public partial class SettingsWindow : Window
         }
     }
 
+    private readonly Dictionary<RateProvider, OfficialRateSet?> _last = [];
+
+    private async void ReadLastRetrievals(object sender, RoutedEventArgs args)
+    {
+        foreach (var bank in Enum.GetValues<RateProvider>())
+        {
+            try { _last[bank] = await Task.Run(() => App.RateCache.LastRetrieved(bank)); }
+            catch (RateException) { continue; } // The session reports cache errors independently.
+            if (!IsLoaded) return;
+            RefreshRateLabels();
+        }
+    }
+
+    private void RatesChanged(object? sender, EventArgs args) =>
+        Dispatcher.BeginInvoke(() => { if (IsVisible) RefreshRateLabels(); });
+
+    private void RefreshRateLabels()
+    {
+        RatesInformation.Text = string.Join("\n\n", Enum.GetValues<Moneta.Core.RateProvider>().Select(bank =>
+        {
+            var state = App.Rates.StateFor(bank);
+            var name = Moneta.Core.RateRules.ProviderName(bank);
+            var latest = _last.GetValueOrDefault(bank);
+            if (latest is null || state.Rates?.RetrievedUtc > latest.RetrievedUtc) latest = state.Rates;
+            return (latest is { } rates
+                ? L.Format("Fx.Status", name, rates.EffectiveDate, rates.RetrievedUtc.ToLocalTime())
+                : name + " · " + L.Get("SettingsWindow.NoApplicableExchangeRateLoaded")) +
+                (state.Rates is { } current && current.EffectiveDate != latest?.EffectiveDate
+                    ? " · " + L.Format("RateDisplay.SourceAndDate", name, current.EffectiveDate) : "") + "\n" + state.Message;
+        }));
+    }
+
     private void RefreshLanguageLabels()
     {
         BackupDefaultPath.Text = L.Get("SettingsWindow.ByDefault") + new BackupPolicy().Destination;
         BackupInformation.Text = _backupInformation?.Invoke() ?? "";
-        var rates = App.Rates.State.Rates;
-        RatesInformation.Text = rates is null ? L.Get("SettingsWindow.NoApplicableExchangeRateLoaded")
-            : L.Format("SettingsWindow.LastRateLoaded0EffectOf1Mm", Moneta.Core.RateRules.ProviderName(rates.Provider),
-                rates.EffectiveDate, rates.RetrievedUtc.ToLocalTime());
+        RefreshRateLabels();
     }
 
     private void ReportBackupInput(string error)

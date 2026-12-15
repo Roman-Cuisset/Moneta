@@ -16,10 +16,10 @@ public partial class App : Application
     public static SettingsStore Settings { get; } = new();
     private static readonly OfficialRateClient[] RateClients =
         [new(RateProvider.Nbrb), new(RateProvider.Cbr)];
-    private static readonly SqliteRateCache RateCache = new();
-    public static ExchangeRateSession Rates { get; } = CreateRateSession();
+    internal static readonly SqliteRateCache RateCache = new();
+    public static CurrentRates Rates { get; } = new(CreateRateSession(), CreateRateSession());
     internal static ExchangeRateSession CreateRateSession() => new(RateCache, RateClients);
-    public static HistoricalValuation HistoricalFx { get; } = new(new HistoricalRateResolver(RateCache, RateClients));
+    public static HistoricalValuation HistoricalFx { get; } = new(new HistoricalRateResolver(RateCache, RateClients), byPair: true);
     public static RateProvider SelectedRateProvider => Settings.Current.RateSource == "CBR" ? RateProvider.Cbr : RateProvider.Nbrb;
 
     public static bool ChangeTheme(string mode) =>
@@ -41,7 +41,7 @@ public partial class App : Application
         ThemeController.Apply(settings.Theme);
         ApplyLanguage(settings.Language);
         if (previousSource != settings.RateSource)
-            _ = Rates.SelectAsync(SelectedRateProvider, Rates.Today);
+            Rates.NotifyPreferenceChanged();
         return true;
     }
 
@@ -108,7 +108,7 @@ public partial class App : Application
         activation.Listen(request => Dispatcher.InvokeAsync(() => window.QueueActivation(request)).Task);
         if (path.Length > 0) window.QueueActivation(path);
         window.InitializeUpdates(e.Args);
-        _ = Rates.InitializeAsync(SelectedRateProvider, Settings.Current.RefreshRatesAtStartup);
+        _ = Rates.LoadAsync(settingsError is null && Settings.Current.RefreshRatesAtStartup);
         if (settingsError is not null)
         {
             ShowSettingsError(settingsError, MainWindow);

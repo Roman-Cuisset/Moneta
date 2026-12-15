@@ -28,6 +28,38 @@ public sealed partial class MonetaFile
         return new HistoricalFlow(entry, ReadGuid(reader.GetString(0)), role);
     }, cancellationToken);
 
+    // The register already carries net balances including drafts. Read only the future
+    // portion, ignoring stored versions replaced or deleted by a pending change.
+    public static Dictionary<Guid, decimal> ReadFutureAmounts(string path, FinancialDocument snapshot,
+        DateOnly cutoff, IReadOnlySet<Guid> replaced, CancellationToken token = default) =>
+        ReadHistorical(path, snapshot.Id, (connection, transaction) =>
+        {
+            var currencies = snapshot.Accounts.ToDictionary(a => a.Id, a => a.Currency);
+            var totals = new Dictionary<Guid, decimal>();
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = """
+                SELECT transaction_id,account_id,direction,amount_minor,native_code FROM Transactions
+                WHERE is_deleted=0 AND date>$cutoff;
+                """;
+            command.Parameters.AddWithValue("$cutoff", cutoff.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                token.ThrowIfCancellationRequested();
+                if (replaced.Contains(ReadGuid(reader.GetString(0)))) continue;
+                var id = ReadGuid(reader.GetString(1));
+                var direction = (TransactionDirection)reader.GetInt32(2);
+                var minor = reader.GetInt64(3);
+                if (!currencies.TryGetValue(id, out var currency) || currency.Code != reader.GetString(4) ||
+                    !Enum.IsDefined(direction) || minor < 0)
+                    throw Error(DocumentError.Corrupt, L.Get("MonetaFile.ARecordedEntryHasAnInvalidCurrencyAmount"));
+                totals[id] = checked(totals.GetValueOrDefault(id) +
+                    ExactMoney.FromMinorUnits(direction == TransactionDirection.Credit ? minor : -minor, currency));
+            }
+            return totals;
+        }, token);
+
     public static HistoricalBalance ReadHistoricalBalance(string path, FinancialDocument snapshot, Guid accountId, DateOnly cutoff,
         CancellationToken cancellationToken = default)
     {

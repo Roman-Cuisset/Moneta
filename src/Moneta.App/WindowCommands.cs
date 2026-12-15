@@ -53,5 +53,6 @@ public static class WindowCommands
     public static RoutedUICommand HistoricalBalance { get; } = new(L.Get("Common.ValorizationOfBalanceToDate"), nameof(HistoricalBalance), typeof(WindowCommands));
     public static RoutedUICommand Reports { get; } = new(L.Get("WindowCommands.Reports"), nameof(Reports), typeof(WindowCommands));
     public static RoutedUICommand Budgets { get; } = new(L.Get("Common.Budgets"), nameof(Budgets), typeof(WindowCommands), new InputGestureCollection { new KeyGesture(Key.B, ModifierKeys.Control) });
+    public static RoutedUICommand AccountTotal { get; } = new(L.Get("MainWindow.TotalAccounts"), nameof(AccountTotal), typeof(WindowCommands));
     public static RoutedUICommand CategoryReports { get; } = new(L.Get("Common.TotalsByCategory"), nameof(CategoryReports), typeof(WindowCommands), new InputGestureCollection { new KeyGesture(Key.T, ModifierKeys.Control) });
 }

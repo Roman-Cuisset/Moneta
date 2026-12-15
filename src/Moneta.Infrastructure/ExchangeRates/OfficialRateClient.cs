@@ -32,7 +32,51 @@ public sealed class OfficialRateClient : IOfficialRateSource, IDisposable
         };
     }
 
+    private sealed class Pending(CancellationTokenSource lifetime, Task<RateDownload> response)
+    {
+        public CancellationTokenSource Lifetime { get; } = lifetime;
+        public Task<RateDownload> Response { get; } = response;
+        public int Readers;
+    }
+
+    private readonly Dictionary<DateOnly, Pending> _requests = [];
+
     public async Task<RateDownload> FetchAsync(DateOnly date, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Pending request;
+        lock (_requests)
+        {
+            if (!_requests.TryGetValue(date, out request!))
+            {
+                var lifetime = new CancellationTokenSource();
+                request = new Pending(lifetime, DownloadAsync(date, lifetime.Token));
+                _requests.Add(date, request);
+            }
+            request.Readers++;
+        }
+        try { return await request.Response.WaitAsync(cancellationToken).ConfigureAwait(false); }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(cancellationToken);
+        }
+        finally
+        {
+            bool last;
+            lock (_requests)
+            {
+                last = --request.Readers == 0;
+                if (last) _requests.Remove(date);
+            }
+            if (last)
+            {
+                if (!request.Response.IsCompleted) request.Lifetime.Cancel();
+                request.Lifetime.Dispose();
+            }
+        }
+    }
+
+    private async Task<RateDownload> DownloadAsync(DateOnly date, CancellationToken cancellationToken)
     {
         if (date == default) throw new ArgumentOutOfRangeException(nameof(date));
         cancellationToken.ThrowIfCancellationRequested();

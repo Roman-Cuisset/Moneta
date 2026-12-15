@@ -103,13 +103,9 @@ public partial class RatesWindow : Window
     private void Provider_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_updating || ProviderChoice.SelectedItem is not ComboBoxItem { Tag: string source }) return;
-        if (source != App.Settings.Current.RateSource && !App.SaveSettings(App.Settings.Current with { RateSource = source }, this))
-        {
-            RefreshView();
-            return;
-        }
-        if (_session.State.Provider != App.SelectedRateProvider)
-            _ = _session.SelectAsync(App.SelectedRateProvider, _session.State.Date, _lifetime.Token);
+        var bank = source == "CBR" ? RateProvider.Cbr : RateProvider.Nbrb;
+        if (_session.State.Provider != bank)
+            _ = _session.SelectAsync(bank, _session.State.Date, _lifetime.Token);
     }
 
     private bool TryDate(out DateOnly date)
@@ -133,7 +129,7 @@ public partial class RatesWindow : Window
 
     private void CancelRefresh_Click(object sender, RoutedEventArgs e) => _session.Cancel();
 
-    private void Convert_Click(object sender, RoutedEventArgs e)
+    private async void Convert_Click(object sender, RoutedEventArgs e)
     {
         try
         {
@@ -147,6 +143,15 @@ public partial class RatesWindow : Window
             if (source.Code == target.Code) estimate = amount;
             else
             {
+                var bank = OfficialRatePolicy.Resolve(source.Code, target.Code, App.SelectedRateProvider);
+                if (!TryDate(out var date)) return;
+                if (state.Provider != bank || state.Date != date)
+                {
+                    await _session.SelectAsync(bank, date, _lifetime.Token);
+                    state = _session.State;
+                    if (_lifetime.IsCancellationRequested || state.Provider != bank || state.Date != date ||
+                        !Equals(source, ConvertSource.SelectedItem) || !Equals(target, ConvertTarget.SelectedItem)) return;
+                }
                 if (state.Rates is null) throw new RateException(RateFailure.Unavailable, L.Get("RatesWindow.ExchangeRateNotAvailable"));
                 estimate = RateConverter.ConvertAmount(amount, source.Code, target, state.Rates);
             }

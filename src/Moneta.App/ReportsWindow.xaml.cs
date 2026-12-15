@@ -33,6 +33,7 @@ public partial class ReportsWindow : Window
         _forecast = forecast;
         _save = save;
         InitializeComponent();
+        GlobalBalance.Connect(workspace, compact: true);
         var snapshot = Saved;
         Target.ItemsSource = snapshot.Currencies;
         Target.SelectedItem = snapshot.Currencies.FirstOrDefault(item => item.Code == _model.DisplayCurrency?.Code) ?? snapshot.Currencies[0];
@@ -232,7 +233,7 @@ public partial class ReportsWindow : Window
         var target = criteria.Target;
         var total = value.Total;
         var missingStock = value.Content.Balances.Count(row => !row.Converted.HasValue);
-        ScopeText.Text = L.Format("ReportsWindow.0MmDdYyyyTo1MmDd", (criteria.From), (criteria.Through), (criteria.Accounts.Count), (target.Code), (RateRules.ProviderName(criteria.Provider)));
+        ScopeText.Text = L.Format("ReportsWindow.0MmDdYyyyTo1MmDd", (criteria.From), (criteria.Through), (criteria.Accounts.Count), (target.Code), (value.Content.Version == 1 ? RateRules.ProviderName(criteria.Provider) : L.Get("Fx.Sources") + " · RUB/BYN " + RateRules.ProviderName(criteria.Provider)));
         var coverage = total.Eligible == 0 ? L.Get("ReportsWindow.NoEligibleFlows") :
             L.Format("ReportsWindow.0N01N0ValuedFlow2N1", (total.Valued), (total.Eligible), ((decimal)total.Valued * 100 / total.Eligible)) +
             (total.Missing == 0 ? "" : L.Format("ReportsWindow.0N0NoValueSeeFlowAndPrice", (total.Missing)));
@@ -371,7 +372,7 @@ public partial class ReportsWindow : Window
                 var criterion = new ReportCriteria(month, currencyGroup.First().End, currencyGroup.SelectMany(plan => plan.Accounts).Distinct().Order().ToArray(),
                     true, null, currency, provider, today);
                 ReportContent report;
-                if (shared is not null && shared.Criteria.CategoryId is null && shared.Criteria.Provider == criterion.Provider &&
+                if (shared is { Version: ReportContent.CurrentVersion } && shared.Criteria.CategoryId is null && shared.Criteria.Provider == criterion.Provider &&
                     shared.Criteria.Target == currency && shared.Criteria.From <= month && shared.Criteria.Through >= criterion.Through &&
                     !criterion.Accounts.Except(shared.Criteria.Accounts).Any())
                     report = shared with { Flows = shared.Flows.Where(row => row.Input.Date >= month && row.Input.Date <= criterion.Through).ToArray() };
@@ -468,7 +469,7 @@ public partial class ReportsWindow : Window
         var stored = await LoadArchive(archive.Value, token);
         var access = Network.IsChecked == true ? HistoricalRateAccess.Refresh : HistoricalRateAccess.CacheOnly;
         ReportName.Text = archive.Value.Name;
-        await GenerateReport(stored.Criteria, access, archive.Value.Id, token);
+        await GenerateReport(stored.Criteria with { Provider = SelectedProvider }, access, archive.Value.Id, token);
         Views.SelectedItem = ArchivesTab;
     });
 
@@ -563,7 +564,7 @@ public partial class ReportsWindow : Window
         public string Status => Line.Failure == HistoricalFailure.Future && Line.Input.Use == HistoricalUse.Flow
             ? L.Get("ReportCalendar.FutureRate")
             : Quote is { } quote ? $"{RateRules.ProviderName(quote.Provider)} · {quote.EffectiveDate.ToString(L.DatePattern, DisplayCulture)}"
-            : Value.HasValue ? L.Get("Common.SameCurrency") : $"{RateRules.ProviderName(Content.Criteria.Provider)} · {L.Diagnostic(Line.Detail ?? "")}";
+            : Value.HasValue ? L.Get("Common.SameCurrency") : $"{RateRules.ProviderName(Content.Version == 1 ? Content.Criteria.Provider : OfficialRatePolicy.Resolve(Line.Input.SourceCode, Content.Criteria.Target.Code, Content.Criteria.Provider))} · {L.Diagnostic(Line.Detail ?? "")}";
         public string Evidence => Quote is { } quote
             ? L.Format("Reports.RequestedRateDate", Status, Date.ToString(L.DatePattern, DisplayCulture))
                 + string.Join(" · ", new[] { quote.Source, quote.Target }.OfType<OfficialRateQuote>()
@@ -596,7 +597,10 @@ public partial class ReportsWindow : Window
         {
             ForecastValuation.Native => L.Get("ReportsWindow.ScheduledSameCurrency"),
             ForecastValuation.Estimated => L.Format("Reports.ForecastRateDate", RateRules.ProviderName(Row.Provider!.Value),
-                Row.Effective?.ToString(L.DatePattern, DisplayCulture)),
+                Row.Effective?.ToString(L.DatePattern, DisplayCulture)) +
+                (Row.Quote is { } quote ? " · " + string.Join(" · ",
+                    new[] { quote.Source, quote.Target }.OfType<OfficialRateQuote>()
+                        .Select(q => $"{q.Nominal} {q.CurrencyCode} = {q.OfficialValue.ToString("G29", DisplayCulture)} {quote.ReferenceCurrency}")) : ""),
             _ => Row.Detail is { } detail ? L.Diagnostic(detail) : L.Get("Rates.ConversionUnavailable")
         };
     }

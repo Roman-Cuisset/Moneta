@@ -44,6 +44,7 @@
         <CommandBinding Command="{x:Static local:WindowCommands.HistoricalBalance}" Executed="HistoricalFx_Executed" CanExecute="HistoricalFx_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.Reports}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.Budgets}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.AccountTotal}" Executed="AccountTotal_Executed" CanExecute="AccountTotal_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.CategoryReports}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.TogglePointing}" Executed="TogglePointing_Executed" CanExecute="Pointing_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.MarkTransactions}" Executed="Mark_Executed" CanExecute="Pointing_CanExecute" />
@@ -58,6 +59,7 @@
         <CommandBinding Command="{x:Static local:WindowCommands.DeleteTransfer}" Executed="DeleteTransfer_Executed" CanExecute="DeleteTransfer_CanExecute" />
     </Window.CommandBindings>
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="AccountsVisibility" />
         <!-- Géométries originales Moneta : aucune ressource ni forme extraite de BankPerfect. -->
         <Geometry x:Key="AccountsIcon">M3,4 H21 V20 H3 Z M8,4 V20 M3,10 H21 M12,8 H17 M12,14 H17</Geometry>
         <Geometry x:Key="OpenIcon">M2,19 V6 H9 L12,9 H21 L18,19 Z M2,11 H19</Geometry>
@@ -191,7 +193,7 @@
             </Style.Triggers>
         </Style>
     </Window.Resources>
-    <DockPanel Background="{DynamicResource CanvasBrush}">
+    <DockPanel x:Name="ClientLayout" Background="{DynamicResource CanvasBrush}">
         <local:WindowCaption x:Name="MonetaCaption" DockPanel.Dock="Top" />
         <Grid>
         <Grid.RowDefinitions>
@@ -295,7 +297,7 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.PayeesAccessKey}" InputGestureText="F5" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.PaymentMethods}" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ScheduledTransactionsAccessKey}" Command="{x:Static local:WindowCommands.Schedule}" /><Separator />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.TotalAccounts}" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.TotalAccounts}" Command="{x:Static local:WindowCommands.AccountTotal}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.MultiAccountStatement}" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.Backups}" Style="{StaticResource UnavailableMenuItem}" />
                     </MenuItem>
@@ -368,10 +370,10 @@
             </DockPanel>
         </Border>
         <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
-                <ToolBar Background="{DynamicResource SurfaceBrush}" BorderThickness="0" Padding="0" Margin="8,1" AutomationProperties.Name="{loc:LocalizedText MainWindow.QuickAccess}">
+                <ToolBar SizeChanged="Toolbar_SizeChanged" Background="{DynamicResource SurfaceBrush}" BorderThickness="0" Padding="0" Margin="8,1" AutomationProperties.Name="{loc:LocalizedText MainWindow.QuickAccess}">
                     <StackPanel Margin="4,2,10,3" ToolBar.OverflowMode="Never">
                         <TextBlock x:Name="DocumentCaption" Text="{loc:LocalizedText MainWindow.NoDocumentOpen}" Style="{StaticResource MutedText}" Margin="2,0,0,2" MaxWidth="218" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="DocumentCaption" />
-                        <ComboBox x:Name="AccountsSelector" Width="208" ItemsSource="{Binding VisibleAccounts}" DisplayMemberPath="DisplayName"
+                        <ComboBox x:Name="AccountsSelector" Visibility="{Binding HasItems, RelativeSource={RelativeSource Self}, Converter={StaticResource AccountsVisibility}}" Width="208" ItemsSource="{Binding VisibleAccounts}" DisplayMemberPath="DisplayName"
                                   SelectedItem="{Binding SelectedAccount, Mode=OneWay}" SelectionChanged="AccountSelectionChanged" IsSynchronizedWithCurrentItem="False"
                                   AutomationProperties.AutomationId="AccountsSelector" AutomationProperties.Name="{loc:LocalizedText MainWindow.CurrentAccount}"
                                   ToolTip="{loc:LocalizedText MainWindow.ChooseAnAccountOfTheDocumentDisplayed}">
@@ -404,6 +406,15 @@
                     <Button Command="{x:Static local:WindowCommands.NewTransfer}" Style="{StaticResource ToolbarButton}" AutomationProperties.Name="{loc:LocalizedText Common.Transfer}" AutomationProperties.AutomationId="NewTransferButton" ToolTip="{loc:LocalizedText MainWindow.LinkedTransferToFileTwoExactNativeAmounts}"><StackPanel><Path Data="{StaticResource TransferIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText Common.Transfer}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
                 </ToolBar>
         </Border>
+        <StackPanel x:Name="StartPanel" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="18">
+            <Image Source="{StaticResource BrandSymbol}" Height="56" Width="56" />
+            <TextBlock x:Name="StartTitle" Style="{StaticResource WindowHeading}" HorizontalAlignment="Center" Margin="0,12" />
+            <WrapPanel HorizontalAlignment="Center">
+                <Button x:Name="StartNew" Command="{x:Static local:WindowCommands.New}" Style="{StaticResource PrimaryButton}" Content="{loc:LocalizedText MainWindow.NewDocumentAccessKey}" Margin="4" />
+                <Button x:Name="StartAccount" Command="{x:Static local:WindowCommands.AddAccount}" Style="{StaticResource PrimaryButton}" Content="{loc:LocalizedText MainWindow.AddAccountAccessKey}" Margin="4" />
+                <Button Command="{x:Static local:WindowCommands.Open}" Content="{loc:LocalizedText Common.Open}" Margin="4" />
+            </WrapPanel>
+        </StackPanel>
         <Grid x:Name="AccountRegisterLayout" Grid.Row="2" SizeChanged="RegisterLayout_SizeChanged">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -480,7 +491,16 @@
                             </Style></TextBlock.Style>
                         </TextBlock>
                         <TextBlock Text="{Binding SelectedAccount.CurrencyCode}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" Margin="0,3,0,9" />
-                        <Border Style="{StaticResource MetricCard}" Padding="9" Margin="0,0,0,10">
+                        <Border Padding="9" Margin="0,0,0,10">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource MetricCard}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedAccount}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <StackPanel>
                                 <DockPanel>
                                     <ToggleButton x:Name="BalanceRateInfo" DockPanel.Dock="Right" Style="{StaticResource BalanceInfoToggle}"
@@ -728,6 +748,9 @@
                             <Setter Property="Margin" Value="0,7,0,0" />
                             <Setter Property="Padding" Value="9,6" />
                             <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedAccount}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
                                 <Trigger Property="local:WindowWorkArea.IsCompact" Value="True">
                                     <Setter Property="Margin" Value="0,4,0,0" />
                                     <Setter Property="Padding" Value="6,3" />
@@ -750,9 +773,9 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                             <StackPanel x:Name="RegisterPager" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Button Content="‹" Width="30" Padding="5,3" Click="PreviousPage_Click" IsEnabled="{Binding CanPreviousPage}" AutomationProperties.AutomationId="PreviousLedgerPage" AutomationProperties.Name="{loc:LocalizedText Common.PreviousPage}" />
+                                <Button Content="{StaticResource PreviousChevron}" Width="30" Padding="5,3" Click="PreviousPage_Click" IsEnabled="{Binding CanPreviousPage}" AutomationProperties.AutomationId="PreviousLedgerPage" AutomationProperties.Name="{loc:LocalizedText Common.PreviousPage}" />
                                 <TextBlock x:Name="RegisterPageStatus" Text="{Binding PageStatusText}" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource MutedBrush}" />
-                                <Button Content="›" Width="30" Padding="5,3" Click="NextPage_Click" IsEnabled="{Binding CanNextPage}" AutomationProperties.AutomationId="NextLedgerPage" AutomationProperties.Name="{loc:LocalizedText Common.NextPage}" />
+                                <Button Content="{StaticResource NextChevron}" Width="30" Padding="5,3" Click="NextPage_Click" IsEnabled="{Binding CanNextPage}" AutomationProperties.AutomationId="NextLedgerPage" AutomationProperties.Name="{loc:LocalizedText Common.NextPage}" />
                             </StackPanel>
                             <WrapPanel x:Name="RegisterEntryCommands">
                                 <Button Content="{loc:LocalizedText MainWindow.New}" Command="{x:Static local:WindowCommands.NewTransaction}" Style="{StaticResource PrimaryButton}" Margin="0,0,5,0" AutomationProperties.AutomationId="NewTransactionButton" />

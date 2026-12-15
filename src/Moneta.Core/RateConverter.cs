@@ -37,6 +37,22 @@ public static class RateConverter
         return (total / destination).Round(target.DecimalPlaces);
     }
 
+    // Account totals follow ConvertTotal: add exact amounts and round only the net.
+    // Each row carries a single validated publication for its own pair.
+    internal static decimal SumAccounts(IEnumerable<AccountValue> rows, Currency target)
+    {
+        var total = Fraction.Zero;
+        foreach (var row in rows)
+        {
+            var value = Fraction.FromDecimal(row.Input.Balance);
+            if (row.Rates is { } set)
+                value = value * Factor(FindQuote(row.Input.Account.Currency.Code, set)) /
+                    Factor(FindQuote(target.Code, set));
+            total += value;
+        }
+        return total.Round(target.DecimalPlaces);
+    }
+
     internal static decimal ConvertQuoted(decimal amount, Currency target, OfficialRateQuote? source, OfficialRateQuote? destination)
     {
         ValidateTarget(target);

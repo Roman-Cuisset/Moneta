@@ -105,12 +105,28 @@ public partial class MainWindow : Window
         CommandManager.InvalidateRequerySuggested();
     }
 
+    private int _toolbarDensity = -1;
+    private void Toolbar_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        int density = e.NewSize.Width switch { >= 1390 => 2, >= 1150 => 1, _ => 0 };
+        if (_toolbarDensity == density) return;
+        _toolbarDensity = density;
+        Resources["ToolPadding"] = new Thickness(6 + density * 3, 3, 6 + density * 3, 3);
+        Resources["ToolSpacing"] = new Thickness(1 + density, 0, 1 + density, 0);
+    }
+
     private void RefreshDocumentLabels()
     {
         var model = _workspace.Model;
         var caption = model is null ? L.Get("MainWindow.NoDocumentOpen") : model.IsDemo ? L.Get("MainWindow.DemonstrationInMemory") : model.DocumentName;
         var state = _workspace.HasUnsavedChanges ? L.Get("MainWindow.NotRegistered") : _workspace.FilePath is not null ? L.Get("MainWindow.Registered") : "";
         Title = $"Moneta — {caption}{(_workspace.HasUnsavedChanges ? " *" : "")}";
+        var empty = model is null || model.Accounts.Count == 0;
+        StartPanel.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        AccountRegisterLayout.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        StartTitle.Text = caption;
+        StartNew.Visibility = model is null ? Visibility.Visible : Visibility.Collapsed;
+        StartAccount.Visibility = model is null ? Visibility.Collapsed : Visibility.Visible;
         DocumentCaption.Text = _operation ?? caption + state;
         DocumentCaption.ToolTip = _workspace.FilePath ?? caption + state;
         AccountsSelector.ToolTip = L.Get("MainWindow.ChooseAnAccountOfTheDocumentDisplayed");

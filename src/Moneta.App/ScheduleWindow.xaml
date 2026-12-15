@@ -39,8 +39,8 @@
                         </DataGrid.Columns>
                     </DataGrid>
                     <WrapPanel Grid.Row="2" Margin="0,8,0,0">
-                        <Button x:Name="PreviousPage" Content="‹" Click="Previous_Click" AutomationProperties.Name="{loc:LocalizedText Common.PreviousPage}" Margin="0,0,4,4"/>
-                        <Button x:Name="NextPage" Content="›" Click="Next_Click" AutomationProperties.Name="{loc:LocalizedText Common.NextPage}" Margin="0,0,12,4"/>
+                        <Button x:Name="PreviousPage" Content="{StaticResource PreviousChevron}" Click="Previous_Click" AutomationProperties.Name="{loc:LocalizedText Common.PreviousPage}" Margin="0,0,4,4"/>
+                        <Button x:Name="NextPage" Content="{StaticResource NextChevron}" Click="Next_Click" AutomationProperties.Name="{loc:LocalizedText Common.NextPage}" Margin="0,0,12,4"/>
                         <Button x:Name="Post" Content="{loc:LocalizedText ScheduleWindow.ConfirmOccurrenceAccessKey}" Style="{StaticResource PrimaryButton}" Click="Post_Click" Margin="0,0,6,4"/>
                         <Button x:Name="Defer" Content="{loc:LocalizedText ScheduleWindow.ReportAccessKey}" Click="Defer_Click" Margin="0,0,6,4"/>
                         <Button x:Name="Skip" Content="{loc:LocalizedText ScheduleWindow.IgnoreAccessKey}" Click="Skip_Click" Margin="0,0,6,4"/>
@@ -93,8 +93,8 @@
                         </DataGrid.Columns>
                     </DataGrid>
                     <WrapPanel Grid.Row="2" Margin="0,8,0,0">
-                        <Button x:Name="PreviousHistory" Content="‹" Click="PreviousHistory_Click" AutomationProperties.Name="{loc:LocalizedText ScheduleWindow.PreviousPageOfHistory}" Margin="0,0,4,4"/>
-                        <Button x:Name="NextHistory" Content="›" Click="NextHistory_Click" AutomationProperties.Name="{loc:LocalizedText ScheduleWindow.NextPageFromHistory}" Margin="0,0,8,4"/>
+                        <Button x:Name="PreviousHistory" Content="{StaticResource PreviousChevron}" Click="PreviousHistory_Click" AutomationProperties.Name="{loc:LocalizedText ScheduleWindow.PreviousPageOfHistory}" Margin="0,0,4,4"/>
+                        <Button x:Name="NextHistory" Content="{StaticResource NextChevron}" Click="NextHistory_Click" AutomationProperties.Name="{loc:LocalizedText ScheduleWindow.NextPageFromHistory}" Margin="0,0,8,4"/>
                         <TextBlock x:Name="HistoryPageText" VerticalAlignment="Center"/>
                     </WrapPanel>
                 </Grid>

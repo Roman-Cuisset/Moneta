@@ -83,7 +83,7 @@ public sealed record HistoricalFlowTotals(decimal Income, decimal Expenses, int 
         var gains = new List<decimal>();
         var costs = new List<decimal>();
         var seen = new HashSet<Guid>();
-        RateProvider? source = null;
+        var sources = new Dictionary<string, RateProvider>();
         var missingGains = 0;
         var missingCosts = 0;
         foreach (var row in rows)
@@ -99,9 +99,9 @@ public sealed record HistoricalFlowTotals(decimal Income, decimal Expenses, int 
                     throw new ArgumentException(L.Get("HistoricalValuation.TheTotalExpectsATargetCurrencyAndConsistent"));
                 if (proof.Quotation is { } quote)
                 {
-                    if (source is { } existing && existing != quote.Provider)
+                    if (sources.TryGetValue(row.Input.SourceCode, out var existing) && existing != quote.Provider)
                         throw new ArgumentException(L.Get("HistoricalValuation.AggregateFlowsMustUseTheSameOfficialSource"));
-                    source = quote.Provider;
+                    sources[row.Input.SourceCode] = quote.Provider;
                 }
                 (income ? gains : costs).Add(income ? proof.Value : -proof.Value);
             }

@@ -73,7 +73,7 @@ public sealed record BudgetUsage(BudgetPlan Plan, decimal Planned, decimal Known
 public sealed partial record ReportContent(int Version, ReportCriteria Criteria, IReadOnlyList<HistoricalQuotation> Quotations,
     IReadOnlyList<ReportLine> Flows, IReadOnlyList<ReportLine> Balances)
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
     public const int MaximumBalanceAccounts = 1000;
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
@@ -119,7 +119,7 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
     public void Verify()
     {
         Criteria.Validate();
-        if (Version != CurrentVersion || Flows.Count > HistoricalValuation.MaximumBatchSize || Balances.Count > MaximumBalanceAccounts ||
+        if (Version is not (1 or CurrentVersion) || Flows.Count > HistoricalValuation.MaximumBatchSize || Balances.Count > MaximumBalanceAccounts ||
             Quotations.Count > Flows.Count + Balances.Count)
             throw new ArgumentException(L.Get("FinancialReports.VersionOrDimensionsOfTheFixedInvalidRatio"));
         var accounts = Criteria.Accounts.ToHashSet();
@@ -143,7 +143,8 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
                 if (line.Failure is not null || line.Quotation is { } index && (index < 0 || index >= Quotations.Count))
                     throw new ArgumentException(L.Get("FinancialReports.InvalidRatingResultOrReference"));
                 var quote = QuoteFor(line);
-                if (quote is not null && quote.Provider != Criteria.Provider) throw new ArgumentException(L.Get("FinancialReports.IncompatibleSupplier"));
+                if (quote is not null && quote.Provider != (Version == 1 ? Criteria.Provider :
+                    OfficialRatePolicy.Resolve(input.SourceCode, Criteria.Target.Code, Criteria.Provider))) throw new ArgumentException(L.Get("FinancialReports.IncompatibleSupplier"));
                 if (line.Quotation is { } key) used.Add(key);
                 var proof = new HistoricalProof(HistoricalProof.CurrentRules, input, Criteria.Target.Code, Criteria.Target.DecimalPlaces,
                     HistoricalValuation.Method(quote), MidpointRounding.ToEven, quote, value);
@@ -234,7 +235,7 @@ public sealed class FinancialReportEngine(HistoricalValuation valuation)
         var values = await valuation.ValueBatchAsync(all.Select(row => row.Input).ToArray(), criteria.Target, criteria.Provider, access,
             HistoricalValuation.MaximumBatchSize + ReportContent.MaximumBalanceAccounts, token).ConfigureAwait(false);
         var lines = Build(all, values);
-        return new(ReportContent.CurrentVersion, criteria, quotes.AsReadOnly(), Array.AsReadOnly(lines[..flows.Length]),
+        return new(valuation.ByPair ? ReportContent.CurrentVersion : 1, criteria, quotes.AsReadOnly(), Array.AsReadOnly(lines[..flows.Length]),
             Array.AsReadOnly(lines[flows.Length..]));
     }
 }

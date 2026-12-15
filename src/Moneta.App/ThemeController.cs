@@ -132,7 +132,7 @@ public sealed class ThemeController : IDisposable
 
     private static void OnWindowLoaded(object sender, RoutedEventArgs e)
     {
-        if (sender is Window window && Application.Current is App)
+        if (sender is Window window && Application.Current is not null)
         {
             App.ThemeController.RefreshCaption(window);
         }
@@ -155,6 +155,12 @@ public sealed class ThemeController : IDisposable
         var dark = !SystemParameters.HighContrast && CurrentMode == "Dark" ? 1 : 0;
         // Unsupported Windows versions keep their native caption; client theming is unaffected.
         _ = DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int));
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+        {
+            // DWMWA_WINDOW_CORNER_PREFERENCE. DWM suppresses rounding when snapped or maximized.
+            int preference = SystemParameters.HighContrast ? 0 : 2;
+            _ = DwmSetWindowAttribute(handle, 33, ref preference, sizeof(int));
+        }
     }
 
     [DllImport("dwmapi.dll", ExactSpelling = true)]

@@ -79,13 +79,14 @@ public partial class TransferWindow : Window
             foreach (var field in new[] { EntryDate, DebitAmount, CreditAmount, ExchangeDate, RateSource, FeeAmount, EntryReference, EntryNotes })
                 field.IsReadOnly = true;
             ConfirmTransfer.IsEnabled = false;
-            CancelTransfer.Content = "Fermer";
+            CancelTransfer.Content = L.Get("Common.Close");
             ErrorText.Text = archived ? L.Get("TransferWindow.ReactivateTheTransferAccountsIncludingFeesToFind")
                 : editing!.HasReconciledLeg ? ReconciledMessage
                 : !model.PendingReconciliations.IsEmpty
                     ? L.Get("TransferWindow.ConsultationAloneSaveTheReconciliationOrItsReopening")
                     : L.Get("TransferWindow.ConsultationAloneTheChangeInTheTransferIs");
         }
+        Closed += (_, _) => _estimate?.Cancel();
         Loaded += (_, _) =>
         {
             if (editing is null) SourceAccount.Focus();
@@ -192,8 +193,35 @@ public partial class TransferWindow : Window
             FeeHint.Text += L.Format("TransferWindow.Accuracy0DecimalPlaceSWithoutRoundingExpenses", (account.Currency.DecimalPlaces));
     }
 
+    private CancellationTokenSource? _estimate;
+
+    private async Task ShowEstimateAsync(decimal debit, Currency source, Currency target, DateOnly date)
+    {
+        using var pending = new CancellationTokenSource();
+        _estimate = pending;
+        try
+        {
+            // A preview never initiates a network request or modifies the entered amounts.
+            await Task.Delay(250, pending.Token);
+            var bank = OfficialRatePolicy.Resolve(source.Code, target.Code, App.SelectedRateProvider);
+            var result = await App.HistoricalFx.ValueAsync(new(HistoricalUse.Conversion, date, debit, source.Code),
+                target, bank, HistoricalRateAccess.CacheOnly, pending.Token);
+            if (pending.IsCancellationRequested || !IsLoaded) return;
+            var detail = result.Proof is { Quotation: { } quote } proof
+                ? MoneyFormatter.Format(proof.Value, target) + " · " + FormatDate(quote.EffectiveDate) +
+                    (quote.EffectiveDate < date ? " · " + L.Get("Fx.Old") : "") + " · " +
+                    string.Join(" · ", new[] { quote.Source, quote.Target }.OfType<OfficialRateQuote>()
+                        .Select(q => $"{q.Nominal} {q.CurrencyCode} = {q.OfficialValue.ToString("G29", L.Culture)} {quote.ReferenceCurrency}"))
+                : L.Get("Fx.Missing");
+            RateDescription.Text += "\n" + L.Get("Fx.Bank") + " · " + RateRules.ProviderName(bank) + " · " + detail;
+        }
+        catch (OperationCanceledException) when (pending.IsCancellationRequested) { }
+        finally { if (_estimate == pending) _estimate = null; }
+    }
+
     private void RefreshPreview()
     {
+        _estimate?.Cancel();
         if (SourceAccount.SelectedItem is not AccountSummary { Account: var source } ||
             DestinationAccount.SelectedItem is not AccountSummary { Account: var destination })
         {
@@ -233,6 +261,7 @@ public partial class TransferWindow : Window
             RateDescription.Text = TransferRules.FormatEffectiveRate(debit, source.Currency, credit, destination.Currency)
                 + (_sameCurrency ? L.Get("TransferWindow.SeparateCostsExcludedFromTheReport")
                     : L.Format("TransferWindow.DateOfExchange0SourceDeclaredNotVerified", (FormatDate(exchangeDate!.Value)), (ReadRateSource())));
+            if (exchangeDate is { } day) _ = ShowEstimateAsync(debit, source.Currency, destination.Currency, day);
         }
         catch (ArgumentException error)
         {

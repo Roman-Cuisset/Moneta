@@ -4,7 +4,7 @@ public enum ForecastValuation { Native, Estimated, Missing, Transfer, Draft }
 
 public sealed record ForecastRow(DateOnly Date, string Label, Guid AccountId, string Account, decimal Native, string Currency,
     bool IsIncome, bool IsFee, ForecastValuation Status, decimal? Value = null, DateOnly? Effective = null,
-    RateProvider? Provider = null, string? Detail = null, decimal? TransferCredit = null, string? TransferCurrency = null);
+    RateProvider? Provider = null, string? Detail = null, decimal? TransferCredit = null, string? TransferCurrency = null, HistoricalQuotation? Quote = null);
 
 public sealed record ForecastMonth(DateOnly Month, Currency Currency, decimal Income, decimal Expense, int Missing, bool IncludesEstimates);
 
@@ -79,7 +79,7 @@ public sealed class ReportForecast(HistoricalValuation valuation)
             var (row, position) = foreign[index];
             var value = estimated[index];
             result[position] = value.Proof is { Quotation: { } quote } proof
-                ? row with { Status = ForecastValuation.Estimated, Value = proof.Value, Effective = quote.EffectiveDate, Provider = quote.Provider, Detail = null }
+                ? row with { Status = ForecastValuation.Estimated, Value = proof.Value, Effective = quote.EffectiveDate, Provider = quote.Provider, Quote = quote, Detail = null }
                 : row with { Detail = value.Detail };
         }
         return result.AsReadOnly();

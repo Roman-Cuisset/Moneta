@@ -2,16 +2,16 @@
 
 ## Versions et périmètre validés
 
-État au 2026-12-10. Les versions 0.1.0, 0.2.0 et 0.3.0 sont des préversions Alpha publiques. Le format financier reste au schéma SQLite 8.
+État au 15 décembre 2026. Les versions 0.1.0, 0.2.0 et 0.3.0 sont des préversions Alpha publiques. La 0.4.0 est en développement. Le schéma financier SQLite reste en version 8.
 
 | Version | État | Périmètre |
 | --- | --- | --- |
 | **0.1.0** | **Publiée** le 22 novembre 2026 | Première Alpha publique pour Windows 11 x64. [Release v0.1.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.1.0) |
 | **0.2.0** | **Publiée** le 25 novembre 2026 | Internationalisation FR/EN, ergonomie du registre et de la saisie, association Windows et détection des futures préversions Alpha avec catalogue signé. La mise à niveau depuis 0.1.0 est exceptionnellement manuelle. [Release v0.2.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.2.0) · [Notes de version](releases/0.2.0.md) |
 | **0.3.0** | **Publiée** le 2026-12-10 | Suppression des bordures noires parasites, barre de titre personnalisée, boutons de fenêtre Moneta, dialogues personnalisés et coins arrondis du registre. Carte « Solde actuel » simplifiée, avec détails du cours sur demande. Gestion complète des comptes, incluant modification, suppression, devise et solde initial. Annuler/Refaire dans le brouillon. [Release v0.3.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0) · [Notes de version](releases/0.3.0.md) |
-| **0.4.0** | Prévue | Gestion avancée des opérations, copier/coller, modification groupée, ventilation et gestion des catégories, tiers et modes de paiement. |
+| **0.4.0** | En développement | Mission 32 · interface Windows, change par paire et total des comptes. Mission 33 · parité BankPerfect et opérations avancées, copier/coller, modification groupée, ventilation et gestion des catégories, tiers et modes de paiement. Mission 34 · qualification générale et publication. |
 | **0.5.0** | Prévue | Import/export CSV, QIF et OFX, échanges avec un tableur et impression. |
-| **0.6.0** | Prévue | Budget annuel, rapports avancés, total multidevise, calculatrice et simulateur de crédit. |
+| **0.6.0** | Prévue | Budget annuel, rapports avancés, approfondissement des totaux multidevises, calculatrice et simulateur de crédit. |
 | **0.7.0** | Prévue | Protection des données et fonctionnalités avancées. |
 | **0.8.0** | Prévue | Consolidation de la compatibilité fonctionnelle et de l’import BankPerfect. |
 | **0.9.0** | Prévue | Stabilisation, performances, qualification et passage en bêta. |
@@ -154,17 +154,17 @@ Ce sous-corpus fonde la qualification diagnostique de 10B. Budgets, échéances,
 [Mesures, méthode et limites](PERFORMANCE_AUDIT.md). B01 progresse grâce à la description publique pertinente ; **B02/B03 ne sont pas clos** : corpus légitime, preuve de version et conventions restent indispensables. La suite Mission 10 doit commencer par BP-F00/F01/F02/F03 et extensions réellement utilisées, puis confronter V5 et données aux attentes. Un lecteur passif futur ne sera pas présenté comme un import complet ; provenance, inconnus et pertes doivent rester explicites. Aucun budget, échéancier ni redesign lancé.
 
 
-### Livraison des cours et valorisations — mission 8
+### Cours et valorisations — missions 8 à 32
 
 | Résultat livré | Portée / limite |
 |---|---|
 | Découverte et acquisition | **Outils → Cours de change…**, table officielle avec nominaux ; source/date, Consulter le cache, Actualiser et Annuler la requête ; ancienne entrée Actualiser les cours officiels active |
-| Choix de source | NBRB par défaut, CBR explicite ; préférence persistée dans **Outils → Options → Devises et taux** et dans la fenêtre de cours ; changement de banque = cache uniquement, aucun téléchargement ni repli/mélange automatique |
-| Démarrage | Automatique désactivé par défaut ; option appliquée au prochain lancement, sans Internet obligatoire ni blocage des comptes ; cache du jour ≤ 6 h réutilisé, historique applicable réutilisé, actualisation manuelle forcée |
+| Choix de source | EUR/RUB par CBR, EUR/BYN par NBRB, RUB/BYN au choix dans les paramètres avec NBRB par défaut. Chaque paire est symétrique. |
+| Démarrage | Activé par défaut pour les nouvelles préférences. Moneta conserve le choix enregistré, charge les deux banques en arrière-plan et réutilise les publications du jour reçues depuis six heures au plus. |
 | Dates et absence de cours | Dernière publication d’effet ≤ date de valorisation, âge maximal 31 jours ; ancienneté/date réelle explicites, futur conservé mais non utilisé avant effet, cours manquant/périmé non inventé ; jusqu’à sept dates antérieures interrogées pour publication absente, pas de retry HTTP/réseau |
 | Historique hors ligne | Cache SQLite distinct du financier, réponse originale et SHA-256, publications immuables/corrections ajoutées ; 100 entrées récentes affichées, archives plus anciennes consultables par date, aucune purge automatique |
 | Montant et solde | Convertisseur de montant français et équivalent estimé du compte sélectionné ; natif toujours réel et visible, source/effet/récupération/cache affichés, arrondi final au pair ; aucune modification des écritures ou de l’état modifié |
-| Calcul d’agrégat | API `ConvertTotal` : somme exacte puis arrondi unique, refus du total entier si une cotation manque ; **aucun écran Total des comptes ou relevé multicomptes livré** |
+| Calcul d’agrégat | **Comptes → Total des comptes** et en-tête de **Totaux**. Le calcul additionne les contre-valeurs exactes avant un arrondi unique. Toute cotation manquante rend le total incomplet. |
 | Erreurs et sécurité | Annulation/génération empêchant une réponse périmée de remplacer le choix courant ; mémoire validée conservée après échec de cache, persistance non confirmée signalée ; HTTPS officiel fixe sans données financières, cookies/redirections, DTD/résolution XML externe interdits |
 | Virements et persistance | Deux montants réels, frais, rapport et source déclarée figés ; aucune suggestion de cours appliquée ; schéma financier 5, Save, sauvegardes et restauration conservés |
 | Preuves acquises | Debug/Release : 0 erreur/avertissement, **516 tests réussis par configuration**, aucun échec/ignoré ; clients .NET réels HTTP 200 NBRB/CBR, Windows-1251, parcours WPF clair/sombre, redémarrage, cache hors ligne, annulation sous réseau retenu et retour réseau ; refus des anciennes unités BYR/RUB, fichier financier entier inchangé. Mesures et limites dans le README |
@@ -355,7 +355,7 @@ Le [manuel](https://chelly.net/bankperfect/wiki/Import-export-donnees.html) déc
 | ID / priorité | Livrable et statut | Dépendances | Critère / portée |
 | --- | --- | --- | --- |
 | F01 / P0 | **Implémenté en mission 8 pour les flux quotidiens NBRB/CBR** : référence, nominal, date d’effet réelle et encodage contrôlés ; documentation fournisseur encore partielle. | E06 ; D01 ; observations sourcées de l’architecture. | Endpoints réellement vérifiés avec le client .NET, documentation XML CBR lue ; aide NBRB en timeout, quotas/horaires/conditions et histoire complète des codes non démontrés. Ne pas assimiler un GET à un contrat complet ni fusionner BYR/BYN. |
-| F02 / P1 | **Réalisé mission 8** : acquisition manuelle/automatique optionnelle, cache/historique, conversion indicative EUR/BYN/RUB et devises du dossier, solde individuel. **Restent futurs : taux manuel et total dans l’interface.** | F01 pour le contrat complet ; D02 ; S01–S03 ; U01. | Nominal/orientation et source/date commune, dernier antérieur ≤ 31 jours affiché, futur exclu avant effet, erreurs/hors ligne explicites ; aucun taux de repli fictif ni mélange/fallback NBRB/CBR. API d’agrégat avec arrondi final unique disponible, aucune parité Total des comptes UI déclarée. |
+| F02 / P1 | Cours officiels, conversion indicative et solde individuel. La mission 32 ajoute la sélection par paire et le total des comptes. Le taux manuel reste prévu. | F01, D02, S01–S03, U01 | Nominal, orientation, date et fournisseur propres à chaque conversion. [Politique de change](CURRENCIES_AND_SETTINGS.md) |
 | T01 / P1 | **Réalisé en 7C**, conservé en mission 8 : transferts intradossier même devise/multidevises, frais, rapport effectif exact et navigation ; correction/suppression d’ensemble. | Domaine exact, stockage et 7B ; indépendant du service de cours. | Deux jambes principales et frais séparés, montants réels conservés, comptes distincts/immuables, crédit/débit hors frais, source déclarée ; brouillons/Save/SaveAs, protection R globale, demi-patches refusés, digest/restauration du graphe complet. **Aucune suggestion de cours officielle appliquée**. |
 | T02 / P0 | **Séparation opérationnelle en mission 8** : taux officiel de valorisation sans modification du taux effectif, des montants ou frais réels. Qualification utilisateur et matérielle toujours distincte. | F02 ; T01 ; S04. | Régressions ciblées financières/P/R/schéma 5 et octets financiers/WAL inchangés réussies ; preuves courantes dans le README. La date/source de valorisation peut varier, pas les écritures. Ne pas déduire une conversion historique BYR/BYN ni une qualification Windows non observée. |
 

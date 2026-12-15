@@ -88,9 +88,9 @@
             <Button Name="OpenResult" Content="{loc:LocalizedText LedgerSearchWindow.ShowInRegisterAccessKey}" Click="OpenResult_Click" Margin="8,0,0,0"
                     DockPanel.Dock="Right" IsEnabled="False"/>
             <Button Content="{loc:LocalizedText Common.ClearFilters}" Click="Clear_Click" Margin="0,0,7,0" DockPanel.Dock="Left"/>
-            <Button Name="Previous" Content="‹" Click="Previous_Click" Width="34" Margin="0,0,4,0"
+            <Button Name="Previous" Content="{StaticResource PreviousChevron}" Click="Previous_Click" Width="34" Margin="0,0,4,0"
                     AutomationProperties.Name="{loc:LocalizedText LedgerSearchWindow.PreviousPageOfResults}" DockPanel.Dock="Left" IsEnabled="False"/>
-            <Button Name="Next" Content="›" Click="Next_Click" Width="34" Margin="0,0,6,0"
+            <Button Name="Next" Content="{StaticResource NextChevron}" Click="Next_Click" Width="34" Margin="0,0,6,0"
                     AutomationProperties.Name="{loc:LocalizedText LedgerSearchWindow.NextPageOfResults}" DockPanel.Dock="Left" IsEnabled="False"/>
             <TextBlock Name="PageStatus" VerticalAlignment="Center"/>
         </DockPanel>

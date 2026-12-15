@@ -377,7 +377,7 @@ public sealed class FinancialReportsTests
 
     private static ReportCriteria Criteria(IReadOnlyList<Guid> accounts) => new(First, End, accounts, false, null, Currencies.Get("EUR"), RateProvider.Nbrb, ClockDay);
     private static FinancialReportEngine Engine(SqliteRateCache cache) => new(Valuation(cache));
-    private static HistoricalValuation Valuation(SqliteRateCache cache) => new(new(cache, []), new ReportClock());
+    private static HistoricalValuation Valuation(SqliteRateCache cache) => new(new(cache, []), new ReportClock(), byPair: false); // Legacy v1 report fixtures.
 
     private sealed class ReportClock : TimeProvider
     {

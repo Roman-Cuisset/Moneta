@@ -6,6 +6,15 @@ namespace Moneta.App;
 
 public partial class MainWindow
 {
+    private void AccountTotal_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+    {
+        e.CanExecute = !_busy && _workspace.Model?.Accounts.Count > 0;
+        e.Handled = true;
+    }
+
+    private void AccountTotal_Executed(object sender, ExecutedRoutedEventArgs e) =>
+        AccountTotalsView.ShowDialog(this, _workspace);
+
     private void Reports_CanExecute(object sender, CanExecuteRoutedEventArgs e)
     {
         e.CanExecute = !_busy && _workspace.SavedSnapshot is not null;

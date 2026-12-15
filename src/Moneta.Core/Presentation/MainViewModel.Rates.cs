@@ -8,6 +8,16 @@ public sealed partial class MainViewModel
     private readonly Dictionary<string, Currency> _presentationByCode = new(StringComparer.Ordinal);
     private readonly ObservableCollection<Currency> _presentationValues = [];
     private ReadOnlyObservableCollection<Currency>? _presentationView;
+    private Func<string, string, DisplayPublication>? _resolve;
+    public sealed record DisplayPublication(OfficialRateSet? Rates, RateProvider Provider, DateOnly Date,
+        bool FromCache, string Message, bool Rejected);
+
+    public void SetRateResolver(Func<string, string, DisplayPublication> resolve)
+    {
+        _resolve = resolve;
+        NotifyDisplayCurrencyChanged();
+    }
+
     private OfficialRateSet? _displayRates;
     private RateProvider _rateProvider;
     private DateOnly _valuationDate;
@@ -111,6 +121,12 @@ public sealed partial class MainViewModel
             _projectedRateDescription = L.Format("MainViewModel.NativeCurrency0NoConversion", (_selectedAccount.CurrencyCode)) +
                 (_ratesConnected ? string.Empty : L.Get("MainViewModel.NoActiveCurrencyExchangeServiceNoPriceCharged"));
             return;
+        }
+        if (_resolve is not null && _displayCurrency is not null)
+        {
+            (_displayRates, _rateProvider, _valuationDate, _rateFromCache, _rateMessage, _ratePublicationRejected) =
+                _resolve(_selectedAccount.CurrencyCode, _displayCurrency.Code);
+            _ratesConnected = true;
         }
         _projectedBalance = L.Get("MainViewModel.ExchangeRateUnavailable");
         _projectedRateDescription = L.Format("RateDisplay.RequestedPair", _selectedAccount.CurrencyCode, _displayCurrency?.Code);

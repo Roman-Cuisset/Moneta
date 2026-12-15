@@ -130,7 +130,7 @@ La cartographie cible s’appuie sur le manuel et la capture privée de mission 
 | CMD-037 | Charger depuis la liste des tiers | Recherche puis validation dans SCREEN-008 | Entrée dans ce contexte | SCREEN-008, SCREEN-002 | Charge la saisie sans prouver une insertion automatique | P0 | M11 |
 | CMD-038 | Modes de paiements | Comptes | — | SCREEN-009 | Liste native et modes personnalisés | P0 | M03 |
 | CMD-039 | Ajouter / modifier / supprimer un mode | Boutons/champs de SCREEN-009 | — | SCREEN-009 | Nom et mode créditeur ; modes natifs non supprimables | P0 | M03 |
-| CMD-040 | Total des comptes | Comptes | — | SCREEN-029 | **Interface non réalisée** ; API mission 8 `ConvertTotal` disponible, somme exacte puis arrondi unique, échec global si une devise manque ; règles virtuel/désactivé BP à relever | P1 | I(Totals/totals), S ; API MON ≠ parité UI |
+| CMD-040 | Total des comptes | Comptes | — | SCREEN-029 | Mission 32 · synthèse nette, sous-totaux natifs, devise cible, option archives et détail des cours. Le bouton Totaux utilise le même calcul. | P1 | I(Totals/totals), S · comptes virtuels BP à qualifier |
 | CMD-041 | Relevé multi-comptes | Comptes | — | SCREEN-030 | Choix de comptes et vue transversale ; unité des totaux BP inconnue | P1 | I(AllAccountsView/all_accounts_view), S |
 
 ## Tableau, saisie, pointage et édition

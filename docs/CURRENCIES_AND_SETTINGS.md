@@ -1,18 +1,18 @@
-# Devises, comptes et paramètres — état mission 8
+# Devises, comptes et paramètres
 
 ## Capacités réelles et limites
 
-Comptes, opérations, pointages, rapprochements et virements liés sont persistés dans un `.moneta` SQLite **schéma 5**, après Ctrl+S. La mission 8 ajoute les cours officiels NBRB/CBR, leur cache local indépendant et la valorisation indicative, sans migration financière ni modification des montants natifs. Démonstration toujours séparée et non enregistrable. Aucun lecteur `.bp`, service de mise à jour, téléchargement ou installation de logiciel n’est implémenté.
+Le dossier financier conserve ses montants natifs au schéma SQLite 8. Les préférences et le cache des publications officielles sont indépendants du dossier. Les estimations ne changent ni les écritures, ni les frais, ni les rapports figés.
 
 ## Comptes et registre de devises
 
 - `CurrencyRegistry` expose un référentiel observable en lecture seule, initialisé avec EUR, BYN et RUB. `Register` permet d'autres devises ; aucune énumération fermée ni plafond de comptes. La limite pratique reste la mémoire disponible, pas une promesse de capacité infinie.
-- Une devise porte code à trois lettres majuscules, nom, symbole, précision et `CurrencyDisplayRules` (culture, code/symbole, position du symbole). La validation contrôle la forme du code, pas son attribution dans un annuaire ISO 4217 certifié. Les montants restent en `decimal`.
-- `Account.Currency` est une propriété en lecture seule : le choix d'affichage ne peut pas changer la monnaie native. Type et notes sont facultatifs. Aucun changement de monnaie native n'est proposé ; une future migration nécessitera un parcours explicite et contrôlé.
+- Le choix de la monnaie d’affichage laisse intacte la devise du compte. Les [propriétés du compte](ACCOUNT_MANAGEMENT.md) permettent de modifier la devise d’un compte vierge éligible.
+- Chaque devise définit un code à trois lettres, une précision, un nom et des règles d’affichage. Les calculs conservent les montants natifs en décimal et les coefficients de change en fractions exactes.
 - **Comptes → Ajouter un compte** : nom, devise native, type libre, solde initial français et notes. Plusieurs comptes peuvent partager une devise ; le registre provient du dossier ouvert, sans forcer EUR/BYN/RUB s'ils en sont absents. Le compte est sélectionné, sans opération. En mode démonstration il reste en mémoire ; dans un dossier réel il est marqué **non enregistré** jusqu'à `Enregistrer`.
-- Nom 120 caractères, type 80, notes 2 000 ; aucun plafond produit du nombre de comptes. Solde signé borné par `±long.MaxValue` unités mineures, fraction sous l'unité mineure refusée sans arrondi silencieux ; stockage `INTEGER` relu exactement. `Account.Currency` et la date de création sont immuables dans un dossier enregistré.
+- Nom 120 caractères, type 80, notes 2 000 ; aucun plafond produit du nombre de comptes. Solde signé borné par `±long.MaxValue` unités mineures, fraction sous l'unité mineure refusée sans arrondi silencieux ; stockage `INTEGER` relu exactement.
 
-## Devise d'affichage et cours officiels — mission 8
+## Devise d’affichage et cours officiels
 
 Le sélecteur du panneau gauche choisit uniquement `MainViewModel.DisplayCurrency`. Changer de compte rétablit sa monnaie native. Dans cette monnaie, le solde réel reste affiché, sans cours nécessaire ni faux taux publié égal à 1. Dans une autre, l’application affiche un **équivalent estimé**, le fournisseur, la date d’effet réelle, l’ancienneté, la réception et l’état réseau/cache ; sans publication applicable, **Cours indisponible**. Le solde natif reste visible séparément. Aucun changement d’opération, de précision native ou de `IsDirty`.
 
@@ -22,11 +22,20 @@ Le contrat actif est le **lot structuré `OfficialRateSet`** : UUID, fournisseur
 
 ### Sources, calculs et dates
 
-- **NBRB par défaut**, référence BYN ; **CBR sur choix explicite**, référence RUB. Aucun repli vers l’autre banque, aucun mélange de fournisseurs/dates pour compléter une conversion.
+La mission 32 centralise la sélection dans `OfficialRatePolicy.Resolve`. Les deux sens utilisent la même banque.
+
+| Paire | Publication |
+| --- | --- |
+| EUR ↔ RUB | Banque centrale de Russie (CBR), référence RUB |
+| EUR ↔ BYN | Banque nationale du Bélarus (NBRB), référence BYN |
+| RUB ↔ BYN | NBRB par défaut ou CBR dans **Outils → Options → Devises et taux** |
+
+Pour les autres paires, Moneta consulte la CBR si le RUB intervient, la NBRB sinon. Une conversion utilise un seul lot. Un échec laisse la valeur indisponible. Il n’entraîne aucun changement de banque. Les montants de même devise ne nécessitent aucune publication.
+
 - GET du tableau quotidien complet, à date explicite : `https://api.nbrb.by/exrates/rates?ondate=yyyy-MM-dd&periodicity=0` ou `https://www.cbr.ru/scripts/XML_daily.asp?date_req=dd/MM/yyyy`. Aucun compte, solde, mouvement, montant à convertir ou identifiant personnel n’est transmis.
 - Avec `q(C) = valeur officielle(C) / nominal(C)` en monnaie de référence et `q(référence)=1`, convertir A vers B par **montant A × q(A) / q(B)**. L’identité est mathématique, pas une cotation bancaire inventée. Ni marge ni frais bancaires inclus.
 - API financière publique en `decimal` ; coefficients décimaux et fractions en `BigInteger` privés pour éviter arrondi ou débordement intermédiaire. `RateConverter.ConvertAmount` n’arrondit qu’au résultat, à la précision cible 0..28, avec `MidpointRounding.ToEven`. Résultat non représentable : erreur explicite, aucun flottant de secours.
-- `ConvertTotal` additionne les valeurs natives converties **exactement avant tout arrondi**, puis arrondit le total une seule fois. Une seule cotation manquante fait échouer le total entier, jamais un sous-total présenté comme complet. Cette API n’annonce pas de total multidevise supplémentaire dans l’interface.
+- Le [total des comptes](BUDGETS_AND_REPORTS.md) additionne les fractions exactes puis arrondit une seule fois au pair. Des lignes affichées séparément peuvent donc présenter un écart d’un centime avec la somme finale.
 - La sélection retient la date d’effet la plus récente **≤ date de valorisation**, âgée d’au plus **31 jours calendaires inclus**, puis la réception la plus récente pour une correction à date identique. Les dates demandée au service, effective retournée et de valorisation restent distinctes. Une publication future peut être conservée mais jamais utilisée avant sa date d’effet ; pas d’interpolation ni de date réécrite.
 - Les publications d’effet antérieur au **01/07/2016 pour NBRB/BYN** ou au **01/01/1998 pour CBR/RUB** sont refusées, même si leur réponse est numériquement valide. Les anciens roubles BYR et russes ne sont jamais étiquetés comme unités actuelles ni redénominés automatiquement. Ces frontières concernent les cours, sans réécrire les dates/montants des opérations ; preuves officielles dans [ARCHITECTURE §5.4](ARCHITECTURE.md#54-banque-centrale-de-russie--étude-complémentaire-mission-2).
 - Les deux montants natifs, frais et rapport effectif des virements restent figés selon leurs saisies réelles. `TransferWindow` ne propose ni suggestion officielle automatiquement appliquée ni réévaluation d’écriture. Les protections NP/P/R et le schéma financier 5 restent inchangés.
@@ -37,27 +46,21 @@ Le contrat actif est le **lot structuré `OfficialRateSet`** : UUID, fournisseur
 
 Le cache est lu hors dispatcher avant le réseau. Une réponse validée reste utilisable en mémoire si son enregistrement échoue ; l’interface précise alors **mémoire uniquement / persistance non confirmée**, sans annoncer un cache disque réussi. Une actualisation ultérieure hors ligne conserve ce lot applicable pour le même fournisseur et la même date de valorisation ; sa disponibilité après redémarrage n’est pas garantie.
 
-**Outils → Cours de change…** ouvre `RatesWindow` : source, date française, tableau des valeurs/nominaux, provenance, historique récent, convertisseur manuel indicatif, chargement du cache par date, actualisation et annulation. L’ancienne commande **Actualiser les cours officiels** est également active. Changer source ou date consulte uniquement le cache ; seul **Actualiser** force un téléchargement. La source est persistée ; une erreur d’enregistrement des préférences ne valide pas un nouveau choix.
+**Outils → Cours de change…** permet de consulter librement une banque, une date, les nominaux et l’historique. Ce choix local ne modifie pas la préférence RUB/BYN. La conversion sélectionne automatiquement la publication de la paire à la date demandée. **Actualiser les cours officiels** force les deux chargements.
 
-L’actualisation au démarrage est **désactivée par défaut** et ne s’applique qu’au prochain lancement lorsqu’on la coche. Si elle est activée, un cache demandé pour aujourd’hui et reçu depuis au plus six heures évite le réseau ; une date passée déjà disponible est réutilisée hors actualisation manuelle forcée. Il n’y a pas de boucle de rafraîchissement périodique.
+Les nouvelles préférences activent l’actualisation au démarrage. Chaque banque charge son cache en arrière-plan. Un lot demandé pour le jour même et reçu depuis six heures au plus évite une nouvelle requête. Les deux banques opèrent indépendamment. Les requêtes simultanées vers une même banque pour une même date partagent le téléchargement.
 
 Chaque requête HTTP est limitée à **10 secondes**, la chaîne réseau et l’enregistrement à **20 secondes** au total. Seule une publication absente permet d’interroger jusqu’aux **sept dates calendaires précédentes** (huit dates au total) ; erreur HTTP/réseau ou réponse invalide = arrêt sans réessai caché. L’annulation et les générations de requêtes protègent les changements de source/date et la fermeture : aucun résultat dépassé ne remplace le choix courant. HTTPS et endpoints fixes, redirections/cookies désactivés, réponse ≤1 Mio et ≤1 000 cotations, XML sans DTD/résolveur externe et encodage déclaré respecté. HTTPS et SHA-256 ne constituent pas une signature bancaire du flux.
 
 ## Préférences locales opérationnelles
 
-`SettingsStore` sauvegarde `%LocalAppData%\Moneta\settings.json`, schéma **2** : `SchemaVersion`, `Theme`, `CheckUpdatesAtStartup`, `RefreshRatesAtStartup`, `RateSource` (`NBRB` ou `CBR`). Une préférence complète de schéma **1** est acceptée en conservant thème et booléens, avec NBRB par défaut ; le prochain enregistrement explicite écrit le schéma 2, sans migration du `.moneta`. Pas de compte, montant, devise d'affichage de compte, cours, secret ou jeton dans ce JSON ; les réponses publiques sont dans le cache SQLite séparé.
+`SettingsStore` conserve le schéma 3 dans `%LocalAppData%\Moneta\settings.json`. Lors du passage depuis la 0.3.0, Moneta conserve `RefreshRatesAtStartup`, y compris une valeur fausse. L’ancien champ `RateSource` devient le choix RUB/BYN. Le schéma 1 sans fournisseur utilise NBRB. Les schémas 1 et 2 restent lisibles. Aucun historique de change n’est supprimé.
 
 - Menu **Affichage → Thème → Clair / Sombre** : applique et conserve la préférence. Le sélecteur supérieur a été supprimé. Le contraste élevé Windows reste prioritaire. **Suivre Windows n'est pas proposé** : seule la sélection explicite des deux thèmes est qualifiée ici ; pas de suivi système annoncé sans essai.
-- **Outils → Options** : Général, Apparence, Devises et taux, Mises à jour, Sauvegardes. Enregistrer applique les modifications ; Annuler/Échap les abandonne. **Devises et taux** propose source officielle, actualisation au prochain démarrage et information sur les derniers cours chargés. L’option de recherche de mises à jour demeure une **préférence uniquement — service non développé**. Les deux booléens restent faux à la première utilisation.
+- **Outils → Options → Devises et taux** présente la date d’effet et la dernière réception validée de chaque banque. Un ancien cours conservé après un échec garde ses dates initiales.
 - Premier lancement sans fichier : valeurs en mémoire, pas d'écriture implicite. Sauvegarde dans un temporaire du même dossier, `Flush(true)`, puis renommage avec remplacement. L'état `Current` ne change qu'après succès. `File.Replace` a échoué sur ce poste pendant un test ; le renommage évite sa fusion inutile des métadonnées. Les erreurs restent remontées, sans faux succès ni réessai caché.
 - JSON corrompu, incomplet, source inconnue ou version non supportée : avertissement visible, contenu conservé, écriture bloquée jusqu'à correction/déplacement puis redémarrage. Un fichier devenu invalide après chargement est également préservé. Aucun fichier invalide n'est silencieusement réinitialisé.
 - Le renommage local des préférences ne remplace pas les garanties de transaction/sauvegarde financière. Aucun service permanent, télémétrie, compte cloud ou code de mise à jour n’est ajouté ; le réseau de cours ne part au démarrage que si sa préférence est activée et le cache insuffisamment frais.
-
-## Mises à jour : architecture future, non active
-
-La préférence prépare une vérification non bloquante et désactivable. Un futur client pourra lire les métadonnées de GitHub Releases, comparer des versions structurées (y compris politique explicite de préversions), borner délais/tailles et afficher les erreurs sans empêcher l'ouverture. Aucun téléchargement, installation ou redémarrage sans consentement.
-
-Avant activation : définir la distribution d'un dépôt privé, l'autorisation d'accès sans embarquer de jeton GitHub, le format du manifeste et une racine de confiance. HTTPS et un hash reçu du même serveur ne suffisent pas à authentifier un binaire : vérifier signature de code/publisher attendu, manifeste signé et empreinte avant toute exécution, avec rotation/révocation des clés prévues. Aucun mécanisme d'installation n'est réalisé dans cette mission ; ni release ni Pages ne sont publiées.
 
 ## Commandes et raccourcis
 
@@ -66,8 +69,8 @@ Avant activation : définir la distribution d'un dépôt privé, l'autorisation 
 | Intention | Raccourci préparé | Décision et état |
 |---|---|---|
 | Ouvrir / Enregistrer | Ctrl+O / Ctrl+S | **Actifs** : ouverture/commit d'un dossier `.moneta` ; Enregistrer sous = F12. Aucune réécriture d'un `.bp` |
-| Annuler / Refaire une écriture | Ctrl+Z / Ctrl+Y envisagés | Désactivés et aucune liaison globale de ces touches ; l'éditeur de texte garde ses propres commandes natives |
-| Rechercher | Ctrl+F | Souhait mission 5, recherche désactivée. Conflit avec **Champs automatiques** BP : le Ctrl+F affiché sur cette ancienne commande a été retiré, pas conservé simultanément ; affectation historique future à arbitrer avant son développement |
+| Annuler / Refaire une écriture | Ctrl+Z / Ctrl+Y | [Historique du brouillon](UNDO_REDO.md) |
+| Rechercher | Ctrl+F | [Recherche et filtres](SEARCH_AND_FILTERS.md) |
 | Supprimer une opération | Suppr / Ctrl+Suppr dans le registre seulement | Mission 7A : confirmation puis suppression logique en brouillon ; Ctrl+S committe. Aucune suppression financière depuis un champ texte |
 | Annuler / fermer un dialogue | Échap | Boutons WPF IsCancel, sans interception globale des champs |
 | Nouvelle / modifier opération | Ctrl+Entrée / Maj+Entrée dans le registre | Mission 7A : même commande que menu/bouton, dialogue validant ; pas de raccourci global au détriment des champs |

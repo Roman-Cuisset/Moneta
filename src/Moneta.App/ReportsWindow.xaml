@@ -41,7 +41,21 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <ScrollViewer Style="{StaticResource DialogFilterScroll}">
         <StackPanel>
-            <TextBlock x:Name="ReportTitle" Text="{loc:LocalizedText ReportsWindow.ReportsAndBudgets}" Style="{StaticResource WindowHeading}" Margin="0,0,0,6" />
+            <DockPanel Margin="0,0,0,6">
+                <local:AccountTotalsView x:Name="GlobalBalance" DockPanel.Dock="Right">
+                    <local:AccountTotalsView.Style>
+                        <Style TargetType="local:AccountTotalsView">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected, ElementName=CalendarTab}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </local:AccountTotalsView.Style>
+                </local:AccountTotalsView>
+                <TextBlock x:Name="ReportTitle" Text="{loc:LocalizedText ReportsWindow.ReportsAndBudgets}" Style="{StaticResource WindowHeading}" VerticalAlignment="Center" />
+            </DockPanel>
             <Border Style="{StaticResource SurfaceCard}" Padding="8,2,8,6" Margin="0,0,0,6">
                 <WrapPanel>
                     <WrapPanel x:Name="PeriodFields">
@@ -66,8 +80,8 @@
                                 <TextBox x:Name="EndDate" Width="108" MaxLength="10" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.EndOfPeriod}" />
                             </StackPanel>
                         </StackPanel>
-                        <Button Content="‹" Margin="0,0,4,0" VerticalAlignment="Bottom" Click="PreviousPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.PreviousPeriod}" />
-                        <Button Content="›" Margin="0,0,7,0" VerticalAlignment="Bottom" Click="NextPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.NextPeriod}" />
+                        <Button Content="{StaticResource PreviousChevron}" Margin="0,0,4,0" VerticalAlignment="Bottom" Click="PreviousPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.PreviousPeriod}" />
+                        <Button Content="{StaticResource NextChevron}" Margin="0,0,7,0" VerticalAlignment="Bottom" Click="NextPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.NextPeriod}" />
                     </WrapPanel>
                     <Button x:Name="Generate" Content="{loc:LocalizedText ReportsWindow.GenerateAccessKey}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom" Click="Generate_Click" Margin="0,0,6,0" />
                     <Button x:Name="CancelRun" Content="{loc:LocalizedText Common.CancelCalculation}" VerticalAlignment="Bottom"
@@ -81,7 +95,7 @@
                     <StackPanel>
                         <WrapPanel>
                             <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText ReportsWindow.TargetVisitAccessKey}" Target="{Binding ElementName=Target}" /><ComboBox x:Name="Target" Width="80" DisplayMemberPath="Code" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.CurrencyOfReport}" /></StackPanel>
-                            <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText ReportsWindow.SourceAccessKey}" Target="{Binding ElementName=Provider}" /><ComboBox x:Name="Provider" Width="87" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.ExchangeRateProvider}"><ComboBoxItem Content="NBRB"/><ComboBoxItem Content="CBR"/></ComboBox></StackPanel>
+                            <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText Fx.Pair}" Target="{Binding ElementName=Provider}" /><ComboBox x:Name="Provider" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="{loc:LocalizedText Fx.Rule}" Width="87" AutomationProperties.Name="{loc:LocalizedText Fx.Pair}"><ComboBoxItem Content="NBRB"/><ComboBoxItem Content="CBR"/></ComboBox></StackPanel>
                         </WrapPanel>
                         <WrapPanel Margin="0,2,0,3">
                             <StackPanel Margin="0,0,8,0"><Label Content="{loc:LocalizedText ReportsWindow.FlowCategoryAccessKey}" Target="{Binding ElementName=Category}" /><ComboBox x:Name="Category" Width="178" DisplayMemberPath="Label" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.FilterOnCategory}" /></StackPanel>
@@ -204,14 +218,14 @@
                         <DataGridTextColumn Header="{loc:LocalizedText Common.Account}" Binding="{Binding Account}" Width="155" />
                         <DataGridTextColumn Header="{loc:LocalizedText ReportsWindow.Native}" Binding="{Binding Native}" SortMemberPath="NativeAmount" ElementStyle="{StaticResource NumberCell}" Width="115" />
                         <DataGridTextColumn Header="{loc:LocalizedText ReportsWindow.PlannedOrEstimated}" Binding="{Binding Value}" ElementStyle="{StaticResource NumberCell}" Width="136" />
-                        <DataGridTextColumn Header="{loc:LocalizedText ReportsWindow.Method}" Binding="{Binding Status}" Width="*" />
+                        <DataGridTextColumn Header="{loc:LocalizedText ReportsWindow.Method}" Binding="{Binding Status}" Width="SizeToCells" MinWidth="165" />
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel></TabItem>
             <TabItem Header="{loc:LocalizedText Common.Budgets}"><DockPanel Margin="8">
                 <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                     <Label Content="{loc:LocalizedText ReportsWindow.MonthMmYyyy}" Target="{Binding ElementName=BudgetMonth}" /><TextBox x:Name="BudgetMonth" Width="85" MaxLength="7" Margin="0,0,5,0" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.BudgetMonths}" />
-                    <Button Content="‹" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.BudgetForThePreviousMonth}" Click="PreviousBudget_Click" Margin="0,0,4,0" /><Button Content="›" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.BudgetForTheFollowingMonth}" Click="NextBudget_Click" Margin="0,0,7,0" />
+                    <Button Content="{StaticResource PreviousChevron}" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.BudgetForThePreviousMonth}" Click="PreviousBudget_Click" Margin="0,0,4,0" /><Button Content="{StaticResource NextChevron}" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.BudgetForTheFollowingMonth}" Click="NextBudget_Click" Margin="0,0,7,0" />
                     <Button x:Name="BudgetCalculate" Content="{loc:LocalizedText ReportsWindow.CalculatingTheAchievement}" Click="Budgets_Click" Margin="0,0,5,0" /><Button x:Name="NewBudget" Content="{loc:LocalizedText ReportsWindow.New}" Click="EditBudget_Click" Margin="0,0,5,0" />
                     <Button x:Name="EditBudget" Content="{loc:LocalizedText ReportsWindow.Edit}" Click="EditBudget_Click" Margin="0,0,5,0" /><Button x:Name="DuplicateBudget" Content="{loc:LocalizedText ReportsWindow.Duplicate}" Click="EditBudget_Click" Margin="0,0,5,0" />
                     <Button x:Name="DeleteBudget" Content="{loc:LocalizedText ReportsWindow.Delete}" Style="{StaticResource DangerButton}" Click="DeleteBudget_Click" />

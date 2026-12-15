@@ -71,7 +71,7 @@ public sealed class WindowWorkArea
 
     private void OnStateChanged(object? sender, EventArgs e)
     {
-        if (!_applying && _window.WindowState == WindowState.Normal) Apply(force: true);
+        if (!_applying && _window.WindowState != WindowState.Minimized) Apply(force: true);
     }
 
     private void OnSystemParametersChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -113,10 +113,27 @@ public sealed class WindowWorkArea
                 Math.Min(limits.MinWidth, work.Width / dpi.DpiScaleX));
             _window.SetCurrentValue(FrameworkElement.MinHeightProperty,
                 Math.Min(limits.MinHeight, work.Height / dpi.DpiScaleY));
-            _window.SetCurrentValue(FrameworkElement.MaxWidthProperty,
-                Math.Min(limits.MaxWidth, work.Width / dpi.DpiScaleX));
-            _window.SetCurrentValue(FrameworkElement.MaxHeightProperty,
-                Math.Min(limits.MaxHeight, work.Height / dpi.DpiScaleY));
+            // WindowChrome makes the invisible resize frame part of the client.
+            // A work-area MaxWidth/MaxHeight would clip rendering at the right
+            // and bottom by exactly that frame. Lay out the whole HWND and
+            // constrain only the content to the usable monitor rectangle.
+            if (_window is MainWindow main)
+            {
+                var inset = new Thickness();
+                if (_window.WindowState == WindowState.Maximized && GetWindowRect(handle, out var rect))
+                    inset = new Thickness(Math.Max(0, work.Left - rect.Left) / dpi.DpiScaleX,
+                        Math.Max(0, work.Top - rect.Top) / dpi.DpiScaleY,
+                        Math.Max(0, rect.Right - work.Right) / dpi.DpiScaleX,
+                        Math.Max(0, rect.Bottom - work.Bottom) / dpi.DpiScaleY);
+                main.ClientLayout.Margin = inset;
+            }
+            else
+            {
+                _window.SetCurrentValue(FrameworkElement.MaxWidthProperty,
+                    Math.Min(limits.MaxWidth, work.Width / dpi.DpiScaleX));
+                _window.SetCurrentValue(FrameworkElement.MaxHeightProperty,
+                    Math.Min(limits.MaxHeight, work.Height / dpi.DpiScaleY));
+            }
 
             if (_window.WindowState is WindowState.Minimized or WindowState.Maximized) return;
 

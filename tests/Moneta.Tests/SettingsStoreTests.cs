@@ -12,15 +12,29 @@ public sealed class SettingsStoreTests
     [TestCleanup] public void Cleanup() { if (Directory.Exists(_directory)) Directory.Delete(_directory, true); }
 
     [TestMethod]
-    public void FirstLaunchDoesNotWriteOrEnableNetworkPreferences()
+    public void FirstLaunchEnablesUpdatesAndRatesWithoutWritingPreferences()
     {
         var store = new SettingsStore(FilePath); store.Load();
         Assert.AreEqual("Light", store.Current.Theme);
         Assert.IsFalse(store.Current.CompactRegister);
         Assert.IsFalse(store.Current.RegisterNewestFirst);
-        Assert.IsTrue(store.Current.CheckUpdatesAtStartup); Assert.IsFalse(store.Current.RefreshRatesAtStartup);
+        Assert.IsTrue(store.Current.CheckUpdatesAtStartup); Assert.IsTrue(store.Current.RefreshRatesAtStartup);
         Assert.IsFalse(File.Exists(FilePath));
     }
+    [TestMethod]
+    public void UpgradePreservesExplicitOptOutAndLegacyBank()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(FilePath, """{"SchemaVersion":2,"Theme":"Light","CheckUpdatesAtStartup":false,"RefreshRatesAtStartup":false,"RateSource":"CBR"}""");
+        var store = new SettingsStore(FilePath);
+        store.Load();
+        store.Save(store.Current);
+        store.Load();
+        Assert.IsFalse(store.Current.RefreshRatesAtStartup);
+        Assert.AreEqual("CBR", store.Current.RateSource);
+        Assert.AreEqual("NBRB", new LocalSettings().RateSource);
+    }
+
     [TestMethod]
     public void PreferencesSurviveReplacementAndNewSession()
     {

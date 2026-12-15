@@ -28,7 +28,9 @@ public partial class WindowCaption : UserControl
         {
             CaptionHeight = HeightInDip - ResizeEdge,
             ResizeBorderThickness = new Thickness(ResizeEdge),
-            GlassFrameThickness = new Thickness(0),
+            // A zero glass frame makes WindowChrome install a rectangular HWND region.
+            // Leave the outer corners and shadow to DWM instead.
+            GlassFrameThickness = new Thickness(1),
             CornerRadius = new CornerRadius(0),
             UseAeroCaptionButtons = false
         });
@@ -41,9 +43,6 @@ public partial class WindowCaption : UserControl
     {
         switch (message)
         {
-            case 0x0083: // WM_NCCALCSIZE
-                handled = FitMaximizedClient(handle, lParam);
-                break;
             case 0x0084: // WM_NCHITTEST, needed by the Windows 11 Snap Layouts flyout.
                 if (IsMaximizeAt(ScreenPoint(lParam)))
                 {
@@ -136,24 +135,6 @@ public partial class WindowCaption : UserControl
             SystemCommands.MaximizeWindow(owner);
     }
 
-    private static bool FitMaximizedClient(nint handle, nint parameters)
-    {
-        if (parameters == nint.Zero || !IsZoomed(handle) ||
-            !WindowWorkArea.TryGetMonitorAreas(WindowWorkArea.FindMonitor(handle), out _, out var work))
-            return false;
-        // The first RECT is the proposed client area in both forms of WM_NCCALCSIZE.
-        // Keep the shell's invisible resize overhang outside the WPF client.
-        var proposed = Marshal.PtrToStructure<NativeRect>(parameters);
-        proposed.Left = Math.Max(proposed.Left, (int)work.Left);
-        proposed.Top = Math.Max(proposed.Top, (int)work.Top);
-        proposed.Right = Math.Min(proposed.Right, (int)work.Right);
-        proposed.Bottom = Math.Min(proposed.Bottom, (int)work.Bottom);
-        if (proposed.Left >= proposed.Right || proposed.Top >= proposed.Bottom)
-            return false;
-        Marshal.StructureToPtr(proposed, parameters, false);
-        return true;
-    }
-
     private static Point ScreenPoint(nint parameter) => new(unchecked((short)(long)parameter), unchecked((short)((long)parameter >> 16)));
 
     private static Point ClientPoint(nint handle, nint parameter)
@@ -167,9 +148,6 @@ public partial class WindowCaption : UserControl
     private struct NativePoint { public int X, Y; }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct NativeRect { public int Left, Top, Right, Bottom; }
-
-    [StructLayout(LayoutKind.Sequential)]
     private struct MouseTracking
     {
         public int Size;
@@ -181,10 +159,6 @@ public partial class WindowCaption : UserControl
     [DllImport("user32.dll", ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool TrackMouseEvent(ref MouseTracking tracking);
-
-    [DllImport("user32.dll", ExactSpelling = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsZoomed(nint handle);
 
     [DllImport("user32.dll", ExactSpelling = true)]
     private static extern nint SetCapture(nint handle);

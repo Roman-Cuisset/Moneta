@@ -14,7 +14,7 @@ public sealed record LocalSettings
     public bool CompactRegister { get; init; }
     public bool RegisterNewestFirst { get; init; }
     public bool CheckUpdatesAtStartup { get; init; } = true;
-    public bool RefreshRatesAtStartup { get; init; }
+    public bool RefreshRatesAtStartup { get; init; } = true;
     public string RateSource { get; init; } = "NBRB";
     public BackupPolicy Backups { get; init; } = new();
     public double? WindowLeft { get; init; }

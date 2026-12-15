@@ -207,6 +207,43 @@ public sealed class ExchangeRateSessionTests
         if (changeProvider) Assert.AreEqual(RateProvider.Cbr, session.State.Provider);
     }
 
+    [DataTestMethod]
+    [DataRow(RateProvider.Cbr)]
+    [DataRow(RateProvider.Nbrb)]
+    public async Task DualRefreshIsolatesFailuresAndRetainsLastValidCache(RateProvider failed)
+    {
+        var cache = new Cache(Sample(failed, Day.AddDays(-1)).Rates);
+        var nbrb = new Source(RateProvider.Nbrb);
+        var cbr = new Source(RateProvider.Cbr);
+        (failed == RateProvider.Cbr ? cbr : nbrb).Failure = RateFailure.Network;
+        using var current = new CurrentRates(new(cache, [nbrb], new Clock()), new(cache, [cbr], new Clock()));
+        await current.LoadAsync(false);
+        Assert.AreEqual(0, nbrb.Dates.Count + cbr.Dates.Count);
+        await current.LoadAsync(true);
+        Assert.AreEqual(1, nbrb.Dates.Count);
+        Assert.AreEqual(1, cbr.Dates.Count);
+        Assert.IsTrue(current.StateFor(failed).FromCache);
+        Assert.AreEqual(Day.AddDays(-1), current.StateFor(failed).Rates!.EffectiveDate);
+        Assert.AreEqual(Day, current.StateFor(failed == RateProvider.Cbr ? RateProvider.Nbrb : RateProvider.Cbr).Rates!.EffectiveDate);
+    }
+
+    [TestMethod]
+    public async Task OverlappingRefreshDoesNotDuplicateEitherDownload()
+    {
+        var delayed = new DelayedSource();
+        var cache = new Cache();
+        var cbr = new Source(RateProvider.Cbr);
+        using var current = new CurrentRates(new(cache, [delayed], new Clock()), new(cache, [cbr], new Clock()));
+        var request = current.LoadAsync(true);
+        await delayed.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await current.LoadAsync(true, true);
+        delayed.Completion.SetResult(Sample());
+        await request;
+        Assert.AreEqual(2, cache.Stored.Count);
+        Assert.AreEqual(1, cbr.Dates.Count);
+        Assert.IsFalse(current.IsRefreshing);
+    }
+
     private sealed class GateCache : IRateCache
     {
         public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);

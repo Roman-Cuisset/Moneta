@@ -29,4 +29,7 @@
     <SolidColorBrush x:Key="ChartGreenBrush" Color="#A9D777" />
     <SolidColorBrush x:Key="ChartRoseBrush" Color="#F1A2B5" />
     <SolidColorBrush x:Key="TransparentBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CaptionCloseHover" Color="#803F49" />
+    <SolidColorBrush x:Key="CaptionClosePressed" Color="#A64855" />
+    <SolidColorBrush x:Key="CaptionCloseText" Color="#FFFFFF" />
 </ResourceDictionary>

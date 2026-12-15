@@ -44,6 +44,24 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
         return Find(provider, date, earliest, cancellationToken);
     }
 
+    public OfficialRateSet? LastRetrieved(RateProvider provider, CancellationToken token = default)
+    {
+        ValidateProvider(provider);
+        return Guard(() =>
+        {
+            if (!Exists()) return null;
+            using var connection = Open(FilePath, SqliteOpenMode.ReadOnly);
+            using var transaction = connection.BeginTransaction(deferred: true);
+            ValidateDatabase(connection, transaction, token);
+            using var command = Command(connection, transaction,
+                $"SELECT {Columns} FROM RateSets WHERE provider=$provider ORDER BY retrieved_utc DESC,rowid DESC LIMIT 1;");
+            command.Parameters.AddWithValue("$provider", (int)provider);
+            var result = ReadValidatedRows(command, token).SingleOrDefault();
+            transaction.Commit();
+            return result;
+        }, token);
+    }
+
     public OfficialRateSet? FindForRequestedDate(RateProvider provider, DateOnly date, CancellationToken cancellationToken = default)
     {
         ValidateProvider(provider);

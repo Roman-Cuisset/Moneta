@@ -154,6 +154,9 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         }
     }
 
+    public IEnumerable<Transaction> DemoTransactions => IsDemo
+        ? _ledgers.Values.SelectMany(ledger => ledger.Rows.Select(row => row.Transaction)) : [];
+
     public FinancialDocument CaptureDocument()
     {
         var document = _document ?? throw new InvalidOperationException(L.Get("MainViewModel.TheDemonstrationCannotBeRecordedInADocument"));

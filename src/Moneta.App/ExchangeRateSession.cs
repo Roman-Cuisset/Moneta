@@ -213,3 +213,49 @@ public sealed class ExchangeRateSession : IDisposable
         }
     }
 }
+
+public sealed class CurrentRates : IDisposable
+{
+    private readonly ExchangeRateSession _nbrb;
+    private readonly ExchangeRateSession _cbr;
+    private readonly SemaphoreSlim _refresh = new(1, 1);
+
+    public CurrentRates(ExchangeRateSession nbrb, ExchangeRateSession cbr)
+    {
+        _nbrb = nbrb;
+        _cbr = cbr;
+        nbrb.Changed += OnChanged;
+        cbr.Changed += OnChanged;
+    }
+
+    public DateOnly Today => _nbrb.Today;
+    public RateSessionState StateFor(RateProvider bank) => bank == RateProvider.Cbr ? _cbr.State : _nbrb.State;
+    public bool IsRefreshing => _refresh.CurrentCount == 0;
+    public event EventHandler? Changed;
+    private void OnChanged(object? sender, EventArgs args) => NotifyPreferenceChanged();
+    public void NotifyPreferenceChanged() => Changed?.Invoke(this, EventArgs.Empty);
+
+    public async Task LoadAsync(bool automatic, bool force = false)
+    {
+        if (!await _refresh.WaitAsync(0)) return;
+        try
+        {
+            Task Read(ExchangeRateSession session, RateProvider bank) => force
+                ? session.RefreshAsync(bank, Today) : session.InitializeAsync(bank, automatic);
+            await Task.WhenAll(Read(_nbrb, RateProvider.Nbrb), Read(_cbr, RateProvider.Cbr));
+        }
+        finally
+        {
+            _refresh.Release();
+            NotifyPreferenceChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        _nbrb.Changed -= OnChanged;
+        _cbr.Changed -= OnChanged;
+        _nbrb.Dispose();
+        _cbr.Dispose();
+    }
+}
