@@ -6101,4 +6101,100 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
     <value>Calculating…</value>
   </data>
   <data name="Fx.Partial" xml:space="preserve"><value>Incomplete</value></data>
+  <data name="Advanced.SplitError" xml:space="preserve">
+    <value>Choose 2 to 100 positive parts that add up exactly to the amount. Remove the split before changing the amount or category.</value>
+  </data>
+  <data name="Advanced.Incompatible" xml:space="preserve">
+    <value>Action unavailable. Check selection, currency, links, clearing status and references still in use.</value>
+  </data>
+  <data name="Advanced.Multiple" xml:space="preserve">
+    <value>Multiple entry</value>
+  </data>
+  <data name="Advanced.Move" xml:space="preserve">
+    <value>Move to account…</value>
+  </data>
+  <data name="Advanced.Duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Advanced.Cut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="Advanced.Split" xml:space="preserve">
+    <value>Split transaction</value>
+  </data>
+  <data name="Advanced.Template" xml:space="preserve">
+    <value>Save as template</value>
+  </data>
+  <data name="Advanced.Use" xml:space="preserve">
+    <value>Use template</value>
+  </data>
+  <data name="Advanced.Automatic" xml:space="preserve">
+    <value>Offer due drafts when opening the file</value>
+  </data>
+  <data name="Advanced.Due" xml:space="preserve">
+    <value>Automatic entries</value>
+  </data>
+  <data name="Advanced.Fixed" xml:space="preserve">
+    <value>Amounts fixed in schedule</value>
+  </data>
+  <data name="Advanced.References" xml:space="preserve">
+    <value>Manage references</value>
+  </data>
+  <data name="Advanced.Replace" xml:space="preserve">
+    <value>Find and replace</value>
+  </data>
+  <data name="Advanced.Field" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="Advanced.Label" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="Advanced.Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Advanced.Find" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="Advanced.Value" xml:space="preserve">
+    <value>New value</value>
+  </data>
+  <data name="Advanced.Remaining" xml:space="preserve">
+    <value>Remaining</value>
+  </data>
+  <data name="Advanced.Part" xml:space="preserve">
+    <value>Amount or percentage (e.g. 25%)</value>
+  </data>
+  <data name="Advanced.Add" xml:space="preserve">
+    <value>Add part</value>
+  </data>
+  <data name="Advanced.Remove" xml:space="preserve">
+    <value>Remove selected part</value>
+  </data>
+  <data name="Advanced.Clear" xml:space="preserve">
+    <value>Remove split</value>
+  </data>
+  <data name="Advanced.Another" xml:space="preserve">
+    <value>Add another entry to the batch?</value>
+  </data>
+  <data name="Advanced.Confirm" xml:space="preserve">
+    <value>Prepare these drafts? Press Ctrl+S to save.</value>
+  </data>
+  <data name="Advanced.Change" xml:space="preserve">
+    <value>Replace this entry with a transfer? Payee, payment method and category will be omitted.</value>
+  </data>
+  <data name="Advanced.Empty" xml:space="preserve">
+    <value>No matching items.</value>
+  </data>
+  <data name="Advanced.Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Advanced.Selected" xml:space="preserve">
+    <value>Selected entries</value>
+  </data>
+  <data name="Advanced.Retire" xml:space="preserve">
+    <value>Remove this template</value>
+  </data>
+  <data name="Advanced.Allocated" xml:space="preserve">
+    <value>Split · F6</value>
+  </data>
 </root>

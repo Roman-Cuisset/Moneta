@@ -9,7 +9,7 @@ using Moneta.App;
 internal static class Program
 {
     [STAThread]
-    static int Main()
+    static int Main(string[] args)
     {
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var dictionaries = app.Resources.MergedDictionaries;
@@ -22,6 +22,12 @@ internal static class Program
         foreach (var theme in new[] { "Light", "Dark" })
         {
             dictionaries.Add(Theme(theme));
+            if (args is ["--advanced", var destination])
+            {
+                AdvancedMatrix.Run(theme, destination);
+                dictionaries.RemoveAt(1);
+                continue;
+            }
             var bar = new QuickEntry();
             var normal = new ComboBox { IsEditable = true, Width = 130, Name = "Standard" };
             var panel = new StackPanel { Children = { bar, normal } };
@@ -69,6 +75,7 @@ internal static class Program
             window.Close();
             dictionaries.RemoveAt(1);
         }
+        if (args is ["--advanced", _]) return 0;
         Console.WriteLine($"Failed {failures}/{cases}");
         return failures == 0 ? 0 : 1;
     }

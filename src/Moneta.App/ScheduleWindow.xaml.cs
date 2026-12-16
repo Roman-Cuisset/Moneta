@@ -86,7 +86,7 @@ public partial class ScheduleWindow : Window
             .Select(group => group.MaxBy(item => item.Step)!).Where(item => item.Outcome == ScheduleOutcome.Deferred)
             .ToLookup(item => item.PlanId);
         var selected = (Plans.SelectedItem as PlanRow)?.Plan.Id;
-        Plans.ItemsSource = _model.Schedules.Where(plan => PlanFilter.SelectedIndex switch
+        Plans.ItemsSource = _model.Schedules.Where(plan => !plan.IsTemplate).Where(plan => PlanFilter.SelectedIndex switch
         {
             1 => plan.Suspended && !plan.Retired,
             2 => plan.Retired,
@@ -180,7 +180,7 @@ public partial class ScheduleWindow : Window
     {
         var edit = new ScheduleEditorWindow(_model) { Owner = this };
         if (edit.ShowDialog() != true) return;
-        Apply(() => _model.AddSchedule(edit.Terms, edit.Rule, edit.Date, edit.Until), L.Get("ScheduleWindow.ProgrammingInDraftCtrlSLRecords"));
+        Apply(() => _model.AddSchedule(edit.Terms, edit.Rule, edit.Date, edit.Until, edit.AutoDraft.IsChecked == true), L.Get("ScheduleWindow.ProgrammingInDraftCtrlSLRecords"));
     }
 
     private void Edit_Click(object sender, RoutedEventArgs e)
@@ -188,7 +188,7 @@ public partial class ScheduleWindow : Window
         if (Plans.SelectedItem is not PlanRow row) return;
         var edit = new ScheduleEditorWindow(_model, row.Plan) { Owner = this };
         if (edit.ShowDialog() != true) return;
-        Apply(() => _model.EditSchedule(row.Plan.Id, edit.Terms, edit.Rule, edit.Date, edit.Until), L.Get("ScheduleWindow.FutureScheduledTransactionsUpdatedInDraft"));
+        Apply(() => _model.EditSchedule(row.Plan.Id, edit.Terms, edit.Rule, edit.Date, edit.Until, edit.AutoDraft.IsChecked == true), L.Get("ScheduleWindow.FutureScheduledTransactionsUpdatedInDraft"));
     }
 
     private void Suspend_Click(object sender, RoutedEventArgs e)

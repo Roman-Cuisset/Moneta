@@ -63,7 +63,7 @@ public sealed partial class MonetaFile
         if (version is < 1 or > CurrentSchemaVersion) throw Error(DocumentError.UnsupportedVersion, L.Get("MonetaFile.UnknownDiagram"));
         return string.Join(";\n", DocumentSql, CurrenciesSql, AccountsSql(version), HistorySql) + ";" +
             (version >= 4 ? LedgerSchemaSql4 : version == 3 ? LedgerSchemaSql : "") + (version >= 5 ? TransferSchemaSql : "") +
-            (version >= 7 ? SchedulingSql : "") + (version >= 8 ? AnalysisSql : "");
+            (version >= 7 ? SchedulingSql : "") + (version >= 8 ? AnalysisSql : "") + (version >= 9 ? AllocationSql + ";" : "");
     }
 
     internal static FinancialDocument ReadValidated(SqliteConnection connection, bool allowVersion1 = false)
@@ -113,7 +113,8 @@ public sealed partial class MonetaFile
             if (!reader.Read() || reader.GetInt64(0) != 1 || reader.GetString(1) != "Moneta" || reader.GetInt64(4) != version ||
                 reader.GetInt64(5) != version || reader.GetInt64(6) != version ||
                 (reader.GetString(7) != "Moneta-6" && !(version >= 7 && reader.GetString(7) == "Moneta-7") &&
-                 !(version >= 8 && reader.GetString(7) == "Moneta-8")))
+                 !(version >= 8 && reader.GetString(7) == "Moneta-8") &&
+                 !(version >= 9 && reader.GetString(7) == "Moneta-9")))
                 throw Error(DocumentError.InvalidFormat, L.Get("MonetaFile.IncoherentMonetaMetadata"));
             id = ReadGuid(reader.GetString(2));
             name = reader.GetString(3);
@@ -176,6 +177,7 @@ public sealed partial class MonetaFile
             document = document with { BankPerfectProvenanceHash = VerifyBankPerfectProvenance(connection, transaction) };
         if (version >= 7) document = ReadSchedule(connection, document, transaction);
         if (version >= 8) document = ReadAnalysis(connection, document, transaction);
+        if (version >= 9) document = ReadAllocations(connection, document, transaction);
         if (version < CurrentSchemaVersion && !allowVersion1) throw Error(DocumentError.MigrationRequired, L.Get("MonetaFile.ThisFileMustBeMigratedToANew"));
         return Freeze(document);
     }
@@ -223,6 +225,11 @@ public sealed partial class MonetaFile
             foreach (var entry in ReconciliationIndexes) declaredIndexes.Add(entry.Key, entry.Value);
         if (version >= 7) AddScheduleSchema(expected, indexes, declaredIndexes);
         if (version >= 8) AddAnalysisSchema(expected, indexes);
+        if (version >= 9)
+        {
+            expected.Add("Allocations", AllocationSql);
+            indexes.Add("sqlite_autoindex_Allocations_1", "Allocations");
+        }
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name;";
@@ -409,6 +416,12 @@ public sealed partial class MonetaFile
                 throw Error(DocumentError.Corrupt, L.Get("MonetaFile.HistoryOfMigrationOfBudgetsAndIncompleteReports"));
             _ = ReadTimestamp(reader.GetString(4));
         }
+        if (first <= 8 && version >= 9)
+        {
+            if (!reader.Read() || reader.GetInt64(0) != 9 || reader.GetInt64(1) != 8 || reader.GetString(2) != "v8-to-v9" || reader.GetString(3) != "allocations-v9")
+                throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
+            _ = ReadTimestamp(reader.GetString(4));
+        }
         if (reader.Read()) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
     }
 
@@ -441,7 +454,7 @@ public sealed partial class MonetaFile
         using (var command = connection.CreateCommand())
         {
             command.Transaction = transaction;
-            command.CommandText = "INSERT INTO Document(singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id) VALUES(1,'Moneta',$id,$name,$version,$version,$version,'Moneta-8',$created,$modified,$selected) ON CONFLICT(singleton) DO UPDATE SET name=excluded.name,modified_utc=excluded.modified_utc,selected_account_id=excluded.selected_account_id;";
+            command.CommandText = "INSERT INTO Document(singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id) VALUES(1,'Moneta',$id,$name,$version,$version,$version,'Moneta-9',$created,$modified,$selected) ON CONFLICT(singleton) DO UPDATE SET name=excluded.name,modified_utc=excluded.modified_utc,selected_account_id=excluded.selected_account_id;";
             command.Parameters.AddWithValue("$version", CurrentSchemaVersion);
             command.Parameters.AddWithValue("$id", snapshot.Id.ToString("D"));
             command.Parameters.AddWithValue("$name", snapshot.Name);

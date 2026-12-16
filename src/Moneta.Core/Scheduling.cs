@@ -102,6 +102,11 @@ public sealed record ScheduleTerms(ScheduleKind Kind, Guid AccountId, long Amoun
 public sealed record SchedulePlan(Guid Id, ScheduleTerms Terms, ScheduleRule Rule, DateOnly Anchor,
     DateOnly? End = null, int Cursor = 0, long NextNumber = 1, bool Suspended = false, bool Retired = false)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Automatic { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsTemplate { get; init; }
+
     public DateOnly? At(int index) => Rule.At(Anchor, index) is { } date && (End is null || date <= End) ? date : null;
     [System.Text.Json.Serialization.JsonIgnore]
     public DateOnly? Next => At(Cursor);
@@ -110,8 +115,12 @@ public sealed record SchedulePlan(Guid Id, ScheduleTerms Terms, ScheduleRule Rul
     {
         if (Id == Guid.Empty || Anchor == default || End < Anchor || Cursor is < 0 or > 3652059 || NextNumber < 1)
             throw new ArgumentException(L.Get("Scheduling.IdentityPeriodOrInvalidProgrammingPosition"));
-        Rule.Validate();
         Terms.Validate(accounts);
+        if (IsTemplate && (!Suspended || Automatic || Terms.Kind == ScheduleKind.Transfer) ||
+            Automatic && Terms.Kind == ScheduleKind.Transfer && Terms.DestinationMinor == null &&
+            accounts[Terms.AccountId].Currency.Code != accounts[Terms.DestinationId!.Value].Currency.Code)
+            throw new ArgumentException(L.Get("Advanced.Incompatible"));
+        Rule.Validate();
     }
 }
 

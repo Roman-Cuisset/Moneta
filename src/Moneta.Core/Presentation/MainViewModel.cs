@@ -162,12 +162,18 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         var document = _document ?? throw new InvalidOperationException(L.Get("MainViewModel.TheDemonstrationCannotBeRecordedInADocument"));
         return document with
         {
+            RemovedCategories = Removed(_savedDocument!.Categories, Categories, x => x.Id),
+            RemovedPayees = Removed(_savedDocument.Payees, Payees, x => x.Id),
+            RemovedMethods = Removed(_savedDocument.PaymentMethods, PaymentMethods, x => x.Id),
             ModifiedUtc = IsDirty ? DateTimeOffset.UtcNow : _savedDocument!.ModifiedUtc,
             Currencies = CurrencyRegistry.Currencies.ToArray(),
             Accounts = _accounts.Select(summary => summary.Account).ToArray(),
             SelectedAccountId = SelectedAccountId
         };
     }
+
+    private static IReadOnlyList<Guid> Removed<T>(IReadOnlyList<T> saved, IReadOnlyList<T> current, Func<T, Guid> id) =>
+        ReferenceEquals(saved, current) ? [] : Array.AsReadOnly(saved.Select(id).Except(current.Select(id)).ToArray());
 
     public void AcceptSaved(FinancialDocument snapshot)
     {
@@ -241,6 +247,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         {
             Revision = originalRevision == 0 ? 1 : checked(originalRevision + 1)
         };
+        CheckAllocationEdit(value);
         if (SameDraftTransaction(value, previous)) return previous;
         Stage(catalog.Capture(), new TransactionChange(value, originalRevision), id, "UndoRedo.EditEntry");
         return value;
@@ -319,11 +326,12 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         return LedgerProjection.ReadPending(account, offset, PageSize, pending, anchorId, reverse);
     }
 
-    private IReadOnlyList<LedgerRow> BuildRows(LedgerPage page, IReadOnlyDictionary<Guid, TransferChange>? transfers = null)
+    private IReadOnlyList<LedgerRow> BuildRows(LedgerPage page, IReadOnlyDictionary<Guid, TransferChange>? transfers = null, FinancialDocument? metadata = null)
     {
         var balance = page.BalanceBeforePage;
         var rows = new LedgerRow[page.Transactions.Count];
         var links = BuildTransferLinks(page, transfers ?? _pendingTransfers);
+        var split = (metadata?.Allocations ?? Allocations).Select(x => x.TransactionId).ToHashSet();
         // Accumulate in accounting order even when the requested page is displayed from newest to oldest.
         for (var step = 0; step < rows.Length; step++)
         {
@@ -331,7 +339,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
             var transaction = page.Transactions[index];
             balance = checked(balance + FinancialRules.SignedAmount(transaction));
             rows[index] = new LedgerRow(transaction, balance, _showMarkingDates,
-                links.TryGetValue(transaction.Id, out var transferId) ? transferId : null);
+                links.TryGetValue(transaction.Id, out var transferId) ? transferId : null) { IsSplit = split.Contains(transaction.Id) };
         }
         return Array.AsReadOnly(rows);
     }

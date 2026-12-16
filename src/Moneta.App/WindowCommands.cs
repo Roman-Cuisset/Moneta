@@ -4,6 +4,7 @@ namespace Moneta.App;
 
 public static class WindowCommands
 {
+    public static RoutedUICommand Advanced { get; } = new();
     public static RoutedUICommand About { get; } = new(L.Get("Common.AboutMoneta"), nameof(About), typeof(WindowCommands));
     public static RoutedUICommand CheckUpdates { get; } = new(L.Get("WindowCommands.SearchForUpdates"), nameof(CheckUpdates), typeof(WindowCommands));
     public static RoutedUICommand Settings { get; } = new(L.Get("Common.Options"), nameof(Settings), typeof(WindowCommands));

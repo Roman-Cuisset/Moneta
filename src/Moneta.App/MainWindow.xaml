@@ -36,6 +36,7 @@
         <CommandBinding Command="{x:Static local:WindowCommands.FinancialRedo}" CanExecute="DraftHistory_CanExecute" Executed="DraftHistory_Executed" />
         <CommandBinding Command="{x:Static local:WindowCommands.NewTransaction}" Executed="NewTransaction_Executed" CanExecute="NewTransaction_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.EditTransaction}" Executed="EditTransaction_Executed" CanExecute="SelectedTransaction_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.Advanced}" Executed="Advanced_Executed" CanExecute="Advanced_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.DeleteTransaction}" Executed="DeleteTransaction_Executed" CanExecute="DeleteTransaction_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.RefreshRates}" Executed="RefreshRates_Executed" CanExecute="RefreshRates_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.ShowRates}" Executed="ShowRates_Executed" CanExecute="Available_CanExecute" />
@@ -253,8 +254,9 @@
                         <Separator /><MenuItem Header="{loc:LocalizedText MainWindow.QuitAccessKey}" Command="ApplicationCommands.Close" />
                     </MenuItem>
                     <MenuItem Header="{loc:LocalizedText MainWindow.EditAccessKey}">
-                        <MenuItem Header="{loc:LocalizedText MainWindow.CopyAccessKey}" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.PasteAccessKey}" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.CopyAccessKey}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Copy" InputGestureText="Ctrl+C" />
+                        <MenuItem Header="{loc:LocalizedText Advanced.Cut}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Cut" InputGestureText="Ctrl+X" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.PasteAccessKey}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Paste" InputGestureText="Ctrl+V" />
                         <MenuItem Header="{loc:LocalizedText UndoRedo.Undo}" Command="{x:Static local:WindowCommands.FinancialUndo}" InputGestureText="Ctrl+Z"
                                   ToolTip="{Binding UndoDraftDescription}" AutomationProperties.HelpText="{Binding UndoDraftDescription}" ToolTipService.ShowOnDisabled="True" />
                         <MenuItem Header="{loc:LocalizedText UndoRedo.Redo}" Command="{x:Static local:WindowCommands.FinancialRedo}" InputGestureText="Ctrl+Y"
@@ -313,17 +315,22 @@
                         <Separator />
                         <MenuItem Header="{loc:LocalizedText MainWindow.SelectAPayee}" InputGestureText="F10" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ClearingDate}" Command="{x:Static local:WindowCommands.MarkingDate}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajPRegistre}" AutomationProperties.AutomationId="MarkingDateCommand" /><Separator />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.BatchEntry}" InputGestureText="F2" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.EditGroup}" InputGestureText="Ctrl+M" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText Advanced.Multiple}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Multiple" InputGestureText="F2" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.EditGroup}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Group" InputGestureText="Ctrl+M" />
+                        <MenuItem Header="{loc:LocalizedText Advanced.Replace}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Replace" InputGestureText="Ctrl+R" />
+                        <MenuItem Header="{loc:LocalizedText Advanced.Duplicate}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Duplicate" />
+                        <MenuItem Header="{loc:LocalizedText Advanced.Move}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Move" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.TransferAccessKey}" Command="{x:Static local:WindowCommands.NewTransfer}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajTRegistre}" AutomationProperties.AutomationId="NewTransferCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.OpenTheLinkedTransfer}" Command="{x:Static local:WindowCommands.OpenTransfer}" AutomationProperties.AutomationId="OpenTransferCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ValorizeTheRecordedTransaction}" Command="{x:Static local:WindowCommands.HistoricalFlow}" />
                         <MenuItem Header="{loc:LocalizedText Common.OtherSideOfTransfer}" Command="{x:Static local:WindowCommands.NavigateTransfer}" AutomationProperties.AutomationId="NavigateTransferCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.DeleteTheEntireTransfer}" Command="{x:Static local:WindowCommands.DeleteTransfer}" AutomationProperties.AutomationId="DeleteTransferCommand" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.ConvertALineToTransfer}" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.SplitTransactionAccessKey}" InputGestureText="F6" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.ConvertALineToTransfer}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Convert" />
+                        <MenuItem Header="{loc:LocalizedText Advanced.Split}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Split" InputGestureText="F6" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.AdditionalFields}" InputGestureText="F3" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.AddToSchedule}" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.AddToSchedule}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Schedule" />
+                        <MenuItem Header="{loc:LocalizedText Advanced.Template}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Template" />
+                        <MenuItem Header="{loc:LocalizedText Advanced.Use}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Use" />
                     </MenuItem>
                     <MenuItem Header="{loc:LocalizedText MainWindow.ReportsAccessKey}">
                         <MenuItem Header="{loc:LocalizedText MainWindow.OverviewAccessKey}" Command="{x:Static local:WindowCommands.Reports}" CommandParameter="0" />
@@ -630,6 +637,16 @@
                     </DataGrid.InputBindings>
                     <DataGrid.ContextMenu>
                         <ContextMenu>
+                            <MenuItem Header="{loc:LocalizedText MainWindow.CopyAccessKey}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Copy" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="{loc:LocalizedText Advanced.Cut}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Cut" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="{loc:LocalizedText MainWindow.PasteAccessKey}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Paste" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="{loc:LocalizedText Advanced.Duplicate}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Duplicate" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="{loc:LocalizedText Advanced.Move}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Move" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="{loc:LocalizedText MainWindow.EditGroup}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Group" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="{loc:LocalizedText Advanced.Replace}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Replace" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="{loc:LocalizedText Advanced.Split}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Split" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="{loc:LocalizedText MainWindow.AddToSchedule}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Schedule" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="{loc:LocalizedText MainWindow.ConvertALineToTransfer}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Convert" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                             <MenuItem Header="{loc:LocalizedText MainWindow.DeleteAccessKey}" Command="{x:Static local:WindowCommands.DeleteTransaction}"
                                       InputGestureText="{loc:LocalizedText Gestures.SupprCtrlSupprRegistre}"
                                       CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />

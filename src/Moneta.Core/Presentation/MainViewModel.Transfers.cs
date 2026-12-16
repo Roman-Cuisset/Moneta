@@ -226,7 +226,7 @@ public sealed partial class MainViewModel
             var anchor = anchorForAccount(id);
             if (id == selected.Account.Id) anchor ??= _selectedRow?.Transaction.Id;
             var page = ReadPage(account, id == selected.Account.Id ? _pageOffset : 0, pending, anchor);
-            var rows = BuildRows(page, transfers);
+            var rows = BuildRows(page, transfers, metadata);
             pages.Add(id, (page, rows));
         }
         var before = DraftHistoryStart();

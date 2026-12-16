@@ -47,6 +47,7 @@
                         <StackPanel Margin="0,0,8,0"><Label Content="{loc:LocalizedText ScheduleEditorWindow.Periodicity}"/><ComboBox x:Name="Unit" DisplayMemberPath="Name" SelectionChanged="PresentationChanged" AutomationProperties.Name="{loc:LocalizedText ScheduleEditorWindow.Periodicity}"/></StackPanel>
                         <StackPanel><Label Content="{loc:LocalizedText ScheduleEditorWindow.Interval}"/><TextBox x:Name="Interval" MaxLength="3" AutomationProperties.Name="{loc:LocalizedText ScheduleEditorWindow.RepeatInterval}"/></StackPanel>
                     </UniformGrid>
+                    <CheckBox x:Name="AutoDraft" Content="{loc:LocalizedText Advanced.Automatic}" Margin="0,6,0,0"/>
                     <CheckBox x:Name="LastDay" Content="{loc:LocalizedText ScheduleEditorWindow.LastDayOfTheMonth}" Margin="0,6,0,0"/>
                 </StackPanel>
                 <Label Content="{loc:LocalizedText ScheduleEditorWindow.NotesAccessKey}" Target="{Binding ElementName=Notes}"/>

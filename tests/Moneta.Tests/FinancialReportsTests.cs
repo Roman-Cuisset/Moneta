@@ -9,7 +9,7 @@ using Moneta.Infrastructure.Storage;
 namespace Moneta.Tests;
 
 [TestClass]
-public sealed class FinancialReportsTests
+public sealed partial class FinancialReportsTests
 {
     private static readonly DateOnly First = new(2026, 1, 1);
     private static readonly DateOnly Day = new(2026, 1, 12);
@@ -316,7 +316,7 @@ public sealed class FinancialReportsTests
         {
             using var command = sql.CreateCommand();
             command.CommandText = """
-                DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
+                DROP TABLE Allocations; DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
                 UPDATE Document SET schema_version=7,min_reader=7,min_writer=7,creator_version='Moneta-7';
                 UPDATE MigrationHistory SET version=7,migration_id='create-v7',definition='native-accounts-v7';
                 PRAGMA user_version=7;
@@ -330,7 +330,7 @@ public sealed class FinancialReportsTests
         var original = MonetaBackup.Inspect(Path.Combine(_folder, "copie.avant-migration.moneta"));
         var upgraded = MonetaFile.Inspect(destination);
         Assert.AreEqual(7, original.Snapshot.SchemaVersion);
-        Assert.AreEqual(8, upgraded.SchemaVersion);
+        Assert.AreEqual(9, upgraded.SchemaVersion);
         Assert.AreEqual(schedule, upgraded.Schedules.Single().Id);
         Assert.AreEqual(original.Snapshot.LedgerDigest, upgraded.LedgerDigest);
         CollectionAssert.AreEqual(before, SHA256.HashData(File.ReadAllBytes(PathToDocument)));

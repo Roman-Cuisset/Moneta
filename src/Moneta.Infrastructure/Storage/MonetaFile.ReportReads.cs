@@ -33,17 +33,18 @@ public sealed partial class MonetaFile
             query.Parameters.AddWithValue("$category", SqlId(criteria.CategoryId));
             query.Parameters.AddWithValue("$limit", HistoricalValuation.MaximumBatchSize + 1);
             query.CommandText = """
-                SELECT t.transaction_id,t.account_id,t.date,t.amount_minor,t.native_code,t.direction,t.revision,
-                       t.category_id,g.name,t.subcategory_id,s.name,l.transfer_id
+                SELECT t.transaction_id,t.account_id,t.date,coalesce(b.amount_minor,t.amount_minor),t.native_code,t.direction,t.revision,
+                       coalesce(b.category_id,t.category_id),g.name,coalesce(b.subcategory_id,t.subcategory_id),s.name,l.transfer_id,b.ordinal
                 FROM Transactions t
-                LEFT JOIN Categories g ON g.category_id=t.category_id
-                LEFT JOIN Categories s ON s.category_id=t.subcategory_id
+                LEFT JOIN Allocations b ON b.transaction_id=t.transaction_id
+                LEFT JOIN Categories g ON g.category_id=coalesce(b.category_id,t.category_id)
+                LEFT JOIN Categories s ON s.category_id=coalesce(b.subcategory_id,t.subcategory_id)
                 LEFT JOIN TransferLegs l ON l.transaction_id=t.transaction_id
                 LEFT JOIN Transfers v ON v.transfer_id=l.transfer_id
                 WHERE t.is_deleted=0 AND t.date BETWEEN $from AND $through
                   AND (l.transfer_id IS NULL OR (l.role=2 AND v.is_deleted=0))
-                  AND ($category IS NULL OR t.category_id=$category OR t.subcategory_id=$category)
-                """ + " AND t.account_id IN (" + string.Join(',', accountParameters) + ") ORDER BY t.date,t.transaction_id LIMIT $limit;";
+                  AND ($category IS NULL OR coalesce(b.category_id,t.category_id)=$category OR coalesce(b.subcategory_id,t.subcategory_id)=$category)
+                """ + " AND t.account_id IN (" + string.Join(',', accountParameters) + ") ORDER BY t.date,t.transaction_id,b.ordinal LIMIT $limit;";
             var rows = new List<ReportInput>();
             using (var reader = query.ExecuteReader())
                 while (reader.Read())
@@ -62,7 +63,8 @@ public sealed partial class MonetaFile
                         : direction == TransactionDirection.Credit ? HistoricalFlowKind.Income : HistoricalFlowKind.Expense;
                     var amount = ExactMoney.FromMinorUnits(direction == TransactionDirection.Credit ? minor : -minor, account.Currency);
                     var subject = new ReportSubject(account.Id, labels[account.Id], NullableId(reader, 7), reader.IsDBNull(8) ? null : reader.GetString(8),
-                        NullableId(reader, 9), reader.IsDBNull(10) ? null : reader.GetString(10));
+                        NullableId(reader, 9), reader.IsDBNull(10) ? null : reader.GetString(10))
+                    { AllocationIndex = reader.IsDBNull(12) ? null : reader.GetInt32(12) };
                     rows.Add(new(subject, new(HistoricalUse.Flow, date, amount, account.Currency.Code,
                         ReadGuid(reader.GetString(0)), reader.GetInt64(6), kind, transfer)));
                 }

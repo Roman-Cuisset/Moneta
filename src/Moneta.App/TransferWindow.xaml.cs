@@ -20,6 +20,32 @@ public partial class TransferWindow : Window
     private bool _exchangeDateFollowsTransfer;
     private string _independentCredit = string.Empty;
 
+    private Transaction? _conversion;
+
+    internal void ConvertFrom(Transaction row)
+    {
+        _conversion = row;
+        EntryDate.Text = FormatDate(row.Date);
+        EntryDate.IsReadOnly = true;
+        EntryReference.Text = row.Label;
+        EntryNotes.Text = row.Details;
+        if (row.Direction == TransactionDirection.Credit)
+        {
+            var other = DestinationAccount.SelectedItem;
+            DestinationAccount.SelectedItem = SourceAccount.SelectedItem;
+            SourceAccount.SelectedItem = other;
+            DestinationAccount.IsEnabled = false;
+            CreditAmount.Text = FormatAmount(row);
+        }
+        else
+        {
+            SourceAccount.IsEnabled = false;
+            DebitAmount.Text = FormatAmount(row);
+            DebitAmount.IsReadOnly = true;
+        }
+        RefreshAccounts();
+    }
+
     public TransferWindow(MainViewModel model, TransferDetails? editing = null, bool readOnly = false)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -102,7 +128,18 @@ public partial class TransferWindow : Window
 
     private void Account_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_ready) RefreshAccounts();
+        if (!_ready) return;
+        if (e.RemovedItems.OfType<AccountSummary>().FirstOrDefault()?.CurrencyCode !=
+            e.AddedItems.OfType<AccountSummary>().FirstOrDefault()?.CurrencyCode)
+        {
+            if (sender == SourceAccount && _conversion?.Direction != TransactionDirection.Debit) DebitAmount.Clear();
+            if (sender == DestinationAccount && _conversion?.Direction != TransactionDirection.Credit)
+            {
+                CreditAmount.Clear();
+                _independentCredit = "";
+            }
+        }
+        RefreshAccounts();
     }
 
     private void RefreshAccounts()
@@ -115,8 +152,15 @@ public partial class TransferWindow : Window
         {
             if (same && !_sameCurrency) _independentCredit = CreditAmount.Text;
             if (!same && _sameCurrency) CreditAmount.Text = _independentCredit;
+            var wasSame = _sameCurrency;
             _sameCurrency = same;
-            CreditAmount.IsReadOnly = same;
+            if (_conversion is { Direction: TransactionDirection.Credit } original)
+            {
+                if (wasSame != same || same) DebitAmount.Text = same ? FormatAmount(original) : "";
+                CreditAmount.Text = FormatAmount(original);
+                DebitAmount.IsReadOnly = same;
+            }
+            CreditAmount.IsReadOnly = same || _conversion?.Direction == TransactionDirection.Credit;
             if (same) CreditAmount.Text = DebitAmount.Text;
             DebitCurrency.Text = source?.Currency.Code ?? L.Get("Common.SourceCurrency");
             CreditCurrency.Text = destination?.Currency.Code ?? L.Get("TransferWindow.DestinationCurrency");
@@ -176,7 +220,10 @@ public partial class TransferWindow : Window
 
     private void FeeAccount_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_ready) RefreshFee();
+        if (!_ready) return;
+        if (e.RemovedItems.OfType<AccountSummary>().FirstOrDefault()?.CurrencyCode !=
+            e.AddedItems.OfType<AccountSummary>().FirstOrDefault()?.CurrencyCode) FeeAmount.Clear();
+        RefreshFee();
     }
 
     private void RefreshFee()
@@ -290,7 +337,8 @@ public partial class TransferWindow : Window
                     L.Get("TransferWindow.APClearedLegWillChangeDateOr"),
                     L.Get("TransferWindow.MonetaCorrectAClearedTransfer"), DialogButtons.YesNo,
                     DialogKind.Question) != DialogChoice.Yes) return;
-            if (_editing is null) _model.CreateTransfer(draft);
+            if (_conversion != null) _model.ConvertToTransfer(new(_conversion.Id, _conversion.Revision), draft);
+            else if (_editing is null) _model.CreateTransfer(draft);
             else _model.EditTransfer(_editing.Value.Id, _editing.Value.Revision, draft);
             staged = true;
             DialogResult = true;

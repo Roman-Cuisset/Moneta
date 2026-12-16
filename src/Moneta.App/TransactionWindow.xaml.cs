@@ -18,6 +18,9 @@ public partial class TransactionWindow : Window
     private readonly IReadOnlyList<LedgerCategory> _categories;
     private bool _submitting;
 
+    internal bool CollectOnly { get; init; }
+    internal TransactionDraft? Collected { get; private set; }
+
     public TransactionWindow(MainViewModel model, Transaction? editing = null)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -100,7 +103,8 @@ public partial class TransactionWindow : Window
                 EntryNotes.Text).CreateDraft(_currency, DisplayCulture);
             if (_model.SelectedAccountId != _accountId)
                 throw new InvalidOperationException(L.Get("ReconciliationWindow.TheSelectedAccountHasChangedCloseThisWindow"));
-            if (_editingId is { } id)
+            if (CollectOnly) Collected = draft;
+            else if (_editingId is { } id)
             {
                 var previous = _model.Rows.FirstOrDefault(row => row.Transaction.Id == id)?.Transaction;
                 if (previous is { Status: ReconciliationStatus.Marked } &&

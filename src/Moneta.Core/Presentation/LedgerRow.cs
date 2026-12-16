@@ -82,7 +82,8 @@ public sealed class LedgerRow : INotifyPropertyChanged
     public string DisplayDateText => _showMarkingDates ? MarkedOnText : DateText;
     public string Label => Transaction.Label;
     public string PayeeName => Transaction.Payee.Name;
-    public string CategoryName => Transaction.Category.Name;
+    internal bool IsSplit { get; init; }
+    public string CategoryName => IsSplit ? L.Get("Advanced.Allocated") : Transaction.Category.Name;
     public string SubcategoryName => Transaction.Category.Subcategory ?? string.Empty;
     public string PaymentModeName => string.IsNullOrWhiteSpace(Transaction.PaymentMode) ? L.Get("LedgerRow.NotSpecified") : Transaction.PaymentMode;
     public string DebitText => Debit is decimal amount ? MoneyFormatter.Format(amount, Transaction.Currency) : string.Empty;

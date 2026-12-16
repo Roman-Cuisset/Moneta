@@ -56,7 +56,7 @@ public sealed partial class MonetaFile
             using var shift = connection.CreateCommand();
             shift.Transaction = transaction;
             var count = table == "Categories" ? metadata.Categories.Count : table == "Payees" ? metadata.Payees.Count : metadata.PaymentMethods.Count;
-            shift.CommandText = $"UPDATE {table} SET ordinal=ordinal+$count,name_key='~temporary:'||" +
+            shift.CommandText = $"UPDATE {table} SET ordinal=ordinal+$count+(SELECT COUNT(*) FROM {table}),name_key='~temporary:'||" +
                 (table == "Categories" ? "category_id" : table == "Payees" ? "payee_id" : "payment_method_id") + ";";
             shift.Parameters.AddWithValue("$count", count);
             shift.ExecuteNonQuery();
@@ -209,11 +209,12 @@ public sealed partial class MonetaFile
         return reader.Read() ? ReadTransaction(reader, lookup) : null;
     }
 
-    private static void ApplyChanges(SqliteConnection connection, FinancialDocument metadata, IReadOnlyCollection<TransactionChange> changes, SqliteTransaction transaction, bool creating)
+    private static void ApplyChanges(SqliteConnection connection, FinancialDocument metadata, IReadOnlyCollection<TransactionChange> changes, SqliteTransaction transaction, bool creating, FinancialDocument? baseline = null)
     {
         try
         {
-            var lookup = new LedgerLookup(metadata);
+            var lookup = new LedgerLookup(baseline ?? metadata);
+            var accounts = metadata.Accounts.ToDictionary(x => x.Id);
             var ids = new HashSet<Guid>();
             foreach (var change in changes)
             {
@@ -230,7 +231,7 @@ public sealed partial class MonetaFile
                 else if (previous is null || previous.IsDeleted || previous.Revision != change.ExpectedRevision ||
                     previous.AccountId != value.AccountId || previous.Currency.Code != value.Currency.Code || previous.CreatedUtc != value.CreatedUtc || value.ModifiedUtc < previous.ModifiedUtc)
                     throw new ArgumentException(L.Get("MonetaFile.ObsoleteRevisionDeletedTransactionOrModifiedFinancialIdentity"));
-                if (lookup.Accounts[value.AccountId].IsArchived) throw new ArgumentException(L.Get("MonetaFile.AnArchivedAccountCannotReceiveATransactionChange"));
+                if (accounts[value.AccountId].IsArchived) throw new ArgumentException(L.Get("MonetaFile.AnArchivedAccountCannotReceiveATransactionChange"));
                 WriteTransaction(connection, value, transaction);
             }
         }

@@ -6101,4 +6101,100 @@ Ces deux sources sont automatiques. Seule la paire RUB ↔ BYN est configurable,
     <value>Calcul en cours…</value>
   </data>
   <data name="Fx.Partial" xml:space="preserve"><value>Incomplet</value></data>
+  <data name="Advanced.SplitError" xml:space="preserve">
+    <value>Choisissez 2 à 100 parts positives dont la somme égale exactement le montant. Retirez la ventilation avant de changer le montant ou la catégorie.</value>
+  </data>
+  <data name="Advanced.Incompatible" xml:space="preserve">
+    <value>Action impossible. Vérifiez la sélection, la devise, les liens, le pointage et les références encore utilisées.</value>
+  </data>
+  <data name="Advanced.Multiple" xml:space="preserve">
+    <value>Saisie multiple</value>
+  </data>
+  <data name="Advanced.Move" xml:space="preserve">
+    <value>Déplacer vers un compte…</value>
+  </data>
+  <data name="Advanced.Duplicate" xml:space="preserve">
+    <value>Dupliquer</value>
+  </data>
+  <data name="Advanced.Cut" xml:space="preserve">
+    <value>Couper</value>
+  </data>
+  <data name="Advanced.Split" xml:space="preserve">
+    <value>Ventiler</value>
+  </data>
+  <data name="Advanced.Template" xml:space="preserve">
+    <value>Créer un modèle</value>
+  </data>
+  <data name="Advanced.Use" xml:space="preserve">
+    <value>Utiliser un modèle</value>
+  </data>
+  <data name="Advanced.Automatic" xml:space="preserve">
+    <value>Proposer à l’ouverture les brouillons échus</value>
+  </data>
+  <data name="Advanced.Due" xml:space="preserve">
+    <value>Échéances automatiques</value>
+  </data>
+  <data name="Advanced.Fixed" xml:space="preserve">
+    <value>Montants fixés dans l’échéancier</value>
+  </data>
+  <data name="Advanced.References" xml:space="preserve">
+    <value>Gestion des référentiels</value>
+  </data>
+  <data name="Advanced.Replace" xml:space="preserve">
+    <value>Rechercher et remplacer</value>
+  </data>
+  <data name="Advanced.Field" xml:space="preserve">
+    <value>Champ</value>
+  </data>
+  <data name="Advanced.Label" xml:space="preserve">
+    <value>Libellé</value>
+  </data>
+  <data name="Advanced.Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Advanced.Find" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="Advanced.Value" xml:space="preserve">
+    <value>Nouvelle valeur</value>
+  </data>
+  <data name="Advanced.Remaining" xml:space="preserve">
+    <value>Reste à répartir</value>
+  </data>
+  <data name="Advanced.Part" xml:space="preserve">
+    <value>Montant ou pourcentage (ex. 25 %)</value>
+  </data>
+  <data name="Advanced.Add" xml:space="preserve">
+    <value>Ajouter une part</value>
+  </data>
+  <data name="Advanced.Remove" xml:space="preserve">
+    <value>Retirer la part sélectionnée</value>
+  </data>
+  <data name="Advanced.Clear" xml:space="preserve">
+    <value>Supprimer la ventilation</value>
+  </data>
+  <data name="Advanced.Another" xml:space="preserve">
+    <value>Ajouter une autre opération au lot ?</value>
+  </data>
+  <data name="Advanced.Confirm" xml:space="preserve">
+    <value>Préparer ces brouillons ? Ctrl+S pour enregistrer.</value>
+  </data>
+  <data name="Advanced.Change" xml:space="preserve">
+    <value>Remplacer cette opération par un virement ? Le tiers, le mode de paiement et la catégorie ne seront pas repris.</value>
+  </data>
+  <data name="Advanced.Empty" xml:space="preserve">
+    <value>Aucun élément compatible.</value>
+  </data>
+  <data name="Advanced.Preview" xml:space="preserve">
+    <value>Aperçu</value>
+  </data>
+  <data name="Advanced.Selected" xml:space="preserve">
+    <value>Opérations sélectionnées</value>
+  </data>
+  <data name="Advanced.Retire" xml:space="preserve">
+    <value>Retirer ce modèle</value>
+  </data>
+  <data name="Advanced.Allocated" xml:space="preserve">
+    <value>Ventilée · F6</value>
+  </data>
 </root>

@@ -64,7 +64,9 @@ public sealed partial class MonetaFile
             };
             command.CommandText = """
                 SELECT t.transaction_id,t.account_id,a.name,a.ordinal,a.is_archived,t.date,t.label,t.notes,
-                       p.name,g.name,s.name,m.name,t.native_code,c.decimal_places,t.direction,t.status,
+                       p.name,coalesce(g.name,(SELECT group_concat(r.name||coalesce(' › '||h.name,''),', ')
+                          FROM Allocations b JOIN Categories r ON r.category_id=b.category_id LEFT JOIN Categories h ON h.category_id=b.subcategory_id
+                          WHERE b.transaction_id=t.transaction_id)),s.name,m.name,t.native_code,c.decimal_places,t.direction,t.status,
                        x.transfer_id,l.role,x.reference,
                 """ + SignedMinor + " " + SearchFrom + " WHERE " + filter +
                 " ORDER BY " + sort + direction + ",t.transaction_id ASC LIMIT $limit OFFSET $offset;";
@@ -141,8 +143,14 @@ public sealed partial class MonetaFile
                 Add($"moneta_contains({column},{parameter})", parameter, text.Trim().Normalize());
         }
         TextFilter("p.name", "$payee", query.Payee);
-        TextFilter("g.name", "$category", query.Category);
-        TextFilter("s.name", "$subcategory", query.Subcategory);
+        if (!string.IsNullOrWhiteSpace(query.Category) || !string.IsNullOrWhiteSpace(query.Subcategory))
+        {
+            static string Match(string root, string leaf) =>
+                $"(($category IS NULL OR moneta_contains({root},$category)) AND ($subcategory IS NULL OR moneta_contains({leaf},$subcategory)))";
+            clauses.Add($"({Match("g.name", "s.name")} OR EXISTS (SELECT 1 FROM Allocations b JOIN Categories r ON r.category_id=b.category_id LEFT JOIN Categories h ON h.category_id=b.subcategory_id WHERE b.transaction_id=t.transaction_id AND {Match("r.name", "h.name")}))");
+            command.Parameters.AddWithValue("$category", string.IsNullOrWhiteSpace(query.Category) ? DBNull.Value : query.Category.Trim().Normalize());
+            command.Parameters.AddWithValue("$subcategory", string.IsNullOrWhiteSpace(query.Subcategory) ? DBNull.Value : query.Subcategory.Trim().Normalize());
+        }
         TextFilter("m.name", "$method", query.PaymentMethod);
 
         var words = (query.Text ?? string.Empty).Normalize().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
@@ -160,7 +168,9 @@ public sealed partial class MonetaFile
             clauses.Add("""
                 moneta_words(t.label||char(10)||t.notes||char(10)||coalesce(p.name,'')||char(10)||
                   coalesce(g.name,'')||char(10)||coalesce(s.name,'')||char(10)||coalesce(m.name,'')||char(10)||
-                  coalesce(x.reference,'')||char(10)||coalesce(x.notes,''))
+                  coalesce(x.reference,'')||char(10)||coalesce(x.notes,'')||char(10)||coalesce((SELECT group_concat(r.name||char(10)||coalesce(h.name,''),char(10))
+                    FROM Allocations b JOIN Categories r ON r.category_id=b.category_id LEFT JOIN Categories h ON h.category_id=b.subcategory_id
+                    WHERE b.transaction_id=t.transaction_id),''))
                 """);
         }
         if (query.Exact.HasValue || query.Minimum.HasValue || query.Maximum.HasValue)

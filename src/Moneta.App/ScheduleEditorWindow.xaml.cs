@@ -34,6 +34,7 @@ public partial class ScheduleEditorWindow : Window
         Kind.SelectedIndex = (int)(terms?.Kind ?? ScheduleKind.Expense);
         Unit.SelectedIndex = (int)(plan?.Rule.Unit ?? ScheduleUnit.Month);
         Interval.Text = (plan?.Rule.Interval ?? 1).ToString(DisplayCulture);
+        AutoDraft.IsChecked = plan?.Automatic == true;
         LastDay.IsChecked = plan?.Rule.EndOfMonth == true;
         Date = occurrence?.Date ?? plan?.Next ?? DateOnly.FromDateTime(DateTime.Today);
         Start.Text = Date.ToString(L.DatePattern, DisplayCulture);
@@ -78,6 +79,13 @@ public partial class ScheduleEditorWindow : Window
 
     private void PresentationChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (IsLoaded && e.RemovedItems.OfType<AccountChoice>().FirstOrDefault()?.Account?.Currency.Code !=
+            e.AddedItems.OfType<AccountChoice>().FirstOrDefault()?.Account?.Currency.Code)
+        {
+            if (sender == Source) Amount.Clear();
+            if (sender == Destination) Received.Clear();
+            if (sender == FeeAccount) Fee.Clear();
+        }
         if (RateNotice is not null && FrequencyFields is not null) RefreshFields();
     }
 

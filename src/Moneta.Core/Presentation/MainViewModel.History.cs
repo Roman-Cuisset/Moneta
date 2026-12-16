@@ -89,7 +89,7 @@ public sealed partial class MainViewModel
             !current.Categories.SequenceEqual(saved.Categories) || !current.Payees.SequenceEqual(saved.Payees) ||
             !current.PaymentMethods.SequenceEqual(saved.PaymentMethods) ||
             !current.Schedules.SequenceEqual(saved.Schedules) || !current.ScheduleHistory.SequenceEqual(saved.ScheduleHistory) ||
-            !current.Budgets.SequenceEqual(saved.Budgets) || !current.FrozenReports.SequenceEqual(saved.FrozenReports);
+            !current.Allocations.SequenceEqual(saved.Allocations) || !current.Budgets.SequenceEqual(saved.Budgets) || !current.FrozenReports.SequenceEqual(saved.FrozenReports);
         if (IsDirty == dirty) return;
         IsDirty = dirty;
         PropertyChanged?.Invoke(this, DirtyChanged);
@@ -174,7 +174,7 @@ public sealed partial class MainViewModel
                 if (!lookup.TryGetValue(id, out var account)) continue;
                 var visible = id == selected?.Id && id == current?.Id;
                 var page = ReadPage(account, visible ? _pageOffset : 0, overlay, visible ? anchor : null);
-                pages.Add(id, new(page, id == selected?.Id ? BuildRows(page, transfers) : null));
+                pages.Add(id, new(page, id == selected?.Id ? BuildRows(page, transfers, document) : null));
             }
         }
         return new(document, transactions, transfers, selected, anchor, pages);
@@ -276,11 +276,11 @@ public sealed partial class MainViewModel
 
     private sealed record DraftMetadataChange(DraftListChange<LedgerCategory>? Categories, DraftListChange<LedgerPayee>? Payees,
         DraftListChange<PaymentMethod>? Methods, DraftListChange<SchedulePlan>? Schedules,
-        DraftListChange<ScheduleDecision>? Decisions, DraftListChange<BudgetPlan>? Budgets)
+        DraftListChange<ScheduleDecision>? Decisions, DraftListChange<BudgetPlan>? Budgets, DraftListChange<Allocation>? Allocations)
     {
         internal bool ChangesCatalog => Categories is not null || Payees is not null || Methods is not null;
-        internal bool IsEmpty => !ChangesCatalog && Schedules is null && Decisions is null && Budgets is null;
-        internal long Bytes => (Categories?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) +
+        internal bool IsEmpty => !ChangesCatalog && Schedules is null && Decisions is null && Budgets is null && Allocations is null;
+        internal long Bytes => (Allocations?.Estimate(_ => 112) ?? 0) + (Categories?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) +
             (Payees?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) + (Methods?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) +
             (Schedules?.Estimate(item => 256 + TermsBytes(item.Terms)) ?? 0) +
             (Decisions?.Estimate(item => 320 + TermsBytes(item.Terms) + TextBytes(item.RateSource)) ?? 0) +
@@ -295,7 +295,8 @@ public sealed partial class MainViewModel
             DraftListChange<PaymentMethod>.Compare(before.PaymentMethods, after.PaymentMethods),
             DraftListChange<SchedulePlan>.Compare(before.Schedules, after.Schedules),
             DraftListChange<ScheduleDecision>.Compare(before.ScheduleHistory, after.ScheduleHistory),
-            DraftListChange<BudgetPlan>.Compare(before.Budgets, after.Budgets));
+            DraftListChange<BudgetPlan>.Compare(before.Budgets, after.Budgets),
+            DraftListChange<Allocation>.Compare(before.Allocations, after.Allocations));
 
         internal FinancialDocument Apply(FinancialDocument source, bool undo) => source with
         {
@@ -304,6 +305,7 @@ public sealed partial class MainViewModel
             PaymentMethods = Methods?.Apply(source.PaymentMethods, undo) ?? source.PaymentMethods,
             Schedules = Schedules?.Apply(source.Schedules, undo) ?? source.Schedules,
             ScheduleHistory = Decisions?.Apply(source.ScheduleHistory, undo) ?? source.ScheduleHistory,
+            Allocations = Allocations?.Apply(source.Allocations, undo) ?? source.Allocations,
             Budgets = Budgets?.Apply(source.Budgets, undo) ?? source.Budgets
         };
     }

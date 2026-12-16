@@ -35,7 +35,11 @@ public sealed record ReportCriteria(DateOnly From, DateOnly Through, IReadOnlyLi
 }
 
 public sealed record ReportSubject(Guid AccountId, string Account, Guid? CategoryId = null, string? Category = null,
-    Guid? SubcategoryId = null, string? Subcategory = null);
+    Guid? SubcategoryId = null, string? Subcategory = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? AllocationIndex { get; init; }
+}
 
 public sealed record ReportInput(ReportSubject Subject, HistoricalInput Input);
 
@@ -123,7 +127,8 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
             Quotations.Count > Flows.Count + Balances.Count)
             throw new ArgumentException(L.Get("FinancialReports.VersionOrDimensionsOfTheFixedInvalidRatio"));
         var accounts = Criteria.Accounts.ToHashSet();
-        var ids = new HashSet<Guid>();
+        var ids = new HashSet<(Guid, int?)>();
+        var split = new HashSet<Guid>();
         var balanceIds = new HashSet<Guid>();
         var used = new HashSet<int>();
         foreach (var line in Flows.Concat(Balances))
@@ -132,12 +137,17 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
             HistoricalValuation.Validate(input, Criteria.Target);
             var flow = input.Use == HistoricalUse.Flow;
             if (!accounts.Contains(line.Subject.AccountId) || string.IsNullOrWhiteSpace(line.Subject.Account) ||
-                input.SubjectId is not { } id || (flow ? !ids.Add(id) || input.Date < Criteria.From || input.Date > Criteria.Through ||
+                input.SubjectId is not { } id || (flow ? !ids.Add((id, line.Subject.AllocationIndex)) ||
+                    (line.Subject.AllocationIndex is int indexPart
+                        ? indexPart is < 0 or >= 100 || line.Subject.CategoryId == null || ids.Contains((id, null)) ||
+                          input.FlowKind == HistoricalFlowKind.Fee
+                        : split.Contains(id)) || input.Date < Criteria.From || input.Date > Criteria.Through ||
                     input.Date > Criteria.ObservedThrough ||
                     input.FlowKind is HistoricalFlowKind.TransferDebit or HistoricalFlowKind.TransferCredit ||
                     (Criteria.CategoryId is { } filter && line.Subject.CategoryId != filter && line.Subject.SubcategoryId != filter)
                     : input.Use != HistoricalUse.BalanceAtDate || id != line.Subject.AccountId || !balanceIds.Add(id) || input.Date != Criteria.Through))
                 throw new ArgumentException(L.Get("FinancialReports.ALineInTheReportDoesNotMatch"));
+            if (flow && line.Subject.AllocationIndex != null) split.Add(id);
             if (line.Converted is { } value)
             {
                 if (line.Failure is not null || line.Quotation is { } index && (index < 0 || index >= Quotations.Count))

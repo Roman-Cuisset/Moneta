@@ -8,7 +8,7 @@ namespace Moneta.Infrastructure.Storage;
 /// <summary>A local, exclusively opened Moneta document. Financial changes are committed only by Save.</summary>
 public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline
 {
-    public const int CurrentSchemaVersion = 8;
+    public const int CurrentSchemaVersion = 9;
     public const int ApplicationId = 0x4D4E5441;
     private const int TimeoutSeconds = 3;
     private readonly FileStream ownership;
@@ -80,9 +80,10 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
                 WriteTransferChanges(connection, transfers, transaction);
                 WriteSchedule(connection, transaction, snapshot, null, changes, transfers);
                 WriteAnalysis(connection, transaction, snapshot, null);
+                WriteAllocations(connection, transaction, snapshot, null, changes);
                 if (provenance is not null) WriteBankPerfectProvenance(connection, transaction, provenance);
-                InsertHistory(connection, transaction, 8, 0, "create-v8",
-                    provenance is null ? "native-accounts-v8" : "native-accounts-v8+bankperfect-v1");
+                InsertHistory(connection, transaction, 9, 0, "create-v9",
+                    provenance is null ? "native-accounts-v9" : "native-accounts-v9+bankperfect-v1");
                 snapshot = ReadWithinTransaction(connection, false, transaction);
                 transaction.Commit();
                 Checkpoint(connection);
@@ -156,6 +157,8 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         changes = changes?.ToArray() ?? Array.Empty<TransactionChange>();
         reconciliation = FreezeBatch(reconciliation);
         transfers = transfers?.ToArray() ?? Array.Empty<TransferChange>();
+        if (!reconciliation.IsEmpty && !snapshot.Allocations.SequenceEqual(Snapshot.Allocations))
+            throw Error(DocumentError.InvalidData, L.Get("Advanced.Incompatible"));
         if (transfers.Count != 0 && (reconciliation.Sessions.Count != 0 || reconciliation.Events.Count != 0))
             throw Error(DocumentError.InvalidData, L.Get("MonetaFile.FirstSaveReconciliationChangesBeforeChangingATransfer"));
         if (snapshot.Id != Snapshot.Id || snapshot.CreatedUtc != Snapshot.CreatedUtc)
@@ -175,10 +178,10 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             if (!currencies.TryGetValue(previous.Code, out var current) || current.DecimalPlaces != previous.DecimalPlaces)
                 throw Error(DocumentError.InvalidData, L.Get("MonetaFile.ARegisteredCurrencyCannotBeDeletedOrChanged"));
         var categories = snapshot.Categories.ToDictionary(value => value.Id);
-        var payees = snapshot.Payees.Select(value => value.Id).ToHashSet();
-        var methods = snapshot.PaymentMethods.Select(value => value.Id).ToHashSet();
-        if (Snapshot.Categories.Any(value => !categories.TryGetValue(value.Id, out var current) || current.ParentId != value.ParentId) ||
-            Snapshot.Payees.Any(value => !payees.Contains(value.Id)) || Snapshot.PaymentMethods.Any(value => !methods.Contains(value.Id)))
+        if (Snapshot.Categories.Any(value => categories.TryGetValue(value.Id, out var current) && current.ParentId != value.ParentId) ||
+            Snapshot.Categories.Select(x => x.Id).Except(categories.Keys).Except(snapshot.RemovedCategories).Any() ||
+            Snapshot.Payees.Select(x => x.Id).Except(snapshot.Payees.Select(x => x.Id)).Except(snapshot.RemovedPayees).Any() ||
+            Snapshot.PaymentMethods.Select(x => x.Id).Except(snapshot.PaymentMethods.Select(x => x.Id)).Except(snapshot.RemovedMethods).Any())
             throw Error(DocumentError.InvalidData, L.Get("MonetaFile.RegisteredReferencesCannotBeDeletedOrChangedParent"));
         try
         {
@@ -193,10 +196,16 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             WriteSnapshot(Connection, snapshot, transaction);
             WriteCatalog(Connection, snapshot, transaction);
             WriteReconciliationChanges(Connection, snapshot, reconciliation, transaction);
-            ApplyChanges(Connection, snapshot, changes, transaction, creating: false);
+            ApplyChanges(Connection, snapshot, changes, transaction, creating: false, persisted);
             WriteTransferChanges(Connection, transfers, transaction);
             WriteSchedule(Connection, transaction, snapshot, persisted, changes, transfers);
             WriteAnalysis(Connection, transaction, snapshot, persisted);
+            WriteAllocations(Connection, transaction, snapshot, persisted, changes);
+            // Rows absent from the new catalogue still have their shifted ordinals.
+            // Foreign keys reject any residual use, including historical tombstones.
+            Execute(Connection, $"DELETE FROM Categories WHERE ordinal>={snapshot.Categories.Count};" +
+                $"DELETE FROM Payees WHERE ordinal>={snapshot.Payees.Count};" +
+                $"DELETE FROM PaymentMethods WHERE ordinal>={snapshot.PaymentMethods.Count};", transaction);
             var saved = ReadWithinTransaction(Connection, false, transaction);
             var savedLookup = new LedgerLookup(saved);
             var savedDataVersion = ReadDataVersion(transaction);
@@ -241,7 +250,8 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         expected.BankPerfectProvenanceHash == actual.BankPerfectProvenanceHash &&
         expected.Schedules.OrderBy(value => value.Id).SequenceEqual(actual.Schedules.OrderBy(value => value.Id)) &&
         expected.ScheduleHistory.OrderBy(value => (value.PlanId, value.Number, value.Step))
-            .SequenceEqual(actual.ScheduleHistory.OrderBy(value => (value.PlanId, value.Number, value.Step))) && SameAnalysis(expected, actual);
+            .SequenceEqual(actual.ScheduleHistory.OrderBy(value => (value.PlanId, value.Number, value.Step))) && SameAnalysis(expected, actual) &&
+        expected.Allocations.OrderBy(x => x.TransactionId).SequenceEqual(actual.Allocations.OrderBy(x => x.TransactionId));
 
     private static void VerifySnapshot(FinancialDocument expected, FinancialDocument actual)
     {
@@ -330,6 +340,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
 
     private static FinancialDocument Freeze(FinancialDocument snapshot) => snapshot with
     {
+        Allocations = Array.AsReadOnly(snapshot.Allocations.ToArray()),
         Currencies = Array.AsReadOnly(snapshot.Currencies.ToArray()),
         Accounts = Array.AsReadOnly(snapshot.Accounts.ToArray()),
         Categories = Array.AsReadOnly(snapshot.Categories.ToArray()),

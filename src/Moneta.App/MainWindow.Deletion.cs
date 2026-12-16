@@ -17,6 +17,7 @@ public partial class MainWindow
 
     private void Register_DeleteKeyDown(object sender, KeyEventArgs e)
     {
+        if (AdvancedKey(e)) return;
         if (e.Key != Key.Delete || Keyboard.Modifiers is not (ModifierKeys.None or ModifierKeys.Control)) return;
         if (IsTextEditing(e.OriginalSource as DependencyObject, TransactionsGrid)) return;
 

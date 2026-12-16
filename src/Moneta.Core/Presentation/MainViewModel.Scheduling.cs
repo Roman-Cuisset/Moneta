@@ -13,10 +13,10 @@ public sealed partial class MainViewModel
     public bool IsScheduleDecisionSaved(ScheduleDecision decision) =>
         _savedDocument?.ScheduleHistory.Contains(decision) == true;
 
-    public SchedulePlan AddSchedule(ScheduleTerms terms, ScheduleRule rule, DateOnly first, DateOnly? end = null)
+    public SchedulePlan AddSchedule(ScheduleTerms terms, ScheduleRule rule, DateOnly first, DateOnly? end = null, bool automatic = false)
     {
         var document = CaptureDocument();
-        var plan = new SchedulePlan(Guid.NewGuid(), terms, rule, first, end);
+        var plan = new SchedulePlan(Guid.NewGuid(), terms, rule, first, end) { Automatic = automatic };
         var accounts = document.Accounts.ToDictionary(account => account.Id);
         plan.Validate(accounts);
         if (plan.Next is null) throw new ArgumentException(L.Get("MainViewModel.TheEndPrecedesTheFirstScheduledTransaction"));
@@ -25,7 +25,7 @@ public sealed partial class MainViewModel
         return plan;
     }
 
-    public void EditSchedule(Guid id, ScheduleTerms terms, ScheduleRule rule, DateOnly next, DateOnly? end)
+    public void EditSchedule(Guid id, ScheduleTerms terms, ScheduleRule rule, DateOnly next, DateOnly? end, bool? automatic = null)
     {
         var document = CaptureDocument();
         var existing = FindSchedule(id);
@@ -36,6 +36,7 @@ public sealed partial class MainViewModel
             Rule = rule,
             Anchor = reanchor ? next : existing.Anchor,
             Cursor = reanchor ? 0 : existing.Cursor,
+            Automatic = automatic ?? existing.Automatic,
             End = end
         };
         changed.Validate(document.Accounts.ToDictionary(account => account.Id));
@@ -49,6 +50,7 @@ public sealed partial class MainViewModel
     public void SuspendSchedule(Guid id, bool suspended)
     {
         var plan = FindSchedule(id);
+        if (plan.IsTemplate) throw Incompatible();
         if (plan.Suspended != suspended)
             StageSchedule(ReplacePlan(CaptureDocument(), plan with { Suspended = suspended }),
                 suspended ? "UndoRedo.SuspendSchedule" : "UndoRedo.ResumeSchedule");

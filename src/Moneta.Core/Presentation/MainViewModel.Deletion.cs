@@ -64,6 +64,7 @@ public sealed partial class MainViewModel
                 transactions[previous.Id] = new TransactionChange(deleted, expected);
             }
         }
+        metadata = metadata with { Allocations = metadata.Allocations.Where(x => !selectedIds.Contains(x.TransactionId)).ToArray() };
         return new(metadata, transactions, transfers, affected.Select(row => row.AccountId).Distinct().ToArray(),
             new(selection.Count, affected.Count, transferIds.Count, feeCount, affected.Count(row => row.Status == ReconciliationStatus.Marked)));
     }

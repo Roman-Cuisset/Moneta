@@ -96,6 +96,8 @@ public partial class MainWindow : Window
             if (_workspace.Model is { } current)
                 PropertyChangedEventManager.AddHandler(current, DraftHistoryChanged, nameof(MainViewModel.UndoDraftDescription));
             QuickTransaction.SetDocument(_workspace.Model);
+            if (_workspace.Model is { IsDemo: false } opened && opened.Schedules.Any(x => x.Automatic))
+                Dispatcher.InvokeAsync(() => OfferAutomatic(opened), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
         RefreshDocumentLabels();
         ApplyRateState();
