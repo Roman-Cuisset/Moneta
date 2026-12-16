@@ -2,17 +2,17 @@
 
 ## Versions et périmètre validés
 
-État au 15 décembre 2026. Les versions 0.1.0, 0.2.0 et 0.3.0 sont des préversions Alpha publiques. La 0.4.0 est en développement. Le schéma financier SQLite reste en version 8.
+État au 16 décembre 2026. Les versions 0.1.0, 0.2.0 et 0.3.0 sont des préversions Alpha publiques. La 0.4.0 est en développement. Le développement utilise le schéma SQLite 9. La version publique 0.3.0 conserve le schéma 8.
 
 | Version | État | Périmètre |
 | --- | --- | --- |
 | **0.1.0** | **Publiée** le 22 novembre 2026 | Première Alpha publique pour Windows 11 x64. [Release v0.1.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.1.0) |
 | **0.2.0** | **Publiée** le 25 novembre 2026 | Internationalisation FR/EN, ergonomie du registre et de la saisie, association Windows et détection des futures préversions Alpha avec catalogue signé. La mise à niveau depuis 0.1.0 est exceptionnellement manuelle. [Release v0.2.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.2.0) · [Notes de version](releases/0.2.0.md) |
 | **0.3.0** | **Publiée** le 2026-12-10 | Suppression des bordures noires parasites, barre de titre personnalisée, boutons de fenêtre Moneta, dialogues personnalisés et coins arrondis du registre. Carte « Solde actuel » simplifiée, avec détails du cours sur demande. Gestion complète des comptes, incluant modification, suppression, devise et solde initial. Annuler/Refaire dans le brouillon. [Release v0.3.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0) · [Notes de version](releases/0.3.0.md) |
-| **0.4.0** | En développement | Mission 32 · interface Windows, change par paire et total des comptes. Mission 33 · parité BankPerfect et opérations avancées, copier/coller, modification groupée, ventilation et gestion des catégories, tiers et modes de paiement. Mission 34 · qualification générale et publication. |
+| **0.4.0** | En développement | Mission 32 · interface Windows, change par paire et total des comptes. Mission 33A · opérations avancées, ventilation, conversion, échéances et services des référentiels. [Mission 33B](MISSION_33B_HANDOFF.md) · interfaces des référentiels, relevé multicomptes, filtres, colonnes, sélection des séries des graphiques et outils du registre. Mission 34 · qualification générale et publication. |
 | **0.5.0** | Prévue | Import/export CSV, QIF et OFX, échanges avec un tableur et impression. |
 | **0.6.0** | Prévue | Budget annuel, rapports avancés, approfondissement des totaux multidevises, calculatrice et simulateur de crédit. |
-| **0.7.0** | Prévue | Protection des données et fonctionnalités avancées. |
+| **0.7.0** | Prévue | Protection par mot de passe et fonctionnalités avancées. |
 | **0.8.0** | Prévue | Consolidation de la compatibilité fonctionnelle et de l’import BankPerfect. |
 | **0.9.0** | Prévue | Stabilisation, performances, qualification et passage en bêta. |
 | **1.0.0** | Prévue | Première version stable. |

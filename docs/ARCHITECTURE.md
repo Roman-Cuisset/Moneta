@@ -399,3 +399,9 @@ Données financières privées : journalisation minimale sans détails d'opérat
 | Simulation d'échéances | `reference-bankperfect/Scripts/Scheduler/scheduler.py:479-531` insère des opérations même en simulation, sans avancer les définitions. | Proposer un aperçu isolé des écritures réelles ; faire valider cet écart et le parcours éventuel de réalisation, sans qualifier cette modification de stricte identité. |
 
 Pour toutes les autres divergences de libellé/menu/raccourci ou critères de masquage, les captures et scénarios de la prochaine étape trancheront. **Une amélioration de sécurité ou d'intégrité qui modifie un usage de parité doit faire l'objet d'un arbitrage utilisateur explicite et traçable**, pas d'un changement discret présenté comme fidèle.
+
+## Opérations avancées · mission 33A
+
+Les commandes du registre préparent les données dans des collections locales. `PublishLedgerChanges` calcule les pages et soldes avant de publier le brouillon. Une mutation ne change jamais le compte d’un UUID existant. Un déplacement ou une conversion conserve la trace supprimée si elle était enregistrée, et crée les nouvelles identités dans la même action. Une conversion impose le jour, le sens et le montant de la jambe d’origine. Un virement conserve son rapport exact hors frais.
+
+Les services de référence traitent les UUID et révisent les opérations concernées, y compris hors page. Les libellés de plans actifs et les budgets sont adaptés. Les décisions historiques et les rapports figés gardent leur contenu. Les suppressions explicites sont calculées par rapport au dernier enregistrement et vérifiées par clés étrangères après réaffectation. Voir [transmission 33B](MISSION_33B_HANDOFF.md) et [format SQLite](FILE_FORMATS.md).

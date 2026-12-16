@@ -45,11 +45,12 @@ Les identifiants `FMT-*` sont stables pour les renvois de la feuille de route. �
 - Ce n'est **ni une archive ZIP**, ni un conteneur à décompresser, ni un `.bp` renommé, ni une encapsulation de BankPerfect. Aucune installation, API ou exécution BankPerfect n'est nécessaire au format natif Moneta.
 - Le fichier commence par les 16 octets de signature SQLite `SQLite format 3\0` (zéro terminal). Cette signature identifie SQLite, **pas Moneta**. L'extension seule n'identifie aucun format et une base SQLite quelconque renommée `.moneta` doit être refusée comme dossier Moneta.
 - L'identification doit combiner signature, `PRAGMA application_id`, métadonnées Moneta, version et schéma reconnu. `application_id` est le champ applicatif 32 bits de l'en-tête SQLite ; `user_version` est une convention de l'application. Ne pas utiliser `schema_version`, que SQLite gère pour son propre schéma, comme numéro de migration Moneta [S01, S02].
-- Contrat livré avec le marqueur `Moneta`, `application_id=0x4D4E5441` (`MNTA`), `user_version=8` et métadonnées concordantes. Le dossier conserve son UUID stable, son nom, ses versions minimales de lecture et d’écriture, la version de création, les horodatages UTC et la sélection facultative. L’identifiant applicatif n’a pas de réservation officielle revendiquée.
+- Contrat livré avec le marqueur `Moneta`, `application_id=0x4D4E5441` (`MNTA`), `user_version=9` et métadonnées concordantes. Le dossier conserve son UUID stable, son nom, ses versions minimales de lecture et d’écriture, la version de création, les horodatages UTC et la sélection facultative. L’identifiant applicatif n’a pas de réservation officielle revendiquée.
 - Dix-neuf tables `STRICT` hors provenance BankPerfect optionnelle. Les montants financiers utilisent les unités mineures entières.
 
 | Table | Champs / relations réalisés |
 |---|---|
+| `Allocations` | Schéma 9. Clé composée opération et rang contigu à partir de zéro, liens de catégorie et sous-catégorie, montant positif en unités mineures |
 | `Document` | Une ligne singleton ; identité, versions, nom, création/modification UTC, sélection |
 | `Currencies` | Code unique, nom, symbole, précision, culture/règles d'affichage et ordre ; EUR/BYN/RUB proposés à la création, registre extensible |
 | `Accounts` | UUID unique, nom, type, devise native FK vers `Currencies`, `opening_minor INTEGER`, notes, archive, création/modification UTC, ordre, banque, référence bancaire et titulaire |
@@ -209,9 +210,9 @@ Audit 6.1 : un source bloqué par partage/verrou Windows (codes 32/33) renvoie m
 
 ## FMT-07 — Migration du schéma, sans rétrogradation
 
-Les transitions connues vont de **1 → 2 → 3 → 4 → 5 → 6**. Elles ajoutent successivement le drapeau archivé, le registre et ses référentiels, le pointage et les rapprochements, les virements, puis les descriptions bancaires. L’ordre stocké des comptes précédents est repris à la migration.
+Les transitions connues vont de **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9**. Elles ajoutent successivement le drapeau archivé, le registre et ses référentiels, le pointage et les rapprochements, les virements, les descriptions bancaires, les échéances, les budgets et rapports figés, puis les ventilations. L’ordre stocké des comptes précédents est repris à la migration.
 
-L’ouverture normale d’une version **1 à 7** demande une migration sur une nouvelle copie consentie. Moneta lit la source en lecture seule, écrit une sauvegarde vérifiée séparée, applique les transitions à la copie et la rouvre pour vérification. Le contrôle couvre les UUID, devises, soldes, opérations, états, révisions, virements, rapprochements, l’échéancier et la provenance disponibles. Les anciennes R gardent leur statut hérité et les dates inconnues restent nulles. Le certificat d’origine reste valide pour sa version.
+L’ouverture normale d’une version **1 à 8** demande une migration sur une nouvelle copie consentie. Moneta lit la source en lecture seule, écrit une sauvegarde vérifiée séparée, applique les transitions à la copie et la rouvre pour vérification. Le contrôle couvre les UUID, devises, soldes, opérations, états, révisions, virements, rapprochements, l’échéancier et la provenance disponibles. Les anciennes R gardent leur statut hérité et les dates inconnues restent nulles. Le certificat d’origine reste valide pour sa version.
 
 Version future, définition inconnue ou schéma altéré : refus, jamais de downgrade. Pour les futures versions publiées, étendre ce catalogue et les essais d'interruption à chaque frontière, avec sauvegarde cohérente/restauration préalable qualifiée. Aucun mécanisme générique de « réparation » ou migration automatique sur l'unique original.
 
@@ -305,3 +306,9 @@ Les règles du format natif et celles de lecture BankPerfect sont indépendantes
 ## Intégrité — mission 30
 
 Les contrôles `integrity_check`, `foreign_key_check` et les vérifications financières restent appliqués au schéma 8. Les essais constituent des dossiers EUR, BYN et RUB avec des écritures, un virement lié avec frais et une échéance. Ils comparent le SHA-256 avant et après lecture et le digest du registre après sauvegarde et restauration. Les tests vérifient également le rejet sans réécriture des UUID non canoniques, des horodatages écrits autrement qu’en UTC canonique et des objets hors liste blanche.
+
+## 0.4.0 en développement · schéma 9
+
+Le passage 8 → 9 crée `Allocations` sur une copie après sauvegarde vérifiée. Le journal de migration et les versions de lecture et écriture progressent dans la transaction de création. La 0.3.0 ne lit pas cette copie. L’original reste disponible. Les anciens plans omettent les deux options booléennes par défaut, ce qui conserve leur représentation dans les sauvegardes. Le manifeste v9 couvre les parts ordonnées en plus du registre.
+
+Une opération ventilée porte le montant entier et une catégorie vide. Sa ventilation contient 2 à 100 parts positives, avec somme exacte en devise native. Un rapport remplace ce flux par les parts et conserve l’UUID, la révision et le rang `AllocationIndex`. Un filtre de catégorie peut n’en retenir qu’une. Les soldes lisent exclusivement les opérations. Les montants convertis des rapports restent arrondis par flux, donc par part. Un écart d’arrondi avec la conversion du montant global est possible.

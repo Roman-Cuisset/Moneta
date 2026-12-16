@@ -1,10 +1,18 @@
 # Échéancier et opérations récurrentes
 
+## Options de la 0.4.0 en développement
+
+Dans le registre, sélectionner une opération ordinaire non ventilée, puis **Opérations → Ajouter à l’échéancier**. Vérifier la première date proposée, reprise de la ligne source. Pour un virement, choisir le type Virement dans l’éditeur et saisir les deux montants natifs quand les devises diffèrent.
+
+Cocher **Proposer à l’ouverture les brouillons échus** pour les seules séries voulues. À l’ouverture du dossier, vérifier la liste chronologique (100 occurrences maximum, reports compris). Une confirmation prépare le lot entier. Annuler laisse les curseurs en place. Ctrl+Z et Ctrl+Y rejouent le lot avant Ctrl+S. Pour un montant reçu variable, garder le traitement manuel. Les occurrences d’un virement automatique reprennent les montants convenus, sans consultation de cours.
+
+Les modèles du menu Opérations reprennent les données d’une ligne simple du compte actif à la date du jour. Ils sont conservés comme plans suspendus identifiés par `IsTemplate`, exclus de la liste des séries et du calendrier. Le retrait est logique.
+
 ## Programmer et consulter
 
 La mission 29 permet de rejouer une programmation ou une décision de brouillon avant Ctrl+S. La comptabilisation d’une occurrence est réversible avec sa décision, son écriture ou son virement complet. Le rétablissement reprend les mêmes identifiants. [Annuler et refaire](UNDO_REDO.md)
 
-Ouvrir **Comptes → Échéancier…**, le bouton de la barre d’outils ou **Ctrl+E**. Le bouton indique, à l’ouverture du dossier, combien d’échéances restent à traiter aujourd’hui ou sont en retard. Moneta fonctionne hors ligne. L’ouverture du dossier déclenche le rappel et laisse les écritures en attente de confirmation. BankPerfect documentait ce menu, ce raccourci et le rattrapage à l’ouverture. Moneta demande une décision explicite pour chaque occurrence. [Manuel BankPerfect](https://chelly.net/bankperfect/wiki/L-echeancier.html) · [Raccourcis BankPerfect](https://chelly.net/bankperfect/wiki/Recapitulatif%20des%20raccourcis%20clavier.html)
+Ouvrir **Comptes → Échéancier…**, le bouton de la barre d’outils ou **Ctrl+E**. Le bouton indique, à l’ouverture du dossier, combien d’échéances restent à traiter aujourd’hui ou sont en retard. Moneta fonctionne hors ligne. L’ouverture du dossier déclenche le rappel et laisse les écritures en attente de confirmation. BankPerfect documentait ce menu, ce raccourci et le rattrapage à l’ouverture. Par défaut, Moneta demande une décision explicite pour chaque occurrence. [Manuel BankPerfect](https://chelly.net/bankperfect/wiki/L-echeancier.html) · [Raccourcis BankPerfect](https://chelly.net/bankperfect/wiki/Recapitulatif%20des%20raccourcis%20clavier.html)
 
 - Une **dépense** prépare un débit. Une **recette** prépare un crédit. Le compte fournit la devise native. Tiers, catégorie, sous-catégorie, mode de paiement et notes sont facultatifs. Le montant est exprimé dans les unités mineures du compte et peut être nul, comme dans le registre.
 - Un **virement** indique le débit, le crédit et, si nécessaire, des frais sur leur propre compte. Les montants sont affichés dans leurs devises natives.
@@ -33,7 +41,7 @@ Le moteur historique valorise les écritures comptabilisées à la date de l’o
 
 Le schéma SQLite 7 ajoute `SchedulePlans` et `ScheduleDecisions`. Chaque occurrence associe l’UUID de sa programmation à son numéro monotone. Chaque report ajoute un événement avec son rang et sa date. Un index SQLite unique autorise une seule décision finale par occurrence. Les clés étrangères conservent le lien unique vers une opération ordinaire ou vers le virement complet. L’historique des décisions est immuable. SQLite enregistre la décision, la progression de la programmation, l’écriture et, le cas échéant, toutes les jambes et les frais dans la même transaction. Si un autre client a enregistré une version différente, le second commit échoue avec le contrôle de concurrence existant. Il doit recharger le dossier avant de poursuivre.
 
-L’ouverture d’un dossier de schéma 1 à 7 propose une nouvelle copie de schéma 8. Moneta produit une sauvegarde vérifiée séparée avant migration et conserve l’original. L’étape 6 → 7 ajoute les deux tables de l’échéancier. L’étape 7 → 8 préserve les programmations et décisions. Les imports BankPerfect existants restent lisibles. Les programmations propres à l’ancien plugin BankPerfect ne sont pas importées.
+L’ouverture d’un dossier de schéma 1 à 8 propose une nouvelle copie de schéma 9. Moneta produit une sauvegarde vérifiée séparée avant migration et conserve l’original. L’étape 6 → 7 ajoute les deux tables de l’échéancier. L’étape 7 → 8 préserve les programmations et décisions. Les imports BankPerfect existants restent lisibles. Les programmations propres à l’ancien plugin BankPerfect ne sont pas importées.
 
 Les sauvegardes manuelles et versionnées contrôlent les programmations, les conditions historiques, les dates, les reports et les liens dans l’empreinte de contenu v7. Restaurer crée une nouvelle copie qui garde les mêmes identifiants. L’utilisateur peut continuer à traiter les occurrences restées en attente au moment de la sauvegarde. [Sauvegardes](AUTOMATIC_BACKUPS.md)
 

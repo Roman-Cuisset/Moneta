@@ -38,3 +38,7 @@ Le journal conserve au plus **200 actions** et **16 Mio de coût estimé**. L’
 Le schéma SQLite 8 reste utilisé. Une éventuelle annulation après enregistrement demanderait un mécanisme distinct de correction durable et auditable.
 
 La mission 30 exerce les deux piles avec une action qui dépasse seule le budget estimé. Un déplacement à travers une longue liste de comptes archivés efface le journal, conserve l’ordre et les soldes de la liste résultante, laisse le brouillon modifié et affiche le motif de la réinitialisation.
+
+## Actions groupées 33A
+
+Un lot, une ventilation, une conversion, un rattrapage confirmé ou une modification de référence produit une action. Les différences de métadonnées incluent les parts ordonnées. Couper garde un instantané interne au dossier et ne modifie rien avant Coller. Annuler un déplacement rétablit les écritures et les soldes sans réarmer la coupe. Le plafond de 200 actions et 16 Mio reste applicable.
