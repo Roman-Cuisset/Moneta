@@ -22,9 +22,15 @@ internal static class Program
         foreach (var theme in new[] { "Light", "Dark" })
         {
             dictionaries.Add(Theme(theme));
-            if (args is ["--advanced", var destination])
+            if (args is ["--advanced", var advancedDestination])
             {
-                AdvancedMatrix.Run(theme, destination);
+                AdvancedMatrix.Run(theme, advancedDestination);
+                dictionaries.RemoveAt(1);
+                continue;
+            }
+            if (args is ["--mission33b", var missionDestination])
+            {
+                Mission33BMatrix.Run(theme, missionDestination);
                 dictionaries.RemoveAt(1);
                 continue;
             }
@@ -75,7 +81,7 @@ internal static class Program
             window.Close();
             dictionaries.RemoveAt(1);
         }
-        if (args is ["--advanced", _]) return 0;
+        if (args is ["--advanced", _] or ["--mission33b", _]) return 0;
         Console.WriteLine($"Failed {failures}/{cases}");
         return failures == 0 ? 0 : 1;
     }

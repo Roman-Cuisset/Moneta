@@ -98,7 +98,7 @@
                             <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText Fx.Pair}" Target="{Binding ElementName=Provider}" /><ComboBox x:Name="Provider" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="{loc:LocalizedText Fx.Rule}" Width="87" AutomationProperties.Name="{loc:LocalizedText Fx.Pair}"><ComboBoxItem Content="NBRB"/><ComboBoxItem Content="CBR"/></ComboBox></StackPanel>
                         </WrapPanel>
                         <WrapPanel Margin="0,2,0,3">
-                            <StackPanel Margin="0,0,8,0"><Label Content="{loc:LocalizedText ReportsWindow.FlowCategoryAccessKey}" Target="{Binding ElementName=Category}" /><ComboBox x:Name="Category" Width="178" DisplayMemberPath="Label" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.FilterOnCategory}" /></StackPanel>
+                            <StackPanel Margin="0,0,8,0"><Label Content="{loc:LocalizedText ReportsWindow.FlowCategoriesAccessKey}" Target="{Binding ElementName=CategoryFilter}" /><local:CheckListPicker x:Name="CategoryFilter" Width="230" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.FlowCategoriesAccessKey}" /></StackPanel>
                             <CheckBox x:Name="Network" Content="{loc:LocalizedText ReportsWindow.SearchForMissingRatesOnline}" VerticalAlignment="Bottom" Margin="0,0,8,7" />
                         </WrapPanel>
                     </StackPanel>

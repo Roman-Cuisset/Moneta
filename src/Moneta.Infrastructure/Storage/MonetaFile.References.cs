@@ -3,8 +3,28 @@ using Moneta.Core.Presentation;
 
 namespace Moneta.Infrastructure.Storage;
 
-public sealed partial class MonetaFile : IReferenceSource
+public sealed partial class MonetaFile : IReferenceSource, ICheckNumberSource
 {
+    public IReadOnlyList<(Guid Id, string Label, string Notes)> CheckTexts(Guid accountId)
+    {
+        ValidateDraftHistoryReference();
+        using var command = Connection.CreateCommand();
+        command.CommandText = """
+            SELECT transaction_id,label,coalesce(notes,'')
+            FROM Transactions
+            WHERE account_id=$account AND is_deleted=0
+              AND (label LIKE 'n°%' OR notes LIKE 'n°%' OR label LIKE 'N°%' OR notes LIKE 'N°%'
+                OR label LIKE 'no %' OR notes LIKE 'no %' OR label LIKE 'No %' OR notes LIKE 'No %');
+            """;
+        command.Parameters.AddWithValue("$account", accountId.ToString("D"));
+        var result = new List<(Guid Id, string Label, string Notes)>();
+        using (var reader = command.ExecuteReader())
+            while (reader.Read())
+                result.Add((ReadGuid(reader.GetString(0)), reader.GetString(1), reader.GetString(2)));
+        ValidateDraftHistoryReference();
+        return result;
+    }
+
     public bool HasHistoricalReference(ReferenceKind kind, Guid id)
     {
         ValidateDraftHistoryReference();

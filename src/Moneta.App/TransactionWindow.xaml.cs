@@ -16,6 +16,9 @@ public partial class TransactionWindow : Window
     private readonly Guid? _editingId;
     private readonly long _editingRevision;
     private readonly IReadOnlyList<LedgerCategory> _categories;
+    private readonly Guid _documentId;
+    private readonly CheckNumberingPreference? _checkPreference;
+    private string? _autoCheckText;
     private bool _submitting;
 
     internal bool CollectOnly { get; init; }
@@ -40,6 +43,8 @@ public partial class TransactionWindow : Window
         _currency = account.Currency;
         _editingId = editing?.Id;
         _editingRevision = editing?.Revision ?? 0;
+        _documentId = model.DocumentId;
+        _checkPreference = CheckNumberingSettings.Get(_documentId, _accountId);
         var document = model.CaptureDocument();
         _categories = document.Categories;
 
@@ -69,11 +74,50 @@ public partial class TransactionWindow : Window
         EntrySubcategory.Text = editing?.Category.Subcategory ?? string.Empty;
         RefreshSubcategories(EntryCategory.Text);
         EntryCategory.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(Category_TextChanged));
+        EntryPaymentMode.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(PaymentMode_TextChanged));
         Loaded += (_, _) =>
         {
             EntryDate.Focus();
             EntryDate.SelectAll();
         };
+    }
+
+    private void PaymentMode_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_checkPreference is not { Enabled: true } preference) return;
+        if (!CheckNumberingSettings.MatchesMethod(EntryPaymentMode.Text, preference.PaymentMethod))
+        {
+            if (_autoCheckText is not null && EntryNotes.Text == _autoCheckText)
+            {
+                EntryNotes.Text = string.Empty;
+                _autoCheckText = null;
+            }
+            return;
+        }
+        if (_editingId is not null) return;
+        if (EntryNotes.Text.Length > 0 && EntryNotes.Text != _autoCheckText) return;
+        try
+        {
+            var text = CheckNumbering.Format(_model.NextCheckNumber(_accountId, preference.StartNumber));
+            if (EntryNotes.Text == text) return;
+            _autoCheckText = text;
+            EntryNotes.Text = text;
+        }
+        catch (Exception error) when (error is InvalidOperationException or ArgumentException or OverflowException)
+        {
+            ErrorText.Text = error.Message;
+        }
+    }
+
+    private void AmountCalculator_Click(object sender, RoutedEventArgs e)
+    {
+        var calculator = new CalculatorWindow(EntryAmount.Text, value =>
+        {
+            EntryAmount.Text = value;
+            EntryAmount.Focus();
+            EntryAmount.SelectAll();
+        }) { Owner = Window.GetWindow(this) };
+        calculator.ShowDialog();
     }
 
     private void Category_TextChanged(object sender, TextChangedEventArgs e)
@@ -103,6 +147,9 @@ public partial class TransactionWindow : Window
                 EntryNotes.Text).CreateDraft(_currency, DisplayCulture);
             if (_model.SelectedAccountId != _accountId)
                 throw new InvalidOperationException(L.Get("ReconciliationWindow.TheSelectedAccountHasChangedCloseThisWindow"));
+            if (_checkPreference is { Enabled: true } check && CheckNumbering.TryParse(EntryNotes.Text, out var checkNumber) &&
+                _model.IsCheckNumberUsed(_accountId, checkNumber, _editingId))
+                throw new ArgumentException(L.Format("CheckNumbering.DuplicateNumber", checkNumber));
             if (CollectOnly) Collected = draft;
             else if (_editingId is { } id)
             {

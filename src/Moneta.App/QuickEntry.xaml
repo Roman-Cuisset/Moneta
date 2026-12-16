@@ -84,8 +84,13 @@
             </StackPanel>
             <StackPanel Grid.Column="6">
                 <TextBlock x:Name="AmountCaption" />
-                <TextBox x:Name="EntryAmount" MaxLength="128" TextAlignment="Right" AutomationProperties.AutomationId="QuickAmount"
-                         AutomationProperties.Name="{Binding Text, ElementName=AmountCaption}" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBox x:Name="EntryAmount" MaxLength="128" TextAlignment="Right" AutomationProperties.AutomationId="QuickAmount"
+                             AutomationProperties.Name="{Binding Text, ElementName=AmountCaption}" />
+                    <Button x:Name="AmountCalculator" Grid.Column="1" Content="=" Padding="5,0" Margin="3,0,0,0" Click="AmountCalculator_Click"
+                            ToolTip="{loc:LocalizedText Calculator.OpenInAmountField}" AutomationProperties.Name="{loc:LocalizedText Calculator.OpenInAmountField}" />
+                </Grid>
             </StackPanel>
             <Button Grid.Column="7" Click="Stage_Click" VerticalAlignment="Bottom" Margin="0,0,0,2" MinWidth="82"
                     AutomationProperties.AutomationId="QuickStage" AutomationProperties.Name="{loc:LocalizedText QuickEntry.AddDraft}"

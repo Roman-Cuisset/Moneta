@@ -21,12 +21,23 @@
                     <TextBox Name="Words" KeyDown="Words_KeyDown" MaxLength="240" AutomationProperties.Name="{loc:LocalizedText LedgerSearchWindow.TextInRecordedTransactions}"
                              ToolTip="{loc:LocalizedText LedgerSearchWindow.WordingNotesTransferReferencePayeeCategoriesAndMethod}"/>
                 </DockPanel>
+                <WrapPanel Margin="0,6,0,6">
+                    <StackPanel Margin="0,0,8,0">
+                        <Label Content="{loc:LocalizedText LedgerSearchWindow.AccountsAccessKey}" Target="{Binding ElementName=AccountPicker}" />
+                        <loc:CheckListPicker x:Name="AccountPicker" Width="250" AutomationProperties.Name="{loc:LocalizedText LedgerSearchWindow.AccountsAccessKey}" />
+                    </StackPanel>
+                    <CheckBox Name="Archives" Content="{loc:LocalizedText LedgerSearchWindow.IncludeArchives}" VerticalAlignment="Bottom" Margin="0,0,14,6"
+                              Checked="Archives_Changed" Unchecked="Archives_Changed"/>
+                    <StackPanel Margin="0,0,8,0">
+                        <Label Content="{loc:LocalizedText LedgerSearchWindow.SavedFiltersAccessKey}" Target="{Binding ElementName=SavedFilters}" />
+                        <ComboBox Name="SavedFilters" Width="200" DisplayMemberPath="Name" SelectionChanged="SavedFilters_Changed"
+                                  AutomationProperties.Name="{loc:LocalizedText LedgerSearchWindow.SavedFiltersAccessKey}" />
+                    </StackPanel>
+                    <Button Name="SaveFilter" Content="{loc:LocalizedText LedgerSearchWindow.SaveFilter}" Click="SaveFilter_Click" VerticalAlignment="Bottom" Margin="0,0,4,4" />
+                    <Button Name="RenameFilter" Content="{loc:LocalizedText LedgerSearchWindow.RenameFilter}" Click="RenameFilter_Click" VerticalAlignment="Bottom" Margin="0,0,4,4" />
+                    <Button Name="DeleteFilter" Content="{loc:LocalizedText LedgerSearchWindow.DeleteFilter}" Click="DeleteFilter_Click" VerticalAlignment="Bottom" Margin="0,0,4,4" />
+                </WrapPanel>
                 <WrapPanel Margin="0,0,0,6">
-                    <ComboBox Name="Scope" SelectedIndex="0" Width="168" Margin="0,0,8,0" SelectionChanged="Scope_Changed" AutomationProperties.Name="{loc:LocalizedText LedgerSearchWindow.SearchScope}">
-                        <ComboBoxItem Content="{loc:LocalizedText LedgerSearchWindow.RegisterAccount}"/><ComboBoxItem Content="{loc:LocalizedText LedgerSearchWindow.AllAccounts}"/>
-                    </ComboBox>
-                    <CheckBox Name="Archives" Content="{loc:LocalizedText LedgerSearchWindow.IncludeArchives}" VerticalAlignment="Center" Margin="0,0,14,0"
-                              IsEnabled="False"/>
                     <ComboBox Name="Kind" Width="180" Margin="0,0,8,0" AutomationProperties.Name="{loc:LocalizedText LedgerSearchWindow.TypeOfTransaction}"/>
                     <ComboBox Name="Period" Width="166" Margin="0,0,8,0" SelectionChanged="Period_Changed" AutomationProperties.Name="{loc:LocalizedText LedgerSearchWindow.Period}">
                         <ComboBoxItem Content="{loc:LocalizedText LedgerSearchWindow.AllDates}" IsSelected="True"/>
@@ -44,10 +55,10 @@
                         <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText LedgerSearchWindow.MinimumSignedAmount}" Target="{Binding ElementName=MinAmount}"/><TextBox Name="MinAmount" MaxLength="32"/></StackPanel>
                         <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText LedgerSearchWindow.MaximumSignedAmount}" Target="{Binding ElementName=MaxAmount}"/><TextBox Name="MaxAmount" MaxLength="32"/></StackPanel>
                         <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.ClearedStatus}" Target="{Binding ElementName=Pointing}"/><ComboBox Name="Pointing"/></StackPanel>
-                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.Payee}" Target="{Binding ElementName=Payee}"/><TextBox Name="Payee" MaxLength="240"/></StackPanel>
-                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.Category}" Target="{Binding ElementName=Category}"/><TextBox Name="Category" MaxLength="240"/></StackPanel>
-                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.Subcategory}" Target="{Binding ElementName=Subcategory}"/><TextBox Name="Subcategory" MaxLength="240"/></StackPanel>
-                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.PaymentMethod}" Target="{Binding ElementName=Method}"/><TextBox Name="Method" MaxLength="240"/></StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.Payee}" Target="{Binding ElementName=Payee}"/><ComboBox Name="Payee" IsEditable="True" IsTextSearchEnabled="False" DisplayMemberPath="Label"/></StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.Category}" Target="{Binding ElementName=Category}"/><ComboBox Name="Category" IsEditable="True" IsTextSearchEnabled="False" DisplayMemberPath="Label"/></StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.Subcategory}" Target="{Binding ElementName=Subcategory}"/><ComboBox Name="Subcategory" IsEditable="True" IsTextSearchEnabled="False" DisplayMemberPath="Label"/></StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.PaymentMethod}" Target="{Binding ElementName=Method}"/><ComboBox Name="Method" IsEditable="True" IsTextSearchEnabled="False" DisplayMemberPath="Label"/></StackPanel>
                     </WrapPanel>
                 </Expander>
             </StackPanel>

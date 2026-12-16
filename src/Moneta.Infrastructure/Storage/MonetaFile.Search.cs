@@ -119,8 +119,19 @@ public sealed partial class MonetaFile
             command.Parameters.AddWithValue(name, value);
         }
         // The explicitly selected account remains searchable even when it is archived.
+        if (query.AccountIds is { } accounts)
+        {
+            if (accounts.Count == 0) clauses.Add("0");
+            else
+            {
+                var keys = accounts.Select((_, index) => "$acc" + index.ToString(CultureInfo.InvariantCulture)).ToArray();
+                for (var index = 0; index < keys.Length; index++)
+                    command.Parameters.AddWithValue(keys[index], accounts[index].ToString("D"));
+                clauses.Add($"t.account_id IN ({string.Join(',', keys)})");
+            }
+        }
         if (query.AccountId is { } account) Add("t.account_id=$account", "$account", account.ToString("D"));
-        else if (!query.IncludeArchived) clauses.Add("a.is_archived=0");
+        else if (query.AccountIds is null && !query.IncludeArchived) clauses.Add("a.is_archived=0");
         Add("t.native_code=$currency", "$currency", query.CurrencyCode);
         Add("t.date >= $from", "$from", query.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         Add("t.date <= $through", "$through", query.Through?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
@@ -141,6 +152,18 @@ public sealed partial class MonetaFile
         {
             if (!string.IsNullOrWhiteSpace(text))
                 Add($"moneta_contains({column},{parameter})", parameter, text.Trim().Normalize());
+        }
+        if (query.PayeeId is { } payeeId) Add("t.payee_id=$payeeId", "$payeeId", payeeId.ToString("D"));
+        if (query.PaymentMethodId is { } methodId) Add("t.payment_method_id=$methodId", "$methodId", methodId.ToString("D"));
+        if (query.CategoryId is { } categoryId)
+        {
+            Add("(t.category_id=$categoryId OR EXISTS (SELECT 1 FROM Allocations b WHERE b.transaction_id=t.transaction_id AND b.category_id=$categoryId))",
+                "$categoryId", categoryId.ToString("D"));
+        }
+        if (query.SubcategoryId is { } subcategoryId)
+        {
+            Add("(t.subcategory_id=$subcategoryId OR EXISTS (SELECT 1 FROM Allocations b WHERE b.transaction_id=t.transaction_id AND b.subcategory_id=$subcategoryId))",
+                "$subcategoryId", subcategoryId.ToString("D"));
         }
         TextFilter("p.name", "$payee", query.Payee);
         if (!string.IsNullOrWhiteSpace(query.Category) || !string.IsNullOrWhiteSpace(query.Subcategory))

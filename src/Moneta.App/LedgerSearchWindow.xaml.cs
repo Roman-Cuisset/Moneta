@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Moneta.Core;
 using Moneta.Infrastructure.Storage;
@@ -12,6 +13,7 @@ namespace Moneta.App;
 public partial class LedgerSearchWindow : Window
 {
     private sealed record Choice<T>(T Value, string Label);
+    private sealed record RefChoice(Guid Id, string Label);
 
     private sealed record Result(LedgerSearchRow Row)
     {
@@ -33,6 +35,7 @@ public partial class LedgerSearchWindow : Window
     private readonly Guid _documentId;
     private readonly Func<LedgerSearchRow, Task<bool>> _navigate;
     private readonly Func<(Guid? Id, string? Name)> _registerAccount;
+    private FinancialDocument _document;
     private CancellationTokenSource? _request;
     private LedgerSearchCriteria? _applied;
     private LedgerSearchPage? _page;
@@ -45,22 +48,33 @@ public partial class LedgerSearchWindow : Window
     private bool _refreshOnShow;
     private bool _closed;
     private bool _localizing;
+    private bool _loadingFilters;
     private CultureInfo _inputCulture = L.Culture;
+    private Guid? _payeeId, _categoryId, _subcategoryId, _methodId;
 
     public LedgerSearchWindow(string path, FinancialDocument document, Func<LedgerSearchRow, Task<bool>> navigate,
         Func<(Guid? Id, string? Name)> registerAccount)
     {
         _path = path;
         _documentId = document.Id;
+        _document = document;
         _navigate = navigate;
         _registerAccount = registerAccount;
         InitializeComponent();
+        AccountPicker.AllSummary = L.Get("LedgerSearchWindow.AllAccounts");
+        AccountPicker.NoneSummary = L.Get("LedgerSearchWindow.NoAccountsSelected");
+        AccountPicker.ManySummaryFormat = L.Get("LedgerSearchWindow.AccountCount");
+        AccountPicker.AllowEmptySelection = true;
         RefreshChoices();
         UpdateCurrencies(document);
         PropertyChangedEventManager.AddHandler(L.Current, LanguageChanged, nameof(L.CultureName));
         Results.SelectionChanged += (_, _) => OpenResult.IsEnabled = Results.SelectedItem is Result;
+        foreach (var box in ReferenceBoxes)
+            box.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(ReferenceTextChanged));
         Closed += (_, _) => { _closed = true; CancelSearch(); };
     }
+
+    private ComboBox[] ReferenceBoxes => [Payee, Category, Subcategory, Method];
 
     private void RefreshChoices()
     {
@@ -87,7 +101,8 @@ public partial class LedgerSearchWindow : Window
         {
             if (!advanced) ResetFields();
             if (words is not null) Words.Text = words;
-            if (all || !advanced) Scope.SelectedIndex = all ? 1 : 0;
+            if (all) AccountPicker.SetAllMode();
+            else if (!advanced) SelectRegisterAccount();
             Advanced.IsExpanded = advanced;
         }
         if (!IsVisible) Show();
@@ -103,14 +118,93 @@ public partial class LedgerSearchWindow : Window
         else if (_refreshOnShow) _ = RefreshAsync();
     }
 
+    private void SelectRegisterAccount()
+    {
+        var (id, _) = _registerAccount();
+        if (id is { } account && AccountPicker.ItemIds.Contains(account))
+            AccountPicker.SetSelection(false, [account]);
+        else
+            AccountPicker.SetAllMode();
+    }
+
     internal void UpdateCurrencies(FinancialDocument document)
     {
+        _document = document;
         string? selection = (CountryCurrency.SelectedItem as Choice<string?>)?.Value;
         Bind(CountryCurrency, new[] { new Choice<string?>(null, L.Get("Search.EachCurrency")) }
             .Concat(document.Currencies.Select(currency => new Choice<string?>(currency.Code, currency.Code))));
         if (selection is not null)
             CountryCurrency.SelectedItem = CountryCurrency.Items.Cast<Choice<string?>>().SingleOrDefault(item => item.Value == selection)
                 ?? CountryCurrency.Items[0];
+        RefreshAccounts();
+        RefreshReferenceChoices();
+        var saved = (SavedFilters.SelectedItem as SavedLedgerFilter)?.Id;
+        RefreshSavedFilters(saved);
+    }
+
+    private void RefreshAccounts()
+    {
+        var choices = _document.Accounts.Select((account, index) => new CheckListChoice(account.Id,
+            $"{index + 1}. {account.Name} · {account.Currency.Code}" + (account.IsArchived ? " · " + L.Get("BudgetEditorWindow.Archived") : ""),
+            false, !account.IsArchived || Archives.IsChecked == true)).ToArray();
+        AccountPicker.UpdateChoices(choices);
+    }
+
+    private void Archives_Changed(object sender, RoutedEventArgs e)
+    {
+        if (AccountPicker is null || _document is null) return;
+        RefreshAccounts();
+    }
+
+    private void RefreshReferenceChoices()
+    {
+        _loadingFilters = true;
+        try
+        {
+            BindReference(Payee, _document.Payees.OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(item => new RefChoice(item.Id, item.Name)));
+            BindReference(Category, _document.Categories.Where(item => item.ParentId is null)
+                .OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(item => new RefChoice(item.Id, item.Name)));
+            var roots = _document.Categories.Where(item => item.ParentId is null).ToDictionary(item => item.Id, item => item.Name);
+            BindReference(Subcategory, _document.Categories.Where(item => item.ParentId is not null)
+                .Select(item => new RefChoice(item.Id, $"{roots.GetValueOrDefault(item.ParentId!.Value, "?")} › {item.Name}"))
+                .OrderBy(item => item.Label, StringComparer.CurrentCultureIgnoreCase));
+            BindReference(Method, _document.PaymentMethods.OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(item => new RefChoice(item.Id, item.Name)));
+        }
+        finally { _loadingFilters = false; }
+    }
+
+    private static void BindReference(ComboBox box, IEnumerable<RefChoice> items)
+    {
+        var text = box.Text ?? string.Empty;
+        box.ItemsSource = items.ToArray();
+        box.DisplayMemberPath = nameof(RefChoice.Label);
+        box.Text = text;
+    }
+
+    private void ReferenceTextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_loadingFilters || _localizing) return;
+        if (e.OriginalSource is not TextBox source) return;
+        if (Payee.IsAncestorOf(source)) _payeeId = null;
+        else if (Category.IsAncestorOf(source)) _categoryId = null;
+        else if (Subcategory.IsAncestorOf(source)) _subcategoryId = null;
+        else if (Method.IsAncestorOf(source)) _methodId = null;
+    }
+
+    private static Guid? ResolveId(string? text, IEnumerable<(Guid Id, string Name)> catalog)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        try
+        {
+            var key = FinancialRules.NameKey(text);
+            foreach (var item in catalog)
+                if (FinancialRules.NameKey(item.Name) == key) return item.Id;
+        }
+        catch (ArgumentException) { }
+        return null;
     }
 
     private void LanguageChanged(object? sender, PropertyChangedEventArgs args)
@@ -139,6 +233,9 @@ public partial class LedgerSearchWindow : Window
                 catch (ArgumentException) { /* Keep malformed input available for correction. */ }
             }
             _inputCulture = L.Culture;
+            RefreshAccounts();
+            RefreshReferenceChoices();
+            RefreshSavedFilters((SavedFilters.SelectedItem as SavedLedgerFilter)?.Id);
             if (_page is { } page && _applied is { } criteria)
             {
                 _selectedResultId = (Results.SelectedItem as Result)?.Row.Id;
@@ -162,18 +259,40 @@ public partial class LedgerSearchWindow : Window
     private Task RefreshAsync() => _applied is { } criteria
         ? RunAsync(criteria, _requestedPage) : ApplyAsync();
 
-    private LedgerSearchCriteria ReadCriteria() => new()
+    private LedgerSearchCriteria ReadCriteria()
     {
-        AccountId = Scope.SelectedIndex == 0 ? _accountId : null,
-        IncludeArchived = Archives.IsChecked == true,
-        Text = Words.Text.Trim(), Category = Category.Text.Trim(), Subcategory = Subcategory.Text.Trim(),
-        Payee = Payee.Text.Trim(), PaymentMethod = Method.Text.Trim(), CurrencyCode = Value<string?>(CountryCurrency),
-        From = ReadDate(FromDate.Text), Through = ReadDate(ThroughDate.Text),
-        Exact = LedgerSearchCriteria.ParseAmount(ExactAmount.Text),
-        Minimum = LedgerSearchCriteria.ParseAmount(MinAmount.Text), Maximum = LedgerSearchCriteria.ParseAmount(MaxAmount.Text),
-        Kind = Value<LedgerSearchKind>(Kind), Status = Value<LedgerSearchStatus>(Pointing),
-        Sort = Value<LedgerSearchSort>(SortOrder), Descending = Descending.IsChecked == true
-    };
+        var (payeeId, payee) = ReadReference(Payee, _payeeId, _document.Payees.Select(item => ((Guid, string))(item.Id, item.Name)));
+        var (categoryId, category) = ReadReference(Category, _categoryId,
+            _document.Categories.Where(item => item.ParentId is null).Select(item => (item.Id, item.Name)));
+        var (subcategoryId, subcategory) = ReadReference(Subcategory, _subcategoryId,
+            _document.Categories.Where(item => item.ParentId is not null).Select(item => (item.Id, item.Name)));
+        var (methodId, method) = ReadReference(Method, _methodId,
+            _document.PaymentMethods.Select(item => (item.Id, item.Name)));
+        return new LedgerSearchCriteria
+        {
+            AccountIds = AccountPicker.Selection,
+            IncludeArchived = Archives.IsChecked == true,
+            Text = Words.Text.Trim(),
+            PayeeId = payeeId, CategoryId = categoryId, SubcategoryId = subcategoryId, PaymentMethodId = methodId,
+            Payee = payee, Category = category, Subcategory = subcategory, PaymentMethod = method,
+            CurrencyCode = Value<string?>(CountryCurrency),
+            From = ReadDate(FromDate.Text), Through = ReadDate(ThroughDate.Text),
+            Exact = LedgerSearchCriteria.ParseAmount(ExactAmount.Text),
+            Minimum = LedgerSearchCriteria.ParseAmount(MinAmount.Text), Maximum = LedgerSearchCriteria.ParseAmount(MaxAmount.Text),
+            Kind = Value<LedgerSearchKind>(Kind), Status = Value<LedgerSearchStatus>(Pointing),
+            Sort = Value<LedgerSearchSort>(SortOrder), Descending = Descending.IsChecked == true
+        };
+    }
+
+    private (Guid? Id, string? Text) ReadReference(ComboBox box, Guid? storedId, IEnumerable<(Guid Id, string Name)> catalog)
+    {
+        var items = catalog.ToArray();
+        var text = box.Text.Trim();
+        if (storedId is { } id)
+            return items.Any(item => item.Id == id) ? (id, null) : (id, text.Length == 0 ? null : text);
+        var resolved = ResolveId(text, items);
+        return resolved is { } found ? (found, null) : (null, text.Length == 0 ? null : text);
+    }
 
     private static DateOnly? ReadDate(string text)
     {
@@ -248,9 +367,13 @@ public partial class LedgerSearchWindow : Window
         Next.IsEnabled = page.Index + 1 < pages;
         PageStatus.Text = pages == 0 ? "" : L.Format("LedgerSearchWindow.Page01", page.Index + 1, pages);
         var filtered = criteria.HasFilters;
-        var scope = criteria.AccountId is null
-            ? L.Get(criteria.IncludeArchived ? "LedgerSearchWindow.AllAccountsWithArchive" : "LedgerSearchWindow.ActiveAccounts")
-            : _accountName;
+        string scope;
+        if (criteria.AccountIds is { } accounts)
+            scope = accounts.Count == 0 ? L.Get("LedgerSearchWindow.NoAccountsSelected")
+                : accounts.Count == 1 ? _document.Accounts.FirstOrDefault(item => item.Id == accounts[0])?.Name ?? _accountName
+                : L.Format("LedgerSearchWindow.AccountCount", accounts.Count);
+        else
+            scope = L.Get(criteria.IncludeArchived ? "LedgerSearchWindow.AllAccountsWithArchive" : "LedgerSearchWindow.ActiveAccounts");
         SearchStatus.Text = $"{scope} · " + (page.Total == 0
             ? L.Get(filtered ? "LedgerSearchWindow.NoResultsForAppliedFilters" : "LedgerSearchWindow.NoTransactionsRecorded")
             : L.Format("LedgerSearchWindow.0N0ResultS1", page.Total, filtered ? L.Get("Search.FiltersApplied") : ""));
@@ -294,11 +417,6 @@ public partial class LedgerSearchWindow : Window
         if (!_periodUpdating) Period.SelectedIndex = 4;
     }
 
-    private void Scope_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (Archives is not null) Archives.IsEnabled = Scope.SelectedIndex == 1;
-    }
-
     private async void Sort_Changed(object sender, RoutedEventArgs e)
     {
         if (IsLoaded && !_localizing && _applied is { } criteria)
@@ -313,17 +431,24 @@ public partial class LedgerSearchWindow : Window
 
     private void ResetFields()
     {
-        Words.Clear();
-        ExactAmount.Clear();
-        MinAmount.Clear();
-        MaxAmount.Clear();
-        FromDate.Clear();
-        ThroughDate.Clear();
-        Period.SelectedIndex = Kind.SelectedIndex = Pointing.SelectedIndex = CountryCurrency.SelectedIndex = 0;
-        Payee.Clear();
-        Category.Clear();
-        Subcategory.Clear();
-        Method.Clear();
+        _loadingFilters = true;
+        try
+        {
+            Words.Clear();
+            ExactAmount.Clear();
+            MinAmount.Clear();
+            MaxAmount.Clear();
+            FromDate.Clear();
+            ThroughDate.Clear();
+            Period.SelectedIndex = Kind.SelectedIndex = Pointing.SelectedIndex = CountryCurrency.SelectedIndex = 0;
+            Payee.Text = string.Empty;
+            Category.Text = string.Empty;
+            Subcategory.Text = string.Empty;
+            Method.Text = string.Empty;
+            _payeeId = _categoryId = _subcategoryId = _methodId = null;
+            SavedFilters.SelectedItem = null;
+        }
+        finally { _loadingFilters = false; }
     }
 
     private async Task OpenSelectedAsync()
@@ -340,6 +465,151 @@ public partial class LedgerSearchWindow : Window
             else SearchStatus.Text = L.Get("LedgerSearchWindow.TheTransactionIsNoLongerAvailableInThe");
         }
         finally { _navigating = false; IsEnabled = true; }
+    }
+
+    // Saved display filters are stored in local preferences, keyed by document identity.
+    private string DocumentKey => _document.Id.ToString("D");
+
+    private IReadOnlyList<SavedLedgerFilter> CurrentSavedFilters() =>
+        App.Settings.Current.SavedLedgerFilters.TryGetValue(DocumentKey, out var list) ? list : [];
+
+    private void PersistSavedFilters(IReadOnlyList<SavedLedgerFilter> list)
+    {
+        var updated = new Dictionary<string, IReadOnlyList<SavedLedgerFilter>>(App.Settings.Current.SavedLedgerFilters)
+        {
+            [DocumentKey] = list.ToArray()
+        };
+        App.SaveSettings(App.Settings.Current with { SavedLedgerFilters = updated }, this);
+    }
+
+    private void RefreshSavedFilters(Guid? select = null)
+    {
+        _loadingFilters = true;
+        try
+        {
+            var list = CurrentSavedFilters().ToArray();
+            SavedFilters.ItemsSource = list;
+            SavedFilters.SelectedItem = select is { } id ? list.FirstOrDefault(item => item.Id == id) : null;
+        }
+        finally { _loadingFilters = false; }
+        UpdateFilterActions();
+    }
+
+    private void UpdateFilterActions()
+    {
+        if (RenameFilter is null || DeleteFilter is null) return;
+        var selected = SavedFilters.SelectedItem is SavedLedgerFilter;
+        RenameFilter.IsEnabled = DeleteFilter.IsEnabled = selected;
+    }
+
+    private void SavedFilters_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        UpdateFilterActions();
+        if (_loadingFilters || SavedFilters.SelectedItem is not SavedLedgerFilter filter) return;
+        ApplySavedFilter(filter.Criteria);
+        _ = ApplyAsync(useRegisterAccount: true);
+    }
+
+    private void ApplySavedFilter(LedgerSearchCriteria criteria)
+    {
+        _loadingFilters = true;
+        _localizing = true;
+        try
+        {
+            Words.Text = criteria.Text ?? string.Empty;
+            ExactAmount.Text = criteria.Exact is { } exact ? MoneyInput.FormatForEdit(exact) : string.Empty;
+            MinAmount.Text = criteria.Minimum is { } minimum ? MoneyInput.FormatForEdit(minimum) : string.Empty;
+            MaxAmount.Text = criteria.Maximum is { } maximum ? MoneyInput.FormatForEdit(maximum) : string.Empty;
+            FromDate.Text = criteria.From?.ToString(L.DatePattern, DisplayCulture) ?? string.Empty;
+            ThroughDate.Text = criteria.Through?.ToString(L.DatePattern, DisplayCulture) ?? string.Empty;
+            Period.SelectedIndex = criteria.From is not null || criteria.Through is not null ? 4 : 0;
+            Kind.SelectedItem = Kind.Items.Cast<Choice<LedgerSearchKind>>().First(item => item.Value == criteria.Kind);
+            Pointing.SelectedItem = Pointing.Items.Cast<Choice<LedgerSearchStatus>>().First(item => item.Value == criteria.Status);
+            CountryCurrency.SelectedItem = CountryCurrency.Items.Cast<Choice<string?>>().FirstOrDefault(item => item.Value == criteria.CurrencyCode)
+                ?? CountryCurrency.Items[0];
+            SortOrder.SelectedItem = SortOrder.Items.Cast<Choice<LedgerSearchSort>>().First(item => item.Value == criteria.Sort);
+            Descending.IsChecked = criteria.Descending;
+            Archives.IsChecked = criteria.IncludeArchived;
+            RefreshAccounts();
+            AccountPicker.SetSelection(criteria.AccountIds is null, criteria.AccountIds);
+            _payeeId = criteria.PayeeId;
+            _categoryId = criteria.CategoryId;
+            _subcategoryId = criteria.SubcategoryId;
+            _methodId = criteria.PaymentMethodId;
+            SetReferenceText(Payee, _payeeId, criteria.Payee, _document.Payees.Select(item => (item.Id, item.Name)));
+            SetReferenceText(Category, _categoryId, criteria.Category,
+                _document.Categories.Where(item => item.ParentId is null).Select(item => (item.Id, item.Name)));
+            SetReferenceText(Subcategory, _subcategoryId, criteria.Subcategory,
+                _document.Categories.Where(item => item.ParentId is not null).Select(item => (item.Id, item.Name)));
+            SetReferenceText(Method, _methodId, criteria.PaymentMethod,
+                _document.PaymentMethods.Select(item => (item.Id, item.Name)));
+        }
+        finally
+        {
+            _loadingFilters = false;
+            _localizing = false;
+        }
+    }
+
+    private static void SetReferenceText(ComboBox box, Guid? id, string? storedName, IEnumerable<(Guid Id, string Name)> catalog)
+    {
+        var items = catalog.ToArray();
+        box.Text = id is { } key && items.FirstOrDefault(item => item.Id == key) is { Name: { } current } && current.Length > 0
+            ? current
+            : storedName is { Length: > 0 } ? storedName : id is not null ? L.Get("LedgerSearchWindow.MissingReference") : string.Empty;
+    }
+
+    private void SaveFilter_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var criteria = ReadCriteria();
+            criteria.Validate();
+            var name = PromptWindow.Ask(this, L.Get("LedgerSearchWindow.SaveFilterTitle"), L.Get("LedgerSearchWindow.FilterNamePrompt"));
+            if (name is null) return;
+            var list = CurrentSavedFilters().ToList();
+            if (list.Any(item => FinancialRules.NameKey(item.Name) == FinancialRules.NameKey(name)))
+            {
+                SearchStatus.Text = L.Get("LedgerSearchWindow.FilterNameDuplicated");
+                return;
+            }
+            var created = new SavedLedgerFilter(Guid.NewGuid(), name.Trim(), criteria);
+            list.Add(created);
+            PersistSavedFilters(list);
+            RefreshSavedFilters(created.Id);
+            SearchStatus.Text = L.Get("LedgerSearchWindow.FilterSaved");
+        }
+        catch (ArgumentException error) { SearchStatus.Text = error.Message; }
+    }
+
+    private void RenameFilter_Click(object sender, RoutedEventArgs e)
+    {
+        if (SavedFilters.SelectedItem is not SavedLedgerFilter filter) return;
+        var name = PromptWindow.Ask(this, L.Get("LedgerSearchWindow.RenameFilter"), L.Get("LedgerSearchWindow.FilterNamePrompt"), filter.Name);
+        if (name is null) return;
+        var list = CurrentSavedFilters().ToList();
+        if (list.Any(item => item.Id != filter.Id && FinancialRules.NameKey(item.Name) == FinancialRules.NameKey(name)))
+        {
+            SearchStatus.Text = L.Get("LedgerSearchWindow.FilterNameDuplicated");
+            return;
+        }
+        var index = list.FindIndex(item => item.Id == filter.Id);
+        if (index < 0) return;
+        list[index] = filter with { Name = name.Trim() };
+        PersistSavedFilters(list);
+        RefreshSavedFilters(filter.Id);
+        SearchStatus.Text = L.Get("LedgerSearchWindow.FilterRenamed");
+    }
+
+    private void DeleteFilter_Click(object sender, RoutedEventArgs e)
+    {
+        if (SavedFilters.SelectedItem is not SavedLedgerFilter filter) return;
+        if (MonetaDialog.Show(this, L.Format("LedgerSearchWindow.DeleteFilterConfirm", filter.Name),
+            L.Get("LedgerSearchWindow.DeleteFilterTitle"), DialogButtons.YesNo, DialogKind.Destructive) != DialogChoice.Yes) return;
+        var list = CurrentSavedFilters().Where(item => item.Id != filter.Id).ToArray();
+        PersistSavedFilters(list);
+        RefreshSavedFilters();
+        SearchStatus.Text = L.Get("LedgerSearchWindow.FilterDeleted");
     }
 
     private async void Apply_Click(object sender, RoutedEventArgs e) => await ApplyAsync(useRegisterAccount: true);
@@ -378,6 +648,6 @@ public partial class LedgerSearchWindow : Window
 
     private void SearchWindow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (SearchInputs is not null) SearchInputs.MaxHeight = Math.Clamp(ActualHeight * 0.40, 128, 300);
+        if (SearchInputs is not null) SearchInputs.MaxHeight = Math.Clamp(ActualHeight * 0.40, 160, 340);
     }
 }

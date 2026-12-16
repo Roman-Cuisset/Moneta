@@ -6197,4 +6197,374 @@ Ces deux sources sont automatiques. Seule la paire RUB ↔ BYN est configurable,
   <data name="Advanced.Allocated" xml:space="preserve">
     <value>Ventilée · F6</value>
   </data>
+  <data name="CheckListPicker.Search" xml:space="preserve">
+    <value>Rechercher…</value>
+  </data>
+  <data name="CheckListPicker.SelectAll" xml:space="preserve">
+    <value>Tout sélectionner</value>
+  </data>
+  <data name="CheckListPicker.SelectNone" xml:space="preserve">
+    <value>Tout désélectionner</value>
+  </data>
+  <data name="CheckListPicker.NoMatch" xml:space="preserve">
+    <value>Aucune correspondance</value>
+  </data>
+  <data name="ReportsWindow.FlowCategoriesAccessKey" xml:space="preserve">
+    <value>_Catégories des flux</value>
+  </data>
+  <data name="ReportsWindow.NoCategories" xml:space="preserve">
+    <value>Aucune catégorie sélectionnée</value>
+  </data>
+  <data name="ReportsWindow.CategoryCount" xml:space="preserve">
+    <value>{0} catégories sélectionnées</value>
+  </data>
+  <data name="SettingsStore.UnreadableDisplayPreference" xml:space="preserve">
+    <value>Une préférence d’affichage est illisible ou invalide.</value>
+  </data>
+  <data name="References.UnknownKind" xml:space="preserve">
+    <value>Type de référentiel inconnu.</value>
+  </data>
+  <data name="References.EmptyName" xml:space="preserve">
+    <value>Indiquez un nom pour la référence.</value>
+  </data>
+  <data name="References.SelectAccount" xml:space="preserve">
+    <value>Sélectionnez un compte avant de modifier les référentiels.</value>
+  </data>
+  <data name="References.ParentCategoryMissing" xml:space="preserve">
+    <value>La catégorie parente choisie est introuvable.</value>
+  </data>
+  <data name="References.UnexpectedParent" xml:space="preserve">
+    <value>Une sous-catégorie ne peut dépendre que d’une catégorie racine.</value>
+  </data>
+  <data name="References.SourceMissing" xml:space="preserve">
+    <value>La référence à modifier est introuvable.</value>
+  </data>
+  <data name="References.TargetMissing" xml:space="preserve">
+    <value>La référence de destination est introuvable.</value>
+  </data>
+  <data name="References.HistoricalBlocked" xml:space="preserve">
+    <value>Cette référence est conservée par des écritures supprimées, archivées ou rapprochées, ou par un rapprochement enregistré : la suppression et la fusion sont refusées.</value>
+  </data>
+  <data name="References.MergeSameParent" xml:space="preserve">
+    <value>La fusion exige une source et une destination de même niveau (même catégorie parente).</value>
+  </data>
+  <data name="References.HasChildren" xml:space="preserve">
+    <value>Cette catégorie possède des sous-catégories : traitez d’abord les sous-catégories, les feuilles en premier.</value>
+  </data>
+  <data name="References.UsedBySchedule" xml:space="preserve">
+    <value>Un échéancier actif utilise cette référence : l’opération est refusée.</value>
+  </data>
+  <data name="References.RegistryUnavailable" xml:space="preserve">
+    <value>Le registre enregistré n’est pas accessible pour cette opération.</value>
+  </data>
+  <data name="References.ArchivedAccount" xml:space="preserve">
+    <value>Une écriture d’un compte archivé utilise cette référence : la modification est refusée.</value>
+  </data>
+  <data name="References.InUseCannotDelete" xml:space="preserve">
+    <value>Cette référence est utilisée par des écritures : la suppression est refusée. Utilisez la fusion pour réaffecter.</value>
+  </data>
+  <data name="References.UsedByBudget" xml:space="preserve">
+    <value>Un budget utilise cette catégorie : la suppression est refusée. Utilisez la fusion pour réaffecter.</value>
+  </data>
+  <data name="References.UsedByAllocation" xml:space="preserve">
+    <value>Une ventilation utilise cette catégorie : la suppression est refusée.</value>
+  </data>
+  <data name="References.SameSourceAndTarget" xml:space="preserve">
+    <value>La source et la destination doivent être différentes.</value>
+  </data>
+  <data name="ReferencesWindow.Title" xml:space="preserve">
+    <value>Gestion des référentiels</value>
+  </data>
+  <data name="ReferencesWindow.KindAccessKey" xml:space="preserve">
+    <value>_Référentiel</value>
+  </data>
+  <data name="ReferencesWindow.Categories" xml:space="preserve">
+    <value>Catégories</value>
+  </data>
+  <data name="ReferencesWindow.Subcategories" xml:space="preserve">
+    <value>Sous-catégories</value>
+  </data>
+  <data name="ReferencesWindow.Payees" xml:space="preserve">
+    <value>Tiers</value>
+  </data>
+  <data name="ReferencesWindow.PaymentMethods" xml:space="preserve">
+    <value>Modes de paiement</value>
+  </data>
+  <data name="ReferencesWindow.SearchAccessKey" xml:space="preserve">
+    <value>_Rechercher</value>
+  </data>
+  <data name="ReferencesWindow.ListName" xml:space="preserve">
+    <value>Références</value>
+  </data>
+  <data name="ReferencesWindow.Details" xml:space="preserve">
+    <value>Utilisations et actions</value>
+  </data>
+  <data name="ReferencesWindow.SelectHint" xml:space="preserve">
+    <value>Sélectionnez une référence pour voir ses utilisations.</value>
+  </data>
+  <data name="ReferencesWindow.Rename" xml:space="preserve">
+    <value>Renommer…</value>
+  </data>
+  <data name="ReferencesWindow.Merge" xml:space="preserve">
+    <value>Fusionner…</value>
+  </data>
+  <data name="ReferencesWindow.Delete" xml:space="preserve">
+    <value>Supprimer…</value>
+  </data>
+  <data name="ReferencesWindow.New" xml:space="preserve">
+    <value>Nouveau…</value>
+  </data>
+  <data name="ReferencesWindow.NewCategory" xml:space="preserve">
+    <value>Nouvelle catégorie…</value>
+  </data>
+  <data name="ReferencesWindow.NewSubcategory" xml:space="preserve">
+    <value>Nouvelle sous-catégorie…</value>
+  </data>
+  <data name="ReferencesWindow.NewSubRootSubcategory" xml:space="preserve">
+    <value>Nouvelle sous-catégorie…</value>
+  </data>
+  <data name="ReferencesWindow.NewPayee" xml:space="preserve">
+    <value>Nouveau tiers…</value>
+  </data>
+  <data name="ReferencesWindow.NewPaymentMethod" xml:space="preserve">
+    <value>Nouveau mode de paiement…</value>
+  </data>
+  <data name="ReferencesWindow.DraftHint" xml:space="preserve">
+    <value>Les modifications restent dans le brouillon : Ctrl+S sur le registre les enregistre.</value>
+  </data>
+  <data name="ReferencesWindow.UsageShort" xml:space="preserve">
+    <value>{0} écriture(s) · {1} supprimée(s) · {2} ventilation(s) · {3} budget(s) · {4} échéancier(s)</value>
+  </data>
+  <data name="ReferencesWindow.HistoricalShort" xml:space="preserve">
+    <value>rapprochement conservé</value>
+  </data>
+  <data name="ReferencesWindow.DetailUsage" xml:space="preserve">
+    <value>Écritures actives : {0}
+Écritures supprimées : {1}
+Ventilations : {2}
+Budgets : {3}
+Échéanciers actifs : {4}</value>
+  </data>
+  <data name="ReferencesWindow.ChildrenCount" xml:space="preserve">
+    <value>Sous-catégories : {0}</value>
+  </data>
+  <data name="ReferencesWindow.HistoricalNotice" xml:space="preserve">
+    <value>Un rapprochement conservé mentionne cette référence : suppression et fusion bloquées.</value>
+  </data>
+  <data name="ReferencesWindow.NamePrompt" xml:space="preserve">
+    <value>Nom de la référence</value>
+  </data>
+  <data name="ReferencesWindow.RenamePrompt" xml:space="preserve">
+    <value>Nouveau nom</value>
+  </data>
+  <data name="ReferencesWindow.ChooseParent" xml:space="preserve">
+    <value>Catégorie parente</value>
+  </data>
+  <data name="ReferencesWindow.NoRootCategory" xml:space="preserve">
+    <value>Créez d’abord une catégorie racine.</value>
+  </data>
+  <data name="ReferencesWindow.Added" xml:space="preserve">
+    <value>Référence ajoutée au brouillon.</value>
+  </data>
+  <data name="ReferencesWindow.Renamed" xml:space="preserve">
+    <value>Référence renommée dans le brouillon.</value>
+  </data>
+  <data name="ReferencesWindow.Merged" xml:space="preserve">
+    <value>Fusion effectuée dans le brouillon.</value>
+  </data>
+  <data name="ReferencesWindow.Deleted" xml:space="preserve">
+    <value>Référence supprimée du brouillon.</value>
+  </data>
+  <data name="ReferencesWindow.Refused" xml:space="preserve">
+    <value>Opération refusée : voir le motif ci-dessus.</value>
+  </data>
+  <data name="ReferencesWindow.NoMergeTarget" xml:space="preserve">
+    <value>Aucune autre référence compatible pour la fusion.</value>
+  </data>
+  <data name="ReferencesWindow.MergeTitle" xml:space="preserve">
+    <value>Fusionner la référence</value>
+  </data>
+  <data name="ReferencesWindow.ChooseMergeTarget" xml:space="preserve">
+    <value>Référence de destination :</value>
+  </data>
+  <data name="ReferencesWindow.MergeConfirm" xml:space="preserve">
+    <value>Fusionner « {0} » vers « {1} » ?&#x0a;&#x0a;{2} écriture(s), {3} ventilation(s), {4} budget(s) et {5} échéancier(s) actif(s) seront réaffectés vers « {1} ». « {0} » sera supprimée. L’opération reste un brouillon jusqu’à Ctrl+S.</value>
+  </data>
+  <data name="ReferencesWindow.MergeConfirmTitle" xml:space="preserve">
+    <value>Confirmer la fusion</value>
+  </data>
+  <data name="ReferencesWindow.DeleteConfirm" xml:space="preserve">
+    <value>Supprimer « {0} » ?&#x0a;&#x0a;{1}&#x0a;La suppression est refusée si la référence est utilisée ou protégée.</value>
+  </data>
+  <data name="ReferencesWindow.DeleteConfirmTitle" xml:space="preserve">
+    <value>Confirmer la suppression</value>
+  </data>
+  <data name="PromptWindow.ValueRequired" xml:space="preserve">
+    <value>Saisissez une valeur.</value>
+  </data>
+  <data name="LedgerSearchWindow.AccountsAccessKey" xml:space="preserve">
+    <value>_Comptes</value>
+  </data>
+  <data name="LedgerSearchWindow.SavedFiltersAccessKey" xml:space="preserve">
+    <value>Filtres _enregistrés</value>
+  </data>
+  <data name="LedgerSearchWindow.NoAccountsSelected" xml:space="preserve">
+    <value>Aucun compte sélectionné</value>
+  </data>
+  <data name="LedgerSearchWindow.AccountCount" xml:space="preserve">
+    <value>{0} comptes sélectionnés</value>
+  </data>
+  <data name="LedgerSearchWindow.SaveFilter" xml:space="preserve">
+    <value>Enregistrer le filtre…</value>
+  </data>
+  <data name="LedgerSearchWindow.RenameFilter" xml:space="preserve">
+    <value>Renommer…</value>
+  </data>
+  <data name="LedgerSearchWindow.DeleteFilter" xml:space="preserve">
+    <value>Supprimer…</value>
+  </data>
+  <data name="LedgerSearchWindow.SaveFilterTitle" xml:space="preserve">
+    <value>Enregistrer le filtre</value>
+  </data>
+  <data name="LedgerSearchWindow.FilterNamePrompt" xml:space="preserve">
+    <value>Nom du filtre</value>
+  </data>
+  <data name="LedgerSearchWindow.FilterNameDuplicated" xml:space="preserve">
+    <value>Un filtre enregistré porte déjà ce nom.</value>
+  </data>
+  <data name="LedgerSearchWindow.FilterSaved" xml:space="preserve">
+    <value>Filtre enregistré dans les préférences locales.</value>
+  </data>
+  <data name="LedgerSearchWindow.FilterRenamed" xml:space="preserve">
+    <value>Filtre renommé.</value>
+  </data>
+  <data name="LedgerSearchWindow.FilterDeleted" xml:space="preserve">
+    <value>Filtre supprimé des préférences locales.</value>
+  </data>
+  <data name="LedgerSearchWindow.DeleteFilterConfirm" xml:space="preserve">
+    <value>Supprimer le filtre enregistré « {0} » ? Les données financières ne sont pas modifiées.</value>
+  </data>
+  <data name="LedgerSearchWindow.DeleteFilterTitle" xml:space="preserve">
+    <value>Supprimer le filtre</value>
+  </data>
+  <data name="Calculator.Title" xml:space="preserve">
+    <value>Calculatrice</value>
+  </data>
+  <data name="Calculator.OpenInAmountField" xml:space="preserve">
+    <value>Ouvrir la calculatrice pour ce montant</value>
+  </data>
+  <data name="Calculator.ExpressionName" xml:space="preserve">
+    <value>Expression</value>
+  </data>
+  <data name="Calculator.ResultName" xml:space="preserve">
+    <value>Résultat</value>
+  </data>
+  <data name="Calculator.Clear" xml:space="preserve">
+    <value>C</value>
+  </data>
+  <data name="Calculator.Backspace" xml:space="preserve">
+    <value>Effacer le dernier caractère</value>
+  </data>
+  <data name="Calculator.Equals" xml:space="preserve">
+    <value>=</value>
+  </data>
+  <data name="Calculator.UseResult" xml:space="preserve">
+    <value>Utiliser ce résultat</value>
+  </data>
+  <data name="Calculator.PercentHint" xml:space="preserve">
+    <value>Opérations : + − × ÷, parenthèses et pourcentage (x % = x / 100). Le résultat n’enregistre aucune opération.</value>
+  </data>
+  <data name="Calculator.InvalidExpression" xml:space="preserve">
+    <value>Expression invalide.</value>
+  </data>
+  <data name="Calculator.DivisionByZero" xml:space="preserve">
+    <value>Division par zéro impossible.</value>
+  </data>
+  <data name="Calculator.Overflow" xml:space="preserve">
+    <value>Résultat hors limites.</value>
+  </data>
+  <data name="Calculator.Empty" xml:space="preserve">
+    <value>Saisissez une expression.</value>
+  </data>
+  <data name="Notes.Title" xml:space="preserve">
+    <value>Bloc-notes</value>
+  </data>
+  <data name="Notes.Save" xml:space="preserve">
+    <value>Enregistrer (Ctrl+S)</value>
+  </data>
+  <data name="Notes.Loaded" xml:space="preserve">
+    <value>Notes chargées.</value>
+  </data>
+  <data name="Notes.Unsaved" xml:space="preserve">
+    <value>Modifications non enregistrées.</value>
+  </data>
+  <data name="Notes.Saved" xml:space="preserve">
+    <value>Notes enregistrées localement.</value>
+  </data>
+  <data name="Notes.UnsavedPrompt" xml:space="preserve">
+    <value>Le bloc-notes contient des modifications non enregistrées. Enregistrer avant de fermer ?</value>
+  </data>
+  <data name="Notes.LocalOnly" xml:space="preserve">
+    <value>Stockage local uniquement — aucun envoi externe.</value>
+  </data>
+  <data name="Notes.TooLong" xml:space="preserve">
+    <value>Le bloc-notes dépasse la taille maximale autorisée (1 000 000 caractères).</value>
+  </data>
+  <data name="Notes.Unavailable" xml:space="preserve">
+    <value>Dossier local de Moneta indisponible.</value>
+  </data>
+  <data name="CheckNumbering.Title" xml:space="preserve">
+    <value>Numérotation automatique des chèques</value>
+  </data>
+  <data name="CheckNumbering.Menu" xml:space="preserve">
+    <value>Numérotation des chèques…</value>
+  </data>
+  <data name="CheckNumbering.Account" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="CheckNumbering.Enabled" xml:space="preserve">
+    <value>Activer la proposition automatique pour ce compte</value>
+  </data>
+  <data name="CheckNumbering.StartNumber" xml:space="preserve">
+    <value>Numéro de départ</value>
+  </data>
+  <data name="CheckNumbering.PaymentMethod" xml:space="preserve">
+    <value>Mode de paiement concerné</value>
+  </data>
+  <data name="CheckNumbering.Apply" xml:space="preserve">
+    <value>Appliquer</value>
+  </data>
+  <data name="CheckNumbering.Saved" xml:space="preserve">
+    <value>Préférence enregistrée.</value>
+  </data>
+  <data name="CheckNumbering.InvalidStart" xml:space="preserve">
+    <value>Le numéro de départ doit être compris entre 1 et 99 999 999.</value>
+  </data>
+  <data name="CheckNumbering.MethodRequired" xml:space="preserve">
+    <value>Indiquez le mode de paiement concerné.</value>
+  </data>
+  <data name="CheckNumbering.Hint" xml:space="preserve">
+    <value>Le prochain numéro proposé est le premier numéro libre à partir du numéro de départ. Les opérations existantes ne sont jamais renumérotées ; le numéro du détail peut être modifié manuellement.</value>
+  </data>
+  <data name="CheckNumbering.LocalPreference" xml:space="preserve">
+    <value>Préférence locale au poste, par dossier et par compte.</value>
+  </data>
+  <data name="CheckNumbering.DuplicateNumber" xml:space="preserve">
+    <value>Le numéro de chèque n° {0} est déjà utilisé dans ce compte. Modifiez le numéro du détail.</value>
+  </data>
+  <data name="CheckNumbering.Exhausted" xml:space="preserve">
+    <value>Aucun numéro de chèque disponible.</value>
+  </data>
+  <data name="RegisterColumns.Menu" xml:space="preserve">
+    <value>Colonnes du registre</value>
+  </data>
+  <data name="RegisterColumns.Mode" xml:space="preserve">
+    <value>Mode de paiement</value>
+  </data>
+  <data name="RegisterColumns.Reset" xml:space="preserve">
+    <value>Réinitialiser la disposition</value>
+  </data>
+  <data name="LedgerSearchWindow.MissingReference" xml:space="preserve">
+    <value>référence introuvable</value>
+  </data>
 </root>

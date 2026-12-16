@@ -30,7 +30,25 @@ public sealed partial class MonetaFile
             var observed = criteria.ObservedThrough ?? DateOnly.FromDateTime(DateTime.Today);
             var through = includeFutureBookedFlows || criteria.Through < observed ? criteria.Through : observed;
             query.Parameters.AddWithValue("$through", through.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-            query.Parameters.AddWithValue("$category", SqlId(criteria.CategoryId));
+            string categoryFilter;
+            if (criteria.CategoryIds is { } categories)
+            {
+                if (categories.Count == 0) categoryFilter = " AND 0";
+                else
+                {
+                    var keys = categories.Select((_, index) => "$k" + index.ToString(CultureInfo.InvariantCulture)).ToArray();
+                    for (var index = 0; index < keys.Length; index++)
+                        query.Parameters.AddWithValue(keys[index], categories[index].ToString("D"));
+                    var list = string.Join(',', keys);
+                    categoryFilter = $" AND (coalesce(b.category_id,t.category_id) IN ({list}) OR coalesce(b.subcategory_id,t.subcategory_id) IN ({list}))";
+                }
+            }
+            else if (criteria.CategoryId is { } single)
+            {
+                query.Parameters.AddWithValue("$category", SqlId(single));
+                categoryFilter = " AND (coalesce(b.category_id,t.category_id)=$category OR coalesce(b.subcategory_id,t.subcategory_id)=$category)";
+            }
+            else categoryFilter = "";
             query.Parameters.AddWithValue("$limit", HistoricalValuation.MaximumBatchSize + 1);
             query.CommandText = """
                 SELECT t.transaction_id,t.account_id,t.date,coalesce(b.amount_minor,t.amount_minor),t.native_code,t.direction,t.revision,
@@ -43,8 +61,7 @@ public sealed partial class MonetaFile
                 LEFT JOIN Transfers v ON v.transfer_id=l.transfer_id
                 WHERE t.is_deleted=0 AND t.date BETWEEN $from AND $through
                   AND (l.transfer_id IS NULL OR (l.role=2 AND v.is_deleted=0))
-                  AND ($category IS NULL OR coalesce(b.category_id,t.category_id)=$category OR coalesce(b.subcategory_id,t.subcategory_id)=$category)
-                """ + " AND t.account_id IN (" + string.Join(',', accountParameters) + ") ORDER BY t.date,t.transaction_id,b.ordinal LIMIT $limit;";
+                """ + categoryFilter + " AND t.account_id IN (" + string.Join(',', accountParameters) + ") ORDER BY t.date,t.transaction_id,b.ordinal LIMIT $limit;";
             var rows = new List<ReportInput>();
             using (var reader = query.ExecuteReader())
                 while (reader.Read())

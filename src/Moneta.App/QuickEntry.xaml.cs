@@ -141,6 +141,17 @@ public partial class QuickEntry : UserControl
         finally { _loading = false; }
     }
 
+    private void AmountCalculator_Click(object sender, RoutedEventArgs e)
+    {
+        var calculator = new CalculatorWindow(EntryAmount.Text, value =>
+        {
+            EntryAmount.Text = value;
+            EntryAmount.Focus();
+            EntryAmount.SelectAll();
+        }) { Owner = Window.GetWindow(this) };
+        calculator.ShowDialog();
+    }
+
     private void Category_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (_loading) return;
@@ -175,6 +186,10 @@ public partial class QuickEntry : UserControl
         try
         {
             var draft = fields.CreateQuickDraft(_account.Currency, _inputCulture);
+            var preference = _model.IsDemo ? null : CheckNumberingSettings.Get(_model.DocumentId, _account.Id);
+            if (preference is { Enabled: true } check && fields.Notes.Length == 0 &&
+                CheckNumberingSettings.MatchesMethod(fields.PaymentMode, check.PaymentMethod))
+                draft = draft with { Notes = CheckNumbering.Format(_model.NextCheckNumber(_account.Id, check.StartNumber)) };
             _model.AddTransaction(draft);
             _baseline = BlankEntry() with { Date = fields.Date, Direction = fields.Direction };
             SetFields(_baseline);

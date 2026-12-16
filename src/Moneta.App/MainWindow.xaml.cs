@@ -28,6 +28,7 @@ public partial class MainWindow : Window
         _backupLibrary = backupLibrary;
         _readBackupPolicy = backupPolicy;
         InitializeComponent();
+        InitializeRegisterColumns();
         MonetaCaption.Attach(this);
         RestoreWindowGeometry();
         WindowWorkArea.Attach(this);
@@ -43,6 +44,7 @@ public partial class MainWindow : Window
         {
             _windowClosed = true;
             App.Rates.Changed -= Rates_Changed;
+            if (_columnSaveTimer.IsEnabled) { _columnSaveTimer.Stop(); SaveRegisterColumnLayout(); }
             SaveWindowGeometry();
         };
         PropertyChangedEventManager.AddHandler(L.Current, LanguageChanged, nameof(L.CultureName));
@@ -100,6 +102,7 @@ public partial class MainWindow : Window
                 Dispatcher.InvokeAsync(() => OfferAutomatic(opened), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
         RefreshDocumentLabels();
+        ApplyRegisterColumnLayoutForCurrentDocument();
         ApplyRateState();
         IsEnabled = !_busy && !_stopBackupRequests;
         UpdateBackupContext();

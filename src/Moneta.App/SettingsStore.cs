@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using Moneta.Core;
 using Moneta.Core.Presentation;
 using Moneta.Infrastructure.Storage;
 using Moneta.Localization;
@@ -7,6 +8,14 @@ using Moneta.Localization;
 namespace Moneta.App;
 
 /// <summary>Local presentation preferences only; never contains accounts, balances or rates.</summary>
+public sealed record CategoryFilterPreference(bool All, IReadOnlyList<Guid> Ids);
+
+public sealed record SavedLedgerFilter(Guid Id, string Name, LedgerSearchCriteria Criteria);
+
+public sealed record RegisterColumnPreference(string Key, bool Visible, double Width, string Unit, int DisplayIndex);
+
+public sealed record CheckNumberingPreference(bool Enabled, int StartNumber, string PaymentMethod);
+
 public sealed record LocalSettings
 {
     public string Theme { get; init; } = "Light";
@@ -22,6 +31,11 @@ public sealed record LocalSettings
     public double? WindowWidth { get; init; }
     public double? WindowHeight { get; init; }
     public bool WindowMaximized { get; init; }
+    // Display preferences only, keyed by financial document identity; never part of the .moneta file.
+    public Dictionary<string, CategoryFilterPreference> ReportCategoryFilters { get; init; } = new();
+    public Dictionary<string, IReadOnlyList<SavedLedgerFilter>> SavedLedgerFilters { get; init; } = new();
+    public Dictionary<string, IReadOnlyList<RegisterColumnPreference>> RegisterLayouts { get; init; } = new();
+    public Dictionary<string, CheckNumberingPreference> CheckNumbering { get; init; } = new();
 }
 
 public sealed class SettingsException : Exception
@@ -35,7 +49,7 @@ public sealed class SettingsException : Exception
 /// <summary>Versioned, atomic storage independent of WPF and of financial data.</summary>
 public sealed class SettingsStore
 {
-    private const int SchemaVersion = 3;
+    private const int SchemaVersion = 4;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private bool _loaded;
     private SettingsException? _loadFailure;
@@ -118,7 +132,11 @@ public sealed class SettingsStore
                     WindowTop = settings.WindowTop,
                     WindowWidth = settings.WindowWidth,
                     WindowHeight = settings.WindowHeight,
-                    WindowMaximized = settings.WindowMaximized
+                    WindowMaximized = settings.WindowMaximized,
+                    ReportCategoryFilters = settings.ReportCategoryFilters,
+                    SavedLedgerFilters = settings.SavedLedgerFilters,
+                    RegisterLayouts = settings.RegisterLayouts,
+                    CheckNumbering = settings.CheckNumbering
                 }, JsonOptions);
                 stream.Flush(flushToDisk: true);
             }
@@ -165,7 +183,7 @@ public sealed class SettingsStore
         using var stream = File.OpenRead(path);
         var document = JsonSerializer.Deserialize<SettingsDocument>(stream, JsonOptions)
             ?? throw new JsonException(L.Get("SettingsStore.TheDocumentIsEmpty"));
-        if (document.SchemaVersion is not (1 or 2 or SchemaVersion))
+        if (document.SchemaVersion is < 1 or > SchemaVersion)
         {
             throw new SettingsException(
                 L.Format("SettingsStore.The0VersionOfThePreferencesFileIs", (document.SchemaVersion)));
@@ -188,7 +206,11 @@ public sealed class SettingsStore
             WindowTop = hasWindow ? top : null,
             WindowWidth = hasWindow ? width : null,
             WindowHeight = hasWindow ? height : null,
-            WindowMaximized = hasWindow && document.WindowMaximized
+            WindowMaximized = hasWindow && document.WindowMaximized,
+            ReportCategoryFilters = document.ReportCategoryFilters ?? new Dictionary<string, CategoryFilterPreference>(),
+            SavedLedgerFilters = document.SavedLedgerFilters ?? new Dictionary<string, IReadOnlyList<SavedLedgerFilter>>(),
+            RegisterLayouts = document.RegisterLayouts ?? new Dictionary<string, IReadOnlyList<RegisterColumnPreference>>(),
+            CheckNumbering = document.CheckNumbering ?? new Dictionary<string, CheckNumberingPreference>()
         };
         Validate(settings);
         return settings;
@@ -221,6 +243,40 @@ public sealed class SettingsStore
             throw new SettingsException(L.Get("Settings.UnsupportedLanguage"));
         try { settings.Backups.Validate(); }
         catch (ArgumentException error) { throw new SettingsException(error.Message, error); }
+        foreach (var (key, value) in settings.ReportCategoryFilters)
+        {
+            if (string.IsNullOrWhiteSpace(key) || key.Length > 80 || value is null || value.Ids is null || value.Ids.Count > 100_000 ||
+                value.Ids.Any(id => id == Guid.Empty) || value.Ids.Distinct().Count() != value.Ids.Count)
+                throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
+        }
+        foreach (var (key, list) in settings.SavedLedgerFilters)
+        {
+            if (string.IsNullOrWhiteSpace(key) || key.Length > 80 || list is null || list.Count > 500 ||
+                list.Any(item => item is null || item.Id == Guid.Empty || string.IsNullOrWhiteSpace(item.Name) ||
+                    item.Name.Length > 120 || item.Name.Contains('\0') || item.Criteria is null))
+                throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
+            foreach (var item in list)
+            {
+                try { item.Criteria.Validate(); }
+                catch (ArgumentException error) { throw new SettingsException(error.Message, error); }
+            }
+            if (list.Select(item => item.Id).Distinct().Count() != list.Count)
+                throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
+        }
+        foreach (var (key, list) in settings.RegisterLayouts)
+        {
+            if (string.IsNullOrWhiteSpace(key) || key.Length > 80 || list is null || list.Count > 64 ||
+                list.Any(item => item is null || string.IsNullOrWhiteSpace(item.Key) || item.Key.Length > 40 ||
+                    double.IsNaN(item.Width) || double.IsInfinity(item.Width) || item.Width < 0 ||
+                    item.Unit is not ("Pixel" or "Auto" or "Star") || item.DisplayIndex is < 0 or > 64))
+                throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
+        }
+        foreach (var (key, value) in settings.CheckNumbering)
+        {
+            if (string.IsNullOrWhiteSpace(key) || key.Length > 260 || value is null || value.StartNumber is < 1 or > 99_999_999 ||
+                value.PaymentMethod is null || value.PaymentMethod.Length > 80 || value.PaymentMethod.Contains('\0'))
+                throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
+        }
     }
 
     private sealed class SettingsDocument
@@ -243,5 +299,9 @@ public sealed class SettingsStore
         public double? WindowWidth { get; init; }
         public double? WindowHeight { get; init; }
         public bool WindowMaximized { get; init; }
+        public Dictionary<string, CategoryFilterPreference>? ReportCategoryFilters { get; init; }
+        public Dictionary<string, IReadOnlyList<SavedLedgerFilter>>? SavedLedgerFilters { get; init; }
+        public Dictionary<string, IReadOnlyList<RegisterColumnPreference>>? RegisterLayouts { get; init; }
+        public Dictionary<string, CheckNumberingPreference>? CheckNumbering { get; init; }
     }
 }

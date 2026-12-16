@@ -1,0 +1,167 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+
+namespace Moneta.App;
+
+public partial class MainWindow
+{
+    private static readonly string[] EssentialColumns = ["Date", "Description", "Debit", "Credit"];
+    private readonly Dictionary<string, (DataGridLength Width, int Index)> _defaultColumns = [];
+    private readonly List<DataGridColumn> _layoutColumns = [];
+    private readonly Dictionary<DataGridColumn, string> _columnKeys = [];
+    private readonly DispatcherTimer _columnSaveTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private Guid _columnsDocumentId;
+    private bool _applyingColumns;
+
+    private void InitializeRegisterColumns()
+    {
+        _columnSaveTimer.Tick += (_, _) => { _columnSaveTimer.Stop(); SaveRegisterColumnLayout(); };
+        _columnKeys[RegisterDateColumn] = "Date";
+        _columnKeys[RegisterModeColumn] = "Mode";
+        _columnKeys[RegisterDescriptionColumn] = "Description";
+        _columnKeys[RegisterCategoryColumn] = "Category";
+        _columnKeys[RegisterDebitColumn] = "Debit";
+        _columnKeys[RegisterCreditColumn] = "Credit";
+        _columnKeys[RegisterStatusColumn] = "Status";
+        var columns = TransactionsGrid.Columns.OrderBy(column => column.DisplayIndex).ToArray();
+        for (var index = 0; index < columns.Length; index++)
+        {
+            var column = columns[index];
+            _layoutColumns.Add(column);
+            if (ColumnKey(column) is { } key) _defaultColumns[key] = (column.Width, index);
+            DependencyPropertyDescriptor.FromProperty(DataGridColumn.WidthProperty, typeof(DataGridColumn))
+                .AddValueChanged(column, RegisterColumnWidth_Changed);
+        }
+    }
+
+    private string? ColumnKey(DataGridColumn column) => _columnKeys.TryGetValue(column, out var key) ? key : null;
+
+    private bool IsEssential(DataGridColumn column) => ColumnKey(column) is { } key && EssentialColumns.Contains(key);
+
+    private void RegisterColumnWidth_Changed(object? sender, EventArgs e)
+    {
+        if (_applyingColumns) return;
+        _columnSaveTimer.Stop();
+        _columnSaveTimer.Start();
+    }
+
+    private void RegisterColumns_Reordered(object? sender, DataGridColumnEventArgs e)
+    {
+        if (_applyingColumns) return;
+        _ = e;
+        SaveRegisterColumnLayout();
+    }
+
+    internal void ApplyRegisterColumnLayoutForCurrentDocument()
+    {
+        var documentId = _workspace.Model is { IsDemo: false } model ? model.DocumentId : Guid.Empty;
+        if (documentId != _columnsDocumentId)
+        {
+            if (_columnsDocumentId != Guid.Empty)
+            {
+                if (_columnSaveTimer.IsEnabled) _columnSaveTimer.Stop();
+                SaveRegisterColumnLayout();
+            }
+            _columnsDocumentId = documentId;
+        }
+        ApplyRegisterColumnLayout(_columnsDocumentId);
+    }
+
+    private void ApplyRegisterColumnLayout(Guid documentId)
+    {
+        if (_layoutColumns.Count == 0) return;
+        _applyingColumns = true;
+        try
+        {
+            var prefs = documentId != Guid.Empty && App.Settings.Current.RegisterLayouts.TryGetValue(documentId.ToString("D"), out var stored)
+                ? stored.ToDictionary(item => item.Key, item => item) : null;
+            var columns = _layoutColumns.Where(column => ColumnKey(column) is not null).ToArray();
+            var ordered = columns.Select((column, fallback) =>
+            {
+                var key = ColumnKey(column)!;
+                var original = _defaultColumns.TryGetValue(key, out var defaults) ? defaults : (Width: column.Width, Index: fallback);
+                var pref = prefs is not null && prefs.TryGetValue(key, out var saved) ? saved : null;
+                var visible = IsEssential(column) || pref is null || pref.Visible;
+                column.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+                column.Width = pref is null ? original.Width : RestoreWidth(pref);
+                return (Column: column, Index: pref?.DisplayIndex ?? original.Index, Fallback: fallback);
+            }).OrderBy(item => item.Index).ThenBy(item => item.Fallback).ToArray();
+            for (var index = 0; index < ordered.Length; index++) ordered[index].Column.DisplayIndex = index;
+            UpdateRegisterColumnMenu();
+        }
+        finally { _applyingColumns = false; }
+    }
+
+    private static DataGridLength RestoreWidth(RegisterColumnPreference preference) => preference.Unit switch
+    {
+        "Auto" => DataGridLength.Auto,
+        "Star" => new DataGridLength(preference.Width <= 0 ? 1 : preference.Width, DataGridLengthUnitType.Star),
+        _ => new DataGridLength(Math.Max(0, preference.Width), DataGridLengthUnitType.Pixel)
+    };
+
+    private void SaveRegisterColumnLayout()
+    {
+        if (_applyingColumns || _columnsDocumentId == Guid.Empty) return;
+        var prefs = CaptureRegisterColumns();
+        var key = _columnsDocumentId.ToString("D");
+        var previous = App.Settings.Current.RegisterLayouts;
+        if (previous.TryGetValue(key, out var existing) && SameLayout(existing, prefs)) return;
+        var updated = new Dictionary<string, IReadOnlyList<RegisterColumnPreference>>(previous) { [key] = prefs };
+        App.SaveSettings(App.Settings.Current with { RegisterLayouts = updated }, this);
+    }
+
+    private static bool SameLayout(IReadOnlyList<RegisterColumnPreference> left, IReadOnlyList<RegisterColumnPreference> right) =>
+        left.Count == right.Count && left.Zip(right).All(pair =>
+            pair.First.Key == pair.Second.Key && pair.First.Visible == pair.Second.Visible &&
+            pair.First.Unit == pair.Second.Unit && pair.First.DisplayIndex == pair.Second.DisplayIndex &&
+            Math.Abs(pair.First.Width - pair.Second.Width) < 0.5);
+
+    private RegisterColumnPreference[] CaptureRegisterColumns()
+    {
+        var result = new List<RegisterColumnPreference>();
+        foreach (var column in TransactionsGrid.Columns.OrderBy(item => item.DisplayIndex))
+        {
+            if (ColumnKey(column) is not { } key) continue;
+            var unit = column.Width.IsAuto ? "Auto" : column.Width.IsStar ? "Star" : "Pixel";
+            var width = unit == "Auto" ? 0 : column.Width.IsStar ? column.Width.Value : column.ActualWidth > 0 ? column.ActualWidth : column.Width.Value;
+            result.Add(new RegisterColumnPreference(key, column.Visibility == Visibility.Visible, Math.Round(width, 2), unit, column.DisplayIndex));
+        }
+        return result.ToArray();
+    }
+
+    private void RegisterColumnVisibility_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string key, IsChecked: bool visible }) return;
+        var column = _layoutColumns.FirstOrDefault(item => ColumnKey(item) == key);
+        if (column is null || IsEssential(column)) return;
+        _applyingColumns = true;
+        try { column.Visibility = visible ? Visibility.Visible : Visibility.Collapsed; }
+        finally { _applyingColumns = false; }
+        UpdateRegisterColumnMenu();
+        SaveRegisterColumnLayout();
+    }
+
+    private void ResetRegisterColumns_Click(object sender, RoutedEventArgs e)
+    {
+        if (_columnsDocumentId == Guid.Empty) return;
+        var key = _columnsDocumentId.ToString("D");
+        if (App.Settings.Current.RegisterLayouts.ContainsKey(key))
+        {
+            var updated = new Dictionary<string, IReadOnlyList<RegisterColumnPreference>>(App.Settings.Current.RegisterLayouts);
+            updated.Remove(key);
+            App.SaveSettings(App.Settings.Current with { RegisterLayouts = updated }, this);
+        }
+        ApplyRegisterColumnLayout(_columnsDocumentId);
+    }
+
+    private void UpdateRegisterColumnMenu()
+    {
+        if (RegisterModeColumnItem is null || RegisterCategoryColumnItem is null || RegisterStatusColumnItem is null) return;
+        RegisterModeColumnItem.IsChecked = RegisterModeColumn.Visibility == Visibility.Visible;
+        RegisterCategoryColumnItem.IsChecked = RegisterCategoryColumn.Visibility == Visibility.Visible;
+        RegisterStatusColumnItem.IsChecked = RegisterStatusColumn.Visibility == Visibility.Visible;
+        ResetRegisterColumnsItem.IsEnabled = _columnsDocumentId != Guid.Empty;
+    }
+}

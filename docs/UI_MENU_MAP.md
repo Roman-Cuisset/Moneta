@@ -2,6 +2,10 @@
 
 ## Contrat documentaire
 
+**Mission 33B — Référentiels, relevé multicomptes, rapports et outils.** **Comptes → Gestion des catégories**, **Gestion des tiers** (F5) et **Modes de paiement** ouvrent une fenêtre commune de gestion : recherche, création (catégorie racine, sous-catégorie, tiers, mode), renommage, fusion avec confirmation des conséquences et suppression protégée, avec affichage des écritures actives/supprimées, ventilations, budgets, échéanciers et rapprochements conservés. Les actions passent par les services du modèle et restent dans le brouillon jusqu'à Ctrl+S ; les refus sont expliqués dans la fenêtre. **Comptes → Relevé multi-comptes** et **Registre de tous les comptes** ouvrent la recherche avec un sélecteur de comptes à cases à cocher (recherche, tout/aucun, comptes archivés activables par la case dédiée), les filtres de période, texte, montants, références stables et les filtres enregistrés nommés (création, application, renommage, suppression dans les préférences locales du dossier). Les résultats indiquent le compte d'origine, la devise native, la pagination, le tri et **Voir dans le registre**. **Affichage → Colonnes du registre** masque ou réaffiche Mode de paiement, Catégorie et Statut, permet de réordonner par glisser-déposer et d'ajuster les largeurs ; Date, Description, Débit et Crédit restent toujours visibles ; **Réinitialiser la disposition** restaure l'ordre et les largeurs par défaut. Chaque dossier mémorise sa disposition dans les préférences locales. Dans **Totaux et rapports**, **Catégories des flux** est un sélecteur multicatégorie à cases à cocher (recherche, tout sélectionner/désélectionner, tout/aucun personnalisé, résumé fermé) mémorisé par dossier ; une sélection vide produit un rapport vide explicite. Les soldes des comptes restent indépendants du filtre de catégorie. **Outils → Calculatrice** (Ctrl+Maj+C) et le bouton **=** des champs de montant de la saisie détaillée et rapide ouvrent la calculatrice décimale ; les expressions sont aussi acceptées directement dans les champs de montant, sans arrondi implicite, division par zéro ni évaluation de code. **Outils → Notes** (Ctrl+Maj+N) ouvre le bloc-notes local (`%LocalAppData%\Moneta\notes.txt`, Ctrl+S, confirmation des modifications non enregistrées). **Outils → Numérotation des chèques…** configure par compte l'activation, le numéro de départ et le mode de paiement ; la saisie détaillée propose `n° N` dans le détail, refuse un numéro déjà utilisé et la saisie rapide inscrit le numéro libre dans les notes. Les opérations existantes ne sont jamais renumérotées.
+
+**Commandes encore grisées après la mission 33B** (aucune fonctionnalité factice ajoutée) : imports/exports CSV, QIF, OFX/HTML/XML/tableur et impression/RIB/disquette externe (0.5.0) ; Affichage sur deux lignes et masquage des lignes inutiles (règle historique à arbitrer) ; mot de passe et verrouillage (0.7.0) ; **Opérations → Charger un tiers** (F10) et **Champs supplémentaires** (F3) (modèles de tiers et stockage Extra à qualifier, 0.8.0) ; budget annuel et totaux par tiers (0.6.0/0.8.0) ; calcul automatique des champs et conversions numériques (règles historiques sûres à concevoir) ; Ctrl+D / inversion des monnaies (arbitrage requis, pas de réécriture rétroactive) ; simulateur de crédit et vérification Luhn (0.6.0+) ; plugins, sauvegarde par courriel/FTP, cours des titres et téléchargement du manuel (0.8.0+).
+
 **Mission 29 — Annuler / Refaire.** Menu **Édition** et barre d’outils. **Ctrl+Z** annule et **Ctrl+Y** ou **Ctrl+Maj+Z** rétablit dans la fenêtre principale. Avec le focus dans une saisie, ces touches suivent les commandes d’édition du texte. Les infobulles précisent l’action financière disponible. [Règles du brouillon](UNDO_REDO.md)
 
 **Mission 28 — Comptes.** **Propriétés du compte** est accessible dans **Comptes**, au clic droit dans la liste des comptes et depuis le panneau du compte sélectionné. Les commandes d’archivage, de réactivation et de suppression restent proposées dans **Comptes** et au clic droit. Ctrl+S enregistre les corrections autorisées. [Conditions](ACCOUNT_MANAGEMENT.md)
@@ -116,7 +120,7 @@ La cartographie cible s’appuie sur le manuel et la capture privée de mission 
 | CMD-023 | Changer de compte | Liste sous les menus, pas menu autonome établi | — | SCREEN-001 | Afficher le relevé choisi ; propagation de sélection/filtres à observer | P0 | M01/M02 |
 | CMD-024 | Créer/modifier/supprimer un compte | Boutons de la gestion des comptes | — | SCREEN-003 | M02 documente les actions ; virtuel/désactivé distincts de suppression, interface exacte inconnue | P0 | M02 ; S audit §3/5 |
 | CMD-025 | Mot de passe | Comptes | — | SCREEN-005 | M02 décrit saisie en clair sans confirmation ; **pas une spécification de sécurité Moneta**, mécanisme BP inconnu | P1 | M02 ; arbitrage MON |
-| CMD-026 | Gestion des catégories | Comptes | — | SCREEN-007 | Catégories et sous-catégories ordonnées | P0 | M10 |
+| CMD-026 | Gestion des catégories | Comptes | — | SCREEN-007 | Catégories et sous-catégories ordonnées | P0 | M10 ; **33B** : fenêtre de gestion (création, renommage, fusion, suppression protégée, usages, recherche) |
 | CMD-027 | Insérer catégorie / sous-catégorie | Boutons de SCREEN-007 | — | SCREEN-007 | Avant sélection ou en fin de liste | P0 | M10 |
 | CMD-028 | Renommer catégorie | Bouton de SCREEN-007 | — | SCREEN-007 | Ne pas confondre renommage du référentiel et remplacement dans les opérations | P0 | M10 |
 | CMD-029 | Supprimer catégorie / sous-catégorie | Bouton de SCREEN-007 | — | SCREEN-007 | Première sous-catégorie promue, suivantes conservées ; références à contrôler | P0 | M10 |
@@ -125,13 +129,13 @@ La cartographie cible s’appuie sur le manuel et la capture privée de mission 
 | CMD-032 | Trier les catégories | Bouton de SCREEN-007 | — | SCREEN-007 | Tri alphabétique immédiat documenté | P1 | M10 |
 | CMD-033 | Importer catégories texte | Bouton de SCREEN-007, pas Fichier > Importer établi | — | SCREEN-007, SCREEN-004 | M10 refuse une liste plus courte que la liste courante | P1 | M10 |
 | CMD-034 | Exporter catégories texte | Bouton de SCREEN-007 | — | SCREEN-007, SCREEN-004 | Liste `.txt`, pas export d'opérations | P1 | M10 |
-| CMD-035 | Gestion des tiers | Comptes | F5 | SCREEN-008 | Modèles d'opérations, liste et champs | P0 | M11/M18 |
+| CMD-035 | Gestion des tiers | Comptes | F5 | SCREEN-008 | Modèles d'opérations, liste et champs | P0 | M11/M18 ; **33B** : fenêtre de gestion, fusion et suppression protégée ; F10/modèles complets restent ouverts |
 | CMD-036 | Ajouter / modifier / supprimer un tiers | Boutons/champs de SCREEN-008 | — | SCREEN-008 | Modification directe des champs ; pas simple carnet d'adresses | P0 | M11 |
 | CMD-037 | Charger depuis la liste des tiers | Recherche puis validation dans SCREEN-008 | Entrée dans ce contexte | SCREEN-008, SCREEN-002 | Charge la saisie sans prouver une insertion automatique | P0 | M11 |
-| CMD-038 | Modes de paiements | Comptes | — | SCREEN-009 | Liste native et modes personnalisés | P0 | M03 |
+| CMD-038 | Modes de paiements | Comptes | — | SCREEN-009 | Liste native et modes personnalisés | P0 | M03 ; **33B** : fenêtre de gestion du catalogue Moneta |
 | CMD-039 | Ajouter / modifier / supprimer un mode | Boutons/champs de SCREEN-009 | — | SCREEN-009 | Nom et mode créditeur ; modes natifs non supprimables | P0 | M03 |
 | CMD-040 | Total des comptes | Comptes | — | SCREEN-029 | Mission 32 · synthèse nette, sous-totaux natifs, devise cible, option archives et détail des cours. Le bouton Totaux utilise le même calcul. | P1 | I(Totals/totals), S · comptes virtuels BP à qualifier |
-| CMD-041 | Relevé multi-comptes | Comptes | — | SCREEN-030 | Choix de comptes et vue transversale ; unité des totaux BP inconnue | P1 | I(AllAccountsView/all_accounts_view), S |
+| CMD-041 | Relevé multi-comptes | Comptes | — | SCREEN-030 | Choix de comptes et vue transversale ; unité des totaux BP inconnue | P1 | I(AllAccountsView/all_accounts_view), S ; **33B** : sélection multi-comptes, archives facultatives, filtres enregistrés, compte et devise natifs, retour au registre |
 
 ## Tableau, saisie, pointage et édition
 
@@ -145,12 +149,12 @@ La cartographie cible s’appuie sur le manuel et la capture privée de mission 
 | CMD-047 | Afficher la saisie séparée | Barre d'outils documentée ; menu inconnu | F8 | SCREEN-002 | Option préalable Outils > Options ; ne pas confondre ouverture et configuration | P0 | M03/M17/M18 |
 | CMD-048 | Charger un tiers | Opérations | F10 | SCREEN-002 | M03 : modèles d'abord, puis historique du compte par date décroissante ; détails effectifs à capturer | P0 | M03/M11/M18 |
 | CMD-049 | Auto-compléter tiers / détail | Saisie, mécanisme dépendant des options | Frappe, sans raccourci global | SCREEN-002 | Ne pas présenter comme nouvelle entrée de menu | P0 | M03/M17 |
-| CMD-050 | Calculer une expression dans Montant | Champ Montant | Saisie arithmétique | SCREEN-002 | Priorité multiplication/division ; futur analyseur sûr, jamais évaluation Python historique | P0 | M03 ; MON sécurité |
+| CMD-050 | Calculer une expression dans Montant | Champ Montant | Saisie arithmétique | SCREEN-002 | Priorité multiplication/division ; futur analyseur sûr, jamais évaluation Python historique | P0 | M03 ; MON sécurité ; **33B** : analyseur décimal sûr et bouton calculatrice intégré |
 | CMD-051 | Date de saisie : jour suivant / précédent | Champ Date | Flèche bas / haut **dans Date** | SCREEN-002 | Avance/recul d'un jour | P0 | M03 |
 | CMD-052 | Date de saisie : jour suivant / précédent hors Date | Saisie, hors champ Date | PgDn / PgUp | SCREEN-002 | Priorité face à navigation du tableau à relever | P0 | M03 |
 | CMD-053 | Date du jour | Champ Date | Suppr puis Entrée **dans Date** | SCREEN-002 | Ne supprime pas les opérations | P0 | M03 |
 | CMD-054 | Choisir une date au calendrier | Bouton adjacent à Date | Clic, touche inconnue | SCREEN-002 | Mois courant et flèches de mois ; calendrier exact non observé | P0 | M03 |
-| CMD-055 | Numéroter le chèque suivant | Saisie, mode chèque et détail | Choix du mode | SCREEN-002 | Préfixe `n°` sans espace, progression documentée ; ce n'est pas une commande de menu | P1 | M03 |
+| CMD-055 | Numéroter le chèque suivant | Saisie, mode chèque et détail | Choix du mode | SCREEN-002 | Préfixe `n°` sans espace, progression documentée ; ce n'est pas une commande de menu | P1 | M03 ; **33B** : proposition facultative configurable par compte, doublons refusés, historique inchangé |
 | CMD-056 | Sélectionner plusieurs lignes | Tableau | Glisser sur les lignes | SCREEN-001 | Prépare suppression, pointage et édition groupée ; Ctrl/Shift de sélection non établis | P0 | M03 |
 | CMD-057 | Pointer / rapprocher / dépointer | Menu contextuel > Pointer ; dernière colonne | P / Espace **dans tableau** ; clic dernière colonne | SCREEN-001, SCREEN-010 | Cycle trois états, option deux états ; états reconnaissables sans couleur seule dans Moneta | P0 | M03/M17 |
 | CMD-058 | Modifier la date de pointage | Opérations > Date de pointage | Ctrl+Maj+P | SCREEN-010 | Date distincte de l'opération | P0 | M09/M18 |
@@ -166,7 +170,7 @@ La cartographie cible s’appuie sur le manuel et la capture privée de mission 
 | CMD-068 | Rejoindre l'autre ligne du transfert | BP : icône dans le tiers ; Moneta : bouton ↔, Opérations et contexte **Autre côté du virement** | Clic ; aucun raccourci supplémentaire | SCREEN-001, SCREEN-011 | **Réalisé 7C** : débit → crédit, crédit/frais → débit ; chargement page de 100 et sélection UUID ; commandes liées Moneta non attribuées à BP | P0 | M03 ; S liens croisés ; MON pour accès/garanties |
 | CMD-069 | Convertir une ligne en transfert | Opérations + contexte | — | SCREEN-012 | Contrôler l'autre compte et les éventuelles lignes déjà présentes | P1 | I(Transfer/convert_line_to_transfer), S |
 | CMD-070 | Ventiler l'opération | Opérations + contexte | F6 | SCREEN-013 | Local : dialogue dédié remplaçant une ligne par plusieurs ; M15 décrit saisie intégrée, conflit de parcours | P1 | I(Ventilate/ventilate), S ; M15 ; ? |
-| CMD-071 | Champs supplémentaires | Opérations + contexte | F3 | SCREEN-018 | Noms/valeurs et panneau d'informations ; préserver champs internes utiles sans exécuter de contenu | P1 | M09 ; I(ExtraValues/extra_values_edit) |
+| CMD-071 | Champs supplémentaires | Opérations + contexte | F3 | SCREEN-018 | Noms/valeurs et panneau d'informations ; préserver champs internes utiles sans exécuter de contenu | P1 | M09 ; I(ExtraValues/extra_values_edit) ; **33B** : examen réalisé, non implémenté (schéma 9 inchangé, import Extra bloquant conservé) |
 
 ## Affichage, filtres et options
 
@@ -174,7 +178,7 @@ La cartographie cible s’appuie sur le manuel et la capture privée de mission 
 |---|---|---|---|---|---|---|---|
 | CMD-072 | Afficher sur une / deux lignes | Affichage > Affichage sur 2 lignes | F4 | SCREEN-001 | Détail sous tiers et sous-catégorie sous catégorie en deux lignes | P0 | M01/M18 |
 | CMD-073 | Filtrer par colonne | En-têtes de filtre au-dessus du relevé | Saisie, pas touche globale établie | SCREEN-001, SCREEN-017 | Date, texte, montant ; grammaire M04 à préserver | P0 | M04 |
-| CMD-074 | Filtres enregistrés / automatiques | Affichage + barre déroulante | F7 | SCREEN-017 | Périodes dynamiques et filtres nommés ; libellés exacts à relever | P1 | M04 ; I(Filters/setfilters) |
+| CMD-074 | Filtres enregistrés / automatiques | Affichage + barre déroulante | F7 | SCREEN-017 | Périodes dynamiques et filtres nommés ; libellés exacts à relever | P1 | M04 ; I(Filters/setfilters) ; **33B** : filtres nommés enregistrés par dossier avec identifiants stables |
 | CMD-075 | Annuler les filtrages | Menu exact inconnu ; geste établi | Maj+F7 | SCREEN-001, SCREEN-017 | Effet sur filtres et soldes à relever | P0 | M04/M18 |
 | CMD-076 | Cacher / afficher les lignes inutiles | Affichage | Ctrl+H | SCREEN-001 | Deux règles de frontière contradictoires M03/M04 ; masque sans supprimer | P0 | M03/M04/M18 ; ? |
 | CMD-077 | Trier le tableau | Tableau, accès exact à relever | — | SCREEN-001 | Colonne/sens mémorisables par option ; geste sur en-tête non confirmé ici | P0 | M17 ; ? |
@@ -198,14 +202,14 @@ La cartographie cible s’appuie sur le manuel et la capture privée de mission 
 | CMD-090 | Insertion / rattrapage d'échéances à l'ouverture | **Auto, sans menu** | — | SCREEN-020, SCREEN-001 | Déclencheur fichier ; récurrences manquées ; idempotence à garantir dans Moneta | P1 | M08 ; I(Scheduler/scheduler_auto), S |
 | CMD-091 | Budget mensuel | Outils + barre d'outils | Ctrl+B | SCREEN-024 | Budget/réalisé, comptes, catégories, périodes et deux méthodes | P1 | M12 ; I(Budget/budget), S |
 | CMD-092 | Budget annuel | Outils | — | SCREEN-025 | Tableaux nommés, douze mois Budget/Réel/Écart, comptes, catégories multiples par ligne | P1 | I(BudgetYear/budget_year), S |
-| CMD-093 | Graphiques | Outils + barre d'outils | — | SCREEN-026 | Périmètre filtré, modèles et impression | P1 | M07 ; I(Charts/charts) |
+| CMD-093 | Graphiques | Outils + barre d'outils | — | SCREEN-026 | Périmètre filtré, modèles et impression | P1 | M07 ; I(Charts/charts) ; **33B** : filtre multicatégorie réel (catégorie parente, sous-catégorie, vide explicite) |
 | CMD-094 | Totaux par catégories | Outils + barre d'outils | Ctrl+T | SCREEN-027 | Totaux mensuels annuels, sorties HTML/tableur selon parité | P1 | M07/M18 ; I(CategsTotals/categs_totals) |
 | CMD-095 | Totaux par tiers | Outils | Ctrl+Alt+T | SCREEN-028 | M07 indique aussi Ctrl+T, faute/contradiction non résolue visuellement ; normalisations de libellés à capturer | P1 | M18 ; I(PeopleTotals/people_totals), S ; ? M07 |
 | CMD-096 | Reçu | **Outils INI / Outils > Rapports > Reçu M15** | — | SCREEN-048 | Remboursements et reste dû ; ne pas créer le sous-menu Rapports sur cette seule contradiction | P2 | I(Receipt/receipt), M15 ; ? |
 | CMD-097 | Calcul automatique des champs | Outils | Ctrl+F | SCREEN-019 | Règles historiques ; aucun déplacement vers recherche ; conception sûre distincte du Python | P1 | I(Auto Fields/auto_fields), M18 ; S |
 | CMD-098 | Calcul automatique à l'ajout | **Auto, même INI que CMD-097** | — | SCREEN-019, SCREEN-002 | Déclencheur ajout de ligne, pas entrée de menu additionnelle | P1 | I(Auto Fields/auto_fields) |
 | CMD-099 | Calcul automatique à la modification | **Auto, même INI que CMD-097** | — | SCREEN-019, SCREEN-002 | Déclencheur modification, pas évaluation de règles lors d'une lecture BP | P1 | I(Auto Fields/auto_fields) |
-| CMD-100 | Notes | Outils | Ctrl+Maj+N | SCREEN-047 | Notes distinctes des opérations ; portée/fichier auxiliaire à confirmer | P1 | I(Notes/notes), S |
+| CMD-100 | Notes | Outils | Ctrl+Maj+N | SCREEN-047 | Notes distinctes des opérations ; portée/fichier auxiliaire à confirmer | P1 | I(Notes/notes), S ; **33B** : bloc-notes local unique avec sauvegarde atomique (hors dossier financier) |
 | CMD-101 | Charger les notes à l'ouverture | **Auto, sans menu** | — | SCREEN-047 | `notes.dat` prévu mais absent de la référence ; ne pas inventer un contenu | P1 | I(Notes/notes_auto), S |
 
 ## Devises et compléments Moneta
@@ -241,7 +245,7 @@ La fenêtre **Cours de change mission 8** regroupe les sous-fonctions livrées s
 | CMD-121 | Calculer la quatrième valeur d'un crédit | Contrôles de SCREEN-044 | — | SCREEN-044 | Trois valeurs saisies ou variation d'une avec deux fixes | P1 | M15 |
 | CMD-122 | Enregistrer / charger / supprimer un profil de crédit | Boutons et liste de SCREEN-044 | — | SCREEN-044 | `loan.dat` prévu mais absent ; aucune donnée réelle à demander | P1 | M15 ; S |
 | CMD-123 | Décaler le tableau d'amortissement | Ligne de SCREEN-044 | Double-clic sur ligne | SCREEN-044 | Reprend capital et durée restante | P1 | M15 |
-| CMD-124 | Calculatrice séparée | Outils | Ctrl+Maj+C | SCREEN-045 | Outil distinct du calcul dans Montant ; dispositions inconnues | P1 | I(Calc/calc), M18 |
+| CMD-124 | Calculatrice séparée | Outils | Ctrl+Maj+C | SCREEN-045 | Outil distinct du calcul dans Montant ; dispositions inconnues | P1 | I(Calc/calc), M18 ; **33B** : fenêtre dédiée, transfert explicite vers le montant |
 | CMD-125 | Conversions numériques | Outils | — | SCREEN-056 | Types de conversions exacts non établis dans l'audit ; ne pas inventer les options | P2 | I(Numerals/numerals) ; ? |
 | CMD-126 | Vérifier une carte bancaire (Luhn) | Outils | — | SCREEN-057 | Contrôle mathématique seulement ; aucune carte réelle, fictive dédiée si capture | P2 | I(Luhn/luhn), S |
 | CMD-127 | Installer / gérer les extensions | Plugins | — | SCREEN-049 | Inventaire des usages ; aucune exécution/installation d'ancien script dans Moneta | P2 | I(ManagePlugins/manage_plugins) |
@@ -273,6 +277,9 @@ Ces lignes complètent les accès précédents sans supposer des menus suppléme
 | CMD-146 | Examiner un échec ou élément non couvert de conversion | Dans rapport proposé | — | SCREEN-051 | Ne pas masquer une perte ; détail intelligible sans secrets ni données financières réelles dans les captures | P0 | MON |
 | CMD-147 | Retourner de l’historique / saisie manuelle / cache au convertisseur | Moneta mission 8 : onglets Cotations / Historique local dans la même fenêtre, convertisseur toujours visible ; saisie de taux manuel absente | — | SCREEN-046, SCREEN-052, SCREEN-053, SCREEN-055 | **Partiel** : navigation locale réalisée sans fenêtre d’historique/cache autonome ; pas de nouvelle commande BP ni touche globale, aucun écran de taux manuel livré | P1 | MON |
 | CMD-148 | Ouvrir le nouveau `.moneta` après conversion | Choix final **proposé**, place provisoire | — | SCREEN-051, SCREEN-001 | Dans ce parcours natif, uniquement un résultat **complet vérifié et publié**, pas un diagnostic partiel ; original BP conservé et jamais supprimé | P0 | MON, décision parcours |
+| CMD-149 | Colonnes du registre | **MON** : Affichage > Colonnes du registre | — | SCREEN-001 | Mission 33B. Masquer/afficher Mode de paiement, Catégorie et Statut ; réordonner par glisser-déposer ; ajuster les largeurs ; réinitialiser. Date, Description, Débit et Crédit restent toujours visibles ; disposition locale mémorisée par dossier | P1 | **33B** MON |
+| CMD-150 | Numérotation des chèques | **MON** : Outils > Numérotation des chèques… | — | SCREEN-002 | Mission 33B. Activation par compte, numéro de départ, mode concerné ; proposition `n° N` dans le détail, doublons refusés, historique jamais renuméroté. Préférence locale | P1 | **33B** MON |
+| CMD-151 | Catégories des flux (sélection multiple) | **MON** : Totaux et rapports > Périmètre et cours | — | SCREEN-027, SCREEN-026 | Mission 33B. Cases à cocher hiérarchiques, recherche, tout/aucun, résumé, sélection vide explicite, mémorisation par dossier avec identifiants stables | P1 | **33B** MON |
 
 ## Couverture des déclarations et groupes inconnus
 

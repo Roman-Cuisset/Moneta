@@ -23,6 +23,8 @@ public partial class ReportsWindow : Window
     private Guid? _predecessor;
     private bool _fromArchive;
     private bool _closed;
+    private readonly System.Windows.Threading.DispatcherTimer _categorySaveTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly System.Windows.Threading.DispatcherTimer _categoryRefreshTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
 
     public ReportsWindow(DocumentWorkspace workspace, FinancialReportEngine engine, ReportForecast forecast,
         RateProvider provider, Func<Task<bool>> save, int tab = 0)
@@ -37,9 +39,13 @@ public partial class ReportsWindow : Window
         var snapshot = Saved;
         Target.ItemsSource = snapshot.Currencies;
         Target.SelectedItem = snapshot.Currencies.FirstOrDefault(item => item.Code == _model.DisplayCurrency?.Code) ?? snapshot.Currencies[0];
-        Category.ItemsSource = new[] { new BudgetEditorWindow.Choice(Guid.Empty, L.Get("ReportsWindow.AllCategories")) }
-            .Concat(BudgetEditorWindow.CategoryChoices(snapshot)).ToArray();
-        Category.SelectedIndex = 0;
+        CategoryFilter.AllSummary = L.Get("ReportsWindow.AllCategories");
+        CategoryFilter.NoneSummary = L.Get("ReportsWindow.NoCategories");
+        CategoryFilter.ManySummaryFormat = L.Get("ReportsWindow.CategoryCount");
+        PopulateCategories(snapshot);
+        CategoryFilter.SelectionChanged += CategoryFilter_Changed;
+        _categorySaveTimer.Tick += (_, _) => { _categorySaveTimer.Stop(); SaveCategoryFilter(); };
+        _categoryRefreshTimer.Tick += async (_, _) => await RefreshForCategoryChangeAsync();
         Provider.SelectedIndex = provider == RateProvider.Cbr ? 1 : 0;
         var calendar = tab == CalendarView;
         PeriodMonth.ItemsSource = Enumerable.Range(1, 12).Select(DisplayCulture.DateTimeFormat.GetMonthName).ToArray();
@@ -62,8 +68,79 @@ public partial class ReportsWindow : Window
             if (calendar) Generate_Click(Generate, new RoutedEventArgs());
             else Generate.Focus();
         };
-        Closed += (_, _) => { _closed = true; _operation?.Cancel(); };
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            _operation?.Cancel();
+            _categoryRefreshTimer.Stop();
+            if (_categorySaveTimer.IsEnabled) { _categorySaveTimer.Stop(); SaveCategoryFilter(); }
+        };
         UpdateActions();
+    }
+
+    private static string CategoryPreferenceKey(Guid documentId) => documentId.ToString("D");
+
+    private void PopulateCategories(FinancialDocument snapshot)
+    {
+        var roots = snapshot.Categories.Where(item => item.ParentId is null)
+            .OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(item => item.Id).ToArray();
+        var choices = new List<CheckListChoice>();
+        foreach (var root in roots)
+        {
+            choices.Add(new(root.Id, root.Name));
+            foreach (var child in snapshot.Categories.Where(item => item.ParentId == root.Id)
+                         .OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(item => item.Id))
+                choices.Add(new(child.Id, child.Name, IsChild: true));
+        }
+        if (App.Settings.Current.ReportCategoryFilters.TryGetValue(CategoryPreferenceKey(snapshot.Id), out var preference))
+            CategoryFilter.SetItems(choices, preference.All, preference.Ids);
+        else
+            CategoryFilter.SetItems(choices, allMode: true, selection: null);
+    }
+
+    private void CategoryFilter_Changed(object? sender, EventArgs e)
+    {
+        _categorySaveTimer.Stop();
+        _categorySaveTimer.Start();
+        if (!IsLoaded || _report is null || _fromArchive) return;
+        _categoryRefreshTimer.Stop();
+        _categoryRefreshTimer.Start();
+    }
+
+    private async Task RefreshForCategoryChangeAsync()
+    {
+        _categoryRefreshTimer.Stop();
+        if (_closed) return;
+        if (_operation is not null)
+        {
+            _categoryRefreshTimer.Start();
+            return;
+        }
+        if (_report is null || _fromArchive || !IsLoaded) return;
+        await Run(L.Get("ReportsWindow.ReportGeneration"), async token =>
+        {
+            var criteria = ReadCriteria();
+            if (criteria.Accounts.Count == 0 && Views.SelectedItem == CalendarTab)
+            {
+                if (_calendar is null) ClearCalendar(criteria);
+                Status.Text = L.Get("ReportCalendar.ChooseAccounts");
+                return;
+            }
+            // Reuse the existing generation path with cached quotations only: no repetitive network queries.
+            await GenerateReport(criteria, HistoricalRateAccess.CacheOnly, null, token);
+        });
+    }
+
+    private void SaveCategoryFilter()
+    {
+        var key = CategoryPreferenceKey(Saved.Id);
+        var selection = CategoryFilter.Selection;
+        var preference = new CategoryFilterPreference(selection is null, selection ?? Array.Empty<Guid>());
+        var previous = App.Settings.Current.ReportCategoryFilters;
+        if (previous.TryGetValue(key, out var existing) && existing.All == preference.All &&
+            existing.Ids.Order().SequenceEqual(preference.Ids.Order())) return;
+        var updated = new Dictionary<string, CategoryFilterPreference>(previous) { [key] = preference };
+        App.SaveSettings(App.Settings.Current with { ReportCategoryFilters = updated }, this);
     }
 
     private FinancialDocument Saved => _workspace.SavedSnapshot!;
@@ -174,11 +251,11 @@ public partial class ReportsWindow : Window
 
     private ReportCriteria ReadCriteria()
     {
-        var chosen = (BudgetEditorWindow.Choice)Category.SelectedItem;
         var period = PeriodBounds();
-        return new(period.Start, period.End,
+        var criteria = new ReportCriteria(period.Start, period.End,
             Accounts.SelectedItems.Cast<BudgetEditorWindow.Choice>().Select(item => item.Id).Order().ToArray(),
-            Archived.IsChecked == true, chosen.Id == Guid.Empty ? null : chosen.Id, (Currency)Target.SelectedItem, SelectedProvider);
+            Archived.IsChecked == true, null, (Currency)Target.SelectedItem, SelectedProvider);
+        return criteria with { CategoryIds = CategoryFilter.Selection };
     }
 
     private async void Generate_Click(object sender, RoutedEventArgs e) => await Run(L.Get("ReportsWindow.ReportGeneration"), async token =>
@@ -372,7 +449,7 @@ public partial class ReportsWindow : Window
                 var criterion = new ReportCriteria(month, currencyGroup.First().End, currencyGroup.SelectMany(plan => plan.Accounts).Distinct().Order().ToArray(),
                     true, null, currency, provider, today);
                 ReportContent report;
-                if (shared is { Version: ReportContent.CurrentVersion } && shared.Criteria.CategoryId is null && shared.Criteria.Provider == criterion.Provider &&
+                if (shared is { Version: ReportContent.CurrentVersion } && !shared.Criteria.HasCategoryFilter && shared.Criteria.Provider == criterion.Provider &&
                     shared.Criteria.Target == currency && shared.Criteria.From <= month && shared.Criteria.Through >= criterion.Through &&
                     !criterion.Accounts.Except(shared.Criteria.Accounts).Any())
                     report = shared with { Flows = shared.Flows.Where(row => row.Input.Date >= month && row.Input.Date <= criterion.Through).ToArray() };
@@ -650,7 +727,7 @@ public partial class ReportsWindow : Window
         {
             var total = content.Totals();
             var groups = Enum.GetValues<ReportGrouping>().ToDictionary(mode => mode, content.Group);
-            var donut = content.ExpenseDistribution();
+            var donut = content.ExpenseDistribution(content.Criteria.HasCategoryFilter ? int.MaxValue : 8);
             var lines = content.Flows.Concat(future).Select(row => new LineView(content, row)).ToArray();
             return new(content, total, content.ConsolidatedBalance(), groups, donut, lines,
                 lines.Where(row => !row.Value.HasValue).ToArray(), future, content.Calendar(grouping, future, observed, token));

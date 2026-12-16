@@ -9,7 +9,7 @@
 | **0.1.0** | **Publiée** le 22 novembre 2026 | Première Alpha publique pour Windows 11 x64. [Release v0.1.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.1.0) |
 | **0.2.0** | **Publiée** le 25 novembre 2026 | Internationalisation FR/EN, ergonomie du registre et de la saisie, association Windows et détection des futures préversions Alpha avec catalogue signé. La mise à niveau depuis 0.1.0 est exceptionnellement manuelle. [Release v0.2.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.2.0) · [Notes de version](releases/0.2.0.md) |
 | **0.3.0** | **Publiée** le 2026-12-10 | Suppression des bordures noires parasites, barre de titre personnalisée, boutons de fenêtre Moneta, dialogues personnalisés et coins arrondis du registre. Carte « Solde actuel » simplifiée, avec détails du cours sur demande. Gestion complète des comptes, incluant modification, suppression, devise et solde initial. Annuler/Refaire dans le brouillon. [Release v0.3.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0) · [Notes de version](releases/0.3.0.md) |
-| **0.4.0** | En développement | Mission 32 · interface Windows, change par paire et total des comptes. Mission 33A · opérations avancées, ventilation, conversion, échéances et services des référentiels. [Mission 33B](MISSION_33B_HANDOFF.md) · interfaces des référentiels, relevé multicomptes, filtres, colonnes, sélection des séries des graphiques et outils du registre. Mission 34 · qualification générale et publication. |
+| **0.4.0** | En développement | Mission 32 · interface Windows, change par paire et total des comptes. Mission 33A · opérations avancées, ventilation, conversion, échéances et services des référentiels. Mission 33B · interfaces des référentiels, relevé multicomptes, filtres enregistrés, colonnes personnalisables, sélection multicatégorie des rapports et graphiques, calculatrice, bloc-notes local et numérotation des chèques. [Reprise 33B](MISSION_33B_HANDOFF.md) · [Transmission 34](MISSION_34_HANDOFF.md). Mission 34 · qualification générale et publication. |
 | **0.5.0** | Prévue | Import/export CSV, QIF et OFX, échanges avec un tableur et impression. |
 | **0.6.0** | Prévue | Budget annuel, rapports avancés, approfondissement des totaux multidevises, calculatrice et simulateur de crédit. |
 | **0.7.0** | Prévue | Protection par mot de passe et fonctionnalités avancées. |
@@ -36,6 +36,16 @@ La [stratégie d'importation](BANKPERFECT_IMPORT_STRATEGY.md) et le [format `.mo
 Les sections d’historique et la planification technique numérotée conservent le contexte, les preuves et les critères des missions d’origine. Le tableau des versions ci-dessus donne les jalons actuels.
 
 ## Historique des missions
+
+### Parité fonctionnelle et finalisation — mission 33B
+
+La mission 33B termine les interfaces des référentiels (catégories, sous-catégories, tiers, modes de paiement) en réutilisant `RenameReference`, `MergeReference` et `DeleteReference` : création, renommage, fusion avec confirmation des conséquences, suppression protégée et affichage des utilisations. Refus historiques (écritures supprimées/archivées/rapprochées, instantanés de rapprochement) et coûts des opérations sont explicités. [Fenêtres et commandes](UI_MENU_MAP.md)
+
+Le relevé multicomptes et la recherche avancée acceptent une sélection libre de comptes, l'inclusion facultative des archives et des filtres enregistrés par dossier dans les préférences locales, avec des identifiants stables pour les comptes, tiers, catégories et modes. Les colonnes du registre peuvent être masquées (hors colonnes financières essentielles), réordonnées, redimensionnées et réinitialisées ; la disposition est mémorisée par dossier dans les préférences locales. [Recherche et filtres](SEARCH_AND_FILTERS.md)
+
+Dans **Totaux et rapports**, **Catégories des flux** devient un filtre multicatégorie à cases à cocher avec recherche, tout sélectionner/désélectionner, résumé lisible et état vide explicite. Le filtre s'applique aux flux (ventilations comprises, sans double comptage ni virements internes), pas aux soldes ; en sélection personnalisée, le graphique montre chaque catégorie sélectionnée sans regroupement « Autres catégories ». La sélection est mémorisée par dossier avec des identifiants stables. [Budgets et rapports](BUDGETS_AND_REPORTS.md)
+
+La mission ajoute une calculatrice décimale sûre (indépendante et intégrée aux champs de montant), un bloc-notes local sauvegardé atomiquement, et une numérotation facultative des chèques par compte (numéro libre proposé, doublons refusés, historique jamais renuméroté). Les préférences restent locales et n'entrent pas dans le format `.moneta` (schéma 9 inchangé). Les champs supplémentaires Extra de BankPerfect restent à qualifier ; l'import existant les refuse toujours sans perte silencieuse. Les commandes encore grisées sont inventoriées dans la cartographie des menus.
 
 ### Audit de la 0.3.0 — mission 30
 

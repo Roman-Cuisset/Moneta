@@ -66,3 +66,11 @@ Pour le scénario large à 50 000 écritures, le passage à un seul appel .NET p
 5. Refaire le parcours au clavier et avec un lecteur d’écran sous Windows, sur plusieurs densités d’affichage si disponibles. Vérifier les raccourcis, les annonces de résultats, la sélection du texte en sombre et le focus après retour.
 
 Ce rapport prépare une session de revue distincte. Les mesures de cette mission ne constituent pas une revue indépendante Sol XHigh.
+
+## Mission 33B — relevé multicomptes et filtres enregistrés
+
+`LedgerSearchCriteria` accepte désormais `AccountIds` (liste explicite ; `null` conserve la portée historique, une liste vide ne retourne rien) ainsi que des identifiants stables `PayeeId`, `CategoryId`, `SubcategoryId` et `PaymentMethodId`. Les filtres texte restent disponibles pour la recherche libre ; lorsqu'une référence est reconnue ou issue d'un filtre enregistré, le SQL filtre par identifiant, ce qui suit un renommage. Les identifiants fusionnés ou supprimés ne sont pas réélargis silencieusement vers d'autres références. Les ventilations sont prises en compte par les identifiants de catégorie et de sous-catégorie (`EXISTS` sur `Allocations`).
+
+La fenêtre de recherche remplace le choix « compte courant / tous les comptes » par un sélecteur `CheckListPicker` à cases à cocher : recherche, tout sélectionner/désélectionner, résumé, défilement et clavier. Les comptes archivés ne sont sélectionnables que lorsque **Inclure les archives** est coché ; une sélection explicite d'un compte archivé reste interrogeable par le service. Le relevé multicomptes ne totalise jamais de devises différentes : chaque ligne affiche le compte d'origine, la devise native, le tri, la pagination et l'ouverture dans le registre par UUID.
+
+Les filtres nommés sont des préférences d'affichage stockées dans `settings.json` (schéma 4, indépendant du `.moneta`), indexées par l'identifiant du dossier. Création, application, renommage et suppression n'écrivent jamais dans le dossier financier. Une période rapide restaurée par un filtre enregistré est réappliquée sous forme de dates personnalisées (`De`/`À`). Les préférences invalides sont refusées à l'enregistrement et un fichier de préférences illisible n'est jamais écrasé.

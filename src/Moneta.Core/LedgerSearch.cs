@@ -13,7 +13,13 @@ public sealed record LedgerSearchCriteria
 {
     public const int PageSize = 100;
     public Guid? AccountId { get; init; }
+    // Null means the legacy scope (AccountId or every active account); an empty list matches nothing.
+    public IReadOnlyList<Guid>? AccountIds { get; init; }
     public bool IncludeArchived { get; init; }
+    public Guid? PayeeId { get; init; }
+    public Guid? CategoryId { get; init; }
+    public Guid? SubcategoryId { get; init; }
+    public Guid? PaymentMethodId { get; init; }
     public string? Text { get; init; }
     public string? Payee { get; init; }
     public string? Category { get; init; }
@@ -31,7 +37,8 @@ public sealed record LedgerSearchCriteria
     public bool Descending { get; init; } = true;
 
     public bool HasFilters => From.HasValue || Through.HasValue || Exact.HasValue || Minimum.HasValue || Maximum.HasValue ||
-        Status != LedgerSearchStatus.All || Kind != LedgerSearchKind.All ||
+        Status != LedgerSearchStatus.All || Kind != LedgerSearchKind.All || PayeeId is not null || CategoryId is not null ||
+        SubcategoryId is not null || PaymentMethodId is not null ||
         new[] { Text, Payee, Category, Subcategory, PaymentMethod, CurrencyCode }.Any(value => !string.IsNullOrWhiteSpace(value));
 
     public void Validate()
@@ -39,6 +46,10 @@ public sealed record LedgerSearchCriteria
         if (From > Through) throw new ArgumentException(L.Get("LedgerSearch.TheStartDateMustPrecedeOrEqualThe"));
         if (Minimum > Maximum) throw new ArgumentException(L.Get("LedgerSearch.TheMinimumShallBeLessThanOrEqual"));
         if (Status == 0 || (Status & ~LedgerSearchStatus.All) != 0 || !Enum.IsDefined(Kind) || !Enum.IsDefined(Sort))
+            throw new ArgumentException(L.Get("LedgerSearch.TheFilterOrSortingIsUnknown"));
+        if (AccountIds is { } accounts && (accounts.Count > 10_000 || accounts.Contains(Guid.Empty) || accounts.Distinct().Count() != accounts.Count))
+            throw new ArgumentException(L.Get("LedgerSearch.TheFilterOrSortingIsUnknown"));
+        if (PayeeId == Guid.Empty || CategoryId == Guid.Empty || SubcategoryId == Guid.Empty || PaymentMethodId == Guid.Empty)
             throw new ArgumentException(L.Get("LedgerSearch.TheFilterOrSortingIsUnknown"));
         foreach (var field in new[] { Text, Payee, Category, Subcategory, PaymentMethod, CurrencyCode })
             if (field?.Length > 240 || field?.Contains('\0') == true)

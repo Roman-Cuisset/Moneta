@@ -53,8 +53,13 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <Label Content="{loc:LocalizedText TransactionWindow.AmountWithoutSignAccessKey}" Target="{Binding ElementName=EntryAmount}" />
-                        <TextBox x:Name="EntryAmount" MaxLength="128" TextAlignment="Right"
-                                 AutomationProperties.AutomationId="EntryAmount" AutomationProperties.Name="{loc:LocalizedText TransactionWindow.PositiveOrNilAmountInTheNativeCurrency}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBox x:Name="EntryAmount" MaxLength="128" TextAlignment="Right"
+                                     AutomationProperties.AutomationId="EntryAmount" AutomationProperties.Name="{loc:LocalizedText TransactionWindow.PositiveOrNilAmountInTheNativeCurrency}" />
+                            <Button x:Name="AmountCalculator" Grid.Column="1" Content="=" Padding="7,0" Margin="4,0,0,0" Click="AmountCalculator_Click"
+                                    ToolTip="{loc:LocalizedText Calculator.OpenInAmountField}" AutomationProperties.Name="{loc:LocalizedText Calculator.OpenInAmountField}" />
+                        </Grid>
                     </StackPanel>
                 </Grid>
                 <TextBlock x:Name="AmountHint" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,10" />

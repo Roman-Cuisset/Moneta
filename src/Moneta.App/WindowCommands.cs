@@ -56,4 +56,8 @@ public static class WindowCommands
     public static RoutedUICommand Budgets { get; } = new(L.Get("Common.Budgets"), nameof(Budgets), typeof(WindowCommands), new InputGestureCollection { new KeyGesture(Key.B, ModifierKeys.Control) });
     public static RoutedUICommand AccountTotal { get; } = new(L.Get("MainWindow.TotalAccounts"), nameof(AccountTotal), typeof(WindowCommands));
     public static RoutedUICommand CategoryReports { get; } = new(L.Get("Common.TotalsByCategory"), nameof(CategoryReports), typeof(WindowCommands), new InputGestureCollection { new KeyGesture(Key.T, ModifierKeys.Control) });
+    public static RoutedUICommand References { get; } = new(L.Get("ReferencesWindow.Title"), nameof(References), typeof(WindowCommands), new InputGestureCollection { new KeyGesture(Key.F5) });
+    public static RoutedUICommand Calculator { get; } = new(L.Get("Calculator.Title"), nameof(Calculator), typeof(WindowCommands), new InputGestureCollection { new KeyGesture(Key.C, ModifierKeys.Control | ModifierKeys.Shift) });
+    public static RoutedUICommand Notes { get; } = new(L.Get("Notes.Title"), nameof(Notes), typeof(WindowCommands), new InputGestureCollection { new KeyGesture(Key.N, ModifierKeys.Control | ModifierKeys.Shift) });
+    public static RoutedUICommand CheckNumbering { get; } = new(L.Get("CheckNumbering.Title"), nameof(CheckNumbering), typeof(WindowCommands));
 }

@@ -58,6 +58,10 @@
         <CommandBinding Command="{x:Static local:WindowCommands.OpenTransfer}" Executed="OpenTransfer_Executed" CanExecute="ReadTransfer_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.NavigateTransfer}" Executed="NavigateTransfer_Executed" CanExecute="ReadTransfer_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.DeleteTransfer}" Executed="DeleteTransfer_Executed" CanExecute="DeleteTransfer_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.References}" Executed="References_Executed" CanExecute="References_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.Calculator}" Executed="Calculator_Executed" CanExecute="Available_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.Notes}" Executed="Notes_Executed" CanExecute="Available_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.CheckNumbering}" Executed="CheckNumbering_Executed" CanExecute="CheckNumbering_CanExecute" />
     </Window.CommandBindings>
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="AccountsVisibility" />
@@ -275,6 +279,13 @@
                                       Click="RegisterDensity_Click" Tag="Compact" AutomationProperties.AutomationId="RegisterCompact" />
                         </MenuItem>
                         <Separator />
+                        <MenuItem Header="{loc:LocalizedText RegisterColumns.Menu}">
+                            <MenuItem x:Name="RegisterModeColumnItem" Header="{loc:LocalizedText RegisterColumns.Mode}" IsCheckable="True" Click="RegisterColumnVisibility_Click" Tag="Mode" />
+                            <MenuItem x:Name="RegisterCategoryColumnItem" Header="{loc:LocalizedText Common.Category}" IsCheckable="True" Click="RegisterColumnVisibility_Click" Tag="Category" />
+                            <MenuItem x:Name="RegisterStatusColumnItem" Header="{loc:LocalizedText Common.ClearedStatus}" IsCheckable="True" Click="RegisterColumnVisibility_Click" Tag="Status" />
+                            <Separator />
+                            <MenuItem x:Name="ResetRegisterColumnsItem" Header="{loc:LocalizedText RegisterColumns.Reset}" Click="ResetRegisterColumns_Click" />
+                        </MenuItem>
                         <MenuItem Header="{loc:LocalizedText MainWindow.ViewOn2LinesAccessKey}" InputGestureText="F4" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem x:Name="ShowMarkingDatesItem" Header="{loc:LocalizedText MainWindow.ClearingDates}" IsCheckable="True" IsChecked="{Binding ShowMarkingDates, Mode=OneWay}" Command="{x:Static local:WindowCommands.ShowMarkingDates}" InputGestureText="{loc:LocalizedText Gestures.F11Registre}" AutomationProperties.AutomationId="ShowMarkingDatesCommand" />
                         <MenuItem x:Name="NewestFirstRegisterItem" Header="{loc:LocalizedText LedgerDateSort.NewestFirst}"
@@ -295,13 +306,13 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.RegisterOfAllAccounts}" Command="{x:Static local:WindowCommands.SearchFilters}" CommandParameter="All" InputGestureText="" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ShowArchivedAccounts}" IsCheckable="True" IsChecked="{Binding ShowArchivedAccounts, Mode=TwoWay}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.Password}" Style="{StaticResource UnavailableMenuItem}" /><Separator />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.CategoriesAccessKey}" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.PayeesAccessKey}" InputGestureText="F5" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.PaymentMethods}" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.CategoriesAccessKey}" Command="{x:Static local:WindowCommands.References}" CommandParameter="Category" AutomationProperties.AutomationId="ManageCategoriesCommand" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.PayeesAccessKey}" Command="{x:Static local:WindowCommands.References}" CommandParameter="Payee" InputGestureText="F5" AutomationProperties.AutomationId="ManagePayeesCommand" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.PaymentMethods}" Command="{x:Static local:WindowCommands.References}" CommandParameter="PaymentMethod" AutomationProperties.AutomationId="ManagePaymentMethodsCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ScheduledTransactionsAccessKey}" Command="{x:Static local:WindowCommands.Schedule}" /><Separator />
                         <MenuItem Header="{loc:LocalizedText MainWindow.TotalAccounts}" Command="{x:Static local:WindowCommands.AccountTotal}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.MultiAccountStatement}" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.Backups}" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.MultiAccountStatement}" Command="{x:Static local:WindowCommands.SearchFilters}" CommandParameter="All" AutomationProperties.AutomationId="MultiAccountStatementCommand" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.Backups}" Command="{x:Static local:WindowCommands.BackupHistory}" />
                     </MenuItem>
                     <MenuItem Header="{loc:LocalizedText MainWindow.TransactionsAccessKey}">
                         <MenuItem Header="{loc:LocalizedText MainWindow.NewTransactionAccessKey}" Command="{x:Static local:WindowCommands.NewTransaction}" InputGestureText="{loc:LocalizedText Gestures.CtrlEntréeRegistre}" AutomationProperties.AutomationId="NewTransactionCommand" />
@@ -354,11 +365,12 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.TotalsByCategories}" Command="{x:Static local:WindowCommands.CategoryReports}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.TotalsByPayee}" InputGestureText="Ctrl+Alt+T" Style="{StaticResource UnavailableMenuItem}" /><Separator />
                         <MenuItem Header="{loc:LocalizedText MainWindow.AutomaticFieldCalculation}" Style="{StaticResource UnavailableMenuItem}" ToolTip="{loc:LocalizedText MainWindow.FormerCtrlFBankperfectConflictDocumentedWithSearch}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.Notes}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajN}" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.Notes}" Command="{x:Static local:WindowCommands.Notes}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajN}" AutomationProperties.AutomationId="NotesCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.CurrencyConversionsAccessKey}" InputGestureText="Ctrl+D" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ReversingCurrencies}" Style="{StaticResource UnavailableMenuItem}" /><Separator />
                         <MenuItem Header="{loc:LocalizedText MainWindow.CreditSimulator}" InputGestureText="Ctrl+L" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.Calculator}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajC}" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.Calculator}" Command="{x:Static local:WindowCommands.Calculator}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajC}" AutomationProperties.AutomationId="CalculatorCommand" />
+                        <MenuItem Header="{loc:LocalizedText CheckNumbering.Menu}" Command="{x:Static local:WindowCommands.CheckNumbering}" AutomationProperties.AutomationId="CheckNumberingCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.DigitalConversions}" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.CheckACreditCard}" Style="{StaticResource UnavailableMenuItem}" />
                     </MenuItem>
@@ -616,7 +628,7 @@
                 <DataGrid x:Name="TransactionsGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=OneWay}"
                           SelectionChanged="TransactionSelectionChanged" MouseDoubleClick="Transaction_DoubleClick" PreviewMouseRightButtonDown="Register_PreviewRightClick"
                           PreviewKeyDown="Register_DeleteKeyDown" AutoGenerateColumns="False" IsReadOnly="True"
-                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="True" Sorting="Register_Sorting" CanUserResizeColumns="True" CanUserReorderColumns="False"
+                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="True" Sorting="Register_Sorting" CanUserResizeColumns="True" CanUserReorderColumns="True" ColumnReordered="RegisterColumns_Reordered"
                           SelectionMode="Extended" SelectionUnit="FullRow" IsSynchronizedWithCurrentItem="False" ClipboardCopyMode="None"
                           EnableRowVirtualization="True" EnableColumnVirtualization="True" VirtualizingPanel.IsVirtualizing="True"
                           VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"
@@ -666,8 +678,8 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn x:Name="RegisterDateColumn" Header="{loc:LocalizedText Common.Date}" Binding="{Binding DisplayDateText}" Width="102" MinWidth="90"
                                             ElementStyle="{StaticResource CellText}" HeaderStyle="{StaticResource RegisterDateHeader}" />
-                        <DataGridTextColumn Header="{loc:LocalizedText MainWindow.Mode}" Binding="{Binding PaymentModeName}" Width="112" MinWidth="95" ElementStyle="{StaticResource CellText}" CanUserSort="False" />
-                        <DataGridTemplateColumn Header="{loc:LocalizedText MainWindow.PayeeWording}" Width="2*" MinWidth="170" CanUserSort="False">
+                        <DataGridTextColumn x:Name="RegisterModeColumn" Header="{loc:LocalizedText MainWindow.Mode}" Binding="{Binding PaymentModeName}" Width="112" MinWidth="95" ElementStyle="{StaticResource CellText}" CanUserSort="False" />
+                        <DataGridTemplateColumn x:Name="RegisterDescriptionColumn" Header="{loc:LocalizedText MainWindow.PayeeWording}" Width="2*" MinWidth="170" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Style="{StaticResource RegisterCellStack}">
                                 <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding PayeeName}">
                                     <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
@@ -716,15 +728,15 @@
                                 </TextBlock>
                             </StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="{loc:LocalizedText Common.Category}" Width="*" MinWidth="135" CanUserSort="False">
+                        <DataGridTemplateColumn x:Name="RegisterCategoryColumn" Header="{loc:LocalizedText Common.Category}" Width="*" MinWidth="135" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Style="{StaticResource RegisterCellStack}">
                                 <TextBlock Text="{Binding CategoryName}" TextTrimming="CharacterEllipsis" ToolTip="{Binding CategoryName}" />
                                 <TextBlock Text="{Binding SubcategoryName}" Style="{StaticResource RegisterSecondaryText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding SubcategoryName}" />
                             </StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="{loc:LocalizedText MainWindow.Flow}" Binding="{Binding DebitText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
-                        <DataGridTextColumn Header="{loc:LocalizedText MainWindow.Credit}" Binding="{Binding CreditText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
-                        <DataGridTemplateColumn Header="{loc:LocalizedText Common.ClearedStatus}" Width="130" MinWidth="115" CanUserSort="False">
+                        <DataGridTextColumn x:Name="RegisterDebitColumn" Header="{loc:LocalizedText MainWindow.Flow}" Binding="{Binding DebitText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
+                        <DataGridTextColumn x:Name="RegisterCreditColumn" Header="{loc:LocalizedText MainWindow.Credit}" Binding="{Binding CreditText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
+                        <DataGridTemplateColumn x:Name="RegisterStatusColumn" Header="{loc:LocalizedText Common.ClearedStatus}" Width="130" MinWidth="115" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
                                 <Button Command="{x:Static local:WindowCommands.TogglePointing}" CommandParameter="{Binding}"
                                         CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}}"

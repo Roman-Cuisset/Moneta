@@ -25,6 +25,21 @@ public static class MoneyInput
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(currency);
+        if (FinancialCalculator.LooksLikeExpression(text))
+        {
+            var result = FinancialCalculator.Evaluate(text, culture);
+            if (!allowNegative && result < 0)
+                throw new ArgumentException(L.Get("Money.InvalidInput", culture));
+            try
+            {
+                if (result > 0 && result > long.MaxValue / Scale(currency) ||
+                    result < 0 && result < -long.MaxValue / Scale(currency))
+                    throw new OverflowException();
+                return ExactMoney.FromMinorUnits(ExactMoney.ToMinorUnits(result, currency), currency);
+            }
+            catch (OverflowException) { throw new ArgumentException(L.Get("Money.InvalidInput", culture)); }
+            catch (ArgumentOutOfRangeException) { throw new ArgumentException(L.Get("Money.InvalidInput", culture)); }
+        }
         var (whole, fraction, negative) = ReadParts(text, allowNegative, culture);
         if (fraction.Length > currency.DecimalPlaces)
             throw new ArgumentException(L.Format("MoneyInput.ThisAmountExceedsTheAccuracyOf0Decimals", currency.DecimalPlaces, currency.Code));
@@ -111,5 +126,12 @@ public static class MoneyInput
         foreach (var digit in value)
             if (!char.IsAsciiDigit(digit)) return false;
         return true;
+    }
+
+    private static decimal Scale(Currency currency)
+    {
+        decimal scale = 1;
+        for (var index = 0; index < currency.DecimalPlaces; index++) scale *= 10;
+        return scale;
     }
 }

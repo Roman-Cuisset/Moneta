@@ -23,13 +23,26 @@ public sealed record ReportCriteria(DateOnly From, DateOnly Through, IReadOnlyLi
     Guid? CategoryId, Currency Target, RateProvider Provider, DateOnly? ObservedThrough = null)
 {
     public const int MaximumMonths = 120;
+    // Null means every category; an empty list is an explicit empty selection (no flow matches).
+    // CategoryId remains the single-category form used by legacy criteria and frozen reports.
+    public IReadOnlyList<Guid>? CategoryIds { get; init; }
+    public bool HasCategoryFilter => CategoryIds is not null || CategoryId is not null;
+    public bool IsCategoryFiltered => HasCategoryFilter;
+
+    public bool MatchesCategory(ReportSubject subject) => CategoryIds is { } ids
+        ? (subject.CategoryId is { } root && ids.Contains(root)) || (subject.SubcategoryId is { } leaf && ids.Contains(leaf))
+        : CategoryId is { } single
+            ? subject.CategoryId == single || subject.SubcategoryId == single
+            : true;
 
     public void Validate()
     {
         if (From == default || Through < From || (Through.Year - From.Year) * 12 + Through.Month - From.Month >= MaximumMonths ||
             Accounts.Count == 0 || Accounts.Contains(Guid.Empty) || Accounts.Distinct().Count() != Accounts.Count ||
             CategoryId == Guid.Empty || Target is null || !RateRules.IsCurrencyCode(Target.Code) || Target.DecimalPlaces is < 0 or > 28 ||
-            !Enum.IsDefined(Provider) || ObservedThrough == default(DateOnly))
+            !Enum.IsDefined(Provider) || ObservedThrough == default(DateOnly) ||
+            CategoryId is not null && CategoryIds is not null ||
+            CategoryIds is { } ids && (ids.Count > 100_000 || ids.Contains(Guid.Empty) || ids.Distinct().Count() != ids.Count))
             throw new ArgumentException(L.Get("FinancialReports.ChooseAccountsACurrencyAndAMaximumPeriod"));
     }
 }
@@ -110,7 +123,7 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
     public BudgetUsage Budget(BudgetPlan plan, DateOnly asOf)
     {
         if (plan.Month != Criteria.From || Criteria.Through != plan.End || Criteria.Target.Code != plan.CurrencyCode ||
-            !plan.Accounts.Order().SequenceEqual(Criteria.Accounts.Order()) || Criteria.CategoryId is not null)
+            !plan.Accounts.Order().SequenceEqual(Criteria.Accounts.Order()) || Criteria.HasCategoryFilter)
             throw new ArgumentException(L.Get("FinancialReports.TheScopeOfTheReportShouldCoverExactly"));
         var categories = plan.Categories.ToHashSet();
         var costs = Flows.Where(row => row.Input.Date <= asOf && row.Input.FlowKind != HistoricalFlowKind.Income &&
@@ -144,7 +157,7 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
                         : split.Contains(id)) || input.Date < Criteria.From || input.Date > Criteria.Through ||
                     input.Date > Criteria.ObservedThrough ||
                     input.FlowKind is HistoricalFlowKind.TransferDebit or HistoricalFlowKind.TransferCredit ||
-                    (Criteria.CategoryId is { } filter && line.Subject.CategoryId != filter && line.Subject.SubcategoryId != filter)
+                    !Criteria.MatchesCategory(line.Subject)
                     : input.Use != HistoricalUse.BalanceAtDate || id != line.Subject.AccountId || !balanceIds.Add(id) || input.Date != Criteria.Through))
                 throw new ArgumentException(L.Get("FinancialReports.ALineInTheReportDoesNotMatch"));
             if (flow && line.Subject.AllocationIndex != null) split.Add(id);

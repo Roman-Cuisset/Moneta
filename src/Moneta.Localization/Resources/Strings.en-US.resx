@@ -6197,4 +6197,374 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
   <data name="Advanced.Allocated" xml:space="preserve">
     <value>Split · F6</value>
   </data>
+  <data name="CheckListPicker.Search" xml:space="preserve">
+    <value>Search…</value>
+  </data>
+  <data name="CheckListPicker.SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="CheckListPicker.SelectNone" xml:space="preserve">
+    <value>Select none</value>
+  </data>
+  <data name="CheckListPicker.NoMatch" xml:space="preserve">
+    <value>No match</value>
+  </data>
+  <data name="ReportsWindow.FlowCategoriesAccessKey" xml:space="preserve">
+    <value>_Flow categories</value>
+  </data>
+  <data name="ReportsWindow.NoCategories" xml:space="preserve">
+    <value>No category selected</value>
+  </data>
+  <data name="ReportsWindow.CategoryCount" xml:space="preserve">
+    <value>{0} categories selected</value>
+  </data>
+  <data name="SettingsStore.UnreadableDisplayPreference" xml:space="preserve">
+    <value>A display preference is unreadable or invalid.</value>
+  </data>
+  <data name="References.UnknownKind" xml:space="preserve">
+    <value>Unknown reference kind.</value>
+  </data>
+  <data name="References.EmptyName" xml:space="preserve">
+    <value>Enter a name for the reference.</value>
+  </data>
+  <data name="References.SelectAccount" xml:space="preserve">
+    <value>Select an account before changing references.</value>
+  </data>
+  <data name="References.ParentCategoryMissing" xml:space="preserve">
+    <value>The selected parent category is missing.</value>
+  </data>
+  <data name="References.UnexpectedParent" xml:space="preserve">
+    <value>A subcategory can only depend on a root category.</value>
+  </data>
+  <data name="References.SourceMissing" xml:space="preserve">
+    <value>The reference to change is missing.</value>
+  </data>
+  <data name="References.TargetMissing" xml:space="preserve">
+    <value>The destination reference is missing.</value>
+  </data>
+  <data name="References.HistoricalBlocked" xml:space="preserve">
+    <value>This reference is kept by deleted, archived or reconciled transactions, or by a recorded reconciliation: deletion and merge are refused.</value>
+  </data>
+  <data name="References.MergeSameParent" xml:space="preserve">
+    <value>Merge requires a source and a destination at the same level (same parent category).</value>
+  </data>
+  <data name="References.HasChildren" xml:space="preserve">
+    <value>This category has subcategories: handle subcategories first, leaves first.</value>
+  </data>
+  <data name="References.UsedBySchedule" xml:space="preserve">
+    <value>An active scheduled plan uses this reference: the operation is refused.</value>
+  </data>
+  <data name="References.RegistryUnavailable" xml:space="preserve">
+    <value>The recorded register is not accessible for this operation.</value>
+  </data>
+  <data name="References.ArchivedAccount" xml:space="preserve">
+    <value>A transaction of an archived account uses this reference: the change is refused.</value>
+  </data>
+  <data name="References.InUseCannotDelete" xml:space="preserve">
+    <value>This reference is used by transactions: deletion is refused. Use merge to reassign.</value>
+  </data>
+  <data name="References.UsedByBudget" xml:space="preserve">
+    <value>A budget uses this category: deletion is refused. Use merge to reassign.</value>
+  </data>
+  <data name="References.UsedByAllocation" xml:space="preserve">
+    <value>A split allocation uses this category: deletion is refused.</value>
+  </data>
+  <data name="References.SameSourceAndTarget" xml:space="preserve">
+    <value>Source and destination must be different.</value>
+  </data>
+  <data name="ReferencesWindow.Title" xml:space="preserve">
+    <value>Reference management</value>
+  </data>
+  <data name="ReferencesWindow.KindAccessKey" xml:space="preserve">
+    <value>_Reference list</value>
+  </data>
+  <data name="ReferencesWindow.Categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="ReferencesWindow.Subcategories" xml:space="preserve">
+    <value>Subcategories</value>
+  </data>
+  <data name="ReferencesWindow.Payees" xml:space="preserve">
+    <value>Payees</value>
+  </data>
+  <data name="ReferencesWindow.PaymentMethods" xml:space="preserve">
+    <value>Payment methods</value>
+  </data>
+  <data name="ReferencesWindow.SearchAccessKey" xml:space="preserve">
+    <value>_Search</value>
+  </data>
+  <data name="ReferencesWindow.ListName" xml:space="preserve">
+    <value>References</value>
+  </data>
+  <data name="ReferencesWindow.Details" xml:space="preserve">
+    <value>Usage and actions</value>
+  </data>
+  <data name="ReferencesWindow.SelectHint" xml:space="preserve">
+    <value>Select a reference to see its usage.</value>
+  </data>
+  <data name="ReferencesWindow.Rename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="ReferencesWindow.Merge" xml:space="preserve">
+    <value>Merge…</value>
+  </data>
+  <data name="ReferencesWindow.Delete" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="ReferencesWindow.New" xml:space="preserve">
+    <value>New…</value>
+  </data>
+  <data name="ReferencesWindow.NewCategory" xml:space="preserve">
+    <value>New category…</value>
+  </data>
+  <data name="ReferencesWindow.NewSubcategory" xml:space="preserve">
+    <value>New subcategory…</value>
+  </data>
+  <data name="ReferencesWindow.NewSubRootSubcategory" xml:space="preserve">
+    <value>New subcategory…</value>
+  </data>
+  <data name="ReferencesWindow.NewPayee" xml:space="preserve">
+    <value>New payee…</value>
+  </data>
+  <data name="ReferencesWindow.NewPaymentMethod" xml:space="preserve">
+    <value>New payment method…</value>
+  </data>
+  <data name="ReferencesWindow.DraftHint" xml:space="preserve">
+    <value>Changes stay in the draft: Ctrl+S on the register saves them.</value>
+  </data>
+  <data name="ReferencesWindow.UsageShort" xml:space="preserve">
+    <value>{0} transaction(s) · {1} deleted · {2} split(s) · {3} budget(s) · {4} schedule(s)</value>
+  </data>
+  <data name="ReferencesWindow.HistoricalShort" xml:space="preserve">
+    <value>stored reconciliation</value>
+  </data>
+  <data name="ReferencesWindow.DetailUsage" xml:space="preserve">
+    <value>Active transactions: {0}
+Deleted transactions: {1}
+Splits: {2}
+Budgets: {3}
+Active schedules: {4}</value>
+  </data>
+  <data name="ReferencesWindow.ChildrenCount" xml:space="preserve">
+    <value>Subcategories: {0}</value>
+  </data>
+  <data name="ReferencesWindow.HistoricalNotice" xml:space="preserve">
+    <value>A stored reconciliation mentions this reference: deletion and merge are blocked.</value>
+  </data>
+  <data name="ReferencesWindow.NamePrompt" xml:space="preserve">
+    <value>Reference name</value>
+  </data>
+  <data name="ReferencesWindow.RenamePrompt" xml:space="preserve">
+    <value>New name</value>
+  </data>
+  <data name="ReferencesWindow.ChooseParent" xml:space="preserve">
+    <value>Parent category</value>
+  </data>
+  <data name="ReferencesWindow.NoRootCategory" xml:space="preserve">
+    <value>Create a root category first.</value>
+  </data>
+  <data name="ReferencesWindow.Added" xml:space="preserve">
+    <value>Reference added to the draft.</value>
+  </data>
+  <data name="ReferencesWindow.Renamed" xml:space="preserve">
+    <value>Reference renamed in the draft.</value>
+  </data>
+  <data name="ReferencesWindow.Merged" xml:space="preserve">
+    <value>Merge applied in the draft.</value>
+  </data>
+  <data name="ReferencesWindow.Deleted" xml:space="preserve">
+    <value>Reference deleted from the draft.</value>
+  </data>
+  <data name="ReferencesWindow.Refused" xml:space="preserve">
+    <value>Operation refused: see the reason above.</value>
+  </data>
+  <data name="ReferencesWindow.NoMergeTarget" xml:space="preserve">
+    <value>No other compatible reference to merge into.</value>
+  </data>
+  <data name="ReferencesWindow.MergeTitle" xml:space="preserve">
+    <value>Merge reference</value>
+  </data>
+  <data name="ReferencesWindow.ChooseMergeTarget" xml:space="preserve">
+    <value>Destination reference:</value>
+  </data>
+  <data name="ReferencesWindow.MergeConfirm" xml:space="preserve">
+    <value>Merge “{0}” into “{1}”?&#x0a;&#x0a;{2} transaction(s), {3} split(s), {4} budget(s) and {5} active schedule(s) will be reassigned to “{1}”. “{0}” will be deleted. The operation stays a draft until Ctrl+S.</value>
+  </data>
+  <data name="ReferencesWindow.MergeConfirmTitle" xml:space="preserve">
+    <value>Confirm merge</value>
+  </data>
+  <data name="ReferencesWindow.DeleteConfirm" xml:space="preserve">
+    <value>Delete “{0}”?&#x0a;&#x0a;{1}&#x0a;Deletion is refused when the reference is used or protected.</value>
+  </data>
+  <data name="ReferencesWindow.DeleteConfirmTitle" xml:space="preserve">
+    <value>Confirm deletion</value>
+  </data>
+  <data name="PromptWindow.ValueRequired" xml:space="preserve">
+    <value>Enter a value.</value>
+  </data>
+  <data name="LedgerSearchWindow.AccountsAccessKey" xml:space="preserve">
+    <value>_Accounts</value>
+  </data>
+  <data name="LedgerSearchWindow.SavedFiltersAccessKey" xml:space="preserve">
+    <value>Saved _filters</value>
+  </data>
+  <data name="LedgerSearchWindow.NoAccountsSelected" xml:space="preserve">
+    <value>No account selected</value>
+  </data>
+  <data name="LedgerSearchWindow.AccountCount" xml:space="preserve">
+    <value>{0} accounts selected</value>
+  </data>
+  <data name="LedgerSearchWindow.SaveFilter" xml:space="preserve">
+    <value>Save filter…</value>
+  </data>
+  <data name="LedgerSearchWindow.RenameFilter" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="LedgerSearchWindow.DeleteFilter" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="LedgerSearchWindow.SaveFilterTitle" xml:space="preserve">
+    <value>Save filter</value>
+  </data>
+  <data name="LedgerSearchWindow.FilterNamePrompt" xml:space="preserve">
+    <value>Filter name</value>
+  </data>
+  <data name="LedgerSearchWindow.FilterNameDuplicated" xml:space="preserve">
+    <value>A saved filter already uses this name.</value>
+  </data>
+  <data name="LedgerSearchWindow.FilterSaved" xml:space="preserve">
+    <value>Filter saved in local preferences.</value>
+  </data>
+  <data name="LedgerSearchWindow.FilterRenamed" xml:space="preserve">
+    <value>Filter renamed.</value>
+  </data>
+  <data name="LedgerSearchWindow.FilterDeleted" xml:space="preserve">
+    <value>Filter removed from local preferences.</value>
+  </data>
+  <data name="LedgerSearchWindow.DeleteFilterConfirm" xml:space="preserve">
+    <value>Delete the saved filter “{0}”? Financial data is not modified.</value>
+  </data>
+  <data name="LedgerSearchWindow.DeleteFilterTitle" xml:space="preserve">
+    <value>Delete filter</value>
+  </data>
+  <data name="Calculator.Title" xml:space="preserve">
+    <value>Calculator</value>
+  </data>
+  <data name="Calculator.OpenInAmountField" xml:space="preserve">
+    <value>Open calculator for this amount</value>
+  </data>
+  <data name="Calculator.ExpressionName" xml:space="preserve">
+    <value>Expression</value>
+  </data>
+  <data name="Calculator.ResultName" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Calculator.Clear" xml:space="preserve">
+    <value>C</value>
+  </data>
+  <data name="Calculator.Backspace" xml:space="preserve">
+    <value>Delete last character</value>
+  </data>
+  <data name="Calculator.Equals" xml:space="preserve">
+    <value>=</value>
+  </data>
+  <data name="Calculator.UseResult" xml:space="preserve">
+    <value>Use this result</value>
+  </data>
+  <data name="Calculator.PercentHint" xml:space="preserve">
+    <value>Operations: + − × ÷, parentheses and percentage (x % = x / 100). The result never records a transaction.</value>
+  </data>
+  <data name="Calculator.InvalidExpression" xml:space="preserve">
+    <value>Invalid expression.</value>
+  </data>
+  <data name="Calculator.DivisionByZero" xml:space="preserve">
+    <value>Division by zero is not possible.</value>
+  </data>
+  <data name="Calculator.Overflow" xml:space="preserve">
+    <value>Result out of range.</value>
+  </data>
+  <data name="Calculator.Empty" xml:space="preserve">
+    <value>Enter an expression.</value>
+  </data>
+  <data name="Notes.Title" xml:space="preserve">
+    <value>Notepad</value>
+  </data>
+  <data name="Notes.Save" xml:space="preserve">
+    <value>Save (Ctrl+S)</value>
+  </data>
+  <data name="Notes.Loaded" xml:space="preserve">
+    <value>Notes loaded.</value>
+  </data>
+  <data name="Notes.Unsaved" xml:space="preserve">
+    <value>Unsaved changes.</value>
+  </data>
+  <data name="Notes.Saved" xml:space="preserve">
+    <value>Notes saved locally.</value>
+  </data>
+  <data name="Notes.UnsavedPrompt" xml:space="preserve">
+    <value>The notepad has unsaved changes. Save before closing?</value>
+  </data>
+  <data name="Notes.LocalOnly" xml:space="preserve">
+    <value>Local storage only — nothing is sent externally.</value>
+  </data>
+  <data name="Notes.TooLong" xml:space="preserve">
+    <value>The notepad exceeds the maximum allowed size (1,000,000 characters).</value>
+  </data>
+  <data name="Notes.Unavailable" xml:space="preserve">
+    <value>Local Moneta folder unavailable.</value>
+  </data>
+  <data name="CheckNumbering.Title" xml:space="preserve">
+    <value>Automatic cheque numbering</value>
+  </data>
+  <data name="CheckNumbering.Menu" xml:space="preserve">
+    <value>Cheque numbering…</value>
+  </data>
+  <data name="CheckNumbering.Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="CheckNumbering.Enabled" xml:space="preserve">
+    <value>Enable automatic proposal for this account</value>
+  </data>
+  <data name="CheckNumbering.StartNumber" xml:space="preserve">
+    <value>Starting number</value>
+  </data>
+  <data name="CheckNumbering.PaymentMethod" xml:space="preserve">
+    <value>Payment method</value>
+  </data>
+  <data name="CheckNumbering.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="CheckNumbering.Saved" xml:space="preserve">
+    <value>Preference saved.</value>
+  </data>
+  <data name="CheckNumbering.InvalidStart" xml:space="preserve">
+    <value>The starting number must be between 1 and 99,999,999.</value>
+  </data>
+  <data name="CheckNumbering.MethodRequired" xml:space="preserve">
+    <value>Enter the payment method.</value>
+  </data>
+  <data name="CheckNumbering.Hint" xml:space="preserve">
+    <value>The proposed number is the first free number from the starting number. Existing transactions are never renumbered; the number in details remains editable.</value>
+  </data>
+  <data name="CheckNumbering.LocalPreference" xml:space="preserve">
+    <value>Local workstation preference per document and account.</value>
+  </data>
+  <data name="CheckNumbering.DuplicateNumber" xml:space="preserve">
+    <value>Cheque number n° {0} is already used in this account. Change the number in the details.</value>
+  </data>
+  <data name="CheckNumbering.Exhausted" xml:space="preserve">
+    <value>No cheque number available.</value>
+  </data>
+  <data name="RegisterColumns.Menu" xml:space="preserve">
+    <value>Register columns</value>
+  </data>
+  <data name="RegisterColumns.Mode" xml:space="preserve">
+    <value>Payment method</value>
+  </data>
+  <data name="RegisterColumns.Reset" xml:space="preserve">
+    <value>Reset layout</value>
+  </data>
+  <data name="LedgerSearchWindow.MissingReference" xml:space="preserve">
+    <value>reference not found</value>
+  </data>
 </root>

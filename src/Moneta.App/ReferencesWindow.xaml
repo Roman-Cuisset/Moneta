@@ -1,0 +1,69 @@
+<Window xmlns:loc="clr-namespace:Moneta.App" x:Class="Moneta.App.ReferencesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{loc:LocalizedText ReferencesWindow.Title}" Width="860" Height="600" MinWidth="640" MinHeight="430"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Style="{StaticResource MonetaDialogWindow}"
+        AutomationProperties.AutomationId="ReferencesWindow" Language="{loc:LocalizedLanguage}"
+        PreviewKeyDown="Window_KeyDown">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="Heading" Style="{StaticResource WindowHeading}" Margin="0,0,0,8" />
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,10,0">
+                <Label Content="{loc:LocalizedText ReferencesWindow.KindAccessKey}" Target="{Binding ElementName=KindBox}" />
+                <ComboBox x:Name="KindBox" Width="190" DisplayMemberPath="Label" SelectionChanged="Kind_Changed"
+                          AutomationProperties.Name="{loc:LocalizedText ReferencesWindow.KindAccessKey}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                <Label Content="{loc:LocalizedText ReferencesWindow.SearchAccessKey}" Target="{Binding ElementName=SearchBox}" />
+                <TextBox x:Name="SearchBox" Width="210" MaxLength="120" TextChanged="Search_Changed"
+                         AutomationProperties.Name="{loc:LocalizedText ReferencesWindow.SearchAccessKey}" />
+            </StackPanel>
+        </Grid>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
+            <ListBox x:Name="ItemsList" SelectionChanged="Selection_Changed"
+                     AutomationProperties.Name="{loc:LocalizedText ReferencesWindow.ListName}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="2,2">
+                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}" />
+                            <TextBlock Text="{Binding Usage}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Border Grid.Column="2" Style="{StaticResource SurfaceCard}" Padding="10">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="{loc:LocalizedText ReferencesWindow.Details}" Style="{StaticResource SectionHeading}" Margin="0,0,0,6" />
+                        <TextBlock x:Name="DetailsText" TextWrapping="Wrap" Text="{loc:LocalizedText ReferencesWindow.SelectHint}" />
+                        <Button x:Name="RenameButton" Content="{loc:LocalizedText ReferencesWindow.Rename}" Click="Rename_Click" Margin="0,10,0,0" IsEnabled="False" />
+                        <Button x:Name="MergeButton" Content="{loc:LocalizedText ReferencesWindow.Merge}" Click="Merge_Click" Margin="0,5,0,0" IsEnabled="False" />
+                        <Button x:Name="DeleteButton" Content="{loc:LocalizedText ReferencesWindow.Delete}" Style="{StaticResource DangerButton}" Click="Delete_Click" Margin="0,5,0,0" IsEnabled="False" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+        <DockPanel Grid.Row="3" Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button x:Name="NewChildButton" Content="{loc:LocalizedText ReferencesWindow.NewSubcategory}" Click="NewChild_Click" Margin="0,0,6,0" />
+                <Button x:Name="NewButton" Content="{loc:LocalizedText ReferencesWindow.New}" Click="New_Click" />
+            </StackPanel>
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{DynamicResource NegativeBrush}" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite" Margin="0,0,8,0" Visibility="Collapsed" />
+        </DockPanel>
+        <DockPanel Grid.Row="4" Margin="0,8,0,0">
+            <Button Content="{loc:LocalizedText Common.Close}" IsCancel="True" DockPanel.Dock="Right" MinWidth="84" />
+            <TextBlock x:Name="StatusText" Text="{loc:LocalizedText ReferencesWindow.DraftHint}" Style="{StaticResource MutedText}"
+                       TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+    </Grid>
+</Window>
