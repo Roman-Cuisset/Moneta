@@ -24,6 +24,9 @@ public sealed record LocalSettings
     public bool RegisterNewestFirst { get; init; }
     public bool CheckUpdatesAtStartup { get; init; } = true;
     public bool RefreshRatesAtStartup { get; init; } = true;
+    // True once the user confirmed the checkbox in Options. Legacy files with a stored false
+    // cannot distinguish the old default from a deliberate opt-out, so they stay untouched.
+    public bool RefreshRatesAtStartupChosen { get; init; }
     public string RateSource { get; init; } = "NBRB";
     public BackupPolicy Backups { get; init; } = new();
     public double? WindowLeft { get; init; }
@@ -49,7 +52,7 @@ public sealed class SettingsException : Exception
 /// <summary>Versioned, atomic storage independent of WPF and of financial data.</summary>
 public sealed class SettingsStore
 {
-    private const int SchemaVersion = 4;
+    private const int SchemaVersion = 5;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private bool _loaded;
     private SettingsException? _loadFailure;
@@ -126,6 +129,7 @@ public sealed class SettingsStore
                     RegisterNewestFirst = settings.RegisterNewestFirst,
                     CheckUpdatesAtStartup = settings.CheckUpdatesAtStartup,
                     RefreshRatesAtStartup = settings.RefreshRatesAtStartup,
+                    RefreshRatesAtStartupChosen = settings.RefreshRatesAtStartupChosen,
                     RateSource = settings.RateSource,
                     Backups = settings.Backups,
                     WindowLeft = settings.WindowLeft,
@@ -197,7 +201,10 @@ public sealed class SettingsStore
             CompactRegister = document.CompactRegister,
             RegisterNewestFirst = document.RegisterNewestFirst,
             CheckUpdatesAtStartup = document.CheckUpdatesAtStartup,
-            RefreshRatesAtStartup = document.RefreshRatesAtStartup,
+            RefreshRatesAtStartup = document.RefreshRatesAtStartup ?? true,
+            RefreshRatesAtStartupChosen = document.SchemaVersion >= 5
+                ? document.RefreshRatesAtStartupChosen
+                : document.RefreshRatesAtStartup is not null,
             RateSource = document.SchemaVersion == 1 ? "NBRB" : document.RateSource
                 ?? throw new SettingsException(L.Get("SettingsStore.TheRateProviderIsAbsentFromPreferences")),
             Backups = document.SchemaVersion < 3 ? new() : document.Backups
@@ -291,7 +298,8 @@ public sealed class SettingsStore
         public bool CompactRegister { get; init; }
         public bool RegisterNewestFirst { get; init; }
         public required bool CheckUpdatesAtStartup { get; init; }
-        public required bool RefreshRatesAtStartup { get; init; }
+        public bool? RefreshRatesAtStartup { get; init; }
+        public bool RefreshRatesAtStartupChosen { get; init; }
         public string? RateSource { get; init; }
         public BackupPolicy? Backups { get; init; }
         public double? WindowLeft { get; init; }

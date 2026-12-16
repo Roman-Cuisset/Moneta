@@ -79,6 +79,7 @@ public partial class SettingsWindow : Window
             Language = language,
             CheckUpdatesAtStartup = CheckUpdates.IsChecked == true,
             RefreshRatesAtStartup = RefreshRates.IsChecked == true,
+            RefreshRatesAtStartupChosen = true,
             RateSource = rateSource,
             Backups = backups
         };

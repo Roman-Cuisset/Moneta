@@ -15,6 +15,7 @@ public partial class CalculatorWindow : Window
     {
         _transfer = transfer;
         InitializeComponent();
+        DecimalKey.Content = L.Culture.NumberFormat.NumberDecimalSeparator;
         Entry.Text = initial ?? string.Empty;
         UseResult.Visibility = transfer is null ? Visibility.Collapsed : Visibility.Visible;
         Loaded += (_, _) => { Entry.Focus(); Entry.CaretIndex = Entry.Text.Length; };

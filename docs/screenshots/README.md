@@ -1,15 +1,20 @@
-# Moneta Alpha 0.3.0 screenshots
+# Moneta Alpha 0.4.0 screenshots
 
-These screenshots show the Windows application running with a fictional document. The desktop and other applications are outside the captures.
+These screenshots show the Windows application running with a fictional verification document. The desktop and other applications are outside the captures. All captures come from the qualified 0.4.0 Alpha interface, in French, with light or dark theme.
 
 | View | Screenshot |
-|---|---|
-| Register and quick entry | [Light](moneta-light.png) · [Dark](moneta-dark.png) |
-| Detailed transaction editor | [Edit transaction](moneta-edit.png) |
-| Account management and confirmation | [Account properties](moneta-account.png) · [Archive confirmation](moneta-dialog.png) |
-| Reports and scheduled transactions | [Annual totals](moneta-totals.png) · [Schedule](moneta-schedule.png) |
-| Linked transfers | [Multicurrency transfer](moneta-transfer.png) |
-| Draft history | [Undo and redo](moneta-draft.png) |
-| Small-window layout | [Compact register](moneta-compact.png) |
+| --- | --- |
+| Register, quick entry and light theme | [Light register](moneta-light.png) |
+| Register and dark theme | [Dark register](moneta-dark.png) |
+| Corrected quick entry, empty subcategory field and calculator button | [Quick entry](moneta-quickentry.png) |
+| Account properties | [Account properties](moneta-account.png) |
+| Multi-currency account total | [Account total](moneta-totals.png) |
+| Reference management | [References](moneta-references.png) |
+| Multi-account search and saved filters | [Search](moneta-search.png) |
+| Reports, charts and category selection | [Reports](moneta-reports.png) |
+| Multi-select category picker | [Category picker](moneta-categories.png) |
+| Allocation / split dialog | [Split](moneta-split.png) |
+| Find and replace with preview | [Find and replace](moneta-replace.png) |
+| Modernised calculator | [Calculator](moneta-calculator.png) |
 
-Use fictional data when replacing an image. Capture the application window and keep its controls, labels and data intact. The website uses the two register screenshots and the schedule, encoded as lossless WebP.
+Use fictional data when replacing an image. Capture the application window and keep its controls, labels and data intact. The website uses selected register and report screenshots, encoded as lossless WebP.

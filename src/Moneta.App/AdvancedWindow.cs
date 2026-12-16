@@ -75,7 +75,8 @@ internal sealed class AdvancedWindow : Window
     internal void ConfirmRows(IEnumerable<string> lines, Action confirm)
     {
         Field(L.Get("Advanced.Confirm"), new TextBox { Text = string.Join(Environment.NewLine, lines),
-            Height = 300, TextWrapping = TextWrapping.Wrap, IsReadOnly = true, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+            Height = 300, TextWrapping = TextWrapping.Wrap, IsReadOnly = true, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalContentAlignment = VerticalAlignment.Top });
         Submit(confirm);
     }
 
@@ -102,7 +103,7 @@ internal sealed class AdvancedWindow : Window
         var value = new TextBox();
         Field(L.Get("Advanced.Value"), value);
         var preview = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Height = 150,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalContentAlignment = VerticalAlignment.Top };
         Field(L.Get("Advanced.Preview"), preview);
         var drafts = new Dictionary<TransactionSelection, TransactionDraft>();
         void Refresh()

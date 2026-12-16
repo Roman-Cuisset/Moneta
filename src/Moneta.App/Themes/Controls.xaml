@@ -9,6 +9,7 @@
     <Geometry x:Key="ChevronDown">M 0,0 L 4,4 L 8,0</Geometry>
     <Geometry x:Key="ChevronRight">M 0,0 L 4,4 L 0,8</Geometry>
     <Geometry x:Key="ChevronLeft">M 4,0 L 0,4 L 4,8</Geometry>
+    <Geometry x:Key="CalculatorIcon">M3,2.5 H15 A1.5,1.5 0 0 1 16.5,4 V16 A1.5,1.5 0 0 1 15,17.5 H3 A1.5,1.5 0 0 1 1.5,16 V4 A1.5,1.5 0 0 1 3,2.5 Z M5,6.5 H13 M5.5,10.5 H6.5 M8.25,10.5 H9.25 M11,10.5 H12 M5.5,14 H6.5 M8.25,14 H9.25 M11,14 H12</Geometry>
     <Style x:Key="NavChevron" TargetType="Path">
         <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
         <Setter Property="StrokeThickness" Value="1.5" />
@@ -335,6 +336,11 @@
         <Setter Property="Foreground" Value="{DynamicResource NegativeBrush}" /><Setter Property="Background" Value="{DynamicResource DangerSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
     </Style>
+    <Style x:Key="IconActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Width" Value="28" /><Setter Property="MinHeight" Value="27" /><Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    </Style>
     <Style x:Key="MutedText" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
         <Setter Property="FontSize" Value="11.5" />
@@ -352,7 +358,7 @@
     <Style x:Key="UnavailableButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
         <Setter Property="IsEnabled" Value="False" />
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
-        <Setter Property="ToolTip" Value="Fonction non implémentée dans cette version de développement." />
+        <Setter Property="ToolTip" Value="Fonction non disponible dans cette version Alpha." />
     </Style>
     <Style x:Key="{x:Static ToolBar.ButtonStyleKey}" TargetType="Button" BasedOn="{StaticResource ToolbarButton}" />
     <Style TargetType="TextBox">
@@ -438,7 +444,7 @@
                                  BorderThickness="0" IsReadOnly="{TemplateBinding IsReadOnly}"
                                  AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}" />
                         <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
-                            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                            <Border x:Name="PopupBorder" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                     Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="4" CornerRadius="7">
                                 <ScrollViewer CanContentScroll="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                                     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
@@ -455,6 +461,12 @@
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{DynamicResource DisabledBrush}" />
                             <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+                            <Setter TargetName="Toggle" Property="Background" Value="{DynamicResource SubtleBrush}" />
+                            <Setter TargetName="PART_EditableTextBox" Property="Background" Value="{DynamicResource SubtleBrush}" />
+                            <Setter TargetName="PART_EditableTextBox" Property="Foreground" Value="{DynamicResource DisabledBrush}" />
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="PopupBorder" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -561,7 +573,7 @@
     <Style x:Key="UnavailableMenuItem" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
         <Setter Property="IsEnabled" Value="False" />
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
-        <Setter Property="ToolTip" Value="Fonction non implémentée. Le raccourci indiqué n'est pas actif." />
+        <Setter Property="ToolTip" Value="Fonction non disponible dans cette version Alpha. Le raccourci indiqué n’est pas actif." />
     </Style>
     <Style TargetType="ContextMenu">
         <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />

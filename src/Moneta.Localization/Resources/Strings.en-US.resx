@@ -2110,13 +2110,13 @@ Exchange rate of {1:MM/dd/yyyy}</value>
     <value>Details of the selected transaction</value>
   </data>
   <data name="MainWindow.DevelopmentLocalDocumentRegistered" xml:space="preserve">
-    <value>Development — Local document registered</value>
+    <value>Local document registered</value>
   </data>
   <data name="MainWindow.DevelopmentVersionFictitiousData" xml:space="preserve">
-    <value>Development version — sample data</value>
+    <value>Sample data</value>
   </data>
   <data name="MainWindow.DevelopmentVersionOpenOrCreateADocument" xml:space="preserve">
-    <value>Development Version — Open or Create a Document</value>
+    <value>Open or create a document</value>
   </data>
   <data name="MainWindow.DigitalConversions" xml:space="preserve">
     <value>Digital conversions…</value>
@@ -6566,5 +6566,8 @@ Active schedules: {4}</value>
   </data>
   <data name="LedgerSearchWindow.MissingReference" xml:space="preserve">
     <value>reference not found</value>
+  </data>
+  <data name="QuickEntry.NoSubcategoryAvailable" xml:space="preserve">
+    <value>Choose a category with subcategories</value>
   </data>
 </root>

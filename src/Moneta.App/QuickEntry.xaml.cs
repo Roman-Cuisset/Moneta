@@ -134,8 +134,7 @@ public partial class QuickEntry : UserControl
             EntryMode.Text = fields.PaymentMode;
             EntryPayee.Text = fields.Payee;
             EntryCategory.Text = fields.Category;
-            EntrySubcategory.ItemsSource = TransactionEntry.Subcategories(_categories, fields.Category);
-            EntrySubcategory.Text = fields.Subcategory;
+            RefreshSubcategories(fields.Category, fields.Subcategory);
             ErrorText.Text = string.Empty;
         }
         finally { _loading = false; }
@@ -155,10 +154,22 @@ public partial class QuickEntry : UserControl
     private void Category_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (_loading) return;
-        var typed = EntrySubcategory.Text;
-        EntrySubcategory.ItemsSource = TransactionEntry.Subcategories(_categories,
-            e.OriginalSource is TextBox textBox ? textBox.Text : EntryCategory.Text);
-        EntrySubcategory.Text = typed;
+        RefreshSubcategories(e.OriginalSource is TextBox textBox ? textBox.Text : EntryCategory.Text, EntrySubcategory.Text);
+    }
+
+    private void RefreshSubcategories(string categoryName, string typed)
+    {
+        var names = TransactionEntry.Subcategories(_categories, categoryName);
+        EntrySubcategory.ItemsSource = names;
+        var available = names.Length > 0;
+        EntrySubcategory.IsEnabled = available;
+        if (!available)
+        {
+            EntrySubcategory.IsDropDownOpen = false;
+            EntrySubcategory.Text = string.Empty;
+        }
+        else EntrySubcategory.Text = typed;
+        EntrySubcategory.ToolTip = available ? null : L.Get("QuickEntry.NoSubcategoryAvailable");
     }
 
     private void Entry_PreviewKeyDown(object sender, KeyEventArgs e)

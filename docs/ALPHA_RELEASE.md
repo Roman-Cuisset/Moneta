@@ -1,12 +1,16 @@
 # Préparer une release Moneta Alpha
 
-## Distribution de l’Alpha 0.3.0
+## Distribution de l’Alpha 0.4.0
 
-L’installateur Windows 11 x64 autonome inclut .NET 10.0.16, WPF 10.0.16 et SQLite 3.55.0. Il se distribue comme préversion avec un catalogue ECDSA P-256 et la somme SHA-256. Windows conserve ses vérifications d’exécution. [Release v0.3.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0) · [Notes de version](releases/0.3.0.md)
+L’installateur Windows 11 x64 autonome `Moneta-0.4.0-win-x64.exe` inclut .NET 10.0.16, WPF 10.0.16, Microsoft.Data.Sqlite 10.0.16 et SQLite 3.55.0 (SQLitePCLRaw 3.0.5). Il se distribue comme préversion avec un catalogue ECDSA P-256 (`moneta-update.json`), la somme SHA-256 (`SHA256SUMS.txt`) et les notes de version. [Release v0.4.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0) · [Notes de version](releases/0.4.0.md)
 
-Le SHA-256 de Moneta-0.3.0-win-x64.exe est 32fdbef11e803371eada15fc805797d0d4e038e5b72511c1c130cc3e806ccb4e. Le chemin pris en charge depuis 0.1.0 commence par le passage manuel vers la 0.2.0. La 0.2.0 peut ensuite vérifier le catalogue signé de la 0.3.0.
+L’empreinte SHA-256 publiée dans `SHA256SUMS.txt` et sur le site officiel correspond exactement à l’installateur téléchargé depuis la release. Le catalogue signé authentifie la version `0.4.0`, l’architecture `win-x64`, la taille et l’empreinte de cet installateur ainsi que le texte des notes de version ; la clé privée de production reste non exportable dans le magasin CNG du compte signataire (`Moneta.Release.Alpha.P256`). **L’installateur n’a pas de signature Authenticode** : `Get-AuthenticodeSignature` retourne `NotSigned`. Le catalogue signé n’est pas une signature Authenticode. Windows conserve ses contrôles, dont SmartScreen, et peut afficher un avertissement d’éditeur inconnu.
 
-Le catalogue ECDSA authentifie la version proposée et l’empreinte du paquet téléchargé. L’installateur est dépourvu de signature Authenticode. Les contrôles de Windows, dont SmartScreen, restent actifs.
+Le canal Alpha de la 0.3.0 découvre les préversions publiées sur GitHub (`prerelease=true`, tag canonique, catalogue présent), vérifie le catalogue signé et propose la 0.4.0. La 0.4.0 conserve l’installation par utilisateur dans `%LOCALAPPDATA%\Programs\Moneta` et refuse la rétrogradation. Les dossiers 0.3.0 au schéma 8 sont migrés vers une copie distincte après sauvegarde `avant-migration` ; l’original reste ouvrable par la 0.3.0, tandis qu’une copie au schéma 9 ne doit pas être ouverte par l’ancienne Alpha. Les préférences locales passent au schéma 5 sans écraser une valeur historique `RefreshRatesAtStartup=false`.
+
+## Distribution historique de l’Alpha 0.3.0
+
+L’installateur Windows 11 x64 autonome inclut .NET 10.0.16, WPF 10.0.16 et SQLite 3.55.0. Le SHA-256 de Moneta-0.3.0-win-x64.exe est 32fdbef11e803371eada15fc805797d0d4e038e5b72511c1c130cc3e806ccb4e. Le catalogue ECDSA authentifie la version proposée et l’empreinte du paquet téléchargé. L’installateur est dépourvu de signature Authenticode.
 
 > Ce guide conserve les commandes historiques de l’Alpha 0.1.0. Pour une nouvelle version, remplacez le numéro, les chemins, les empreintes et les notes par les artefacts qualifiés du candidat.
 

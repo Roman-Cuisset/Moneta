@@ -34,6 +34,12 @@ internal static class Program
                 dictionaries.RemoveAt(1);
                 continue;
             }
+            if (args is ["--mission34", var qualificationDestination])
+            {
+                Mission34Matrix.Run(theme, qualificationDestination);
+                dictionaries.RemoveAt(1);
+                continue;
+            }
             var bar = new QuickEntry();
             var normal = new ComboBox { IsEditable = true, Width = 130, Name = "Standard" };
             var panel = new StackPanel { Children = { bar, normal } };
@@ -73,7 +79,9 @@ internal static class Program
                 }
             }
             panel.Width = double.NaN;
+            window.Topmost = true;
             window.Activate();
+            window.Focus();
             window.InvalidateMeasure();
             window.UpdateLayout();
             Pump();
@@ -81,7 +89,7 @@ internal static class Program
             window.Close();
             dictionaries.RemoveAt(1);
         }
-        if (args is ["--advanced", _] or ["--mission33b", _]) return 0;
+        if (args is ["--advanced", _] or ["--mission33b", _] or ["--mission34", _]) return 0;
         Console.WriteLine($"Failed {failures}/{cases}");
         return failures == 0 ? 0 : 1;
     }
@@ -93,19 +101,26 @@ internal static class Program
         // Start at the window to catch siblings or overlays intercepting the click.
         var window = Window.GetWindow(box);
         var point = box.TranslatePoint(new Point(box.ActualWidth - fromRight, box.ActualHeight / 2), window);
-        var target = window.InputHitTest(point);
-        foreach (var action in new[] { Mouse.MouseDownEvent, Mouse.MouseUpEvent })
-        {
-            target.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-                { RoutedEvent = action });
+            var target = window.InputHitTest(point);
+            foreach (var action in new[] { Mouse.MouseDownEvent, Mouse.MouseUpEvent })
+            {
+                target.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                    { RoutedEvent = action });
+                Pump();
+            }
+            Thread.Sleep(10);
             Pump();
-        }
     }
 
     static void Exercise(ComboBox[] boxes)
     {
         foreach (var box in boxes)
         {
+            if (!box.IsEnabled)
+            {
+                if (box.IsDropDownOpen) throw new InvalidOperationException($"{box.Name}: disabled box opened");
+                continue;
+            }
             if (box.IsEditable) box.ItemsSource = new[] { "A", "B" };
             var popup = (Popup)box.Template.FindName("PART_Popup", box);
             void Check(bool condition, string action)

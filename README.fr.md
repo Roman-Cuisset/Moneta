@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.3.0/Moneta-0.3.0-win-x64.exe"><strong>Télécharger Moneta Alpha 0.3.0 pour Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.4.0/Moneta-0.4.0-win-x64.exe"><strong>Télécharger Moneta Alpha 0.4.0 pour Windows</strong></a><br>
   <sub>Windows 11 x64 · installateur autonome · runtime .NET inclus · aucun SDK requis</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0"><img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-0e7490?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0"><img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-0e7490?style=flat-square"></a>
   <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/licence-MIT-2ea44f?style=flat-square"></a>
   <img alt="Plateforme : Windows 11 x64" src="https://img.shields.io/badge/plateforme-Windows%2011%20x64-0b1f3a?style=flat-square">
 </p>
@@ -26,53 +26,56 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Site officiel</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">Toutes les versions</a> ·
-  <a href="docs/releases/0.3.0.md">Nouveautés</a> ·
+  <a href="docs/releases/0.4.0.md">Nouveautés</a> ·
   <a href="docs/ALPHA_GUIDE.md">Guide Alpha</a> ·
   <a href="CHANGELOG.md">Journal des versions</a>
 </p>
 
 Moneta réunit vos comptes, vos opérations, vos devises, vos budgets et vos sauvegardes dans une application de bureau. Vos dossiers financiers restent des fichiers locaux que vous choisissez et maîtrisez. Aucun compte en ligne n’est nécessaire.
 
-## Nouveautés de l’Alpha 0.3.0
+## Nouveautés de l’Alpha 0.4.0
 
-- Barre de titre et dialogues harmonisés, avec une présentation adaptée aux petites fenêtres. La saisie rapide tient sur une ligne et se déplace horizontalement si nécessaire.
-- Tri par date sur tout le registre, totaux annuels et suppression groupée avec protection des virements liés.
-- Modification, archivage, réactivation et suppression protégée des comptes. L’historique du compte encadre la correction du solde initial et le changement de devise.
-- Ctrl+Z et Ctrl+Y rejouent les modifications validées dans le brouillon avant Ctrl+S. Un enregistrement réussi ferme cet historique.
+- **Interface Windows et saisie rapide modernisées.** Fenêtres arrondies, listes déroulantes et dossiers harmonisés. Le champ **Sous-catégorie** vide reste propre et discret lorsqu’aucune sous-catégorie n’est disponible, puis se réactive automatiquement avec la catégorie. Le bouton de calculatrice du montant reprend une icône vectorielle cohérente avec celle du calendrier.
+- **Calculatrice modernisée.** Pavé numérique compact à quatre colonnes, symboles × ÷ − +, virgule ou point selon la langue, résultats alignés à droite, expressions longues et clavier conservés. `=` utilise la couleur d’accentuation ; **Utiliser ce résultat** n’apparaît que depuis un champ de montant.
+- **Comptes et multidevise.** Propriétés des comptes, archivage et réactivation protégés. Les cours officiels s’appliquent par paire : CBR pour EUR/RUB, NBRB pour EUR/BYN et NBRB ou CBR pour RUB/BYN. Le **Total des comptes** consolide les soldes natifs avec la date réelle des cours. L’actualisation automatique au démarrage est activée par défaut ; une désactivation enregistrée est conservée.
+- **Opérations avancées.** Copier, couper, coller, dupliquer et déplacer ; modifier ou remplacer un champ sur une sélection avec aperçu ; saisie multiple ; ventilation exacte en catégories et sous-catégories ; conversion en virement lié avec frais ; virements multidevises ; échéancier et modèles ; annuler et rétablir avant **Ctrl+S**.
+- **Référentiels.** Une fenêtre commune gère catégories, sous-catégories, tiers et modes de paiement avec compteurs d’utilisation, fusion avec conséquences et suppression protégée.
+- **Recherche, registre et rapports.** Relevé multicomptes à cases à cocher, filtres nommés enregistrés, colonnes personnalisables et sélecteur hiérarchique **Catégories des flux** filtrant tableaux, calendriers et graphiques sans modifier les soldes des comptes.
+- **Outils.** Calculatrice indépendante ou intégrée, bloc-notes local, numérotation facultative des chèques par compte et historique des sauvegardes.
 
-## Un aperçu de Moneta
+## Aperçu de Moneta
 
 <p align="center">
   <img src="docs/screenshots/moneta-light.png" alt="Registre des opérations de Moneta en thème clair" width="900">
 </p>
-<p align="center"><sub>Le registre des opérations en thème clair. La capture utilise un dossier de démonstration fictif.</sub></p>
+<p align="center"><sub>Le registre en thème clair, avec la saisie rapide corrigée et l’icône modernisée de la calculatrice. La capture utilise un dossier fictif de démonstration ; l’interface est en français.</sub></p>
 
-La [galerie de captures](docs/screenshots/README.md) montre la gestion des comptes, les totaux, les virements et l’interface sur petit écran.
+<p align="center">
+  <img src="docs/screenshots/moneta-dark.png" alt="Registre des opérations de Moneta en thème sombre" width="900">
+</p>
+<p align="center"><sub>Le même registre en thème sombre.</sub></p>
+
+La [galerie de captures](docs/screenshots/README.md) présente aussi les propriétés de compte, le total multidevise, les référentiels, le relevé multicomptes, les rapports avec sélection multicatégorie, la ventilation, la recherche-remplacement et la calculatrice.
 
 ## Ce que Moneta permet de faire
 
-### Comptes et opérations du quotidien
+### Comptes et opérations quotidiennes
 
-Gardez plusieurs comptes dans un même dossier, enregistrez recettes et dépenses, classez les écritures par catégorie et par tiers, et reliez les virements entre comptes. Pointez les opérations et rapprochez un compte de son relevé en fin de période. La recherche et les filtres permettent de retrouver une écriture rapidement, dans un compte ou dans tout le dossier.
+Gardez plusieurs comptes dans un même dossier, saisissez recettes et dépenses, classez par catégorie et tiers, et reliez les virements entre comptes. Pointez les opérations et rapprochez un compte par rapport à un relevé en fin de période. Gérez catégories, sous-catégories, tiers et modes de paiement dans une fenêtre dédiée ; interrogez plusieurs comptes à la fois ; enregistrez des filtres nommés et personnalisez les colonnes du registre. Copiez, coupez, collez, dupliquez, modifiez ou remplacez des champs en lot, ventilez une écriture par catégories, convertissez une ligne en virement lié et programmez des opérations récurrentes.
 
 ### Plusieurs devises, une lecture claire
 
-Gérez des comptes en **EUR**, **BYN** et **RUB**, en conservant chaque montant dans sa devise native. Les cours officiels NBRB et CBR peuvent être consultés par date et mis en cache pour un usage hors ligne. Les soldes convertis et les valeurs converties des rapports sont des estimations ; les opérations d’origine ne sont jamais réécrites.
+Gérez des comptes en **EUR**, **BYN** et **RUB**, en conservant chaque montant dans sa devise native. Les cours officiels NBRB et CBR peuvent être consultés par date et mis en cache pour un usage hors ligne. Les soldes convertis et les valeurs converties des rapports sont des estimations ; les opérations d’origine ne sont jamais réécrites. Le total des comptes additionne les contre-valeurs exactes avant un arrondi unique.
 
 ### Budgets et rapports
 
-Fixez des budgets mensuels par compte et par catégorie, puis comparez le prévu et le réalisé. Les rapports couvrent les flux, la répartition par catégorie, les graphiques, les soldes à date, les prévisions et des instantanés enregistrés que vous pouvez rouvrir. Comparez les mois et gardez un rapport figé comme référence.
+Fixez des budgets mensuels par compte et par catégorie, puis comparez le prévu et le réalisé. Les rapports couvrent les flux, la répartition par catégorie, les graphiques, les soldes à date, les prévisions et des instantanés figés que vous pouvez rouvrir. Le sélecteur multicatégorie filtre les flux sans modifier les soldes des comptes.
 
-### Opérations programmées
+### Outils
 
-Programmez des dépenses, des recettes et des virements récurrents. Moneta affiche ce qui est à traiter et vous laisse confirmer, reporter ou ignorer chaque occurrence. Aucune écriture n’est ajoutée au dossier avant votre confirmation.
+Ouvrez **Outils → Calculatrice** (`Ctrl+Maj+C`) pour un calcul indépendant, ou utilisez le bouton de calculatrice près d’un champ de montant. Conservez vos notes locales dans **Outils → Notes** (`Ctrl+Maj+N`). Configurez une numérotation facultative des chèques par compte ; les opérations existantes ne sont jamais renumérotées.
 
-<p align="center">
-  <img src="docs/screenshots/moneta-schedule.png" alt="Échéancier Moneta avec les occurrences à venir" width="760">
-</p>
-<p align="center"><sub>L’échéancier liste les occurrences à venir et attend une décision explicite.</sub></p>
-
-### Sauvegardes et récupération
+### Sauvegardes, récupération et migration
 
 Créez une sauvegarde manuelle avec son manifeste, activez des sauvegardes automatiques versionnées après un enregistrement ou une fois par jour, et restaurez vers un nouveau fichier après vérification. Conservez toujours la sauvegarde et son manifeste ensemble. Les sauvegardes ne sont pas chiffrées : stockez-les sur un support protégé.
 
@@ -88,14 +91,9 @@ Ouvrez les dossiers BankPerfect V5 qui relèvent du périmètre pris en charge e
 
 Moneta ne nécessite aucun compte en ligne et n’envoie pas vos dossiers financiers à un serveur. L’accès réseau se limite aux points d’accès officiels des cours et au canal de mise à jour signé. Vous pouvez travailler hors ligne ; les cours déjà mis en cache restent disponibles.
 
-<p align="center">
-  <img src="docs/screenshots/moneta-dark.png" alt="Registre des opérations de Moneta en thème sombre" width="900">
-</p>
-<p align="center"><sub>Le même registre en thème sombre.</sub></p>
+## Installation, premiers pas et mise à niveau
 
-## Installation et premiers pas
-
-1. Téléchargez **[Moneta-0.3.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.3.0/Moneta-0.3.0-win-x64.exe)** et lancez-le. L’installation se fait pour votre compte Windows et inclut le runtime .NET ; Visual Studio et le SDK .NET ne sont pas nécessaires.
+1. Téléchargez **[Moneta-0.4.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.4.0/Moneta-0.4.0-win-x64.exe)** et lancez-le. L’installation se fait pour votre compte Windows et inclut le runtime .NET ; Visual Studio et le SDK .NET ne sont pas nécessaires.
 2. Ouvrez **Moneta** depuis le menu Démarrer.
 3. Pour découvrir l’application sans créer de dossier, choisissez **Fichier → Mode démonstration**. La démonstration utilise des données fictives et ne peut pas enregistrer de modifications financières.
 4. Pour commencer votre propre dossier, choisissez **Fichier → Nouveau dossier**, puis **Comptes → Ajouter un compte**.
@@ -105,25 +103,29 @@ Pour importer un dossier BankPerfect compatible, utilisez **Fichier → Importer
 
 L’application est disponible en français et en anglais américain ; les noms de menus ci-dessus sont ceux affichés en français.
 
-Depuis l’Alpha 0.2.0, choisissez **Aide → Rechercher les mises à jour**, ou fermez Moneta puis lancez l’installateur vérifié. Depuis l’Alpha 0.1.0, suivez d’abord le [passage manuel à la 0.2.0](docs/releases/0.2.0.md). Effectuez une sauvegarde vérifiée avant la mise à niveau.
+Depuis l’Alpha 0.3.0, choisissez **Aide → Rechercher les mises à jour**, ou fermez Moneta puis lancez l’installateur officiel. Depuis l’Alpha 0.1.0, suivez d’abord le [passage manuel à la 0.2.0](docs/releases/0.2.0.md). Effectuez une sauvegarde vérifiée avant la mise à niveau.
 
-Moneta 0.3.0 n’est pas encore signé Authenticode et Windows peut afficher un avertissement SmartScreen concernant un éditeur inconnu. Vous pouvez vérifier l’installateur avec la [somme SHA-256 publiée](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.3.0/SHA256SUMS.txt). En cas de doute, ne lancez pas le fichier. Ne désactivez pas les protections Windows pour installer Moneta.
+**Schéma 9 et migration depuis la 0.3.0.** La version 0.4.0 utilise le schéma SQLite 9. L’ouverture d’un dossier 0.3.0 crée une copie migrée distincte, après sauvegarde vérifiée `avant-migration`, migration transactionnelle et contrôle d’intégrité. Le fichier d’origine au schéma 8 n’est jamais modifié et reste ouvrable par l’Alpha 0.3.0. Une Alpha 0.3.0 ne peut pas ouvrir une copie au schéma 9 : conservez l’original pour un retour arrière. Les préférences locales passent au schéma 5 ; filtres enregistrés, sélections de catégories, colonnes et numérotation des chèques restent locaux au poste et ne sont pas stockés dans `.moneta`.
 
-## Alpha 0.3.0
+Moneta 0.4.0 n’est pas signé Authenticode et Windows peut afficher un avertissement SmartScreen concernant un éditeur inconnu. Le catalogue de mise à jour est signé séparément (ECDSA P-256). Vous pouvez vérifier l’installateur avec la [somme SHA-256 publiée](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.4.0/SHA256SUMS.txt). En cas de doute, ne lancez pas le fichier. Ne désactivez pas les protections Windows pour installer Moneta.
 
-Moneta est utilisable, mais encore jeune. **Windows 11 x64** est la seule cible qualifiée et l’interface est disponible en **français et en anglais américain**. Certaines fonctions peuvent évoluer. L’import BankPerfect se limite au périmètre V5 pris en charge et refuse les fichiers non pris en charge. Les conversions nécessitent un cours officiel ou un cache valide, et certains montants historiques inférieurs à l’unité minimale sont refusés plutôt qu’arrondis. Les dossiers et les sauvegardes ne sont pas chiffrés, et l’installateur ne porte pas encore de signature Authenticode.
+## Alpha 0.4.0
+
+Moneta est utilisable, mais encore en Alpha. **Windows 11 x64** est la seule cible qualifiée et l’interface est disponible en **français et en anglais américain**. Certaines fonctions peuvent évoluer. L’import BankPerfect se limite au périmètre V5 pris en charge et refuse les fichiers non pris en charge. Les conversions nécessitent un cours officiel ou un cache valide, et certains montants historiques inférieurs à l’unité minimale sont refusés plutôt qu’arrondis. Les dossiers et les sauvegardes ne sont pas chiffrés, et l’installateur ne porte pas encore de signature Authenticode.
+
+Versions prévues : imports/exports CSV, QIF et OFX, échanges avec un tableur et impression (0.5.0) ; budget annuel, rapports avancés et simulateur de crédit (0.6.0) ; protection par mot de passe et verrouillage (0.7.0) ; champs supplémentaires BankPerfect et parité avancée (0.8.0). [Feuille de route](docs/ROADMAP.md).
 
 Essayez d’abord Moneta avec un dossier fictif, conservez des sauvegardes indépendantes et vérifiez une restauration avant de l’utiliser avec des données importantes.
 
 ## Français et anglais
 
-La version 0.3.0 prend en charge le français et l’anglais américain. Ouvrez **Outils → Options → Langue** ou **Tools → Options → Language**. Le changement s’affiche immédiatement. Enregistrez les options pour retrouver votre choix au prochain démarrage. [Langues et formats régionaux](docs/LOCALIZATION.md)
+La version 0.4.0 prend en charge le français et l’anglais américain. Ouvrez **Outils → Options → Langue** ou **Tools → Options → Language**. Le changement s’affiche immédiatement. Enregistrez les options pour retrouver votre choix au prochain démarrage. [Langues et formats régionaux](docs/LOCALIZATION.md)
 
 ## Documentation et retours
 
-- [Guide Alpha](docs/ALPHA_GUIDE.md) — installation, premiers pas et récupération.
+- [Guide Alpha](docs/ALPHA_GUIDE.md) — installation, premiers pas, migration et récupération.
 - [Documentation technique](docs/) — architecture, formats de fichiers, import BankPerfect et rapports.
-- [Journal des versions](CHANGELOG.md) et [notes de version](docs/releases/0.3.0.md).
+- [Journal des versions](CHANGELOG.md) et [notes de version](docs/releases/0.4.0.md).
 - [Signaler un problème](https://github.com/Roman-Cuisset/Moneta/issues).
 - [Archive du README technique](README_ARCHIVE.md) — historique détaillé des missions et des vérifications.
 

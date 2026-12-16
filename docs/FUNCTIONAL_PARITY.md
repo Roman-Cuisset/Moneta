@@ -1,6 +1,8 @@
 # Fidélité fonctionnelle à BankPerfect
 
-L’Alpha 0.3.0 livre le registre modernisé, la gestion protégée des comptes et l’historique Annuler/Refaire du brouillon. [Notes de version](releases/0.3.0.md)
+L’Alpha 0.4.0 livre l’interface Windows modernisée, la saisie rapide et la calculatrice harmonisées, les comptes et le total multidevise, les opérations avancées (copier/coller, modification et remplacement groupés, ventilation, conversion en virement, échéances), les référentiels protégés, le relevé multicomptes, les filtres enregistrés, les colonnes personnalisables, la sélection multicatégorie des rapports et graphiques, le bloc-notes, la numérotation des chèques et le schéma SQLite 9. [Notes de version](releases/0.4.0.md) · [Transmission 34](MISSION_34_HANDOFF.md)
+
+**Limites actualisées après la 0.4.0.** Les imports/exports CSV, QIF, OFX, HTML, XML, tableur, l’impression et le RIB restent prévus pour la 0.5.0. La protection par mot de passe et le verrouillage restent prévus pour la 0.7.0. Les champs supplémentaires BankPerfect par opération ne sont pas stockés par le schéma 9 ; l’import V5 refuse toujours les Extra non qualifiés sans perte silencieuse (0.8.0). Les filtres enregistrés, sélections de catégories, colonnes et numérotation des chèques sont des préférences locales hors du fichier `.moneta`.
 
 ## Portée et légende
 
@@ -38,7 +40,7 @@ La [cartographie des commandes](UI_MENU_MAP.md) détaille fonction, fenêtre, co
 
 Les états de réalisation ci-dessous ont été revus à partir des commandes WPF et de leurs traitements dans les projets Core, Infrastructure et Updates. Les conventions, campagnes d’essai et références BankPerfect des missions précédentes restent consignées dans leurs sections. Les jalons de développement figurent dans la [feuille de route vers la v1.0.0](ROADMAP.md).
 
-**Interface.** L’Alpha 0.2.0 livre l’interface FR/EN, la saisie rapide et la densité du registre. La barre de titre et les boutons natifs sont encore en place. Les dialogues WPF existants et les confirmations Windows cohabitent. Les finitions de fenêtre et du registre relèvent du jalon 0.3.0.
+**Interface.** Depuis la 0.3.0, la barre de titre, les boutons système et les dialogues utilisent le style Moneta, avec coins arrondis et bandes noires supprimées. La 0.4.0 harmonise le champ Sous-catégorie, le bouton de calculatrice, la fenêtre de calculatrice et les sélecteurs multiples à cases à cocher. [Notes de version](releases/0.4.0.md)
 
 **Branche de développement — mission 26.** Moneta ajoute sa barre de titre et ses boutons de fenêtre. La saisie rapide garde ses champs éditables et ouvre ses listes et le calendrier vers le haut. La date reste saisissable au clavier et le formulaire détaillé utilise le même calendrier. Le registre inverse l’ordre global par date d’opération avant la pagination et mémorise le sens. F11 bascule l’affichage vers les dates de pointage. Les indicateurs visuels NP/P/R et les flèches des virements complètent les libellés, les gestes et les liens existants. [Cartographie des commandes](UI_MENU_MAP.md)
 

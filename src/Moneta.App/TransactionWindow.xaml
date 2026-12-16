@@ -57,8 +57,12 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <TextBox x:Name="EntryAmount" MaxLength="128" TextAlignment="Right"
                                      AutomationProperties.AutomationId="EntryAmount" AutomationProperties.Name="{loc:LocalizedText TransactionWindow.PositiveOrNilAmountInTheNativeCurrency}" />
-                            <Button x:Name="AmountCalculator" Grid.Column="1" Content="=" Padding="7,0" Margin="4,0,0,0" Click="AmountCalculator_Click"
-                                    ToolTip="{loc:LocalizedText Calculator.OpenInAmountField}" AutomationProperties.Name="{loc:LocalizedText Calculator.OpenInAmountField}" />
+                            <Button x:Name="AmountCalculator" Grid.Column="1" Style="{StaticResource IconActionButton}" Margin="4,0,0,0" Click="AmountCalculator_Click"
+                                    ToolTip="{loc:LocalizedText Calculator.OpenInAmountField}" AutomationProperties.Name="{loc:LocalizedText Calculator.OpenInAmountField}">
+                                <Path Data="{StaticResource CalculatorIcon}" Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.35"
+                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            </Button>
                         </Grid>
                     </StackPanel>
                 </Grid>

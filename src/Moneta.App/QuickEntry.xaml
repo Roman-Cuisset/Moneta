@@ -72,6 +72,7 @@
             <StackPanel Grid.Column="4">
                 <TextBlock Text="{loc:LocalizedText QuickEntry.Subcategory}" />
                 <loc:UpwardComboBox x:Name="EntrySubcategory" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.AutomationId="QuickSubcategory"
+                                    ToolTipService.ShowOnDisabled="True"
                                     AutomationProperties.Name="{loc:LocalizedText QuickEntry.Subcategory}" />
             </StackPanel>
             <StackPanel Grid.Column="5">
@@ -88,8 +89,12 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <TextBox x:Name="EntryAmount" MaxLength="128" TextAlignment="Right" AutomationProperties.AutomationId="QuickAmount"
                              AutomationProperties.Name="{Binding Text, ElementName=AmountCaption}" />
-                    <Button x:Name="AmountCalculator" Grid.Column="1" Content="=" Padding="5,0" Margin="3,0,0,0" Click="AmountCalculator_Click"
-                            ToolTip="{loc:LocalizedText Calculator.OpenInAmountField}" AutomationProperties.Name="{loc:LocalizedText Calculator.OpenInAmountField}" />
+                    <Button x:Name="AmountCalculator" Grid.Column="1" Style="{StaticResource IconActionButton}" Margin="4,0,0,0" Click="AmountCalculator_Click"
+                            ToolTip="{loc:LocalizedText Calculator.OpenInAmountField}" AutomationProperties.Name="{loc:LocalizedText Calculator.OpenInAmountField}">
+                        <Path Data="{StaticResource CalculatorIcon}" Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.35"
+                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
                 </Grid>
             </StackPanel>
             <Button Grid.Column="7" Click="Stage_Click" VerticalAlignment="Bottom" Margin="0,0,0,2" MinWidth="82"

@@ -2110,13 +2110,13 @@ Cours du {1:dd/MM/yyyy}</value>
     <value>Détail de l'opération sélectionnée</value>
   </data>
   <data name="MainWindow.DevelopmentLocalDocumentRegistered" xml:space="preserve">
-    <value>Développement — dossier local enregistré</value>
+    <value>Dossier local enregistré</value>
   </data>
   <data name="MainWindow.DevelopmentVersionFictitiousData" xml:space="preserve">
-    <value>Version de développement — données fictives</value>
+    <value>Données fictives</value>
   </data>
   <data name="MainWindow.DevelopmentVersionOpenOrCreateADocument" xml:space="preserve">
-    <value>Version de développement — ouvrez ou créez un dossier</value>
+    <value>Ouvrez ou créez un dossier</value>
   </data>
   <data name="MainWindow.DigitalConversions" xml:space="preserve">
     <value>Conversions numériques…</value>
@@ -6566,5 +6566,8 @@ Budgets : {3}
   </data>
   <data name="LedgerSearchWindow.MissingReference" xml:space="preserve">
     <value>référence introuvable</value>
+  </data>
+  <data name="QuickEntry.NoSubcategoryAvailable" xml:space="preserve">
+    <value>Choisissez une catégorie avec sous-catégories</value>
   </data>
 </root>

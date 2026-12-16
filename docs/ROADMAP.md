@@ -2,14 +2,14 @@
 
 ## Versions et périmètre validés
 
-État au 16 décembre 2026. Les versions 0.1.0, 0.2.0 et 0.3.0 sont des préversions Alpha publiques. La 0.4.0 est en développement. Le développement utilise le schéma SQLite 9. La version publique 0.3.0 conserve le schéma 8.
+État au 16 décembre 2026. Les versions 0.1.0, 0.2.0, 0.3.0 et 0.4.0 sont des préversions Alpha publiques. La 0.4.0 utilise le schéma SQLite 9 ; la version publique 0.3.0 conserve le schéma 8. La version 0.5.0 n’est pas commencée.
 
 | Version | État | Périmètre |
 | --- | --- | --- |
 | **0.1.0** | **Publiée** le 22 novembre 2026 | Première Alpha publique pour Windows 11 x64. [Release v0.1.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.1.0) |
 | **0.2.0** | **Publiée** le 25 novembre 2026 | Internationalisation FR/EN, ergonomie du registre et de la saisie, association Windows et détection des futures préversions Alpha avec catalogue signé. La mise à niveau depuis 0.1.0 est exceptionnellement manuelle. [Release v0.2.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.2.0) · [Notes de version](releases/0.2.0.md) |
 | **0.3.0** | **Publiée** le 2026-12-10 | Suppression des bordures noires parasites, barre de titre personnalisée, boutons de fenêtre Moneta, dialogues personnalisés et coins arrondis du registre. Carte « Solde actuel » simplifiée, avec détails du cours sur demande. Gestion complète des comptes, incluant modification, suppression, devise et solde initial. Annuler/Refaire dans le brouillon. [Release v0.3.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0) · [Notes de version](releases/0.3.0.md) |
-| **0.4.0** | En développement | Mission 32 · interface Windows, change par paire et total des comptes. Mission 33A · opérations avancées, ventilation, conversion, échéances et services des référentiels. Mission 33B · interfaces des référentiels, relevé multicomptes, filtres enregistrés, colonnes personnalisables, sélection multicatégorie des rapports et graphiques, calculatrice, bloc-notes local et numérotation des chèques. [Reprise 33B](MISSION_33B_HANDOFF.md) · [Transmission 34](MISSION_34_HANDOFF.md). Mission 34 · qualification générale et publication. |
+| **0.4.0** | **Publiée** le 16 décembre 2026 | Mission 32 · interface Windows, change par paire et total des comptes. Mission 33A · opérations avancées, ventilation, conversion, échéances et services des référentiels. Mission 33B · interfaces des référentiels, relevé multicomptes, filtres enregistrés, colonnes personnalisables, sélection multicatégorie des rapports et graphiques, calculatrice, bloc-notes local et numérotation des chèques. Mission 34 · finitions de la saisie rapide, de la calculatrice et des sélecteurs multiples, qualification complète et publication. [Release v0.4.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0) · [Notes de version](releases/0.4.0.md) · [Transmission 34](MISSION_34_HANDOFF.md) |
 | **0.5.0** | Prévue | Import/export CSV, QIF et OFX, échanges avec un tableur et impression. |
 | **0.6.0** | Prévue | Budget annuel, rapports avancés, approfondissement des totaux multidevises, calculatrice et simulateur de crédit. |
 | **0.7.0** | Prévue | Protection par mot de passe et fonctionnalités avancées. |
@@ -36,6 +36,12 @@ La [stratégie d'importation](BANKPERFECT_IMPORT_STRATEGY.md) et le [format `.mo
 Les sections d’historique et la planification technique numérotée conservent le contexte, les preuves et les critères des missions d’origine. Le tableau des versions ci-dessus donne les jalons actuels.
 
 ## Historique des missions
+
+### Finitions et publication de la 0.4.0 — mission 34
+
+La mission 34 corrige la cause réelle du champ **Sous-catégorie** vide de la saisie rapide : le modèle partagé des listes déroulantes laissait ouvrir une bordure vide au-dessus du libellé, et le champ n’était pas désactivé lorsque la catégorie ne proposait aucune sous-catégorie. Le gabarit commun masque désormais une liste vide, la saisie rapide désactive discrètement ce champ puis le réactive automatiquement. Le bouton de calculatrice utilise une icône vectorielle commune, la fenêtre de calculatrice adopte une disposition moderne compacte en conservant le moteur arithmétique qualifié, et `CheckListPicker` reprend le style Moneta hors du contrôle Windows standard avec popup arrondie, ombre légère, recherche et cases communes. La liste des référentiels suit le thème sombre. L’actualisation automatique des cours au démarrage reste activée par défaut ; une valeur fausse enregistrée par une version historique est conservée prudemment, car elle ne peut pas être distinguée d’une désactivation volontaire, et un indicateur de choix explicite est désormais enregistré (préférences schéma 5).
+
+La migration 8 → 9 est requalifiée sur un dossier synthétique complet (soldes, virements et frais, rapprochement, budget, échéancier, rapport figé) : original intact, sauvegarde avant migration, copie vérifiée, intégrité SQLite, restauration et réouverture. Une copie au schéma 9 ne doit pas être ouverte par une Alpha 0.3.0 ; l’original schéma 8 reste utilisable avec celle-ci. Les suites Debug et Release, les rendus WPF FR/EN clair/sombre, les benchmarks 50 000 et 100 000 écritures, l’installation, la désinstallation et la mise à jour depuis la 0.3.0 sont qualifiés dans le rapport final de mission 34. [Notes de version](releases/0.4.0.md)
 
 ### Parité fonctionnelle et finalisation — mission 33B
 

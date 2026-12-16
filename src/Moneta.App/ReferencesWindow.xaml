@@ -28,7 +28,7 @@
         </Grid>
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="280" /></Grid.ColumnDefinitions>
-            <ListBox x:Name="ItemsList" SelectionChanged="Selection_Changed"
+            <ListBox x:Name="ItemsList" SelectionChanged="Selection_Changed" Style="{StaticResource FinancialScopeList}"
                      AutomationProperties.Name="{loc:LocalizedText ReferencesWindow.ListName}"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemTemplate>
