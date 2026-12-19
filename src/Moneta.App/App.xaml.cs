@@ -14,20 +14,35 @@ public partial class App : Application
     private FileActivation? _fileActivation;
     public static ThemeController ThemeController { get; } = new();
     public static SettingsStore Settings { get; } = new();
-    private static readonly OfficialRateClient[] RateClients =
-        [new(RateProvider.Nbrb), new(RateProvider.Cbr)];
-    internal static readonly SqliteRateCache RateCache = new();
-    public static CurrentRates Rates { get; } = new(CreateRateSession(), CreateRateSession());
+    private static readonly OfficialRateClient[] RateClients = RateProviders.All.Select(info => new OfficialRateClient(info.Provider)).ToArray();
+    internal static readonly ProviderRateCache RateCache = new();
+    public static CurrentRates Rates { get; } = new(RateProviders.All.ToDictionary(info => info.Provider, _ => CreateRateSession()));
     internal static ExchangeRateSession CreateRateSession() => new(RateCache, RateClients);
-    public static HistoricalValuation HistoricalFx { get; } = new(new HistoricalRateResolver(RateCache, RateClients), byPair: true);
+    public static HistoricalValuation HistoricalFx { get; } = new(new HistoricalRateResolver(RateCache, RateClients), byPair: true, currentPreferences: () => Settings.Current.RatePairs);
     public static RateProvider SelectedRateProvider => Settings.Current.RateSource == "CBR" ? RateProvider.Cbr : RateProvider.Nbrb;
+    internal static int RatePreferencesRevision { get; private set; }
+
+    internal static async Task LoadNeededRates(IEnumerable<string> source, string target, bool force = false,
+        CancellationToken token = default)
+    {
+        var settings = Settings.Current;
+        var automatic = settings.RefreshRatesAtStartup && Settings.LoadError is null;
+        var pairs = OfficialRatePolicy.NeededFor(source, target, SelectedRateProvider, settings.RatePairs);
+        var primary = pairs.Select(item => item.Route.Primary).Distinct().ToArray();
+        await Rates.LoadAsync(automatic, force, primary, token);
+        if (token.IsCancellationRequested) return;
+        var fallback = pairs.Where(item => item.Route.Fallback.HasValue &&
+            (Rates.StateFor(item.Route.Primary).Rates is not { } rates || !OfficialRatePolicy.ContainsPair(rates, item.Code, target)))
+            .Select(item => item.Route.Fallback!.Value).Distinct().Except(primary).ToArray();
+        await Rates.LoadAsync(automatic, force, fallback, token);
+    }
 
     public static bool ChangeTheme(string mode) =>
         SaveSettings(Settings.Current with { Theme = mode });
 
     public static bool SaveSettings(LocalSettings settings, Window? owner = null)
     {
-        var previousSource = Settings.Current.RateSource;
+        var previous = Settings.Current;
         try
         {
             Settings.Save(settings);
@@ -40,8 +55,12 @@ public partial class App : Application
 
         ThemeController.Apply(settings.Theme);
         ApplyLanguage(settings.Language);
-        if (previousSource != settings.RateSource)
+        if (previous.RateSource != settings.RateSource || !ReferenceEquals(previous.RatePairs, settings.RatePairs) ||
+            previous.RefreshRatesAtStartup != settings.RefreshRatesAtStartup)
+        {
+            RatePreferencesRevision++;
             Rates.NotifyPreferenceChanged();
+        }
         return true;
     }
 
@@ -108,7 +127,6 @@ public partial class App : Application
         activation.Listen(request => Dispatcher.InvokeAsync(() => window.QueueActivation(request)).Task);
         if (path.Length > 0) window.QueueActivation(path);
         window.InitializeUpdates(e.Args);
-        _ = Rates.LoadAsync(settingsError is null && Settings.Current.RefreshRatesAtStartup);
         if (settingsError is not null)
         {
             ShowSettingsError(settingsError, MainWindow);

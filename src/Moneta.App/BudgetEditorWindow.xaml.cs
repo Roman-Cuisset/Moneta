@@ -13,7 +13,7 @@ public partial class BudgetEditorWindow : Window
 
     public BudgetPlan? Result { get; private set; }
 
-    public BudgetEditorWindow(FinancialDocument document, DateOnly month, BudgetPlan? original = null, bool duplicate = false)
+    public BudgetEditorWindow(FinancialDocument document, DateOnly month, BudgetPlan? original = null, bool duplicate = false, IReadOnlyList<Currency>? currencies = null)
     {
         _document = document;
         _id = original is null || duplicate ? Guid.NewGuid() : original.Id;
@@ -21,10 +21,12 @@ public partial class BudgetEditorWindow : Window
         Heading.Text = duplicate ? L.Get("BudgetEditorWindow.DuplicateBudget") : original is null ? L.Get("BudgetEditorWindow.NewBudget") : L.Get("BudgetEditorWindow.ChangeBudget");
         NameInput.Text = original?.Name ?? "";
         MonthInput.Text = month.ToString("MM/yyyy", DisplayCulture);
-        CurrencyInput.ItemsSource = document.Currencies;
-        var currency = document.Currencies.FirstOrDefault(item => item.Code == (original?.CurrencyCode ?? "EUR")) ?? document.Currencies[0];
+        var choices = currencies ?? document.Currencies;
+        CurrencyInput.ItemsSource = choices;
+        var currency = choices.FirstOrDefault(item => item.Code == (original?.CurrencyCode ?? "EUR")) ?? choices.FirstOrDefault();
         CurrencyInput.SelectedItem = currency;
-        AmountInput.Text = original is null ? "" : MoneyInput.FormatForEdit(ExactMoney.FromMinorUnits(original.PlannedMinor, currency));
+        AmountInput.Text = original is null || currency is null ? "" : MoneyInput.FormatForEdit(ExactMoney.FromMinorUnits(original.PlannedMinor, currency));
+        CurrencyInput.SelectionChanged += (_, _) => AmountInput.Clear();
         AccountsInput.ItemsSource = AccountChoices(document);
         CategoriesInput.ItemsSource = CategoryChoices(document);
         if (original is not null)
@@ -49,11 +51,13 @@ public partial class BudgetEditorWindow : Window
     {
         try
         {
-            var currency = (Currency)CurrencyInput.SelectedItem;
+            if (CurrencyInput.SelectedItem is not Currency currency)
+                throw new ArgumentException(L.Get("ActiveCurrencies.Required"));
             var amount = MoneyInput.ParseLocalized(AmountInput.Text, currency);
             var result = new BudgetPlan(_id, NameInput.Text.Trim(), ReadMonth(MonthInput.Text), currency.Code, ExactMoney.ToMinorUnits(amount, currency),
                 AccountsInput.SelectedItems.Cast<Choice>().Select(item => item.Id).ToArray(), CategoriesInput.SelectedItems.Cast<Choice>().Select(item => item.Id).ToArray());
-            result.Validate(_document);
+            result.Validate(_document.Currencies.Any(item => item.Code == currency.Code) ? _document
+                : _document with { Currencies = [.. _document.Currencies, currency] });
             Result = result;
             DialogResult = true;
         }

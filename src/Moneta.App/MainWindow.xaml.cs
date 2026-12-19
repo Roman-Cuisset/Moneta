@@ -12,7 +12,8 @@ namespace Moneta.App;
 
 public partial class MainWindow : Window
 {
-    private readonly DocumentWorkspace _workspace = new(() => App.Settings.Current.RegisterNewestFirst);
+    private readonly DocumentWorkspace _workspace = new(() => App.Settings.Current.RegisterNewestFirst,
+        () => App.Settings.Current.ActiveCurrencyCodes);
     private bool _busy;
     private bool _allowClose;
     private bool _closingPrompt;
@@ -44,6 +45,7 @@ public partial class MainWindow : Window
         {
             _windowClosed = true;
             App.Rates.Changed -= Rates_Changed;
+            _rateSelection?.Cancel();
             if (_columnSaveTimer.IsEnabled) { _columnSaveTimer.Stop(); SaveRegisterColumnLayout(); }
             SaveWindowGeometry();
         };
@@ -93,10 +95,17 @@ public partial class MainWindow : Window
         if (!ReferenceEquals(DataContext, _workspace.Model))
         {
             if (DataContext is MainViewModel previous)
+            {
                 PropertyChangedEventManager.RemoveHandler(previous, DraftHistoryChanged, nameof(MainViewModel.UndoDraftDescription));
+                PropertyChangedEventManager.RemoveHandler(previous, RateTarget_Changed, nameof(MainViewModel.DisplayCurrency));
+            }
             DataContext = _workspace.Model;
             if (_workspace.Model is { } current)
+            {
                 PropertyChangedEventManager.AddHandler(current, DraftHistoryChanged, nameof(MainViewModel.UndoDraftDescription));
+                PropertyChangedEventManager.AddHandler(current, RateTarget_Changed, nameof(MainViewModel.DisplayCurrency));
+            }
+            RateTarget_Changed(this, new(nameof(MainViewModel.DisplayCurrency)));
             QuickTransaction.SetDocument(_workspace.Model);
             if (_workspace.Model is { IsDemo: false } opened && opened.Schedules.Any(x => x.Automatic))
                 Dispatcher.InvokeAsync(() => OfferAutomatic(opened), System.Windows.Threading.DispatcherPriority.ApplicationIdle);

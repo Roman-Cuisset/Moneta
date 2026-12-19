@@ -18,6 +18,7 @@ public partial class RatesWindow : Window
     {
         _session = session;
         InitializeComponent();
+        ProviderChoice.ItemsSource = RateProviders.All;
         var choices = (currencies ?? new CurrencyRegistry().Currencies).ToArray();
         ConvertSource.ItemsSource = ConvertTarget.ItemsSource = choices;
         ConvertSource.SelectedItem = choices.FirstOrDefault(currency => currency.Code == "BYN") ?? choices.FirstOrDefault();
@@ -49,7 +50,7 @@ public partial class RatesWindow : Window
         _updating = true;
         try
         {
-            ProviderChoice.SelectedIndex = state.Provider == RateProvider.Cbr ? 1 : 0;
+            ProviderChoice.SelectedValue = state.Provider;
             QueryDate.Text = state.Date.ToString(L.DatePattern, DisplayCulture);
             QueryDate.IsEnabled = !state.IsRefreshing;
             RefreshButton.IsEnabled = !state.IsRefreshing;
@@ -102,8 +103,7 @@ public partial class RatesWindow : Window
 
     private void Provider_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (_updating || ProviderChoice.SelectedItem is not ComboBoxItem { Tag: string source }) return;
-        var bank = source == "CBR" ? RateProvider.Cbr : RateProvider.Nbrb;
+        if (_updating || ProviderChoice.SelectedValue is not RateProvider bank) return;
         if (_session.State.Provider != bank)
             _ = _session.SelectAsync(bank, _session.State.Date, _lifetime.Token);
     }
@@ -138,26 +138,25 @@ public partial class RatesWindow : Window
             if (ConvertSource.SelectedItem is not Currency source || ConvertTarget.SelectedItem is not Currency target)
                 throw new ArgumentException(L.Get("RatesWindow.ChooseTwoCurrenciesOfPresentation"));
             var amount = MoneyInput.ParseLocalized(ConvertInput.Text, source, allowNegative: true);
-            var state = _session.State;
-            decimal estimate;
-            if (source.Code == target.Code) estimate = amount;
-            else
+            if (source.Code == target.Code)
             {
-                var bank = OfficialRatePolicy.Resolve(source.Code, target.Code, App.SelectedRateProvider);
-                if (!TryDate(out var date)) return;
-                if (state.Provider != bank || state.Date != date)
-                {
-                    await _session.SelectAsync(bank, date, _lifetime.Token);
-                    state = _session.State;
-                    if (_lifetime.IsCancellationRequested || state.Provider != bank || state.Date != date ||
-                        !Equals(source, ConvertSource.SelectedItem) || !Equals(target, ConvertTarget.SelectedItem)) return;
-                }
-                if (state.Rates is null) throw new RateException(RateFailure.Unavailable, L.Get("RatesWindow.ExchangeRateNotAvailable"));
-                estimate = RateConverter.ConvertAmount(amount, source.Code, target, state.Rates);
+                ConversionResult.Text = MoneyFormatter.Format(amount, source) + L.Get("RatesWindow.IdentityUnchanged");
+                return;
             }
-            ConversionResult.Text = MoneyFormatter.Format(amount, source) + " → " + MoneyFormatter.Format(estimate, target) +
-                (source.Code == target.Code ? L.Get("RatesWindow.IdentityUnchanged") : L.Format("RatesWindow.Estimate0PriceOf1MmDdYyyy", (RateRules.ProviderName(state.Provider)), (state.Rates!.EffectiveDate)));
+            if (!TryDate(out var date)) return;
+            var result = await App.HistoricalFx.ValueAsync(new(HistoricalUse.Conversion, date, amount, source.Code),
+                target, App.SelectedRateProvider, HistoricalRateAccess.CacheOnly, _lifetime.Token);
+            if (_lifetime.IsCancellationRequested || !Equals(source, ConvertSource.SelectedItem) ||
+                !Equals(target, ConvertTarget.SelectedItem)) return;
+            if (result.Proof is not { Quotation: { } quote } proof)
+                throw new RateException(RateFailure.Unavailable, result.Detail ?? L.Get("RatesWindow.ExchangeRateNotAvailable"));
+            ConversionResult.Text = MoneyFormatter.Format(amount, source) + " → " + MoneyFormatter.Format(proof.Value, target) +
+                L.Format("RatesWindow.Estimate0PriceOf1MmDdYyyy", RateRules.ProviderName(quote.Provider), quote.EffectiveDate) +
+                (quote.FallbackFor is { } primary ? " " + L.Format("RateSources.FallbackUsed", RateRules.ProviderName(primary),
+                    RateRules.ProviderName(quote.Provider)) : "");
+
         }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
         catch (Exception error) when (error is ArgumentException or OverflowException or RateException)
         {
             ErrorText.Text = error.Message;

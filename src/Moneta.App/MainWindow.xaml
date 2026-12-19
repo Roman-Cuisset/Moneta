@@ -243,8 +243,9 @@
                         <Separator />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ImportAccessKey}">
                             <MenuItem Header="{loc:LocalizedText MainWindow.BankperfectBpAccessKey}" Command="{x:Static local:WindowCommands.ImportBankPerfect}" AutomationProperties.AutomationId="ImportBankPerfectCommand" />
-                            <MenuItem Header="{loc:LocalizedText MainWindow.Csv}" Style="{StaticResource UnavailableMenuItem}" />
-                            <MenuItem Header="{loc:LocalizedText MainWindow.Qif}" InputGestureText="Ctrl+Alt+Q" Style="{StaticResource UnavailableMenuItem}" />
+                            <MenuItem Header="{loc:LocalizedText MainWindow.Csv}" Click="ImportStatement_Click" Tag="Csv" AutomationProperties.AutomationId="ImportCsvCommand" />
+                            <MenuItem Header="{loc:LocalizedText MainWindow.Qif}" Click="ImportStatement_Click" Tag="Qif" AutomationProperties.AutomationId="ImportQifCommand" />
+                            <MenuItem Header="OFX / QFX…" Click="ImportStatement_Click" Tag="Ofx" AutomationProperties.AutomationId="ImportOfxCommand" />
                         </MenuItem>
                         <MenuItem Header="{loc:LocalizedText MainWindow.EXportAccessKey}">
                             <MenuItem Header="{loc:LocalizedText MainWindow.Csv}" Style="{StaticResource UnavailableMenuItem}" />
@@ -355,6 +356,8 @@
                     </MenuItem>
                     <MenuItem Header="{loc:LocalizedText MainWindow.ToolsAccessKey}">
                         <MenuItem Header="{loc:LocalizedText MainWindow.OptionsAccessKey}" Command="{x:Static local:WindowCommands.Settings}" /><Separator />
+                        <MenuItem Header="{loc:LocalizedText RateSources.Menu}" Click="ManageRateSources_Click" AutomationProperties.AutomationId="RateSourcesCommand" />
+                        <MenuItem Header="{loc:LocalizedText ActiveCurrencies.Menu}" Click="ManageCurrencies_Click" AutomationProperties.AutomationId="ActiveCurrenciesCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ExchangeRatesAccessKey}" Command="{x:Static local:WindowCommands.ShowRates}" AutomationProperties.AutomationId="ShowRatesCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.RefreshOfficialExchangeRates}" Command="{x:Static local:WindowCommands.RefreshRates}" AutomationProperties.AutomationId="RefreshRatesCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.HistoricalCurrencyConverter}" Command="{x:Static local:WindowCommands.HistoricalConverter}" />

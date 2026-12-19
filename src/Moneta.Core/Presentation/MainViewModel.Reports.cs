@@ -10,6 +10,9 @@ public sealed partial class MainViewModel
     public void PutBudget(BudgetPlan value)
     {
         var document = CaptureDocument();
+        if (!document.Currencies.Any(currency => currency.Code == value.CurrencyCode) &&
+            CurrencyChoicesForNewUse().FirstOrDefault(currency => currency.Code == value.CurrencyCode) is { } currency)
+            document = document with { Currencies = [.. document.Currencies, currency] };
         value.Validate(document);
         value = value with { Accounts = Array.AsReadOnly(value.Accounts.Order().ToArray()), Categories = Array.AsReadOnly(value.Categories.Order().ToArray()) };
         var previous = Budgets.FirstOrDefault(item => item.Id == value.Id);
@@ -17,6 +20,7 @@ public sealed partial class MainViewModel
             value.Accounts.SequenceEqual(previous.Accounts) && value.Categories.SequenceEqual(previous.Categories)) return;
         var before = DraftHistoryStart();
         _document = document with { Budgets = [.. Budgets.Where(item => item.Id != value.Id), value] };
+        SynchronizePresentationCurrencies();
         CompleteDraft(before, previous is null ? "UndoRedo.AddBudget" : "UndoRedo.EditBudget");
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Budgets)));
     }
@@ -27,6 +31,7 @@ public sealed partial class MainViewModel
         if (!Budgets.Any(item => item.Id == id)) throw new ArgumentException("Budget introuvable.", nameof(id));
         var before = DraftHistoryStart();
         _document = document with { Budgets = Budgets.Where(item => item.Id != id).ToArray() };
+        SynchronizePresentationCurrencies();
         CompleteDraft(before, "UndoRedo.DeleteBudget");
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Budgets)));
     }

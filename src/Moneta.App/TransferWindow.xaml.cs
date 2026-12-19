@@ -250,7 +250,7 @@ public partial class TransferWindow : Window
         {
             // A preview never initiates a network request or modifies the entered amounts.
             await Task.Delay(250, pending.Token);
-            var bank = OfficialRatePolicy.Resolve(source.Code, target.Code, App.SelectedRateProvider);
+            var bank = App.SelectedRateProvider;
             var result = await App.HistoricalFx.ValueAsync(new(HistoricalUse.Conversion, date, debit, source.Code),
                 target, bank, HistoricalRateAccess.CacheOnly, pending.Token);
             if (pending.IsCancellationRequested || !IsLoaded) return;
@@ -258,9 +258,11 @@ public partial class TransferWindow : Window
                 ? MoneyFormatter.Format(proof.Value, target) + " · " + FormatDate(quote.EffectiveDate) +
                     (quote.EffectiveDate < date ? " · " + L.Get("Fx.Old") : "") + " · " +
                     string.Join(" · ", new[] { quote.Source, quote.Target }.OfType<OfficialRateQuote>()
-                        .Select(q => $"{q.Nominal} {q.CurrencyCode} = {q.OfficialValue.ToString("G29", L.Culture)} {quote.ReferenceCurrency}"))
+                        .Select(q => RateRules.DescribeQuote(q, quote.ReferenceCurrency, L.Culture)))
                 : L.Get("Fx.Missing");
-            RateDescription.Text += "\n" + L.Get("Fx.Bank") + " · " + RateRules.ProviderName(bank) + " · " + detail;
+            RateDescription.Text += "\n" + L.Get("Fx.Bank") + " · " + RateRules.ProviderName(result.Proof?.Quotation?.Provider ??
+                OfficialRatePolicy.Route(source.Code, target.Code, bank, App.Settings.Current.RatePairs).Primary) + " · " + detail +
+                (result.Proof?.Quotation?.FallbackFor is not null ? " · " + L.Get("RateSources.Fallback") : "");
         }
         catch (OperationCanceledException) when (pending.IsCancellationRequested) { }
         finally { if (_estimate == pending) _estimate = null; }

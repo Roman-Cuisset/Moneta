@@ -26,6 +26,9 @@ public sealed record ReportCriteria(DateOnly From, DateOnly Through, IReadOnlyLi
     // Null means every category; an empty list is an explicit empty selection (no flow matches).
     // CategoryId remains the single-category form used by legacy criteria and frozen reports.
     public IReadOnlyList<Guid>? CategoryIds { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, RatePairPreference>? RatePairs { get; init; }
+
     public bool HasCategoryFilter => CategoryIds is not null || CategoryId is not null;
     public bool IsCategoryFiltered => HasCategoryFilter;
 
@@ -136,6 +139,7 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
     public void Verify()
     {
         Criteria.Validate();
+        if (Criteria.RatePairs is { } preferences) OfficialRatePolicy.ValidatePreferences(preferences, requireCurrentCoverage: false);
         if (Version is not (1 or CurrentVersion) || Flows.Count > HistoricalValuation.MaximumBatchSize || Balances.Count > MaximumBalanceAccounts ||
             Quotations.Count > Flows.Count + Balances.Count)
             throw new ArgumentException(L.Get("FinancialReports.VersionOrDimensionsOfTheFixedInvalidRatio"));
@@ -166,8 +170,12 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
                 if (line.Failure is not null || line.Quotation is { } index && (index < 0 || index >= Quotations.Count))
                     throw new ArgumentException(L.Get("FinancialReports.InvalidRatingResultOrReference"));
                 var quote = QuoteFor(line);
-                if (quote is not null && quote.Provider != (Version == 1 ? Criteria.Provider :
-                    OfficialRatePolicy.Resolve(input.SourceCode, Criteria.Target.Code, Criteria.Provider))) throw new ArgumentException(L.Get("FinancialReports.IncompatibleSupplier"));
+                var route = Version == 1 ? new(Criteria.Provider) : Criteria.RatePairs is null
+                    ? new(OfficialRatePolicy.ResolveLegacy(input.SourceCode, Criteria.Target.Code, Criteria.Provider))
+                    : OfficialRatePolicy.Route(input.SourceCode, Criteria.Target.Code, Criteria.Provider, Criteria.RatePairs);
+                if (quote is not null && (quote.FallbackFor is null ? quote.Provider != route.Primary :
+                    quote.FallbackFor != route.Primary || quote.Provider != route.Fallback))
+                    throw new ArgumentException(L.Get("FinancialReports.IncompatibleSupplier"));
                 if (line.Quotation is { } key) used.Add(key);
                 var proof = new HistoricalProof(HistoricalProof.CurrentRules, input, Criteria.Target.Code, Criteria.Target.DecimalPlaces,
                     HistoricalValuation.Method(quote), MidpointRounding.ToEven, quote, value);
@@ -255,8 +263,17 @@ public sealed class FinancialReportEngine(HistoricalValuation valuation)
         // Include the balances in the same valuation batch when possible so same-day rows share the same answer.
         var flows = source.Flows.Where(row => row.Input.FlowKind is not (HistoricalFlowKind.TransferDebit or HistoricalFlowKind.TransferCredit)).ToArray();
         var all = flows.Concat(source.Balances).ToArray();
+        if (valuation.ByPair && (criteria.RatePairs ?? valuation.CurrentPreferences) is { } preferences)
+        {
+            var target = criteria.Target.Code;
+            var defaultProvider = criteria.Provider;
+            var routes = all.Select(row => row.Input.SourceCode).Where(code => code != target)
+                .Distinct(StringComparer.Ordinal).ToDictionary(code => OfficialRatePolicy.PairKey(code, target),
+                    code => OfficialRatePolicy.Route(code, target, defaultProvider, preferences), StringComparer.Ordinal);
+            criteria = criteria with { RatePairs = routes };
+        }
         var values = await valuation.ValueBatchAsync(all.Select(row => row.Input).ToArray(), criteria.Target, criteria.Provider, access,
-            HistoricalValuation.MaximumBatchSize + ReportContent.MaximumBalanceAccounts, token).ConfigureAwait(false);
+            HistoricalValuation.MaximumBatchSize + ReportContent.MaximumBalanceAccounts, token, criteria.RatePairs).ConfigureAwait(false);
         var lines = Build(all, values);
         return new(valuation.ByPair ? ReportContent.CurrentVersion : 1, criteria, quotes.AsReadOnly(), Array.AsReadOnly(lines[..flows.Length]),
             Array.AsReadOnly(lines[flows.Length..]));

@@ -216,30 +216,48 @@ public sealed partial class MainViewModel
 
     private void PublishLedgerChanges(FinancialDocument metadata, Dictionary<Guid, TransactionChange> proposed,
         Dictionary<Guid, TransferChange> transfers, AccountSummary selected, IEnumerable<Guid> affected,
-        Func<Guid, Guid?> anchorForAccount, Guid? selectedId, string historyAction, int? count = null)
+        Func<Guid, Guid?> anchorForAccount, Guid? selectedId, string historyAction, int? count = null, IReadOnlyList<Account>? newAccounts = null)
     {
+        var incoming = newAccounts?.ToDictionary(account => account.Id);
         var pending = proposed.Values.ToArray();
         var pages = new Dictionary<Guid, (LedgerPage Page, IReadOnlyList<LedgerRow> Rows)>();
         foreach (var id in affected.Append(selected.Account.Id).Distinct())
         {
-            var account = _ledgers[id].Summary.Account;
+            var account = incoming?.GetValueOrDefault(id) ?? _ledgers[id].Summary.Account;
             var anchor = anchorForAccount(id);
             if (id == selected.Account.Id) anchor ??= _selectedRow?.Transaction.Id;
             var page = ReadPage(account, id == selected.Account.Id ? _pageOffset : 0, pending, anchor);
             var rows = BuildRows(page, transfers, metadata);
             pages.Add(id, (page, rows));
         }
-        var before = DraftHistoryStart();
+        var before = DraftHistoryStart(includeAccounts: incoming?.Count > 0);
+        DraftHistoryEntry? importEntry = null;
+        if (incoming is not null)
+        {
+            importEntry = CreateDraftEntry(before, historyAction, count, proposed, transfers, metadata,
+                incoming.Count == 0 ? null : metadata.Accounts.ToArray());
+            if (importEntry.Bytes > DraftHistoryByteLimit)
+                throw new InvalidOperationException(L.Get("BankImport.UndoLimit"));
+        }
         // All validation, source reads, progressive balances and P/NP totals have succeeded.
         _document = metadata;
         _pending = proposed;
         _pendingTransfers = transfers;
+        if (incoming?.Count > 0)
+            foreach (var account in newAccounts!) AddAccountSummary(account);
+        selected = _ledgers[selected.Account.Id].Summary;
         foreach (var (id, prepared) in pages) _ledgers[id].Summary.UpdateBalance(prepared.Page.AccountBalance);
         var visible = pages[selected.Account.Id];
         SelectAccount(selected, visible.Page, visible.Rows);
         ApplyPage(visible.Page, visible.Rows, selectedId);
         SetLedgerError(string.Empty);
-        CompleteDraft(before, historyAction, count);
+        if (importEntry is not null) RecordDraft(importEntry);
+        else CompleteDraft(before, historyAction, count);
+        if (incoming?.Count > 0)
+        {
+            SynchronizePresentationCurrencies();
+            NotifyVisibleAccounts();
+        }
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingChanges)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingTransfers)));
     }

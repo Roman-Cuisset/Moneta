@@ -1,0 +1,51 @@
+<Window x:Class="Moneta.App.RateSourcesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Moneta.App"
+        Title="{loc:LocalizedText RateSources.Title}" Width="660" Height="600"
+        MinWidth="380" MinHeight="360" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Style="{StaticResource MonetaDialogWindow}" Language="{loc:LocalizedLanguage}"
+        AutomationProperties.AutomationId="RateSourcesWindow">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="{loc:LocalizedText RateSources.Title}" Style="{StaticResource WindowHeading}" />
+                <WrapPanel Margin="0,8,0,0">
+                    <StackPanel Width="152" Margin="0,0,10,0">
+                        <Label Content="{loc:LocalizedText RateSources.From}" Target="{Binding ElementName=Source}" />
+                        <ComboBox x:Name="Source" DisplayMemberPath="Code" SelectedValuePath="Code" SelectionChanged="PairChanged"
+                                  AutomationProperties.Name="{loc:LocalizedText RateSources.From}" />
+                    </StackPanel>
+                    <StackPanel Width="152">
+                        <Label Content="{loc:LocalizedText RateSources.To}" Target="{Binding ElementName=Target}" />
+                        <ComboBox x:Name="Target" DisplayMemberPath="Code" SelectedValuePath="Code" SelectionChanged="PairChanged"
+                                  AutomationProperties.Name="{loc:LocalizedText RateSources.To}" />
+                    </StackPanel>
+                </WrapPanel>
+                <Label Content="{loc:LocalizedText RateSources.Primary}" Target="{Binding ElementName=Primary}" />
+                <ComboBox x:Name="Primary" DisplayMemberPath="Label" SelectionChanged="PrimaryChanged"
+                          AutomationProperties.Name="{loc:LocalizedText RateSources.Primary}" />
+                <Label Content="{loc:LocalizedText RateSources.Fallback}" Target="{Binding ElementName=Fallback}" />
+                <ComboBox x:Name="Fallback" DisplayMemberPath="Label" AutomationProperties.Name="{loc:LocalizedText RateSources.Fallback}" />
+                <WrapPanel Margin="0,8,0,6">
+                    <Button x:Name="SavePair" Content="{loc:LocalizedText RateSources.SavePair}" Click="SavePair_Click" Margin="0,0,8,4" />
+                    <Button Content="{loc:LocalizedText RateSources.Reset}" Click="Reset_Click" Margin="0,0,0,4" />
+                </WrapPanel>
+                <Label Content="{loc:LocalizedText RateSources.Institutions}" Target="{Binding ElementName=Provider}" />
+                <ComboBox x:Name="Provider" DisplayMemberPath="Institution" SelectionChanged="ProviderChanged"
+                          AutomationProperties.Name="{loc:LocalizedText RateSources.Institutions}" />
+                <TextBlock x:Name="Coverage" TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,6,0,0" />
+                <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,6,0,8" />
+                <WrapPanel>
+                    <Button x:Name="RefreshProvider" Click="Refresh_Click" Content="{loc:LocalizedText RateSources.Refresh}" Margin="0,0,8,4" />
+                    <Button x:Name="CancelRefresh" Click="CancelRefresh_Click" Content="{loc:LocalizedText Common.Cancel}" IsEnabled="False" Margin="0,0,0,4" />
+                </WrapPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <Button Grid.Row="1" Content="{loc:LocalizedText Common.Close}" IsCancel="True" HorizontalAlignment="Right" Margin="0,8,0,0" />
+    </Grid>
+</Window>

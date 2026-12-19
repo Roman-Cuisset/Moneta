@@ -40,7 +40,11 @@ public sealed record HistoricalInput(HistoricalUse Use, DateOnly Date, decimal N
 // A null leg represents one unit of the publication's reference currency.
 public sealed record HistoricalQuotation(Guid PublicationId, RateProvider Provider, string ReferenceCurrency,
     DateOnly RequestedDate, DateOnly EffectiveDate, DateTimeOffset RetrievedUtc, string Endpoint, string PayloadSha256,
-    bool FromCache, OfficialRateQuote? Source, OfficialRateQuote? Target, DateOnly? PublishedDate = null);
+    bool FromCache, OfficialRateQuote? Source, OfficialRateQuote? Target, DateOnly? PublishedDate = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public RateProvider? FallbackFor { get; init; }
+}
 
 public sealed record HistoricalProof(int RulesVersion, HistoricalInput Input, string TargetCode, int TargetDecimals,
     HistoricalMethod Method, MidpointRounding Rounding, HistoricalQuotation? Quotation, decimal Value)
@@ -61,7 +65,8 @@ public sealed record HistoricalProof(int RulesVersion, HistoricalInput Input, st
             RateRules.Validate(new(quote.PublicationId, quote.Provider, quote.ReferenceCurrency, quote.RequestedDate,
                 quote.EffectiveDate, quote.RetrievedUtc, quote.Endpoint, quote.PayloadSha256, operands));
             if ((quote.Source?.CurrencyCode ?? quote.ReferenceCurrency) != Input.SourceCode ||
-                (quote.Target?.CurrencyCode ?? quote.ReferenceCurrency) != TargetCode || quote.PublishedDate is not null)
+                (quote.Target?.CurrencyCode ?? quote.ReferenceCurrency) != TargetCode || quote.PublishedDate is not null || quote.FallbackFor == quote.Provider ||
+                quote.FallbackFor is { } primary && !Enum.IsDefined(primary))
                 throw new ArgumentException(L.Get("HistoricalValuation.RatingsInconsistentWithThisEvidence"));
         }
         if ((Input.SourceCode == TargetCode) != (Quotation is null) || Method != HistoricalValuation.Method(Quotation))
@@ -99,9 +104,9 @@ public sealed record HistoricalFlowTotals(decimal Income, decimal Expenses, int 
                     throw new ArgumentException(L.Get("HistoricalValuation.TheTotalExpectsATargetCurrencyAndConsistent"));
                 if (proof.Quotation is { } quote)
                 {
-                    if (sources.TryGetValue(row.Input.SourceCode, out var existing) && existing != quote.Provider)
+                    if (sources.TryGetValue(row.Input.SourceCode, out var existing) && existing != (quote.FallbackFor ?? quote.Provider))
                         throw new ArgumentException(L.Get("HistoricalValuation.AggregateFlowsMustUseTheSameOfficialSource"));
-                    sources[row.Input.SourceCode] = quote.Provider;
+                    sources[row.Input.SourceCode] = quote.FallbackFor ?? quote.Provider;
                 }
                 (income ? gains : costs).Add(income ? proof.Value : -proof.Value);
             }

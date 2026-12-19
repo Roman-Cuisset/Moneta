@@ -47,9 +47,11 @@ public sealed class HistoricalRateResolver(IHistoricalRateCache cache, IEnumerab
     }
 }
 
-public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimeProvider? clock = null, bool byPair = true)
+public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimeProvider? clock = null, bool byPair = true,
+    Func<IReadOnlyDictionary<string, RatePairPreference>>? currentPreferences = null)
 {
     internal bool ByPair => byPair;
+    internal IReadOnlyDictionary<string, RatePairPreference>? CurrentPreferences => currentPreferences?.Invoke();
     public const int MaximumBatchSize = 50_000;
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
@@ -66,7 +68,8 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
             MaximumBatchSize, cancellationToken).ConfigureAwait(false);
 
     internal async Task<IReadOnlyList<HistoricalResult>> ValueBatchAsync(IReadOnlyList<HistoricalInput> inputs, Currency target,
-        RateProvider provider, HistoricalRateAccess access, int limit, CancellationToken cancellationToken)
+        RateProvider provider, HistoricalRateAccess access, int limit, CancellationToken cancellationToken,
+        IReadOnlyDictionary<string, RatePairPreference>? preferences = null)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         _ = RateRules.ReferenceCurrency(provider);
@@ -74,7 +77,8 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
             throw new ArgumentException(L.FormatCanonical("HistoricalRateResolver.LimitEachLotTo0N0EnhancementsAnd", (limit)));
         var today = DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
         var result = new HistoricalResult[inputs.Count];
-        var dates = new Dictionary<(DateOnly Date, RateProvider Provider), List<(int Index, HistoricalInput Input)>>();
+        preferences ??= CurrentPreferences;
+        var dates = new Dictionary<(DateOnly Date, RatePairPreference Route), List<(int Index, HistoricalInput Input)>>();
         for (var index = 0; index < inputs.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -85,47 +89,82 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
             else if (input.SourceCode == target.Code) result[index] = Calculate(input, target, null);
             else
             {
-                var key = (input.Date, byPair ? OfficialRatePolicy.Resolve(input.SourceCode, target.Code, provider) : provider);
+                var route = !byPair ? new(provider) : preferences is null
+                    ? new(OfficialRatePolicy.ResolveLegacy(input.SourceCode, target.Code, provider))
+                    : OfficialRatePolicy.Route(input.SourceCode, target.Code, provider, preferences);
+                if (preferences is not null && byPair && !RateProviders.Get(route.Primary).Covers(input.SourceCode, target.Code))
+                {
+                    result[index] = new(input, null, HistoricalFailure.MissingRate, L.Get("RateSources.NoCompatibleProvider"));
+                    continue;
+                }
+                var key = (input.Date, route);
                 if (!dates.TryGetValue(key, out var group)) dates.Add(key, group = []);
                 group.Add((index, input));
             }
         }
-        foreach (var ((date, bank), rows) in dates)
+        var publications = new Dictionary<(RateProvider Bank, DateOnly Date), (HistoricalRateResolution? Resolution, RateException? Error)>();
+        async Task<(HistoricalRateResolution? Resolution, RateException? Error)> Load(RateProvider bank, DateOnly date)
         {
-            try
+            if (publications.TryGetValue((bank, date), out var previous)) return previous;
+            (HistoricalRateResolution?, RateException?) value;
+            try { value = (await resolver.ResolveAsync(bank, date, access, cancellationToken).ConfigureAwait(false), null); }
+            catch (RateException error) { value = (null, error); }
+            publications.Add((bank, date), value);
+            return value;
+        }
+
+        foreach (var ((date, route), rows) in dates)
+        {
+            var primary = await Load(route.Primary, date).ConfigureAwait(false);
+            var pending = ValueWith(primary.Resolution, rows);
+            if (pending.Count != 0 && route.Fallback is { } fallback)
             {
-                var resolved = await resolver.ResolveAsync(bank, date, access, cancellationToken).ConfigureAwait(false);
-                var rates = resolved.Rates;
-                var quotes = rates.Quotes.ToDictionary(quote => quote.CurrencyCode, StringComparer.Ordinal);
-                var paths = new Dictionary<string, HistoricalQuotation?>(StringComparer.Ordinal);
-                foreach (var (index, input) in rows)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    if (!paths.TryGetValue(input.SourceCode, out var path))
-                    {
-                        var from = quotes.GetValueOrDefault(input.SourceCode);
-                        var to = quotes.GetValueOrDefault(target.Code);
-                        if ((from is not null || input.SourceCode == rates.ReferenceCurrency) && (to is not null || target.Code == rates.ReferenceCurrency))
-                            path = new(rates.Id, rates.Provider, rates.ReferenceCurrency, rates.RequestedDate, rates.EffectiveDate,
-                                rates.RetrievedUtc, rates.Endpoint, rates.PayloadSha256, resolved.FromCache, from, to);
-                        paths.Add(input.SourceCode, path);
-                    }
-                    result[index] = path is null
-                        ? new(input, null, HistoricalFailure.MissingRate, $"Paire {input.SourceCode}/{target.Code} absente de ce lot officiel.")
-                        : Calculate(input, target, path, resolved.CacheNotice);
-                }
+                var secondary = await Load(fallback, date).ConfigureAwait(false);
+                pending = ValueWith(secondary.Resolution, pending, route.Primary);
             }
-            catch (RateException error)
+            foreach (var (index, input) in pending)
             {
-                var failure = error.Failure switch
+                cancellationToken.ThrowIfCancellationRequested();
+                var failure = primary.Error?.Failure switch
                 {
-                    RateFailure.Unavailable => HistoricalFailure.MissingRate,
+                    null or RateFailure.Unavailable => HistoricalFailure.MissingRate,
                     RateFailure.InvalidResponse => HistoricalFailure.InvalidRate,
                     RateFailure.Cache or RateFailure.UnsupportedVersion => HistoricalFailure.Cache,
                     _ => HistoricalFailure.Provider
                 };
-                foreach (var (index, input) in rows) result[index] = new(input, null, failure, error.Message);
+                result[index] = new(input, null, failure, primary.Error?.Message ??
+                    L.Get("RateSources.NoPublicationForPair"));
             }
+        }
+
+        List<(int Index, HistoricalInput Input)> ValueWith(HistoricalRateResolution? resolution,
+            List<(int Index, HistoricalInput Input)> rows, RateProvider? fallbackFor = null)
+        {
+            if (resolution is null) return rows;
+            var rates = resolution.Rates;
+            var quotes = rates.Quotes.ToDictionary(quote => quote.CurrencyCode, StringComparer.Ordinal);
+            var paths = new Dictionary<string, HistoricalQuotation?>(StringComparer.Ordinal);
+            var missing = new List<(int, HistoricalInput)>();
+            var notice = fallbackFor is { } primary
+                ? L.Format("RateSources.FallbackUsed", RateRules.ProviderName(primary), RateRules.ProviderName(rates.Provider)) +
+                    (resolution.CacheNotice is null ? "" : " " + resolution.CacheNotice)
+                : resolution.CacheNotice;
+            foreach (var (index, input) in rows)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!paths.TryGetValue(input.SourceCode, out var path))
+                {
+                    var from = quotes.GetValueOrDefault(input.SourceCode);
+                    var to = quotes.GetValueOrDefault(target.Code);
+                    if ((from is not null || input.SourceCode == rates.ReferenceCurrency) && (to is not null || target.Code == rates.ReferenceCurrency))
+                        path = new(rates.Id, rates.Provider, rates.ReferenceCurrency, rates.RequestedDate, rates.EffectiveDate,
+                            rates.RetrievedUtc, rates.Endpoint, rates.PayloadSha256, resolution.FromCache, from, to) { FallbackFor = fallbackFor };
+                    paths.Add(input.SourceCode, path);
+                }
+                if (path is null) missing.Add((index, input));
+                else result[index] = Calculate(input, target, path, notice);
+            }
+            return missing;
         }
         return Array.AsReadOnly(result);
     }
@@ -144,6 +183,8 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
     internal static HistoricalMethod Method(HistoricalQuotation? quote) => quote switch
     {
         null => HistoricalMethod.Identity,
+        { Target: null, Source.UnitsPerReference: true } => HistoricalMethod.Inverse,
+        { Source: null, Target.UnitsPerReference: true } => HistoricalMethod.Direct,
         { Target: null } => HistoricalMethod.Direct,
         { Source: null } => HistoricalMethod.Inverse,
         _ => HistoricalMethod.Cross
@@ -170,7 +211,7 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
     {
         // XML_daily supplies the official quotation in force on date_req, including extended holidays.
         // NBRB's ondate rows must attest the date itself. An empty reply proves no earlier rate.
-        if (date != requested || effective > date || (provider == RateProvider.Nbrb && effective != date) ||
+        if (date != requested || effective > date || (provider is not (RateProvider.Cbr or RateProvider.Cnb) && effective != date) ||
             (effective < date && DateOnly.FromDateTime(retrieved.UtcDateTime) < date))
             throw new RateException(RateFailure.InvalidResponse, L.GetCanonical("HistoricalRateResolver.TheAnswerDoesNotAttestToARate"));
     }

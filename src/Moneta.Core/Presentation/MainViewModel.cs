@@ -166,7 +166,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
             RemovedPayees = Removed(_savedDocument.Payees, Payees, x => x.Id),
             RemovedMethods = Removed(_savedDocument.PaymentMethods, PaymentMethods, x => x.Id),
             ModifiedUtc = IsDirty ? DateTimeOffset.UtcNow : _savedDocument!.ModifiedUtc,
-            Currencies = CurrencyRegistry.Currencies.ToArray(),
+            Currencies = FinancialCurrencies(),
             Accounts = _accounts.Select(summary => summary.Account).ToArray(),
             SelectedAccountId = SelectedAccountId
         };
@@ -185,6 +185,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         // SQL has already committed. A refresh error must not resurrect committed drafts.
         _document = snapshot;
         _savedDocument = snapshot;
+        foreach (var currency in snapshot.Currencies) CurrencyRegistry.Register(currency);
         _pending.Clear();
         _pendingTransfers.Clear();
         _pendingReconciliations = ReconciliationBatch.Empty;
@@ -397,6 +398,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         get => _displayCurrency;
         set
         {
+            if (_updatingCurrencyChoices) return;
             Currency? registered = null;
             if (value is not null)
             {
@@ -440,7 +442,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
     private AccountSummary AddAccountCore(AccountProperties properties, Currency currency, decimal openingBalance)
     {
         ArgumentNullException.ThrowIfNull(currency);
-        if (!CurrencyRegistry.TryGet(currency.Code, out var registered) || registered != currency)
+        if (!CanUseNativeCurrency(currency))
             throw new ArgumentException(L.Get("MainViewModel.ChooseACurrencyFromTheRepository"), nameof(currency));
         _ = ExactMoney.ToMinorUnits(openingBalance, currency);
 
@@ -455,6 +457,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         var rows = page is null ? null : BuildRows(page);
         var before = IsDemo ? null : DraftHistoryStart(includeAccounts: true);
         var summary = AddAccountSummary(account);
+        SynchronizePresentationCurrencies();
         NotifyVisibleAccounts();
         SelectAccount(summary, page, rows);
         if (before is not null) CompleteDraft(before, "UndoRedo.AddAccount");
@@ -504,7 +507,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         NotifyReconciliationChanged();
         _selectedRow = null;
         _selectedRowDetails = string.Empty;
-        _displayCurrency = value is null ? null : CurrencyRegistry.Get(value.CurrencyCode);
+        _displayCurrency = value is null ? null : ResolveCurrency(value.CurrencyCode);
         SetLedgerError(string.Empty);
         PropertyChanged?.Invoke(this, AccountChanged);
         PropertyChanged?.Invoke(this, SelectedAccountIdChanged);

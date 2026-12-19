@@ -6570,4 +6570,469 @@ Active schedules: {4}</value>
   <data name="QuickEntry.NoSubcategoryAvailable" xml:space="preserve">
     <value>Choose a category with subcategories</value>
   </data>
+  <data name="ActiveCurrencies.Menu" xml:space="preserve">
+    <value>_Currencies and exchange rates…</value>
+  </data>
+  <data name="ActiveCurrencies.Title" xml:space="preserve">
+    <value>Active currencies</value>
+  </data>
+  <data name="ActiveCurrencies.Hint" xml:space="preserve">
+    <value>Choose the currencies offered for new entries. Currencies in use remain available in their file.</value>
+  </data>
+  <data name="ActiveCurrencies.Search" xml:space="preserve">
+    <value>_Search currencies</value>
+  </data>
+  <data name="ActiveCurrencies.SelectAll" xml:space="preserve">
+    <value>Select _all</value>
+  </data>
+  <data name="ActiveCurrencies.ClearAll" xml:space="preserve">
+    <value>Clear _all</value>
+  </data>
+  <data name="ActiveCurrencies.InUse" xml:space="preserve">
+    <value>{0} (used in this file)</value>
+  </data>
+  <data name="ActiveCurrencies.Required" xml:space="preserve">
+    <value>Choose a currency. You can activate currencies in Tools → Currencies and exchange rates.</value>
+  </data>
+  <data name="RateSources.Menu" xml:space="preserve">
+    <value>Exchange rate _sources…</value>
+  </data>
+  <data name="RateSources.Title" xml:space="preserve">
+    <value>Exchange rate sources</value>
+  </data>
+  <data name="RateSources.From" xml:space="preserve">
+    <value>_From currency</value>
+  </data>
+  <data name="RateSources.To" xml:space="preserve">
+    <value>_To currency</value>
+  </data>
+  <data name="RateSources.Primary" xml:space="preserve">
+    <value>_Primary source</value>
+  </data>
+  <data name="RateSources.Fallback" xml:space="preserve">
+    <value>_Fallback source</value>
+  </data>
+  <data name="RateSources.NoFallback" xml:space="preserve">
+    <value>No fallback source</value>
+  </data>
+  <data name="RateSources.SavePair" xml:space="preserve">
+    <value>_Save this pair</value>
+  </data>
+  <data name="RateSources.PairSaved" xml:space="preserve">
+    <value>Pair saved</value>
+  </data>
+  <data name="RateSources.Reset" xml:space="preserve">
+    <value>Restore _defaults</value>
+  </data>
+  <data name="RateSources.Institutions" xml:space="preserve">
+    <value>Central _bank publications</value>
+  </data>
+  <data name="RateSources.Refresh" xml:space="preserve">
+    <value>_Refresh selected bank</value>
+  </data>
+  <data name="RateSources.Coverage" xml:space="preserve">
+    <value>Reference {0} · history from {1:d}, subject to the series. Observed currencies: {2}</value>
+  </data>
+  <data name="RateSources.LastPublication" xml:space="preserve">
+    <value>Effective {0:d} · last received {1:g}.</value>
+  </data>
+  <data name="RateSources.InvalidPreference" xml:space="preserve">
+    <value>An exchange rate preference contains an incompatible pair or provider.</value>
+  </data>
+  <data name="RateSources.NoCompatibleProvider" xml:space="preserve">
+    <value>No official source supports this pair.</value>
+  </data>
+  <data name="RateSources.NoPublicationForPair" xml:space="preserve">
+    <value>This publication does not contain both currencies.</value>
+  </data>
+  <data name="RateSources.FallbackUsed" xml:space="preserve">
+    <value>Fallback source {1} used for {0}.</value>
+  </data>
+  <data name="BankImport.Title" xml:space="preserve">
+    <value>Import a bank statement</value>
+  </data>
+  <data name="BankImport.Options" xml:space="preserve">
+    <value>File settings</value>
+  </data>
+  <data name="BankImport.Browse" xml:space="preserve">
+    <value>_Choose file…</value>
+  </data>
+  <data name="BankImport.Filter" xml:space="preserve">
+    <value>Bank statements</value>
+  </data>
+  <data name="BankImport.Format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="BankImport.Encoding" xml:space="preserve">
+    <value>Encoding</value>
+  </data>
+  <data name="BankImport.Delimiter" xml:space="preserve">
+    <value>Delimiter</value>
+  </data>
+  <data name="BankImport.DateFormat" xml:space="preserve">
+    <value>Date format</value>
+  </data>
+  <data name="BankImport.Decimal" xml:space="preserve">
+    <value>Decimal separator</value>
+  </data>
+  <data name="BankImport.Header" xml:space="preserve">
+    <value>First row contains headers</value>
+  </data>
+  <data name="BankImport.Columns" xml:space="preserve">
+    <value>Map CSV columns</value>
+  </data>
+  <data name="BankImport.ColumnHelp" xml:space="preserve">
+    <value>Enter each column number, starting at 1. Enter 0 to ignore a column.</value>
+  </data>
+  <data name="BankImport.Profiles" xml:space="preserve">
+    <value>Import profiles</value>
+  </data>
+  <data name="BankImport.ProfileName" xml:space="preserve">
+    <value>Profile name</value>
+  </data>
+  <data name="BankImport.NewProfile" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="BankImport.SaveProfile" xml:space="preserve">
+    <value>Save / rename</value>
+  </data>
+  <data name="BankImport.DuplicateProfile" xml:space="preserve">
+    <value>Duplicate with this name</value>
+  </data>
+  <data name="BankImport.DeleteProfile" xml:space="preserve">
+    <value>Delete profile</value>
+  </data>
+  <data name="BankImport.References" xml:space="preserve">
+    <value>Match references</value>
+  </data>
+  <data name="BankImport.ReferenceHint" xml:space="preserve">
+    <value>Enter the exact source name and choose a reference in this file. For a subcategory, enter Category:Subcategory. Without a rule, Moneta matches identical names or creates missing references.</value>
+  </data>
+  <data name="BankImport.ReferenceSource" xml:space="preserve">
+    <value>Source reference</value>
+  </data>
+  <data name="BankImport.ReferenceTarget" xml:space="preserve">
+    <value>Destination reference</value>
+  </data>
+  <data name="BankImport.AddReference" xml:space="preserve">
+    <value>Add or replace</value>
+  </data>
+  <data name="BankImport.RemoveReference" xml:space="preserve">
+    <value>Remove rule</value>
+  </data>
+  <data name="BankImport.Accounts" xml:space="preserve">
+    <value>Source accounts</value>
+  </data>
+  <data name="BankImport.MappingHint" xml:space="preserve">
+    <value>Map or exclude each source account and apply the choice. If the file has no currency, choosing the account confirms its native currency.</value>
+  </data>
+  <data name="BankImport.Destination" xml:space="preserve">
+    <value>Destination account</value>
+  </data>
+  <data name="BankImport.NewAccountName" xml:space="preserve">
+    <value>New account name</value>
+  </data>
+  <data name="BankImport.CurrencyLabel" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="BankImport.Opening" xml:space="preserve">
+    <value>Entered opening balance</value>
+  </data>
+  <data name="BankImport.ApplyMapping" xml:space="preserve">
+    <value>Apply mapping</value>
+  </data>
+  <data name="BankImport.Preview" xml:space="preserve">
+    <value>Transaction preview</value>
+  </data>
+  <data name="BankImport.SelectNew" xml:space="preserve">
+    <value>Select new rows</value>
+  </data>
+  <data name="BankImport.ClearSelection" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
+  <data name="BankImport.Include" xml:space="preserve">
+    <value>Include</value>
+  </data>
+  <data name="BankImport.DateLabel" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="BankImport.LabelLabel" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="BankImport.AmountLabel" xml:space="preserve">
+    <value>Signed amount</value>
+  </data>
+  <data name="BankImport.StatusLabel" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="BankImport.Detail" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="BankImport.Analyze" xml:space="preserve">
+    <value>_Analyze file</value>
+  </data>
+  <data name="BankImport.BuildPreview" xml:space="preserve">
+    <value>Build _preview</value>
+  </data>
+  <data name="BankImport.Stage" xml:space="preserve">
+    <value>Add to _draft</value>
+  </data>
+  <data name="BankImport.Auto" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="BankImport.Comma" xml:space="preserve">
+    <value>Comma</value>
+  </data>
+  <data name="BankImport.Semicolon" xml:space="preserve">
+    <value>Semicolon</value>
+  </data>
+  <data name="BankImport.Tab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="BankImport.Debit" xml:space="preserve">
+    <value>Debit</value>
+  </data>
+  <data name="BankImport.Credit" xml:space="preserve">
+    <value>Credit</value>
+  </data>
+  <data name="BankImport.Payee" xml:space="preserve">
+    <value>Payee</value>
+  </data>
+  <data name="BankImport.Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="BankImport.Subcategory" xml:space="preserve">
+    <value>Subcategory</value>
+  </data>
+  <data name="BankImport.Payment" xml:space="preserve">
+    <value>Payment method</value>
+  </data>
+  <data name="BankImport.BankReference" xml:space="preserve">
+    <value>Bank reference</value>
+  </data>
+  <data name="BankImport.Comment" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="BankImport.Exclude" xml:space="preserve">
+    <value>Exclude</value>
+  </data>
+  <data name="BankImport.Mapped" xml:space="preserve">
+    <value>mapped</value>
+  </data>
+  <data name="BankImport.Unmapped" xml:space="preserve">
+    <value>mapping required</value>
+  </data>
+  <data name="BankImport.CreateAccount" xml:space="preserve">
+    <value>Create new account</value>
+  </data>
+  <data name="BankImport.ChooseFile" xml:space="preserve">
+    <value>Choose a file to analyze.</value>
+  </data>
+  <data name="BankImport.StatementBalance" xml:space="preserve">
+    <value>statement balance {0:G29} on {1:d}</value>
+  </data>
+  <data name="BankImport.Parsed" xml:space="preserve">
+    <value>{0:N0} transactions, {1:N0} accounts. SHA-256 {2}</value>
+  </data>
+  <data name="BankImport.Reading" xml:space="preserve">
+    <value>Reading statement…</value>
+  </data>
+  <data name="BankImport.BuildingPreview" xml:space="preserve">
+    <value>Comparing with the file…</value>
+  </data>
+  <data name="BankImport.Staging" xml:space="preserve">
+    <value>Validating draft…</value>
+  </data>
+  <data name="BankImport.Reanalyze" xml:space="preserve">
+    <value>Run analysis again to apply the updated file settings.</value>
+  </data>
+  <data name="BankImport.Repreview" xml:space="preserve">
+    <value>Build the preview again to apply the updated reference mapping.</value>
+  </data>
+  <data name="BankImport.MapAll" xml:space="preserve">
+    <value>Apply a mapping or exclusion to each source account.</value>
+  </data>
+  <data name="BankImport.PreviewSummary" xml:space="preserve">
+    <value>{0:N0} new · {1:N0} to review · {2:N0} excluded or invalid</value>
+  </data>
+  <data name="BankImport.ReviewHint" xml:space="preserve">
+    <value>Review the rows to import. Select uncertain matches individually to keep them.</value>
+  </data>
+  <data name="BankImport.Result" xml:space="preserve">
+    <value>{0:N0} transactions in the draft, {1:N0} omitted. Save with Ctrl+S. SHA-256 {2}</value>
+  </data>
+  <data name="BankImport.Cancelled" xml:space="preserve">
+    <value>Analysis or preparation canceled.</value>
+  </data>
+  <data name="BankImport.StateNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="BankImport.StateProbable" xml:space="preserve">
+    <value>Probable</value>
+  </data>
+  <data name="BankImport.StateAmbiguous" xml:space="preserve">
+    <value>Ambiguous</value>
+  </data>
+  <data name="BankImport.StateCertain" xml:space="preserve">
+    <value>Already known</value>
+  </data>
+  <data name="BankImport.StateInvalid" xml:space="preserve">
+    <value>Invalid</value>
+  </data>
+  <data name="BankImport.StateExcluded" xml:space="preserve">
+    <value>Excluded</value>
+  </data>
+  <data name="BankImport.OptionsInvalid" xml:space="preserve">
+    <value>Check the settings. Use a signed amount or debit/credit columns.</value>
+  </data>
+  <data name="BankImport.FileSize" xml:space="preserve">
+    <value>The file must contain between 1 byte and 32 MiB.</value>
+  </data>
+  <data name="BankImport.BadText" xml:space="preserve">
+    <value>Invalid text or a field exceeds its limit.</value>
+  </data>
+  <data name="BankImport.NoRows" xml:space="preserve">
+    <value>No transactions found in the selected format.</value>
+  </data>
+  <data name="BankImport.ColumnMissing" xml:space="preserve">
+    <value>A mapped column is missing from this row.</value>
+  </data>
+  <data name="BankImport.CsvInvalid" xml:space="preserve">
+    <value>Invalid CSV quotes or fields.</value>
+  </data>
+  <data name="BankImport.Separator" xml:space="preserve">
+    <value>Choose the delimiter explicitly.</value>
+  </data>
+  <data name="BankImport.Currency" xml:space="preserve">
+    <value>Invalid or conflicting currency.</value>
+  </data>
+  <data name="BankImport.CurrencyMismatch" xml:space="preserve">
+    <value>The source currency differs from the native account currency.</value>
+  </data>
+  <data name="BankImport.Date" xml:space="preserve">
+    <value>Invalid date for the selected format.</value>
+  </data>
+  <data name="BankImport.Amount" xml:space="preserve">
+    <value>Invalid or zero amount, or ambiguous debit/credit columns.</value>
+  </data>
+  <data name="BankImport.Label" xml:space="preserve">
+    <value>Description and payee are missing.</value>
+  </data>
+  <data name="BankImport.TooManyRows" xml:space="preserve">
+    <value>The statement exceeds the 100,000-transaction limit.</value>
+  </data>
+  <data name="BankImport.Truncated" xml:space="preserve">
+    <value>The file ends inside a record.</value>
+  </data>
+  <data name="BankImport.Account" xml:space="preserve">
+    <value>Choose a valid account for this mapping.</value>
+  </data>
+  <data name="BankImport.UnsupportedQif" xml:space="preserve">
+    <value>This QIF section is unsupported, for example an investment account.</value>
+  </data>
+  <data name="BankImport.DuplicateField" xml:space="preserve">
+    <value>A single-value field occurs more than once.</value>
+  </data>
+  <data name="BankImport.Split" xml:space="preserve">
+    <value>Incomplete, incompatible or oversized split.</value>
+  </data>
+  <data name="BankImport.OfxInvalid" xml:space="preserve">
+    <value>Invalid or excessively complex OFX structure.</value>
+  </data>
+  <data name="BankImport.MissingField" xml:space="preserve">
+    <value>A required OFX field is missing.</value>
+  </data>
+  <data name="BankImport.TransferUnresolved" xml:space="preserve">
+    <value>QIF transfer {0} requires manual handling.</value>
+  </data>
+  <data name="BankImport.FinancialFields" xml:space="preserve">
+    <value>A field exceeds the file limits or a parent category is missing.</value>
+  </data>
+  <data name="BankImport.DuplicateId" xml:space="preserve">
+    <value>External identifier is repeated in this statement.</value>
+  </data>
+  <data name="BankImport.SameIdentity" xml:space="preserve">
+    <value>The same identity already exists, in a draft, saved or deleted.</value>
+  </data>
+  <data name="BankImport.IdentityConflict" xml:space="preserve">
+    <value>A known identity has a different date or amount.</value>
+  </data>
+  <data name="BankImport.ProbableDetail" xml:space="preserve">
+    <value>Same account, date, amount and description or reference.</value>
+  </data>
+  <data name="BankImport.AmbiguousDetail" xml:space="preserve">
+    <value>Transactions share this account, date and amount.</value>
+  </data>
+  <data name="BankImport.DocumentChanged" xml:space="preserve">
+    <value>The file or preview changed. Build the preview again.</value>
+  </data>
+  <data name="BankImport.CandidatesLimit" xml:space="preserve">
+    <value>Too many transactions to compare in this period. Split the statement.</value>
+  </data>
+  <data name="BankImport.UndoLimit" xml:space="preserve">
+    <value>The selection exceeds undo capacity. Import smaller batches.</value>
+  </data>
+  <data name="BankImport.Unavailable" xml:space="preserve">
+    <value>Open a real file and save any reconciliation draft before importing.</value>
+  </data>
+  <data name="BankImport.ChooseRows" xml:space="preserve">
+    <value>Select at least one transaction in the preview.</value>
+  </data>
+  <data name="BankImport.Undo" xml:space="preserve">
+    <value>Bank import ({0:N0} transactions)</value>
+  </data>
+  <data name="BankImport.ReferenceMissing" xml:space="preserve">
+    <value>The destination reference is missing. Replace the profile rule.</value>
+  </data>
+  <data name="BankImport.ProfileInvalid" xml:space="preserve">
+    <value>Invalid import profile or duplicate name.</value>
+  </data>
+  <data name="BankImport.ArchivedAccount" xml:space="preserve">
+    <value>An archived account cannot receive transactions.</value>
+  </data>
+  <data name="BankImport.OpenFileFirst" xml:space="preserve">
+    <value>Open or create a Moneta file before importing this statement.</value>
+  </data>
+  <data name="RateSources.InverseQuotation" xml:space="preserve">
+    <value>Quoted currency units per unit of the reference currency.</value>
+  </data>
+  <data name="RateSources.Bank.NBRB" xml:space="preserve">
+    <value>National Bank of the Republic of Belarus</value>
+  </data>
+  <data name="RateSources.Bank.CBR" xml:space="preserve">
+    <value>Bank of Russia</value>
+  </data>
+  <data name="RateSources.Bank.ECB" xml:space="preserve">
+    <value>European Central Bank</value>
+  </data>
+  <data name="RateSources.Bank.BOC" xml:space="preserve">
+    <value>Bank of Canada</value>
+  </data>
+  <data name="RateSources.Bank.NBP" xml:space="preserve">
+    <value>Narodowy Bank Polski</value>
+  </data>
+  <data name="RateSources.Bank.CNB" xml:space="preserve">
+    <value>Czech National Bank</value>
+  </data>
+  <data name="RateSources.Terms.NBRB" xml:space="preserve">
+    <value>BYN per nominal. Daily publication.</value>
+  </data>
+  <data name="RateSources.Terms.CBR" xml:space="preserve">
+    <value>RUB per nominal. The publication gives the effective date.</value>
+  </data>
+  <data name="RateSources.Terms.ECB" xml:space="preserve">
+    <value>Quoted units per EUR on TARGET business days. RUB rates suspended.</value>
+  </data>
+  <data name="RateSources.Terms.BOC" xml:space="preserve">
+    <value>CAD per unit, at 16:30 ET on business days.</value>
+  </data>
+  <data name="RateSources.Terms.NBP" xml:space="preserve">
+    <value>PLN per unit. Average rate from table A on business days.</value>
+  </data>
+  <data name="RateSources.Terms.CNB" xml:space="preserve">
+    <value>CZK per nominal, around 14:30 local time on business days.</value>
+  </data>
+  <data name="BankImport.OfxCorrection" xml:space="preserve">
+    <value>Review this OFX correction manually in the register.</value>
+  </data>
 </root>

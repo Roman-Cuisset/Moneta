@@ -1,5 +1,7 @@
 # Moneta — feuille de route vers la v1.0.0
 
+**Mission 35 de la 0.5.0 Alpha.** Catalogue ISO 4217, devises actives par installation, choix des sources par paire, BCE, BoC, NBP, CNB et import bancaire avec aperçu, profils et brouillon. Les exports, l’impression et les coordonnées bancaires relèvent de la mission 36. La qualification de distribution et la publication relèvent de la mission 37. [Devises et sources](CURRENCIES_AND_SETTINGS.md) · [Imports](BANK_STATEMENT_IMPORT.md)
+
 ## Versions et périmètre validés
 
 État au 16 décembre 2026. Les versions 0.1.0, 0.2.0, 0.3.0 et 0.4.0 sont des préversions Alpha publiques. La 0.4.0 utilise le schéma SQLite 9 ; la version publique 0.3.0 conserve le schéma 8. La version 0.5.0 n’est pas commencée.

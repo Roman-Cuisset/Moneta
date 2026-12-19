@@ -11,7 +11,7 @@
              <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
              <StackPanel Margin="0,0,10,0">
                  <Label Content="{loc:LocalizedText AccountManagement.NativeCurrencyLabel}" Target="{Binding ElementName=NativeCurrency}" />
-                 <ComboBox x:Name="NativeCurrency" ItemsSource="{Binding CurrencyRegistry.Currencies}" DisplayMemberPath="Code" SelectedIndex="0"
+                 <ComboBox x:Name="NativeCurrency" DisplayMemberPath="Code"
                            SelectionChanged="NativeCurrency_Changed" AutomationProperties.AutomationId="NewAccountCurrency" />
              </StackPanel>
              <StackPanel Grid.Column="1">

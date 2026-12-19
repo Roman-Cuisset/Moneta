@@ -7,22 +7,15 @@ public static class RateRules
 {
     public const int MaximumAgeDays = 31;
     private static readonly BigInteger MaximumCoefficient = (BigInteger.One << 96) - 1;
-    private static readonly DateOnly BynSince = new(2016, 7, 1);
-    private static readonly DateOnly RubSince = new(1998, 1, 1);
+    public static string ReferenceCurrency(RateProvider provider) => RateProviders.Get(provider).ReferenceCurrency;
+    public static string ProviderName(RateProvider provider) => RateProviders.Get(provider).Id;
 
-    public static string ReferenceCurrency(RateProvider provider) => provider switch
+    public static string DescribeQuote(OfficialRateQuote quote, string reference, CultureInfo culture)
     {
-        RateProvider.Nbrb => "BYN",
-        RateProvider.Cbr => "RUB",
-        _ => throw Invalid(L.GetCanonical("RateRules.TheSourceOfTheLessonsIsUnknown"))
-    };
-
-    public static string ProviderName(RateProvider provider) => provider switch
-    {
-        RateProvider.Nbrb => "NBRB",
-        RateProvider.Cbr => "CBR",
-        _ => throw Invalid(L.GetCanonical("RateRules.TheSourceOfTheLessonsIsUnknown"))
-    };
+        var value = quote.OfficialValue.ToString("G29", culture);
+        return quote.UnitsPerReference ? $"{quote.Nominal} {reference} = {value} {quote.CurrencyCode}"
+            : $"{quote.Nominal} {quote.CurrencyCode} = {value} {reference}";
+    }
 
     public static void Validate(OfficialRateSet rates)
     {
@@ -32,7 +25,7 @@ public static class RateRules
             rates.RequestedDate == default || rates.EffectiveDate == default ||
             rates.RetrievedUtc == default || rates.RetrievedUtc.Offset != TimeSpan.Zero)
             throw Invalid(L.GetCanonical("RateRules.TheMetadataOfThePublicationIsInvalid"));
-        var referenceSince = rates.Provider == RateProvider.Nbrb ? BynSince : RubSince;
+        var referenceSince = RateProviders.Get(rates.Provider).Earliest;
         if (rates.EffectiveDate < referenceSince)
             throw Invalid(L.FormatCanonical("RateRules.ThePublicationPrecedesTheCurrentReferenceCurrency0", reference) +
                 L.FormatCanonical("RateRules.0NoAutomaticRenominationIsApplied", referenceSince.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)));
@@ -48,7 +41,7 @@ public static class RateRules
         foreach (var quote in rates.Quotes)
         {
             if (quote is null || !IsCurrencyCode(quote.CurrencyCode) || quote.CurrencyCode == reference ||
-                !codes.Add(quote.CurrencyCode) || quote.OfficialValue <= 0 || quote.Nominal is < 1 or > 1_000_000_000 ||
+                !codes.Add(quote.CurrencyCode) || quote.UnitsPerReference != (rates.Provider == RateProvider.Ecb) || quote.OfficialValue <= 0 || quote.Nominal is < 1 or > 1_000_000_000 ||
                 !ValidText(quote.SourceId, 128) || !ValidText(quote.Name, 512) ||
                 !ValidNumericCode(quote.NumericCode))
                 throw Invalid(L.GetCanonical("RateRules.AnOfficialRateIsInvalidOrDuplicated"));
@@ -141,7 +134,7 @@ public static class RateRules
             RateProvider.Cbr => uri.Host.Equals("www.cbr.ru", StringComparison.OrdinalIgnoreCase) &&
                 uri.AbsolutePath == "/scripts/XML_daily.asp" &&
                 query == $"?date_req={requested.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}",
-            _ => false
+            _ => uri.AbsoluteUri == RateProviders.Get(rates.Provider).Endpoint(requested)
         };
         if (!valid) throw Invalid(L.GetCanonical("RateRules.TheAddressDoesNotCorrespondToTheSource"));
     }

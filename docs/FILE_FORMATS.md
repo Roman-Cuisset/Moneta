@@ -1,5 +1,7 @@
 # Formats de fichiers Moneta
 
+**Mission 35.** SQLite financier reste au schéma 9 et utilise la précision par devise déjà stockée. Les préférences locales passent au schéma 6. Les nouveaux caches de cours propres à chaque fournisseur utilisent le schéma 2 à côté du cache historique NBRB/CBR au schéma 1. Les relevés bancaires sont lus en CSV, QIF ou OFX/QFX, avec les unités natives et sans migration du fichier source. [Devises et caches](CURRENCIES_AND_SETTINGS.md) · [Contrat d’import](BANK_STATEMENT_IMPORT.md)
+
 Le format financier courant utilise le **schéma SQLite 8**. Il couvre les comptes, le registre, les rapprochements, les virements liés avec frais, l’échéancier, les budgets, les rapports figés et la provenance des imports BankPerfect. Les cours officiels et leur historique public résident dans un **cache SQLite séparé, schéma 1**. Les préférences locales utilisent le schéma JSON 3. [Architecture](ARCHITECTURE.md)
 
 La mission 15 conserve ces schémas. Une preuve exportée `*.fxproof.json` porte son numéro de règles, les opérandes exacts, les références au lot et le résultat. Le fichier est indépendant du cache public et du `.moneta`. Il contient des données financières privées et reste au chemin choisi par l’utilisateur. Les sauvegardes du dossier financier ne comprennent pas ces preuves externes. [Contrat de preuve](HISTORICAL_FX_ENGINE.md#preuves-cache-et-accès-hors-ligne)

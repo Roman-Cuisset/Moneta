@@ -36,7 +36,7 @@ public sealed partial class MainViewModel
         ArgumentNullException.ThrowIfNull(currency);
         var summary = ManagedAccount(id);
         var account = summary.Account;
-        if (!CurrencyRegistry.TryGet(currency.Code, out var registered) || registered != currency)
+        if (!CanUseNativeCurrency(currency, account.Currency))
             throw new ArgumentException(L.Get("MainViewModel.ChooseACurrencyFromTheRepository"), nameof(currency));
         var currencyChanged = currency != account.Currency;
         if (currencyChanged && openingBalance is null)
@@ -140,6 +140,7 @@ public sealed partial class MainViewModel
         _accounts.RemoveAt(index);
         _ledgers.Remove(id);
         for (; index < _accounts.Count; index++) _accounts[index].UpdateOrdinal(index);
+        SynchronizePresentationCurrencies();
         CompleteDraft(before, "UndoRedo.DeleteAccount");
         NotifyVisibleAccounts();
     }
@@ -176,7 +177,9 @@ public sealed partial class MainViewModel
         if (updated == summary.Account) return;
         var before = DraftHistoryStart(includeAccounts: true);
         var now = DateTimeOffset.UtcNow;
+        var originalCurrency = summary.Account.Currency;
         summary.UpdateAccount(updated with { ModifiedUtc = now > updated.ModifiedUtc ? now : updated.ModifiedUtc }, page?.AccountBalance);
+        if (updated.Currency != originalCurrency) SynchronizePresentationCurrencies();
         if (ReferenceEquals(summary, SelectedAccount))
         {
             if (page is not null) ApplyPage(page, rows!, anchor);

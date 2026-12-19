@@ -30,7 +30,8 @@ public partial class MainWindow
             else if (e.Command == WindowCommands.HistoricalBalance && model?.SelectedAccountId is { } account)
                 balance = (date, token) => MonetaFile.ReadHistoricalBalance(path, snapshot, account, date, token).Input();
         }
-        new HistoricalValuationWindow(App.HistoricalFx, model?.DisplayCurrencies ?? new CurrencyRegistry().Currencies,
+        new HistoricalValuationWindow(App.HistoricalFx, model?.DisplayCurrencies ??
+            (IEnumerable<Currency>)CurrencyCatalog.Choices(App.Settings.Current.ActiveCurrencyCodes),
             App.SelectedRateProvider, flow, balance) { Owner = this }.ShowDialog();
     }
 }

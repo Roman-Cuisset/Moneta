@@ -3,13 +3,14 @@ namespace Moneta.Core;
 // Copies only reference metadata. A failed draft never changes the live catalogue.
 internal sealed class DraftCatalog(FinancialDocument document)
 {
-    private readonly List<LedgerCategory> _categories = document.Categories.ToList();
-    private readonly List<LedgerPayee> _payees = document.Payees.ToList();
-    private readonly List<PaymentMethod> _methods = document.PaymentMethods.ToList();
+    private readonly Dictionary<(Guid?, string), LedgerCategory> _categories =
+        document.Categories.ToDictionary(value => (value.ParentId, FinancialRules.NameKey(value.Name)));
+    private readonly Dictionary<string, LedgerPayee> _payees = document.Payees.ToDictionary(value => FinancialRules.NameKey(value.Name));
+    private readonly Dictionary<string, PaymentMethod> _methods = document.PaymentMethods.ToDictionary(value => FinancialRules.NameKey(value.Name));
 
     public FinancialDocument Capture() => document with
     {
-        Categories = _categories.ToArray(), Payees = _payees.ToArray(), PaymentMethods = _methods.ToArray()
+        Categories = _categories.Values.ToArray(), Payees = _payees.Values.ToArray(), PaymentMethods = _methods.Values.ToArray()
     };
 
     public Transaction Build(Account account, TransactionDraft draft, Transaction? previous = null)
@@ -41,10 +42,9 @@ internal sealed class DraftCatalog(FinancialDocument document)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
         var key = FinancialRules.NameKey(name);
-        var result = _payees.FirstOrDefault(value => FinancialRules.NameKey(value.Name) == key);
-        if (result is not null) return result;
+        if (_payees.TryGetValue(key, out var result)) return result;
         result = new LedgerPayee(Guid.NewGuid(), FinancialRules.CleanName(name));
-        _payees.Add(result);
+        _payees.Add(key, result);
         return result;
     }
 
@@ -52,21 +52,19 @@ internal sealed class DraftCatalog(FinancialDocument document)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
         var key = FinancialRules.NameKey(name);
-        var result = _methods.FirstOrDefault(value => FinancialRules.NameKey(value.Name) == key);
-        if (result is not null) return result;
+        if (_methods.TryGetValue(key, out var result)) return result;
         result = new PaymentMethod(Guid.NewGuid(), FinancialRules.CleanName(name));
-        _methods.Add(result);
+        _methods.Add(key, result);
         return result;
     }
 
-    private LedgerCategory? ResolveCategory(string? name, Guid? parentId)
+    internal LedgerCategory? ResolveCategory(string? name, Guid? parentId)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
-        var key = FinancialRules.NameKey(name);
-        var result = _categories.FirstOrDefault(value => value.ParentId == parentId && FinancialRules.NameKey(value.Name) == key);
-        if (result is not null) return result;
+        var key = (parentId, FinancialRules.NameKey(name));
+        if (_categories.TryGetValue(key, out var result)) return result;
         result = new LedgerCategory(Guid.NewGuid(), FinancialRules.CleanName(name), parentId);
-        _categories.Add(result);
+        _categories.Add(key, result);
         return result;
     }
 }

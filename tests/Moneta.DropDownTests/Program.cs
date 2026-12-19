@@ -40,6 +40,12 @@ internal static class Program
                 dictionaries.RemoveAt(1);
                 continue;
             }
+            if (args is ["--mission35", var currencyDestination])
+            {
+                Mission35Matrix.Run(theme, currencyDestination);
+                dictionaries.RemoveAt(1);
+                continue;
+            }
             var bar = new QuickEntry();
             var normal = new ComboBox { IsEditable = true, Width = 130, Name = "Standard" };
             var panel = new StackPanel { Children = { bar, normal } };

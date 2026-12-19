@@ -44,11 +44,20 @@ public sealed partial class MainViewModel
 
     private void CompleteDraft(DraftHistoryPoint before, string action, int? count = null)
     {
-        var entry = new DraftHistoryEntry(action, count,
-            DraftMapChange<TransactionChange>.Compare(before.Transactions, _pending),
-            DraftMapChange<TransferChange>.Compare(before.Transfers, _pendingTransfers),
-            before.Accounts is { } accounts ? DraftListChange<Account>.Compare(accounts, _accounts.Select(x => x.Account).ToArray()) : null,
-            DraftMetadataChange.Compare(before.Document, _document!));
+        RecordDraft(CreateDraftEntry(before, action, count, _pending, _pendingTransfers, _document!,
+            before.Accounts is null ? null : _accounts.Select(x => x.Account).ToArray()));
+    }
+
+    private static DraftHistoryEntry CreateDraftEntry(DraftHistoryPoint before, string action, int? count,
+        Dictionary<Guid, TransactionChange> transactions, Dictionary<Guid, TransferChange> transfers,
+        FinancialDocument document, Account[]? accounts) =>
+        new(action, count, DraftMapChange<TransactionChange>.Compare(before.Transactions, transactions),
+            DraftMapChange<TransferChange>.Compare(before.Transfers, transfers),
+            accounts is null ? null : DraftListChange<Account>.Compare(before.Accounts!, accounts),
+            DraftMetadataChange.Compare(before.Document, document));
+
+    private void RecordDraft(DraftHistoryEntry entry)
+    {
         if (entry.IsEmpty) return;
         _redo.Clear();
         if (entry.Bytes > DraftHistoryByteLimit)
@@ -85,7 +94,7 @@ public sealed partial class MainViewModel
         var current = _document!;
         var dirty = _pending.Count != 0 || _pendingTransfers.Count != 0 || !_pendingReconciliations.IsEmpty ||
             !_accounts.Select(summary => summary.Account).SequenceEqual(saved.Accounts) ||
-            !CurrencyRegistry.Currencies.SequenceEqual(saved.Currencies) ||
+            !FinancialCurrencies().SequenceEqual(saved.Currencies) ||
             !current.Categories.SequenceEqual(saved.Categories) || !current.Payees.SequenceEqual(saved.Payees) ||
             !current.PaymentMethods.SequenceEqual(saved.PaymentMethods) ||
             !current.Schedules.SequenceEqual(saved.Schedules) || !current.ScheduleHistory.SequenceEqual(saved.ScheduleHistory) ||
@@ -119,6 +128,7 @@ public sealed partial class MainViewModel
         try
         {
             PublishDraftReplay(entry, prepared);
+            SynchronizePresentationCurrencies();
             source.RemoveAt(source.Count - 1);
             target.Add(entry);
             RefreshDraftDirty();
@@ -138,10 +148,11 @@ public sealed partial class MainViewModel
         var desired = entry.Accounts?.Apply(accounts, undo) ?? accounts;
         var lookup = desired.ToDictionary(account => account.Id);
         var document = entry.Metadata.Apply(_document!, undo) with { Accounts = desired };
+        document = document with { Currencies = FinancialCurrencies(desired, document.Budgets) };
         if (entry.Metadata.ChangesCatalog) FinancialRules.ValidateCatalog(document);
-        foreach (var change in entry.Transactions)
-            if (transactions.TryGetValue(change.Id, out var draft))
-                FinancialRules.ValidateTransaction(draft.Value, document);
+        if (entry.Transactions.Length != 0)
+            FinancialRules.ValidateTransactions(entry.Transactions.Select(change => transactions.GetValueOrDefault(change.Id))
+                .OfType<TransactionChange>().Select(change => change.Value), document);
         foreach (var change in entry.Transfers)
             if (transfers.TryGetValue(change.Id, out var draft))
             {

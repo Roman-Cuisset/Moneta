@@ -1,10 +1,11 @@
 namespace Moneta.Core;
 
-public enum RateProvider { Nbrb, Cbr }
+public enum RateProvider { Nbrb = 0, Cbr = 1, Ecb = 2, Boc = 3, Nbp = 4, Cnb = 5 }
 
-// OfficialValue units of ReferenceCurrency for Nominal units of CurrencyCode.
+// The provider publishes either reference units per nominal, or quoted units per reference nominal.
 public sealed record OfficialRateQuote(string CurrencyCode, decimal OfficialValue, long Nominal,
-    string SourceId = "", string NumericCode = "", string Name = "");
+    string SourceId = "", string NumericCode = "", string Name = "", [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    bool UnitsPerReference = false);
 
 public sealed record OfficialRateSet(Guid Id, RateProvider Provider, string ReferenceCurrency,
     DateOnly RequestedDate, DateOnly EffectiveDate, DateTimeOffset RetrievedUtc,

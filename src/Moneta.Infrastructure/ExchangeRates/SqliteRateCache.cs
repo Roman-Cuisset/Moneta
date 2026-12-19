@@ -26,10 +26,19 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
         """;
     private const string IndexSql = "CREATE INDEX RateSets_ProviderDate ON RateSets(provider,effective_date,retrieved_utc)";
 
+    private readonly RateProvider? _dedicatedProvider;
+    private readonly string _tableSql;
+    private readonly int _schemaVersion;
     public string FilePath { get; }
 
-    public SqliteRateCache(string? path = null)
+    public SqliteRateCache(string? path = null) : this(path, null) { }
+
+    internal SqliteRateCache(string? path, RateProvider? dedicatedProvider)
     {
+        _dedicatedProvider = dedicatedProvider;
+        _schemaVersion = dedicatedProvider.HasValue ? 2 : SchemaVersion;
+        _tableSql = dedicatedProvider is { } provider
+            ? TableSql.Replace("provider IN (0,1)", $"provider = {(int)provider}", StringComparison.Ordinal) : TableSql;
         FilePath = Path.GetFullPath(path ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Moneta", "exchange-rates.sqlite"));
     }
@@ -125,6 +134,7 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
         Guard(() =>
         {
             cancellationToken.ThrowIfCancellationRequested();
+            ValidateProvider(download.Rates.Provider);
             var validated = ValidateDownload(download);
             cancellationToken.ThrowIfCancellationRequested();
             if (!Exists() && TryCreate(validated, cancellationToken)) return true;
@@ -159,8 +169,8 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
             {
                 using var transaction = connection.BeginTransaction();
                 ValidateJournalSettings(connection, transaction);
-                Execute(connection, transaction, TableSql + ";" + IndexSql + ";");
-                Execute(connection, transaction, $"PRAGMA application_id={ApplicationId}; PRAGMA user_version={SchemaVersion};");
+                Execute(connection, transaction, _tableSql + ";" + IndexSql + ";");
+                Execute(connection, transaction, $"PRAGMA application_id={ApplicationId}; PRAGMA user_version={_schemaVersion};");
                 Insert(connection, transaction, download, token);
                 token.ThrowIfCancellationRequested();
                 transaction.Commit();
@@ -202,12 +212,12 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
             throw CacheError(L.GetCanonical("SqliteRateCache.TheTimingOfTheCacheMustBeFull"));
     }
 
-    private static void ValidateDatabase(SqliteConnection connection, SqliteTransaction transaction, CancellationToken token)
+    private void ValidateDatabase(SqliteConnection connection, SqliteTransaction transaction, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (Convert.ToInt64(Scalar(connection, transaction, "PRAGMA application_id;"), CultureInfo.InvariantCulture) != ApplicationId)
             throw CacheError(L.GetCanonical("SqliteRateCache.ThisFileIsNotAMonetaRateCache"));
-        if (Convert.ToInt64(Scalar(connection, transaction, "PRAGMA user_version;"), CultureInfo.InvariantCulture) != SchemaVersion)
+        if (Convert.ToInt64(Scalar(connection, transaction, "PRAGMA user_version;"), CultureInfo.InvariantCulture) != _schemaVersion)
             throw new RateException(RateFailure.UnsupportedVersion, L.GetCanonical("SqliteRateCache.UnknownRateCacheVersion"));
         ValidateJournalSettings(connection, transaction);
         using (var command = Command(connection, transaction, "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name;"))
@@ -220,7 +230,7 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
                 var name = reader.GetString(1);
                 var valid = name switch
                 {
-                    "RateSets" => reader.GetString(0) == "table" && reader.GetString(2) == "RateSets" && !reader.IsDBNull(3) && CanonicalSql(reader.GetString(3)) == CanonicalSql(TableSql),
+                    "RateSets" => reader.GetString(0) == "table" && reader.GetString(2) == "RateSets" && !reader.IsDBNull(3) && CanonicalSql(reader.GetString(3)) == CanonicalSql(_tableSql),
                     "RateSets_ProviderDate" => reader.GetString(0) == "index" && reader.GetString(2) == "RateSets" && !reader.IsDBNull(3) && CanonicalSql(reader.GetString(3)) == CanonicalSql(IndexSql),
                     "sqlite_autoindex_RateSets_1" => reader.GetString(0) == "index" && reader.GetString(2) == "RateSets" && reader.IsDBNull(3),
                     _ => false
@@ -235,7 +245,7 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
         token.ThrowIfCancellationRequested();
     }
 
-    private static IEnumerable<OfficialRateSet> ReadValidatedRows(SqliteCommand command, CancellationToken token)
+    private IEnumerable<OfficialRateSet> ReadValidatedRows(SqliteCommand command, CancellationToken token)
     {
         using var reader = command.ExecuteReader();
         while (reader.Read())
@@ -245,7 +255,7 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
             if (!Guid.TryParseExact(idText, "D", out var id) || id == Guid.Empty || id.ToString("D") != idText)
                 throw CacheError(L.GetCanonical("SqliteRateCache.InvalidBatchId"));
             var providerNumber = reader.GetInt64(1);
-            if (providerNumber is not (0 or 1)) throw CacheError(L.GetCanonical("SqliteRateCache.SourceOfInvalidBatch"));
+            if (_dedicatedProvider is { } dedicated ? providerNumber != (int)dedicated : providerNumber is not (0 or 1)) throw CacheError(L.GetCanonical("SqliteRateCache.SourceOfInvalidBatch"));
             var requested = ReadDate(reader.GetString(2));
             var effective = ReadDate(reader.GetString(3));
             var utcText = reader.GetString(4);
@@ -305,9 +315,9 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
         return date;
     }
 
-    private static void ValidateProvider(RateProvider provider)
+    private void ValidateProvider(RateProvider provider)
     {
-        if (provider is not (RateProvider.Nbrb or RateProvider.Cbr)) throw new ArgumentOutOfRangeException(nameof(provider));
+        if (_dedicatedProvider is { } dedicated ? provider != dedicated : provider is not (RateProvider.Nbrb or RateProvider.Cbr)) throw new ArgumentOutOfRangeException(nameof(provider));
     }
 
     private static string CanonicalSql(string sql)

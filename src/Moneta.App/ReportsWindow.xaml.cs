@@ -37,8 +37,8 @@ public partial class ReportsWindow : Window
         InitializeComponent();
         GlobalBalance.Connect(workspace, compact: true);
         var snapshot = Saved;
-        Target.ItemsSource = snapshot.Currencies;
-        Target.SelectedItem = snapshot.Currencies.FirstOrDefault(item => item.Code == _model.DisplayCurrency?.Code) ?? snapshot.Currencies[0];
+        Target.ItemsSource = _model.DisplayCurrencies;
+        Target.SelectedItem = _model.DisplayCurrency ?? _model.DisplayCurrencies.FirstOrDefault();
         CategoryFilter.AllSummary = L.Get("ReportsWindow.AllCategories");
         CategoryFilter.NoneSummary = L.Get("ReportsWindow.NoCategories");
         CategoryFilter.ManySummaryFormat = L.Get("ReportsWindow.CategoryCount");
@@ -254,7 +254,7 @@ public partial class ReportsWindow : Window
         var period = PeriodBounds();
         var criteria = new ReportCriteria(period.Start, period.End,
             Accounts.SelectedItems.Cast<BudgetEditorWindow.Choice>().Select(item => item.Id).Order().ToArray(),
-            Archived.IsChecked == true, null, (Currency)Target.SelectedItem, SelectedProvider);
+            Archived.IsChecked == true, null, (Target.SelectedItem as Currency) ?? throw new ArgumentException(L.Get("ActiveCurrencies.Required")), SelectedProvider);
         return criteria with { CategoryIds = CategoryFilter.Selection };
     }
 
@@ -476,7 +476,7 @@ public partial class ReportsWindow : Window
         var usages = values.ToDictionary(item => item.Plan.Id);
         var selected = (BudgetGrid.SelectedItem as BudgetView)?.Plan.Id;
         var rows = _model.Budgets.Where(plan => plan.Month == month).OrderBy(plan => plan.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(plan => new BudgetView(plan, _model.CurrencyRegistry.Get(plan.CurrencyCode), usages.GetValueOrDefault(plan.Id))).ToArray();
+            .Select(plan => new BudgetView(plan, _model.ResolveCurrency(plan.CurrencyCode), usages.GetValueOrDefault(plan.Id))).ToArray();
         BudgetGrid.ItemsSource = rows;
         BudgetGrid.SelectedItem = rows.FirstOrDefault(row => row.Plan.Id == selected);
         BudgetSummary.Text = rows.Length == 0 ? L.Get("ReportsWindow.NoBudgetForThisMonth") :
@@ -494,7 +494,8 @@ public partial class ReportsWindow : Window
             var duplicate = ReferenceEquals(sender, DuplicateBudget);
             var month = original?.Month ?? BudgetEditorWindow.ReadMonth(BudgetMonth.Text);
             if (duplicate) month = month.AddMonths(1);
-            var editor = new BudgetEditorWindow(_model.CaptureDocument(), month, original, duplicate) { Owner = this };
+            var editor = new BudgetEditorWindow(_model.CaptureDocument(), month, original, duplicate,
+                _model.CurrencyChoicesForNewUse(original is null ? null : _model.ResolveCurrency(original.CurrencyCode))) { Owner = this };
             if (editor.ShowDialog() != true || editor.Result is not { } value) return;
             _model.PutBudget(value);
             BudgetMonth.Text = value.Month.ToString("MM/yyyy", DisplayCulture);
@@ -640,12 +641,15 @@ public partial class ReportsWindow : Window
         public string Display => Value is { } value ? Money(value, Content.Criteria.Target) : L.Get("ReportsWindow.NotAvailable");
         public string Status => Line.Failure == HistoricalFailure.Future && Line.Input.Use == HistoricalUse.Flow
             ? L.Get("ReportCalendar.FutureRate")
-            : Quote is { } quote ? $"{RateRules.ProviderName(quote.Provider)} · {quote.EffectiveDate.ToString(L.DatePattern, DisplayCulture)}"
-            : Value.HasValue ? L.Get("Common.SameCurrency") : $"{RateRules.ProviderName(Content.Version == 1 ? Content.Criteria.Provider : OfficialRatePolicy.Resolve(Line.Input.SourceCode, Content.Criteria.Target.Code, Content.Criteria.Provider))} · {L.Diagnostic(Line.Detail ?? "")}";
+            : Quote is { } quote ? $"{RateRules.ProviderName(quote.Provider)} · {quote.EffectiveDate.ToString(L.DatePattern, DisplayCulture)}" +
+                (quote.FallbackFor is not null ? " · " + L.Get("RateSources.Fallback") : "")
+            : Value.HasValue ? L.Get("Common.SameCurrency") : $"{RateRules.ProviderName(Content.Version == 1 ? Content.Criteria.Provider : (Content.Criteria.RatePairs is null
+                ? OfficialRatePolicy.ResolveLegacy(Line.Input.SourceCode, Content.Criteria.Target.Code, Content.Criteria.Provider)
+                : OfficialRatePolicy.Route(Line.Input.SourceCode, Content.Criteria.Target.Code, Content.Criteria.Provider, Content.Criteria.RatePairs).Primary))} · {L.Diagnostic(Line.Detail ?? "")}";
         public string Evidence => Quote is { } quote
             ? L.Format("Reports.RequestedRateDate", Status, Date.ToString(L.DatePattern, DisplayCulture))
                 + string.Join(" · ", new[] { quote.Source, quote.Target }.OfType<OfficialRateQuote>()
-                .Select(item => $"{item.Nominal} {item.CurrencyCode} = {item.OfficialValue.ToString(DisplayCulture)} {quote.ReferenceCurrency}")) +
+                .Select(item => RateRules.DescribeQuote(item, quote.ReferenceCurrency, DisplayCulture))) +
                 L.Format("ReportsWindow.012RoundedAuPair", (Line.Input.SourceCode), ((quote.Source is not null && quote.Target is not null ? " → " + quote.ReferenceCurrency : "")), (Content.Criteria.Target.Code))
             : Status;
     }
@@ -677,7 +681,7 @@ public partial class ReportsWindow : Window
                 Row.Effective?.ToString(L.DatePattern, DisplayCulture)) +
                 (Row.Quote is { } quote ? " · " + string.Join(" · ",
                     new[] { quote.Source, quote.Target }.OfType<OfficialRateQuote>()
-                        .Select(q => $"{q.Nominal} {q.CurrencyCode} = {q.OfficialValue.ToString("G29", DisplayCulture)} {quote.ReferenceCurrency}")) : ""),
+                        .Select(q => RateRules.DescribeQuote(q, quote.ReferenceCurrency, DisplayCulture))) : ""),
             _ => Row.Detail is { } detail ? L.Diagnostic(detail) : L.Get("Rates.ConversionUnavailable")
         };
     }

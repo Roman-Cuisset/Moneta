@@ -7,7 +7,7 @@ using Moneta.Core;
 
 namespace Moneta.Infrastructure.ExchangeRates;
 
-public static class OfficialRateParsers
+public static partial class OfficialRateParsers
 {
     public const int MaximumPayloadBytes = 1024 * 1024;
     public const int MaximumEntries = 1000;
@@ -30,6 +30,10 @@ public static class OfficialRateParsers
             {
                 RateProvider.Nbrb => ParseNbrb(bytes),
                 RateProvider.Cbr => ParseCbr(bytes),
+                RateProvider.Ecb => ParseEcb(bytes, requestedDate),
+                RateProvider.Boc => ParseBoc(bytes, requestedDate),
+                RateProvider.Nbp => ParseNbp(bytes, requestedDate),
+                RateProvider.Cnb => ParseCnb(bytes),
                 _ => throw new ArgumentOutOfRangeException(nameof(provider))
             };
             var rates = new OfficialRateSet(Guid.NewGuid(), provider, RateRules.ReferenceCurrency(provider),
@@ -39,7 +43,7 @@ public static class OfficialRateParsers
             return new RateDownload(rates, bytes);
         }
         catch (RateException) { throw; }
-        catch (Exception ex) when (ex is JsonException or XmlException or ArgumentException or FormatException or OverflowException or InvalidOperationException)
+        catch (Exception ex) when (ex is JsonException or XmlException or ArgumentException or FormatException or OverflowException or InvalidOperationException or KeyNotFoundException or Microsoft.VisualBasic.FileIO.MalformedLineException)
         {
             throw Invalid(L.GetCanonical("OfficialRateParsers.TheOfficialResponseContainsInvalidRates"), ex);
         }

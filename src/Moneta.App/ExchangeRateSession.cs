@@ -216,33 +216,45 @@ public sealed class ExchangeRateSession : IDisposable
 
 public sealed class CurrentRates : IDisposable
 {
-    private readonly ExchangeRateSession _nbrb;
-    private readonly ExchangeRateSession _cbr;
+    private readonly IReadOnlyDictionary<RateProvider, ExchangeRateSession> _sessions;
     private readonly SemaphoreSlim _refresh = new(1, 1);
 
-    public CurrentRates(ExchangeRateSession nbrb, ExchangeRateSession cbr)
+    public CurrentRates(ExchangeRateSession nbrb, ExchangeRateSession cbr) : this(
+        new Dictionary<RateProvider, ExchangeRateSession> { [RateProvider.Nbrb] = nbrb, [RateProvider.Cbr] = cbr }) { }
+
+    public CurrentRates(IReadOnlyDictionary<RateProvider, ExchangeRateSession> sessions)
     {
-        _nbrb = nbrb;
-        _cbr = cbr;
-        nbrb.Changed += OnChanged;
-        cbr.Changed += OnChanged;
+        _sessions = sessions;
+        foreach (var session in sessions.Values) session.Changed += OnChanged;
     }
 
-    public DateOnly Today => _nbrb.Today;
-    public RateSessionState StateFor(RateProvider bank) => bank == RateProvider.Cbr ? _cbr.State : _nbrb.State;
+    public DateOnly Today => _sessions[RateProvider.Nbrb].Today;
+    public RateSessionState StateFor(RateProvider bank)
+    {
+        var state = _sessions[bank].State;
+        return state.Provider == bank ? state : state with { Provider = bank, Rates = null };
+    }
+
     public bool IsRefreshing => _refresh.CurrentCount == 0;
     public event EventHandler? Changed;
     private void OnChanged(object? sender, EventArgs args) => NotifyPreferenceChanged();
     public void NotifyPreferenceChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
-    public async Task LoadAsync(bool automatic, bool force = false)
+    public async Task LoadAsync(bool automatic, bool force = false, IEnumerable<RateProvider>? providers = null,
+        CancellationToken token = default)
     {
-        if (!await _refresh.WaitAsync(0)) return;
+        var selected = (providers ?? _sessions.Keys).Distinct().ToArray();
+        if (selected.Length == 0) return;
+        // An explicitly requested set can arrive while a different set is loading.
+        if (providers is null && !await _refresh.WaitAsync(0, token)) return;
+        if (providers is not null) await _refresh.WaitAsync(token);
         try
         {
-            Task Read(ExchangeRateSession session, RateProvider bank) => force
-                ? session.RefreshAsync(bank, Today) : session.InitializeAsync(bank, automatic);
-            await Task.WhenAll(Read(_nbrb, RateProvider.Nbrb), Read(_cbr, RateProvider.Cbr));
+            if (token.IsCancellationRequested) return;
+            Task Read(RateProvider bank) => force
+                ? _sessions[bank].RefreshAsync(bank, Today, token)
+                : _sessions[bank].InitializeAsync(bank, automatic, token);
+            await Task.WhenAll(selected.Select(Read));
         }
         finally
         {
@@ -253,9 +265,10 @@ public sealed class CurrentRates : IDisposable
 
     public void Dispose()
     {
-        _nbrb.Changed -= OnChanged;
-        _cbr.Changed -= OnChanged;
-        _nbrb.Dispose();
-        _cbr.Dispose();
+        foreach (var session in _sessions.Values)
+        {
+            session.Changed -= OnChanged;
+            session.Dispose();
+        }
     }
 }

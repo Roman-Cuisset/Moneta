@@ -32,21 +32,46 @@ public sealed partial class MainViewModel
     public string DisplayRateSummary { get; private set; } = string.Empty;
     public string DisplayRateWarning { get; private set; } = string.Empty;
 
-    // Presentation currencies never enter the financial registry or CaptureDocument.
+    private string[]? _activeCurrencyCodes;
+    private static readonly Currency[] LegacyPresentationCurrencies = new CurrencyRegistry().Currencies.ToArray();
+
+    public void SetActiveCurrencies(IEnumerable<string> codes)
+    {
+        var normalized = codes.Distinct(StringComparer.Ordinal).ToArray();
+        if (_activeCurrencyCodes is not null && _activeCurrencyCodes.SequenceEqual(normalized)) return;
+        _activeCurrencyCodes = normalized;
+        if (_presentationView is not null) SynchronizePresentationCurrencies();
+    }
+
+    // Existing accounts (including archives) and budgets stay available for consultation.
+    private Currency[] PresentationChoices() => _activeCurrencyCodes is null
+        ? FinancialCurrencies().Concat(LegacyPresentationCurrencies).DistinctBy(currency => currency.Code).ToArray()
+        : CurrencyCatalog.Choices(_activeCurrencyCodes, FinancialCurrencies(),
+            _accounts.Select(summary => summary.Account.Currency).Concat(Budgets.Select(budget => ResolveCurrency(budget.CurrencyCode))));
+
+    public Currency[] CurrencyChoicesForNewUse(Currency? current = null) =>
+        _activeCurrencyCodes is null ? FinancialCurrencies()
+            : CurrencyCatalog.Choices(_activeCurrencyCodes, FinancialCurrencies(), current is null ? [] : [current]);
+
+    public Currency ResolveCurrency(string code)
+    {
+        if (CurrencyRegistry.TryGet(code, out var stored)) return stored!;
+        if (_accounts.FirstOrDefault(account => account.CurrencyCode == code) is { } account) return account.Account.Currency;
+        if (CurrencyCatalog.TryGet(code, out var definition)) return definition!.ToCurrency();
+        return CurrencyRegistry.Get(code);
+    }
+
+    private Currency[] FinancialCurrencies(IEnumerable<Account>? accounts = null, IEnumerable<BudgetPlan>? budgets = null) =>
+        CurrencyRegistry.Currencies.Concat((accounts ?? _accounts.Select(summary => summary.Account)).Select(account => account.Currency))
+            .Concat((budgets ?? Budgets).Select(budget => ResolveCurrency(budget.CurrencyCode)))
+            .DistinctBy(currency => currency.Code).ToArray();
+
     private ReadOnlyObservableCollection<Currency> PresentationCurrencies
     {
         get
         {
             if (_presentationView is not null) return _presentationView;
-            foreach (var currency in CurrencyRegistry.Currencies)
-            {
-                _presentationByCode.Add(currency.Code, currency);
-                _presentationValues.Add(currency);
-            }
-            foreach (var currency in new CurrencyRegistry().Currencies)
-                if (_presentationByCode.TryAdd(currency.Code, currency)) _presentationValues.Add(currency);
             _presentationView = new ReadOnlyObservableCollection<Currency>(_presentationValues);
-            // Optional caller-owned registries must not retain discarded view models.
             var weak = new WeakReference<MainViewModel>(this);
             NotifyCollectionChangedEventHandler? handler = null;
             handler = (sender, _) =>
@@ -55,6 +80,7 @@ public sealed partial class MainViewModel
                 else if (sender is INotifyCollectionChanged changes) changes.CollectionChanged -= handler;
             };
             ((INotifyCollectionChanged)CurrencyRegistry.Currencies).CollectionChanged += handler;
+            SynchronizePresentationCurrencies();
             return _presentationView;
         }
     }
@@ -65,19 +91,39 @@ public sealed partial class MainViewModel
         return _presentationByCode.TryGetValue(code, out currency);
     }
 
+    private bool CanUseNativeCurrency(Currency currency, Currency? current = null) =>
+        CurrencyChoicesForNewUse(current).Any(choice => choice == currency);
+
+    private bool _updatingCurrencyChoices;
+
     private void SynchronizePresentationCurrencies()
     {
-        foreach (var currency in CurrencyRegistry.Currencies)
+        if (_presentationView is null) return;
+        var choices = PresentationChoices();
+        if (_presentationValues.SequenceEqual(choices)) return;
+        _presentationByCode.Clear();
+        foreach (var choice in choices) _presentationByCode.Add(choice.Code, choice);
+        _updatingCurrencyChoices = true;
+        try
         {
-            if (_presentationByCode.TryAdd(currency.Code, currency)) _presentationValues.Add(currency);
-            else if (!ReferenceEquals(_presentationByCode[currency.Code], currency))
+            if (_displayCurrency is { } selected)
+                _displayCurrency = _presentationByCode.GetValueOrDefault(selected.Code) ?? _selectedAccount?.Account.Currency;
+            for (var index = _presentationValues.Count - 1; index >= 0; index--)
+                if (_presentationByCode.GetValueOrDefault(_presentationValues[index].Code) != _presentationValues[index])
+                    _presentationValues.RemoveAt(index);
+            for (var index = 0; index < choices.Length; index++)
             {
-                _presentationByCode[currency.Code] = currency;
-                for (var index = 0; index < _presentationValues.Count; index++)
-                    if (_presentationValues[index].Code == currency.Code) { _presentationValues[index] = currency; break; }
-                if (_displayCurrency?.Code == currency.Code) _displayCurrency = currency;
+                var choice = choices[index];
+                if (index == _presentationValues.Count) _presentationValues.Add(choice);
+                else if (_presentationValues[index] != choice)
+                {
+                    var existing = _presentationValues.IndexOf(choice);
+                    if (existing >= 0) _presentationValues.Move(existing, index);
+                    else _presentationValues.Insert(index, choice);
+                }
             }
         }
+        finally { _updatingCurrencyChoices = false; }
         NotifyDisplayCurrencyChanged();
     }
 
@@ -147,7 +193,7 @@ public sealed partial class MainViewModel
             _projectedBalance = MoneyFormatter.Format(estimate, _displayCurrency);
             var age = _valuationDate.DayNumber - _displayRates.EffectiveDate.DayNumber;
             var quotes = _displayRates.Quotes.Where(quote => quote.CurrencyCode == _selectedAccount.CurrencyCode || quote.CurrencyCode == _displayCurrency.Code)
-                .Select(quote => $"{quote.Nominal} {quote.CurrencyCode} = {quote.OfficialValue.ToString("G29", L.Culture)} {_displayRates.ReferenceCurrency}");
+                .Select(quote => RateRules.DescribeQuote(quote, _displayRates.ReferenceCurrency, L.Culture));
             DisplayRateSummary = L.Format("RateDisplay.SourceAndDate", RateRules.ProviderName(_rateProvider), _displayRates.EffectiveDate);
             if (age > 0)
             {

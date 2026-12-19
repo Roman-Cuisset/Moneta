@@ -1,0 +1,175 @@
+<Window x:Class="Moneta.App.BankImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Moneta.App"
+        Title="{loc:LocalizedText BankImport.Title}" Width="960" Height="685" MinWidth="420" MinHeight="395"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Style="{StaticResource MonetaDialogWindow}"
+        Language="{loc:LocalizedLanguage}" AutomationProperties.AutomationId="BankImportWindow">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="{loc:LocalizedText BankImport.Title}" Style="{StaticResource WindowHeading}" Margin="0,0,0,8" />
+        <TabControl Grid.Row="1" x:Name="Steps">
+            <TabItem Header="{loc:LocalizedText BankImport.Options}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="10">
+                        <DockPanel>
+                            <Button x:Name="Browse" DockPanel.Dock="Left" Click="Browse_Click" Content="{loc:LocalizedText BankImport.Browse}" Margin="0,0,8,0" />
+                            <TextBlock x:Name="SourcePath" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <WrapPanel>
+                            <StackPanel Width="160" Margin="0,0,8,4">
+                                <Label Target="{Binding ElementName=Format}" Content="{loc:LocalizedText BankImport.Format}" />
+                                <ComboBox x:Name="Format" SelectionChanged="Format_Changed" />
+                            </StackPanel>
+                            <StackPanel Width="160" Margin="0,0,8,4">
+                                <Label Target="{Binding ElementName=EncodingChoice}" Content="{loc:LocalizedText BankImport.Encoding}" />
+                                <ComboBox x:Name="EncodingChoice" DisplayMemberPath="Label" SelectedValuePath="Value" />
+                            </StackPanel>
+                            <StackPanel Width="160" Margin="0,0,8,4">
+                                <Label Target="{Binding ElementName=Separator}" Content="{loc:LocalizedText BankImport.Delimiter}" />
+                                <ComboBox x:Name="Separator" DisplayMemberPath="Label" SelectedValuePath="Value" />
+                            </StackPanel>
+                            <StackPanel Width="132" Margin="0,0,8,4">
+                                <Label Target="{Binding ElementName=DateFormat}" Content="{loc:LocalizedText BankImport.DateFormat}" />
+                                <ComboBox x:Name="DateFormat" IsEditable="True" />
+                            </StackPanel>
+                            <StackPanel Width="120" Margin="0,0,8,4">
+                                <Label Target="{Binding ElementName=DecimalSeparator}" Content="{loc:LocalizedText BankImport.Decimal}" />
+                                <ComboBox x:Name="DecimalSeparator" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <CheckBox x:Name="HasHeader" Content="{loc:LocalizedText BankImport.Header}" IsChecked="True" Margin="0,4,0,8" />
+                        <Expander x:Name="ColumnSettings" Header="{loc:LocalizedText BankImport.Columns}">
+                            <StackPanel>
+                                <TextBlock Text="{loc:LocalizedText BankImport.ColumnHelp}" TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,4,0,6" />
+                                <ItemsControl x:Name="Columns">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Width="225" Margin="0,0,8,4">
+                                                <Label Width="168" Target="{Binding ElementName=ColumnNumber}" Content="{Binding Label}" />
+                                                <TextBox x:Name="ColumnNumber" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                                         AutomationProperties.Name="{Binding Label}" Width="48" MaxLength="3" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Expander>
+                        <Expander Header="{loc:LocalizedText BankImport.Profiles}" Margin="0,8,0,0">
+                            <StackPanel>
+                                <DockPanel Margin="0,4,0,4">
+                                    <Label Content="{loc:LocalizedText BankImport.Profiles}" Target="{Binding ElementName=Profiles}" DockPanel.Dock="Left" />
+                                    <ComboBox x:Name="Profiles" DisplayMemberPath="Name" SelectionChanged="Profile_Changed" />
+                                </DockPanel>
+                                <DockPanel>
+                                    <Label Content="{loc:LocalizedText BankImport.ProfileName}" Target="{Binding ElementName=ProfileName}" DockPanel.Dock="Left" />
+                                    <TextBox x:Name="ProfileName" MaxLength="80" />
+                                </DockPanel>
+                                <WrapPanel Margin="0,6,0,4">
+                                    <Button Content="{loc:LocalizedText BankImport.NewProfile}" Click="NewProfile_Click" Margin="0,0,6,4" />
+                                    <Button Content="{loc:LocalizedText BankImport.SaveProfile}" Click="SaveProfile_Click" Margin="0,0,6,4" />
+                                    <Button Content="{loc:LocalizedText BankImport.DuplicateProfile}" Click="DuplicateProfile_Click" Margin="0,0,6,4" />
+                                    <Button Content="{loc:LocalizedText BankImport.DeleteProfile}" Click="DeleteProfile_Click" Margin="0,0,6,4" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Expander>
+                        <Expander Header="{loc:LocalizedText BankImport.References}" Margin="0,8,0,0">
+                            <StackPanel Margin="0,4,0,0">
+                                <TextBlock Text="{loc:LocalizedText BankImport.ReferenceHint}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                                <ListBox x:Name="ReferenceRules" DisplayMemberPath="Label" MaxHeight="110" />
+                                <WrapPanel Margin="0,4,0,0">
+                                    <ComboBox x:Name="ReferenceKind" Width="130" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                              SelectionChanged="ReferenceKind_Changed" AutomationProperties.Name="{loc:LocalizedText BankImport.References}" Margin="0,0,6,4" />
+                                    <TextBox x:Name="ReferenceSource" Width="155" MaxLength="250" Margin="0,0,6,4"
+                                             AutomationProperties.Name="{loc:LocalizedText BankImport.ReferenceSource}" />
+                                    <ComboBox x:Name="ReferenceTarget" Width="180" DisplayMemberPath="Label" SelectedValuePath="Value" Margin="0,0,6,4"
+                                              AutomationProperties.Name="{loc:LocalizedText BankImport.ReferenceTarget}" />
+                                    <Button Content="{loc:LocalizedText BankImport.AddReference}" Click="AddReference_Click" Margin="0,0,6,4" />
+                                    <Button Content="{loc:LocalizedText BankImport.RemoveReference}" Click="RemoveReference_Click" Margin="0,0,6,4" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="AccountsTab" Header="{loc:LocalizedText BankImport.Accounts}" IsEnabled="False">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <TextBlock Text="{loc:LocalizedText BankImport.MappingHint}" TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
+                    <ListBox x:Name="SourceAccounts" Grid.Row="1" DisplayMemberPath="Label" SelectionChanged="Account_Changed"
+                             AutomationProperties.Name="{loc:LocalizedText BankImport.Accounts}" />
+                    <ScrollViewer Grid.Row="2" MaxHeight="220" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <Label Target="{Binding ElementName=Destination}" Content="{loc:LocalizedText BankImport.Destination}" />
+                            <ComboBox x:Name="Destination" DisplayMemberPath="Label" SelectionChanged="Destination_Changed" />
+                            <WrapPanel x:Name="NewAccountFields">
+                                <StackPanel Width="215" Margin="0,0,8,4">
+                                    <Label Target="{Binding ElementName=NewName}" Content="{loc:LocalizedText BankImport.NewAccountName}" />
+                                    <TextBox x:Name="NewName" MaxLength="120" />
+                                </StackPanel>
+                                <StackPanel Width="110" Margin="0,0,8,4">
+                                    <Label Target="{Binding ElementName=NativeCurrency}" Content="{loc:LocalizedText BankImport.CurrencyLabel}" />
+                                    <ComboBox x:Name="NativeCurrency" DisplayMemberPath="Code" SelectedValuePath="Code" />
+                                </StackPanel>
+                                <StackPanel Width="150">
+                                    <Label Target="{Binding ElementName=Opening}" Content="{loc:LocalizedText BankImport.Opening}" />
+                                    <TextBox x:Name="Opening" Text="0" />
+                                </StackPanel>
+                            </WrapPanel>
+                            <Button x:Name="ApplyMapping" Content="{loc:LocalizedText BankImport.ApplyMapping}" Click="ApplyMapping_Click" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+            <TabItem x:Name="PreviewTab" Header="{loc:LocalizedText BankImport.Preview}" IsEnabled="False">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <WrapPanel Margin="0,0,0,6">
+                        <Button Content="{loc:LocalizedText BankImport.SelectNew}" Click="SelectNew_Click" Margin="0,0,6,4" />
+                        <Button Content="{loc:LocalizedText BankImport.ClearSelection}" Click="ClearSelection_Click" Margin="0,0,6,4" />
+                        <TextBlock x:Name="Summary" TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource MutedText}" />
+                    </WrapPanel>
+                    <DataGrid x:Name="Rows" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                              IsReadOnly="True" EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                              SelectionChanged="PreviewRow_Changed"
+                              AutomationProperties.Name="{loc:LocalizedText BankImport.Preview}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{loc:LocalizedText BankImport.Include}" Width="75">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox HorizontalAlignment="Center" IsChecked="{Binding Include, Mode=TwoWay}"
+                                                  IsEnabled="{Binding CanInclude}" AutomationProperties.Name="{Binding Label}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="#" Binding="{Binding Line}" Width="52" />
+                            <DataGridTextColumn Header="{loc:LocalizedText BankImport.DateLabel}" Binding="{Binding Date}" Width="106" MinWidth="100" />
+                            <DataGridTextColumn Header="{loc:LocalizedText BankImport.LabelLabel}" Binding="{Binding Label}" Width="*" MinWidth="120" />
+                            <DataGridTextColumn Header="{loc:LocalizedText BankImport.AmountLabel}" Binding="{Binding Amount}" Width="120" />
+                            <DataGridTextColumn Header="{loc:LocalizedText BankImport.Destination}" Binding="{Binding Account}" Width="125" />
+                            <DataGridTextColumn Header="{loc:LocalizedText BankImport.StatusLabel}" Binding="{Binding Status}" Width="110" />
+                            <DataGridTextColumn Header="{loc:LocalizedText BankImport.Detail}" Binding="{Binding Detail}" Width="*" MinWidth="170" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock x:Name="PreviewDetail" Grid.Row="2" TextWrapping="Wrap" Style="{StaticResource MutedText}"
+                               Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <TextBlock x:Name="StatusText" Grid.Row="2" TextWrapping="Wrap" Margin="0,6,0,4" AutomationProperties.LiveSetting="Polite" />
+        <WrapPanel Grid.Row="3" HorizontalAlignment="Right" Margin="0,6,0,0">
+            <Button x:Name="Analyze" Content="{loc:LocalizedText BankImport.Analyze}" Click="Analyze_Click" Margin="0,0,6,4" />
+            <Button x:Name="Review" Content="{loc:LocalizedText BankImport.BuildPreview}" Click="Preview_Click" Margin="0,0,6,4" IsEnabled="False" />
+            <Button x:Name="Import" Content="{loc:LocalizedText BankImport.Stage}" Style="{StaticResource PrimaryButton}"
+                    Click="Import_Click" IsEnabled="False" Margin="0,0,6,4" />
+            <Button x:Name="CancelWork" Content="{loc:LocalizedText Common.Cancel}" Click="CancelWork_Click" IsEnabled="False" Margin="0,0,6,4" />
+            <Button Content="{loc:LocalizedText Common.Close}" IsCancel="True" Margin="0,0,0,4" />
+        </WrapPanel>
+    </Grid>
+</Window>

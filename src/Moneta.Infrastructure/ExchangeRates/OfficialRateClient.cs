@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 using Moneta.Core;
 
@@ -13,8 +12,7 @@ public sealed class OfficialRateClient : IOfficialRateSource, IDisposable
 
     public OfficialRateClient(RateProvider provider, HttpMessageHandler? handler = null, TimeSpan? timeout = null)
     {
-        if (provider is not (RateProvider.Nbrb or RateProvider.Cbr))
-            throw new ArgumentOutOfRangeException(nameof(provider));
+        if (!Enum.IsDefined(provider)) throw new ArgumentOutOfRangeException(nameof(provider));
         this.timeout = timeout ?? TimeSpan.FromSeconds(10);
         if (this.timeout <= TimeSpan.Zero || this.timeout.TotalMilliseconds > uint.MaxValue - 1)
             throw new ArgumentOutOfRangeException(nameof(timeout));
@@ -25,11 +23,14 @@ public sealed class OfficialRateClient : IOfficialRateSource, IDisposable
             UseCookies = false,
             UseProxy = true,
             Credentials = null,
-            AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
+            // The ECB CSV endpoint timed out on this Windows transport when compression was advertised.
+            AutomaticDecompression = provider == RateProvider.Ecb ? DecompressionMethods.None
+                : DecompressionMethods.GZip | DecompressionMethods.Deflate
         }, disposeHandler: true)
         {
             Timeout = System.Threading.Timeout.InfiniteTimeSpan
         };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Moneta/0.5");
     }
 
     private sealed class Pending(CancellationTokenSource lifetime, Task<RateDownload> response)
@@ -80,12 +81,7 @@ public sealed class OfficialRateClient : IOfficialRateSource, IDisposable
     {
         if (date == default) throw new ArgumentOutOfRangeException(nameof(date));
         cancellationToken.ThrowIfCancellationRequested();
-        var endpoint = Provider switch
-        {
-            RateProvider.Nbrb => "https://api.nbrb.by/exrates/rates?ondate=" + date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "&periodicity=0",
-            RateProvider.Cbr => "https://www.cbr.ru/scripts/XML_daily.asp?date_req=" + date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
-            _ => throw new ArgumentOutOfRangeException(nameof(Provider))
-        };
+        var endpoint = RateProviders.Get(Provider).Endpoint(date);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(timeout);
         try
@@ -93,6 +89,8 @@ public sealed class OfficialRateClient : IOfficialRateSource, IDisposable
             using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
             // Redirects are HTTP failures; never contact a supplied Location or another provider.
+            if (response.StatusCode == HttpStatusCode.NotFound && Provider is RateProvider.Nbp or RateProvider.Ecb)
+                throw new RateException(RateFailure.Unavailable, RateRules.ProviderName(Provider));
             if (!response.IsSuccessStatusCode)
                 throw new RateException(RateFailure.Http, L.Format("OfficialRateClient.TheOfficialServiceRepliedHttp0", (int)response.StatusCode));
             if (response.Content.Headers.ContentLength > OfficialRateParsers.MaximumPayloadBytes)

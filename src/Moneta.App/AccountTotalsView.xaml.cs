@@ -71,7 +71,13 @@ public partial class AccountTotalsView : UserControl
         if (_date != App.Rates.Today) Reload();
         else RenderTotals();
     });
-    private void OptionsChanged(object sender, RoutedEventArgs args) => RenderTotals();
+    private async void OptionsChanged(object sender, RoutedEventArgs args)
+    {
+        RenderTotals();
+        if (_workspace?.Model is not { } model || Target.SelectedItem is not Currency target) return;
+        var accounts = model.Accounts.Where(account => Archived.IsChecked == true || !account.Account.IsArchived);
+        await App.LoadNeededRates(accounts.Select(account => account.CurrencyCode), target.Code);
+    }
 
     private async void Reload()
     {
@@ -100,12 +106,17 @@ public partial class AccountTotalsView : UserControl
 
     private void RenderTotals()
     {
-        if (_balances is null || Target.SelectedItem is not Currency currency) return;
+        if (_balances is null) return;
+        if (Target.SelectedItem is not Currency currency)
+        {
+            Net.Text = L.Get("ActiveCurrencies.Required");
+            Today.Text = Subtotals.Text = "";
+            Accounts.ItemsSource = null;
+            return;
+        }
         var bank = App.SelectedRateProvider;
-        var nbrb = App.Rates.StateFor(RateProvider.Nbrb).Rates;
-        var cbr = App.Rates.StateFor(RateProvider.Cbr).Rates;
         AccountTotal Calculate(IEnumerable<BalanceInput> values) => AccountTotal.Calculate(values, currency,
-            Archived.IsChecked == true, _date, bank, source => source == RateProvider.Cbr ? cbr : nbrb);
+            Archived.IsChecked == true, _date, bank, source => App.Rates.StateFor(source).Rates, App.Settings.Current.RatePairs);
         string Format(AccountTotal total) => total.Total is decimal amount ? MoneyFormatter.Format(amount, currency)
             : L.Get(total.Rows.Count == 0 ? "Fx.Empty" : "Fx.Incomplete");
         try
@@ -149,9 +160,9 @@ public partial class AccountTotalsView : UserControl
         if (row.Provider is not { } bank) return L.Get("Common.SameCurrency");
         var name = RateRules.ProviderName(bank);
         if (row.Rates is not { } set) return name + " · " + L.Get("Fx.Missing");
-        return name + " · " + set.EffectiveDate.ToString(L.DatePattern, L.Culture) +
+        return name + (row.UsedFallback ? " · " + L.Get("RateSources.Fallback") : "") + " · " + set.EffectiveDate.ToString(L.DatePattern, L.Culture) +
             (set.EffectiveDate < _date ? " · " + L.Get("Fx.Old") : "") + " · " +
             string.Join(" · ", set.Quotes.Where(q => q.CurrencyCode == row.Input.Account.Currency.Code ||
-                q.CurrencyCode == target.Code).Select(q => $"{q.Nominal} {q.CurrencyCode} = {q.OfficialValue.ToString("G29", L.Culture)} {set.ReferenceCurrency}"));
+                q.CurrencyCode == target.Code).Select(q => RateRules.DescribeQuote(q, set.ReferenceCurrency, L.Culture)));
     }
 }

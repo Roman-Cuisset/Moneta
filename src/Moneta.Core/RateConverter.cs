@@ -87,9 +87,13 @@ public static class RateConverter
         throw Missing(code);
     }
 
-    private static Fraction Factor(OfficialRateQuote? quote) => quote is null
-        ? Fraction.One
-        : Fraction.FromDecimal(quote.OfficialValue) / new Fraction(quote.Nominal, BigInteger.One);
+    private static Fraction Factor(OfficialRateQuote? quote)
+    {
+        if (quote is null) return Fraction.One;
+        var official = Fraction.FromDecimal(quote.OfficialValue);
+        var nominal = new Fraction(quote.Nominal, BigInteger.One);
+        return quote.UnitsPerReference ? nominal / official : official / nominal;
+    }
 
     private static void ValidateTarget(Currency target)
     {

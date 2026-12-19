@@ -44,16 +44,34 @@ public static class FinancialRules
         ValidateReferences(metadata.PaymentMethods.Select(value => (value.Id, value.Name)), 80, "mode de paiement");
     }
 
-    public static void ValidateTransaction(Transaction value, FinancialDocument metadata)
+    public static void ValidateTransaction(Transaction value, FinancialDocument metadata) =>
+        ValidateTransaction(value, metadata, null);
+
+    public static void ValidateTransactions(IEnumerable<Transaction> values, FinancialDocument metadata)
+    {
+        var index = new TransactionCatalog(metadata);
+        foreach (var value in values) ValidateTransaction(value, metadata, index);
+    }
+
+    private sealed class TransactionCatalog(FinancialDocument metadata)
+    {
+        public readonly Dictionary<Guid, Account> Accounts = metadata.Accounts.ToDictionary(account => account.Id);
+        public readonly HashSet<Currency> Currencies = metadata.Currencies.ToHashSet();
+        public readonly Dictionary<Guid, LedgerPayee> Payees = metadata.Payees.ToDictionary(item => item.Id);
+        public readonly Dictionary<Guid, LedgerCategory> Categories = metadata.Categories.ToDictionary(item => item.Id);
+        public readonly Dictionary<Guid, PaymentMethod> Methods = metadata.PaymentMethods.ToDictionary(item => item.Id);
+    }
+
+    private static void ValidateTransaction(Transaction value, FinancialDocument metadata, TransactionCatalog? index)
     {
         ArgumentNullException.ThrowIfNull(value);
         ArgumentNullException.ThrowIfNull(metadata);
         if (value.Id == Guid.Empty || value.AccountId == Guid.Empty || value.PayeeId == Guid.Empty ||
             value.CategoryId == Guid.Empty || value.SubcategoryId == Guid.Empty || value.PaymentMethodId == Guid.Empty)
             throw new ArgumentException(L.Get("FinancialRules.InvalidTransactionAccountOrReferenceIdentifier"), nameof(value));
-        var account = metadata.Accounts.SingleOrDefault(account => account.Id == value.AccountId)
+        var account = (index is null ? metadata.Accounts.SingleOrDefault(account => account.Id == value.AccountId) : index.Accounts.GetValueOrDefault(value.AccountId))
             ?? throw new ArgumentException(L.Get("FinancialRules.TheAccountOfTheTransactionIsMissingFrom"), nameof(value));
-        if (value.Currency != account.Currency || !metadata.Currencies.Contains(value.Currency))
+        if (value.Currency != account.Currency || !(index?.Currencies.Contains(value.Currency) ?? metadata.Currencies.Contains(value.Currency)))
             throw new ArgumentException(L.Get("FinancialRules.TheNativeCurrencyOfTheTransactionDoesNot"), nameof(value));
         if (value.Amount < 0)
             throw new ArgumentOutOfRangeException(nameof(value), L.Get("FinancialRules.TheAmountMustBePositiveOrZero"));
@@ -74,27 +92,29 @@ public static class FinancialRules
         if (value.Valuation is not null)
             throw new ArgumentException(L.Get("FinancialRules.TheValuationIsNotSupportedForAReal"), nameof(value));
         var payee = value.PayeeId is { } payeeId
-            ? metadata.Payees.SingleOrDefault(item => item.Id == payeeId)?.Name
+            ? (index is null ? metadata.Payees.SingleOrDefault(item => item.Id == payeeId) : index.Payees.GetValueOrDefault(payeeId))?.Name
                 ?? throw new ArgumentException(L.Get("FinancialRules.PayeePartyMissingFromTheCatalogue"), nameof(value))
             : string.Empty;
         var category = value.CategoryId is { } categoryId
-            ? metadata.Categories.SingleOrDefault(item => item.Id == categoryId && item.ParentId is null)
-                ?? throw new ArgumentException(L.Get("FinancialRules.RootCategoryAbsentFromTheCatalogue"), nameof(value))
+            ? (index is null ? metadata.Categories.SingleOrDefault(item => item.Id == categoryId) : index.Categories.GetValueOrDefault(categoryId))
+                is { ParentId: null } root ? root.Name
+                : throw new ArgumentException(L.Get("FinancialRules.RootCategoryAbsentFromTheCatalogue"), nameof(value))
             : null;
         var subcategory = value.SubcategoryId is { } subcategoryId
-            ? metadata.Categories.SingleOrDefault(item => item.Id == subcategoryId && item.ParentId == value.CategoryId && value.CategoryId is not null)
-                ?? throw new ArgumentException(L.Get("FinancialRules.SubcategoryIncompatibleWithTheChosenCategory"), nameof(value))
+            ? (index is null ? metadata.Categories.SingleOrDefault(item => item.Id == subcategoryId) : index.Categories.GetValueOrDefault(subcategoryId))
+                is { ParentId: { } parent } leaf && parent == value.CategoryId ? leaf.Name
+                : throw new ArgumentException(L.Get("FinancialRules.SubcategoryIncompatibleWithTheChosenCategory"), nameof(value))
             : null;
         var method = value.PaymentMethodId is { } methodId
-            ? metadata.PaymentMethods.SingleOrDefault(item => item.Id == methodId)?.Name
+            ? (index is null ? metadata.PaymentMethods.SingleOrDefault(item => item.Id == methodId) : index.Methods.GetValueOrDefault(methodId))?.Name
                 ?? throw new ArgumentException(L.Get("FinancialRules.PaymentMethodMissingFromTheCatalogue"), nameof(value))
             : null;
         if (value.PayeeId is not null) ValidateName(payee, 120, "tiers");
-        if (category is not null) ValidateName(category.Name, 120, "catégorie");
-        if (subcategory is not null) ValidateName(subcategory.Name, 120, "sous-catégorie");
+        if (category is not null) ValidateName(category, 120, "catégorie");
+        if (subcategory is not null) ValidateName(subcategory, 120, "sous-catégorie");
         if (method is not null) ValidateName(method, 80, "mode de paiement");
-        if (value.Payee?.Name != payee || value.Category?.Name != (category?.Name ?? string.Empty) ||
-            (value.Category?.Subcategory ?? string.Empty) != (subcategory?.Name ?? string.Empty) ||
+        if (value.Payee?.Name != payee || value.Category?.Name != (category ?? string.Empty) ||
+            (value.Category?.Subcategory ?? string.Empty) != (subcategory ?? string.Empty) ||
             (value.PaymentMode ?? string.Empty) != (method ?? string.Empty))
             throw new ArgumentException(L.Get("FinancialRules.TheNamesOfTheTransactionMustComeFrom"), nameof(value));
     }

@@ -44,6 +44,7 @@ public partial class LedgerSearchWindow : Window
     private Guid _accountId;
     private string _accountName = "";
     private bool _periodUpdating;
+    private readonly Func<IEnumerable<Currency>>? _currencyChoices;
     private bool _navigating;
     private bool _refreshOnShow;
     private bool _closed;
@@ -53,13 +54,14 @@ public partial class LedgerSearchWindow : Window
     private Guid? _payeeId, _categoryId, _subcategoryId, _methodId;
 
     public LedgerSearchWindow(string path, FinancialDocument document, Func<LedgerSearchRow, Task<bool>> navigate,
-        Func<(Guid? Id, string? Name)> registerAccount)
+        Func<(Guid? Id, string? Name)> registerAccount, Func<IEnumerable<Currency>>? currencyChoices = null)
     {
         _path = path;
         _documentId = document.Id;
         _document = document;
         _navigate = navigate;
         _registerAccount = registerAccount;
+        _currencyChoices = currencyChoices;
         InitializeComponent();
         AccountPicker.AllSummary = L.Get("LedgerSearchWindow.AllAccounts");
         AccountPicker.NoneSummary = L.Get("LedgerSearchWindow.NoAccountsSelected");
@@ -132,7 +134,8 @@ public partial class LedgerSearchWindow : Window
         _document = document;
         string? selection = (CountryCurrency.SelectedItem as Choice<string?>)?.Value;
         Bind(CountryCurrency, new[] { new Choice<string?>(null, L.Get("Search.EachCurrency")) }
-            .Concat(document.Currencies.Select(currency => new Choice<string?>(currency.Code, currency.Code))));
+            .Concat((_currencyChoices?.Invoke() ?? document.Currencies)
+                .Select(currency => new Choice<string?>(currency.Code, currency.Code))));
         if (selection is not null)
             CountryCurrency.SelectedItem = CountryCurrency.Items.Cast<Choice<string?>>().SingleOrDefault(item => item.Value == selection)
                 ?? CountryCurrency.Items[0];

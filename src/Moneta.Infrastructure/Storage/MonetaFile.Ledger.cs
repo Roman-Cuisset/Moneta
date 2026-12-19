@@ -220,19 +220,40 @@ public sealed partial class MonetaFile
             {
                 if (change is null || change.Value is null || !ids.Add(change.Value.Id) || change.ExpectedRevision < 0 || (creating && change.ExpectedRevision != 0))
                     throw new ArgumentException(L.Get("MonetaFile.SetOfInvalidOrDuplicatedRevisions"));
+            }
+            if (changes.Count == 0) return;
+            FinancialRules.ValidateTransactions(changes.Select(change => change.Value), metadata);
+            using (var conflict = connection.CreateCommand())
+            {
+                conflict.Transaction = transaction;
+                foreach (var chunk in changes.Where(change => change.ExpectedRevision == 0).Select(change => change.Value.Id).Chunk(256))
+                {
+                    conflict.Parameters.Clear();
+                    var names = chunk.Select((id, index) => conflict.Parameters.AddWithValue(
+                        "$id" + index.ToString(CultureInfo.InvariantCulture), id.ToString("D")).ParameterName);
+                    conflict.CommandText = $"SELECT 1 FROM Transactions WHERE transaction_id IN ({string.Join(',', names)}) LIMIT 1;";
+                    if (conflict.ExecuteScalar() is not null) throw new ArgumentException(L.Get("MonetaFile.InsertAlreadyPresentOrDeleted"));
+                }
+            }
+            using var write = PrepareTransactionWrite(connection, transaction);
+            foreach (var change in changes)
+            {
                 var value = change.Value;
-                FinancialRules.ValidateTransaction(value, metadata);
                 if (value.Revision != checked(change.ExpectedRevision + 1)) throw new ArgumentException(L.Get("MonetaFile.NextRevisionRequired"));
-                var previous = FindTransaction(connection, value.Id, lookup, transaction);
                 if (change.ExpectedRevision == 0)
                 {
-                    if (previous is not null || value.IsDeleted) throw new ArgumentException(L.Get("MonetaFile.InsertAlreadyPresentOrDeleted"));
+                    if (value.IsDeleted) throw new ArgumentException(L.Get("MonetaFile.InsertAlreadyPresentOrDeleted"));
                 }
-                else if (previous is null || previous.IsDeleted || previous.Revision != change.ExpectedRevision ||
-                    previous.AccountId != value.AccountId || previous.Currency.Code != value.Currency.Code || previous.CreatedUtc != value.CreatedUtc || value.ModifiedUtc < previous.ModifiedUtc)
-                    throw new ArgumentException(L.Get("MonetaFile.ObsoleteRevisionDeletedTransactionOrModifiedFinancialIdentity"));
+                else
+                {
+                    var previous = FindTransaction(connection, value.Id, lookup, transaction);
+                    if (previous is null || previous.IsDeleted || previous.Revision != change.ExpectedRevision ||
+                        previous.AccountId != value.AccountId || previous.Currency.Code != value.Currency.Code ||
+                        previous.CreatedUtc != value.CreatedUtc || value.ModifiedUtc < previous.ModifiedUtc)
+                        throw new ArgumentException(L.Get("MonetaFile.ObsoleteRevisionDeletedTransactionOrModifiedFinancialIdentity"));
+                }
                 if (accounts[value.AccountId].IsArchived) throw new ArgumentException(L.Get("MonetaFile.AnArchivedAccountCannotReceiveATransactionChange"));
-                WriteTransaction(connection, value, transaction);
+                WriteTransaction(write, value);
             }
         }
         catch (Exception exception) when (exception is ArgumentException or OverflowException)
@@ -241,21 +262,31 @@ public sealed partial class MonetaFile
         }
     }
 
-    private static void WriteTransaction(SqliteConnection connection, Transaction value, SqliteTransaction transaction)
+    private static SqliteCommand PrepareTransactionWrite(SqliteConnection connection, SqliteTransaction transaction)
     {
-        using var command = connection.CreateCommand();
+        var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "INSERT INTO Transactions(" + TransactionColumns + ") VALUES($id,$account,$date,$label,$minor,$currency,$direction,$status,$notes,$payee,$category,$subcategory,$method,$deleted,$created,$modified,$revision,$marked,$reconciliation) ON CONFLICT(transaction_id) DO UPDATE SET date=excluded.date,label=excluded.label,amount_minor=excluded.amount_minor,direction=excluded.direction,status=excluded.status,notes=excluded.notes,payee_id=excluded.payee_id,category_id=excluded.category_id,subcategory_id=excluded.subcategory_id,payment_method_id=excluded.payment_method_id,is_deleted=excluded.is_deleted,modified_utc=excluded.modified_utc,revision=excluded.revision,marked_on=excluded.marked_on,reconciliation_id=excluded.reconciliation_id;";
-        command.Parameters.AddWithValue("$id", value.Id.ToString("D")); command.Parameters.AddWithValue("$account", value.AccountId.ToString("D"));
-        command.Parameters.AddWithValue("$date", value.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)); command.Parameters.AddWithValue("$label", value.Label);
-        command.Parameters.AddWithValue("$minor", ExactMoney.ToMinorUnits(value.Amount, value.Currency)); command.Parameters.AddWithValue("$currency", value.Currency.Code);
-        command.Parameters.AddWithValue("$direction", (int)value.Direction); command.Parameters.AddWithValue("$status", (int)value.Status); command.Parameters.AddWithValue("$notes", value.Details);
-        command.Parameters.AddWithValue("$payee", (object?)value.PayeeId?.ToString("D") ?? DBNull.Value); command.Parameters.AddWithValue("$category", (object?)value.CategoryId?.ToString("D") ?? DBNull.Value);
-        command.Parameters.AddWithValue("$subcategory", (object?)value.SubcategoryId?.ToString("D") ?? DBNull.Value); command.Parameters.AddWithValue("$method", (object?)value.PaymentMethodId?.ToString("D") ?? DBNull.Value);
-        command.Parameters.AddWithValue("$deleted", value.IsDeleted ? 1 : 0); command.Parameters.AddWithValue("$created", value.CreatedUtc.ToString("O", CultureInfo.InvariantCulture));
-        command.Parameters.AddWithValue("$modified", value.ModifiedUtc.ToString("O", CultureInfo.InvariantCulture)); command.Parameters.AddWithValue("$revision", value.Revision);
-        command.Parameters.AddWithValue("$marked", (object?)value.MarkedOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? DBNull.Value);
-        command.Parameters.AddWithValue("$reconciliation", (object?)value.ReconciliationId?.ToString("D") ?? DBNull.Value);
+        foreach (var name in new[] { "$id", "$account", "$date", "$label", "$currency", "$notes", "$payee", "$category",
+            "$subcategory", "$method", "$created", "$modified", "$marked", "$reconciliation" })
+            command.Parameters.Add(name, SqliteType.Text);
+        foreach (var name in new[] { "$minor", "$direction", "$status", "$deleted", "$revision" })
+            command.Parameters.Add(name, SqliteType.Integer);
+        return command;
+    }
+
+    private static void WriteTransaction(SqliteCommand command, Transaction value)
+    {
+        command.Parameters["$id"].Value = value.Id.ToString("D"); command.Parameters["$account"].Value = value.AccountId.ToString("D");
+        command.Parameters["$date"].Value = value.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); command.Parameters["$label"].Value = value.Label;
+        command.Parameters["$minor"].Value = ExactMoney.ToMinorUnits(value.Amount, value.Currency); command.Parameters["$currency"].Value = value.Currency.Code;
+        command.Parameters["$direction"].Value = (int)value.Direction; command.Parameters["$status"].Value = (int)value.Status; command.Parameters["$notes"].Value = value.Details;
+        command.Parameters["$payee"].Value = (object?)value.PayeeId?.ToString("D") ?? DBNull.Value; command.Parameters["$category"].Value = (object?)value.CategoryId?.ToString("D") ?? DBNull.Value;
+        command.Parameters["$subcategory"].Value = (object?)value.SubcategoryId?.ToString("D") ?? DBNull.Value; command.Parameters["$method"].Value = (object?)value.PaymentMethodId?.ToString("D") ?? DBNull.Value;
+        command.Parameters["$deleted"].Value = value.IsDeleted ? 1 : 0; command.Parameters["$created"].Value = value.CreatedUtc.ToString("O", CultureInfo.InvariantCulture);
+        command.Parameters["$modified"].Value = value.ModifiedUtc.ToString("O", CultureInfo.InvariantCulture); command.Parameters["$revision"].Value = value.Revision;
+        command.Parameters["$marked"].Value = (object?)value.MarkedOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? DBNull.Value;
+        command.Parameters["$reconciliation"].Value = (object?)value.ReconciliationId?.ToString("D") ?? DBNull.Value;
         command.ExecuteNonQuery();
     }
 }

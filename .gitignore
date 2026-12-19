@@ -28,6 +28,8 @@
 *.html
 *.htm
 *.txt
+!/src/Moneta.Core/Currencies/iso-4217.tsv
+!/src/Moneta.Core/Currencies/UNICODE-LICENSE.txt
 *.pdf
 *.dat
 *.db

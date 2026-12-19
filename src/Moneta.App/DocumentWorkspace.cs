@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using Moneta.Core;
 using Moneta.Core.Presentation;
+using Moneta.Core.Imports;
 using Moneta.Infrastructure;
 using Moneta.Infrastructure.Storage;
 
@@ -11,6 +12,7 @@ namespace Moneta.App;
 public sealed class DocumentWorkspace : IDisposable
 {
     private readonly Func<bool> _newestFirst;
+    private readonly Func<IReadOnlyList<string>>? _activeCurrencyCodes;
     private MonetaFile? _file;
     public MainViewModel? Model { get; private set; }
     public string? FilePath => _file?.FilePath;
@@ -22,7 +24,29 @@ public sealed class DocumentWorkspace : IDisposable
 
     public DocumentWorkspace() : this(() => false) { }
 
-    internal DocumentWorkspace(Func<bool> newestFirst) => _newestFirst = newestFirst;
+    internal DocumentWorkspace(Func<bool> newestFirst, Func<IReadOnlyList<string>>? activeCurrencyCodes = null)
+    {
+        _newestFirst = newestFirst;
+        _activeCurrencyCodes = activeCurrencyCodes;
+    }
+
+    public Task<BankImportPreview> PreviewBankImportAsync(BankImportStatement statement,
+        IReadOnlyList<BankImportDestination> mapping, CancellationToken token)
+    {
+        var model = Model ?? throw new InvalidOperationException(L.Get("BankImport.Unavailable"));
+        var accounts = model.AccountsForBankImport(mapping);
+        var pending = model.PendingChanges.ToArray();
+        var document = model.CaptureDocument();
+        var reader = FilePath is { } path && SavedSnapshot is { } saved ? MonetaFile.ImportLedger(path, saved) : null;
+        return Task.Run(() => BankImportPlanner.Preview(statement, mapping, accounts, pending, reader, token, document), token);
+    }
+
+    public int StageBankImport(BankImportPreview preview, IReadOnlySet<Guid> selected)
+    {
+        var model = Model ?? throw new InvalidOperationException(L.Get("BankImport.Unavailable"));
+        var reader = FilePath is { } path && SavedSnapshot is { } saved ? MonetaFile.ImportLedger(path, saved) : null;
+        return model.StageBankImport(preview, selected, reader);
+    }
 
     public async Task<BalanceInput[]> ReadBalancesAsync(DateOnly today, CancellationToken token)
     {
@@ -110,6 +134,7 @@ public sealed class DocumentWorkspace : IDisposable
         }
         _file = file;
         Model = model;
+        if (_activeCurrencyCodes is not null) model.SetActiveCurrencies(_activeCurrencyCodes());
         Model.PropertyChanged += ModelChanged;
         Changed?.Invoke(this, EventArgs.Empty);
     }

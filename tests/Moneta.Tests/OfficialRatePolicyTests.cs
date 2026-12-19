@@ -53,7 +53,7 @@ public sealed class OfficialRatePolicyTests
         try
         {
             var cache = new SqliteRateCache(path);
-            foreach (var bank in Enum.GetValues<RateProvider>()) cache.Store(ExchangeRateSessionTests.Sample(bank));
+            foreach (var bank in new[] { RateProvider.Nbrb, RateProvider.Cbr }) cache.Store(ExchangeRateSessionTests.Sample(bank));
             var account = Guid.NewGuid();
             var other = Guid.NewGuid();
             var criteria = new ReportCriteria(Day, Day, [account, other], false, null, Currencies.Get("EUR"), RateProvider.Nbrb, Day);

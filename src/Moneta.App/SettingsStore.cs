@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using Moneta.Core;
 using Moneta.Core.Presentation;
+using Moneta.Core.Imports;
 using Moneta.Infrastructure.Storage;
 using Moneta.Localization;
 
@@ -28,6 +29,9 @@ public sealed record LocalSettings
     // cannot distinguish the old default from a deliberate opt-out, so they stay untouched.
     public bool RefreshRatesAtStartupChosen { get; init; }
     public string RateSource { get; init; } = "NBRB";
+    public IReadOnlyList<string> ActiveCurrencyCodes { get; init; } = CurrencyCatalog.DefaultCodes;
+    public Dictionary<string, RatePairPreference> RatePairs { get; init; } = new(StringComparer.Ordinal);
+    public IReadOnlyList<BankImportProfile> BankImportProfiles { get; init; } = [];
     public BackupPolicy Backups { get; init; } = new();
     public double? WindowLeft { get; init; }
     public double? WindowTop { get; init; }
@@ -52,7 +56,7 @@ public sealed class SettingsException : Exception
 /// <summary>Versioned, atomic storage independent of WPF and of financial data.</summary>
 public sealed class SettingsStore
 {
-    private const int SchemaVersion = 5;
+    private const int SchemaVersion = 6;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private bool _loaded;
     private SettingsException? _loadFailure;
@@ -131,6 +135,9 @@ public sealed class SettingsStore
                     RefreshRatesAtStartup = settings.RefreshRatesAtStartup,
                     RefreshRatesAtStartupChosen = settings.RefreshRatesAtStartupChosen,
                     RateSource = settings.RateSource,
+                    ActiveCurrencyCodes = settings.ActiveCurrencyCodes,
+                    RatePairs = settings.RatePairs,
+                    BankImportProfiles = settings.BankImportProfiles,
                     Backups = settings.Backups,
                     WindowLeft = settings.WindowLeft,
                     WindowTop = settings.WindowTop,
@@ -207,6 +214,9 @@ public sealed class SettingsStore
                 : document.RefreshRatesAtStartup is not null,
             RateSource = document.SchemaVersion == 1 ? "NBRB" : document.RateSource
                 ?? throw new SettingsException(L.Get("SettingsStore.TheRateProviderIsAbsentFromPreferences")),
+            ActiveCurrencyCodes = document.ActiveCurrencyCodes ?? CurrencyCatalog.DefaultCodes,
+            RatePairs = document.RatePairs ?? new(StringComparer.Ordinal),
+            BankImportProfiles = document.BankImportProfiles ?? [],
             Backups = document.SchemaVersion < 3 ? new() : document.Backups
                 ?? throw new SettingsException(L.Get("SettingsStore.TheSafeguardPolicyIsAbsentFromThePreferences")),
             WindowLeft = hasWindow ? left : null,
@@ -246,8 +256,36 @@ public sealed class SettingsStore
         }
         if (settings.RateSource is not ("NBRB" or "CBR"))
             throw new SettingsException(L.Get("SettingsStore.TheRateProviderMustBeNbrbOrCbr"));
+        if (settings.ActiveCurrencyCodes is null ||
+            settings.ActiveCurrencyCodes.Count > CurrencyCatalog.All.Count ||
+            settings.ActiveCurrencyCodes.Any(code => code is null || !CurrencyCatalog.TryGet(code, out _)) ||
+            settings.ActiveCurrencyCodes.Distinct(StringComparer.Ordinal).Count() != settings.ActiveCurrencyCodes.Count)
+            throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
         if (settings.Language is not (L.French or L.English))
             throw new SettingsException(L.Get("Settings.UnsupportedLanguage"));
+        try
+        {
+            OfficialRatePolicy.ValidatePreferences(settings.RatePairs);
+            if (settings.BankImportProfiles.Count > 100)
+                throw new ArgumentException(L.Get("BankImport.ProfileInvalid"));
+            var ids = new HashSet<Guid>();
+            var names = new HashSet<string>();
+            foreach (var profile in settings.BankImportProfiles)
+            {
+                if (profile is null || profile.Id == Guid.Empty || !ids.Add(profile.Id) || string.IsNullOrWhiteSpace(profile.Name) ||
+                    profile.Name.Length > 80 || profile.Name.Any(char.IsControl) || !names.Add(FinancialRules.NameKey(profile.Name)) ||
+                    profile.Options is null || (profile.References?.Count ?? 0) > 500)
+                    throw new ArgumentException(L.Get("BankImport.ProfileInvalid"));
+                profile.Options.Validate();
+                var ruleKeys = new HashSet<(ImportReferenceKind, string)>();
+                foreach (var rule in profile.References ?? [])
+                    if (rule is null || rule.TargetId == Guid.Empty || !Enum.IsDefined(rule.Kind) || string.IsNullOrWhiteSpace(rule.Source) ||
+                        rule.Source.Length > 250 || rule.Source.Any(char.IsControl) ||
+                        !ruleKeys.Add((rule.Kind, FinancialRules.NameKey(rule.Source))))
+                        throw new ArgumentException(L.Get("BankImport.ProfileInvalid"));
+            }
+        }
+        catch (ArgumentException error) { throw new SettingsException(error.Message, error); }
         try { settings.Backups.Validate(); }
         catch (ArgumentException error) { throw new SettingsException(error.Message, error); }
         foreach (var (key, value) in settings.ReportCategoryFilters)
@@ -301,6 +339,9 @@ public sealed class SettingsStore
         public bool? RefreshRatesAtStartup { get; init; }
         public bool RefreshRatesAtStartupChosen { get; init; }
         public string? RateSource { get; init; }
+        public IReadOnlyList<string>? ActiveCurrencyCodes { get; init; }
+        public Dictionary<string, RatePairPreference>? RatePairs { get; init; }
+        public IReadOnlyList<BankImportProfile>? BankImportProfiles { get; init; }
         public BackupPolicy? Backups { get; init; }
         public double? WindowLeft { get; init; }
         public double? WindowTop { get; init; }

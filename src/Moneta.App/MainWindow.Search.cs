@@ -72,7 +72,8 @@ public partial class MainWindow
         {
             _searchPath = path;
             _searchSnapshot = snapshot;
-            _searchWindow = new LedgerSearchWindow(path, snapshot, NavigateFromSearchAsync, RegisterAccountForSearch) { Owner = this };
+            _searchWindow = new LedgerSearchWindow(path, snapshot, NavigateFromSearchAsync, RegisterAccountForSearch,
+                () => _workspace.Model?.DisplayCurrencies ?? (IEnumerable<Currency>)snapshot.Currencies) { Owner = this };
             _searchWindow.Closed += (_, _) =>
             {
                 _searchWindow = null;

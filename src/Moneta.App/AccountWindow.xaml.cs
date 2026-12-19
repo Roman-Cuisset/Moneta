@@ -24,6 +24,8 @@ public partial class AccountWindow : Window
         _editing = editing;
         InitializeComponent();
         DataContext = model;
+        NativeCurrency.ItemsSource = model.CurrencyChoicesForNewUse(editing?.Currency);
+        NativeCurrency.SelectedIndex = 0;
         Title = model.IsDemo ? L.Get("AccountWindow.AddADemoAccount") : L.Get("Common.AddAccount");
         Heading.Text = Title;
         ModeNotice.Text = model.IsDemo

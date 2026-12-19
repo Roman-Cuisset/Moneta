@@ -23,10 +23,8 @@
                 <StackPanel Margin="0,0,16,0">
                     <Label Content="{loc:LocalizedText RatesWindow.ProviderAccessKey}" Target="{Binding ElementName=ProviderChoice}" />
                     <ComboBox x:Name="ProviderChoice" MinWidth="245" SelectionChanged="Provider_Changed"
-                              AutomationProperties.AutomationId="RatesProvider" AutomationProperties.Name="{loc:LocalizedText RatesWindow.OfficialSourceSelected}">
-                        <ComboBoxItem Content="{loc:LocalizedText RatesWindow.NbrbBynReference}" Tag="NBRB" />
-                        <ComboBoxItem Content="{loc:LocalizedText RatesWindow.CbrRubReference}" Tag="CBR" />
-                    </ComboBox>
+                              DisplayMemberPath="Institution" SelectedValuePath="Provider"
+                              AutomationProperties.AutomationId="RatesProvider" AutomationProperties.Name="{loc:LocalizedText RatesWindow.OfficialSourceSelected}" />
                 </StackPanel>
                 <StackPanel Margin="0,0,12,0">
                     <Label Content="{loc:LocalizedText RatesWindow.DateRequestedMmDdYyyyAccessKey}" Target="{Binding ElementName=QueryDate}" />

@@ -56,7 +56,7 @@ public partial class HistoricalValuationWindow : Window
         Status.Text = L.Get("HistoricalValuationWindow.SearchForApplicableRating");
         try
         {
-            var target = (Currency)TargetChoice.SelectedItem;
+            if (TargetChoice.SelectedItem is not Currency target) throw new ArgumentException(L.Get("ActiveCurrencies.Required"));
             var provider = ProviderChoice.SelectedIndex == 0 ? RateProvider.Nbrb : RateProvider.Cbr;
             var access = Offline.IsChecked == true ? HistoricalRateAccess.CacheOnly : ReferenceEquals(sender, Refresh)
                 ? HistoricalRateAccess.Refresh : HistoricalRateAccess.FetchMissing;
@@ -81,7 +81,7 @@ public partial class HistoricalValuationWindow : Window
         if (_flow is not null) return Task.Run(() => _flow(token), token);
         var date = ScheduleEditorWindow.ReadDate(DateInput.Text);
         if (_balance is not null) return Task.Run(() => _balance(date, token), token);
-        var currency = (Currency)SourceChoice.SelectedItem;
+        if (SourceChoice.SelectedItem is not Currency currency) throw new ArgumentException(L.Get("ActiveCurrencies.Required"));
         var amount = MoneyInput.ParseLocalized(AmountInput.Text, currency, allowNegative: true);
         return Task.FromResult(new HistoricalInput(HistoricalUse.Conversion, date, amount, currency.Code));
     }
@@ -113,7 +113,7 @@ public partial class HistoricalValuationWindow : Window
                 L.Get(quote.FromCache ? "Rates.FromLocalCache" : "Rates.FromDownload")));
             lines.Add(L.Format("HistoricalValuationWindow.Path0RecoveredOn1MmDdYyyy", (path), (quote.RetrievedUtc)));
             foreach (var leg in new[] { quote.Source, quote.Target }.OfType<OfficialRateQuote>())
-                lines.Add(L.Format("HistoricalValuationWindow.0123Reference4", (leg.Nominal), (leg.CurrencyCode), (leg.OfficialValue.ToString(DisplayCulture)), (quote.ReferenceCurrency), (leg.SourceId)));
+                lines.Add(RateRules.DescribeQuote(leg, quote.ReferenceCurrency, DisplayCulture) + " · " + leg.SourceId);
         }
         else lines.Add(L.Get("Common.SameCurrency"));
         Evidence.Text = string.Join(Environment.NewLine, lines);

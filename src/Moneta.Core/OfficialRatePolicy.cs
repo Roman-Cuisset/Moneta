@@ -1,8 +1,10 @@
 namespace Moneta.Core;
 
+public sealed record RatePairPreference(RateProvider Primary, RateProvider? Fallback = null);
+
 public static class OfficialRatePolicy
 {
-    public static RateProvider Resolve(string source, string target, RateProvider rubByn) =>
+    public static RateProvider ResolveLegacy(string source, string target, RateProvider rubByn) =>
         (source, target) switch
         {
             ("EUR", "RUB") or ("RUB", "EUR") => RateProvider.Cbr,
@@ -12,15 +14,64 @@ public static class OfficialRatePolicy
             ("RUB", _) or (_, "RUB") => RateProvider.Cbr,
             _ => RateProvider.Nbrb
         };
+
+    public static string PairKey(string source, string target) =>
+        string.CompareOrdinal(source, target) < 0 ? $"{source}/{target}" : $"{target}/{source}";
+
+    public static IEnumerable<RateProviderInfo> Compatible(string source, string target) =>
+        RateProviders.All.Where(provider => provider.Covers(source, target));
+
+    public static RatePairPreference Route(string source, string target, RateProvider rubByn,
+        IReadOnlyDictionary<string, RatePairPreference>? overrides = null)
+    {
+        if (overrides?.TryGetValue(PairKey(source, target), out var route) == true) return route;
+        var legacy = ResolveLegacy(source, target, rubByn);
+        if (PairKey(source, target) is "BYN/EUR" or "EUR/RUB" or "BYN/RUB") return new(legacy);
+        var compatible = Compatible(source, target).ToArray();
+        var preferred = compatible.FirstOrDefault(info => info.Provider == RateProvider.Ecb) ??
+            compatible.FirstOrDefault(info => info.ReferenceCurrency == source || info.ReferenceCurrency == target) ??
+            compatible.FirstOrDefault();
+        return new(preferred?.Provider ?? legacy);
+    }
+
+    public static RateProvider Resolve(string source, string target, RateProvider rubByn) =>
+        Route(source, target, rubByn).Primary;
+
+    public static (string Code, RatePairPreference Route)[] NeededFor(IEnumerable<string> sourceCodes, string target,
+        RateProvider rubByn, IReadOnlyDictionary<string, RatePairPreference>? overrides = null) =>
+        sourceCodes.Where(code => code != target).Distinct(StringComparer.Ordinal)
+            .Select(code => (Code: code, Route: Route(code, target, rubByn, overrides)))
+            .Where(item => RateProviders.Get(item.Route.Primary).Covers(item.Code, target)).ToArray();
+
+    public static bool ContainsPair(OfficialRateSet set, string source, string target) =>
+        (source == set.ReferenceCurrency || set.Quotes.Any(quote => quote.CurrencyCode == source)) &&
+        (target == set.ReferenceCurrency || set.Quotes.Any(quote => quote.CurrencyCode == target));
+
+    public static void ValidatePreferences(IReadOnlyDictionary<string, RatePairPreference> preferences, bool requireCurrentCoverage = true)
+    {
+        foreach (var (key, route) in preferences)
+        {
+            if (key.Length != 7 || key[3] != '/' || !RateRules.IsCurrencyCode(key[..3]) || !RateRules.IsCurrencyCode(key[4..]) ||
+                key != PairKey(key[..3], key[4..]) || route is null || !Enum.IsDefined(route.Primary) ||
+                requireCurrentCoverage && !RateProviders.Get(route.Primary).Covers(key[..3], key[4..]) || route.Fallback == route.Primary ||
+                route.Fallback is { } fallback && (!Enum.IsDefined(fallback) ||
+                    requireCurrentCoverage && !RateProviders.Get(fallback).Covers(key[..3], key[4..])))
+                throw new ArgumentException(L.Get("RateSources.InvalidPreference"));
+        }
+    }
+
 }
 
 public sealed record BalanceInput(Account Account, decimal Balance, decimal Future = 0);
-public sealed record AccountValue(BalanceInput Input, decimal? Converted, RateProvider? Provider, OfficialRateSet? Rates);
+public sealed record AccountValue(BalanceInput Input, decimal? Converted, RateProvider? Provider, OfficialRateSet? Rates)
+{
+    public bool UsedFallback { get; init; }
+}
 public sealed record AccountTotal(IReadOnlyList<AccountValue> Rows, IReadOnlyList<CurrencyAmount> Native,
     decimal? Total, Currency Target)
 {
     public static AccountTotal Calculate(IEnumerable<BalanceInput> accounts, Currency target, bool archived,
-        DateOnly date, RateProvider rubByn, Func<RateProvider, OfficialRateSet?> rates)
+        DateOnly date, RateProvider rubByn, Func<RateProvider, OfficialRateSet?> rates, IReadOnlyDictionary<string, RatePairPreference>? preferences = null)
     {
         var rows = new List<AccountValue>();
         foreach (var input in accounts)
@@ -32,16 +83,25 @@ public sealed record AccountTotal(IReadOnlyList<AccountValue> Rows, IReadOnlyLis
                 rows.Add(new(input, RateConverter.ConvertQuoted(input.Balance, target, null, null), null, null));
                 continue;
             }
-            var provider = OfficialRatePolicy.Resolve(code, target.Code, rubByn);
+            var route = preferences is null ? new(OfficialRatePolicy.ResolveLegacy(code, target.Code, rubByn)) :
+                OfficialRatePolicy.Route(code, target.Code, rubByn, preferences);
+            bool Usable(OfficialRateSet? candidate, RateProvider bank) => candidate?.Provider == bank &&
+                candidate.EffectiveDate <= date && date.DayNumber - candidate.EffectiveDate.DayNumber <= RateRules.MaximumAgeDays &&
+                OfficialRatePolicy.ContainsPair(candidate, code, target.Code);
+            var provider = route.Primary;
             var set = rates(provider);
-            decimal? converted = null;
-            if (set?.Provider == provider && set.EffectiveDate <= date &&
-                date.DayNumber - set.EffectiveDate.DayNumber <= RateRules.MaximumAgeDays)
+            if (!Usable(set, provider) && route.Fallback is { } fallback && Usable(rates(fallback), fallback))
             {
-                try { converted = RateConverter.ConvertAmount(input.Balance, code, target, set); }
+                provider = fallback;
+                set = rates(fallback);
+            }
+            decimal? converted = null;
+            if (Usable(set, provider))
+            {
+                try { converted = RateConverter.ConvertAmount(input.Balance, code, target, set!); }
                 catch (Exception ex) when (ex is RateException or OverflowException or ArgumentException) { }
             }
-            rows.Add(new(input, converted, provider, converted.HasValue ? set : null));
+            rows.Add(new(input, converted, provider, converted.HasValue ? set : null) { UsedFallback = provider != route.Primary });
         }
         var native = rows.GroupBy(row => row.Input.Account.Currency.Code)
             .Select(group => new CurrencyAmount(RateConverter.SumRounded(
