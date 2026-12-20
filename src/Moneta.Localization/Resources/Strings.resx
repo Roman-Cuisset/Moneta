@@ -7035,4 +7035,149 @@ Budgets : {3}
   <data name="BankImport.OfxCorrection" xml:space="preserve">
     <value>Correction OFX à vérifier manuellement dans le registre.</value>
   </data>
+  <data name="BankCoordinates.Title" xml:space="preserve"><value>Coordonnées bancaires</value></data>
+  <data name="BankCoordinates.Field" xml:space="preserve"><value>Champ</value></data>
+  <data name="BankCoordinates.Value" xml:space="preserve"><value>Valeur</value></data>
+  <data name="BankCoordinates.Holder" xml:space="preserve"><value>Titulaire</value></data>
+  <data name="BankCoordinates.Bank" xml:space="preserve"><value>Banque</value></data>
+  <data name="BankCoordinates.Address" xml:space="preserve"><value>Adresse de la banque</value></data>
+  <data name="BankCoordinates.Iban" xml:space="preserve"><value>IBAN</value></data>
+  <data name="BankCoordinates.Bic" xml:space="preserve"><value>BIC / SWIFT</value></data>
+  <data name="BankCoordinates.NationalAccount" xml:space="preserve"><value>Numéro de compte national</value></data>
+  <data name="BankCoordinates.BankCode" xml:space="preserve"><value>Code banque</value></data>
+  <data name="BankCoordinates.BranchCode" xml:space="preserve"><value>Code guichet</value></data>
+  <data name="BankCoordinates.RibKey" xml:space="preserve"><value>Clé RIB</value></data>
+  <data name="BankCoordinates.NationalIdentifier" xml:space="preserve"><value>Identifiant national complémentaire</value></data>
+  <data name="BankCoordinates.LegacyReference" xml:space="preserve"><value>Référence bancaire existante</value></data>
+  <data name="BankCoordinates.InvalidIban" xml:space="preserve"><value>Le format national ou la clé de contrôle de l’IBAN est invalide.</value></data>
+  <data name="BankCoordinates.InvalidBic" xml:space="preserve"><value>Saisissez un BIC de 8 ou 11 caractères conforme à sa structure internationale.</value></data>
+  <data name="BankCoordinates.InvalidField" xml:space="preserve"><value>Une coordonnée dépasse la longueur autorisée ou contient un caractère invalide.</value></data>
+  <data name="BankCoordinates.LocalOnly" xml:space="preserve"><value>Champs facultatifs. Vérification du format en local uniquement.</value></data>
+  <data name="BankCoordinates.Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="BankCoordinates.CopyAll" xml:space="preserve"><value>Copier les coordonnées</value></data>
+  <data name="BankCoordinates.CopyFailed" xml:space="preserve"><value>Le presse-papiers est indisponible.</value></data>
+  <data name="BankCoordinates.Copied" xml:space="preserve"><value>Coordonnées copiées.</value></data>
+  <data name="BankCoordinates.Clear" xml:space="preserve"><value>Effacer les champs</value></data>
+  <data name="BankCoordinates.Stage" xml:space="preserve"><value>Valider le brouillon</value></data>
+  <data name="BankCoordinates.ConfirmClear" xml:space="preserve"><value>Effacer les coordonnées saisies pour ce compte ? La référence historique sera conservée.</value></data>
+  <data name="BankCoordinates.ClearPending" xml:space="preserve"><value>Champs vidés. Validez le brouillon pour appliquer la suppression.</value></data>
+  <data name="Export.Title" xml:space="preserve"><value>Exporter les opérations</value></data>
+  <data name="Export.Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Export.Scope" xml:space="preserve"><value>Périmètre</value></data>
+  <data name="Export.LedgerScope" xml:space="preserve"><value>Ensemble du registre</value></data>
+  <data name="Export.FilteredScope" xml:space="preserve"><value>Tous les résultats de la recherche appliquée</value></data>
+  <data name="Export.PageScope" xml:space="preserve"><value>Page affichée</value></data>
+  <data name="Export.SelectedScope" xml:space="preserve"><value>Opérations sélectionnées</value></data>
+  <data name="Export.Statement" xml:space="preserve"><value>Relevé de comptes</value></data>
+  <data name="Export.AllAccounts" xml:space="preserve"><value>Tous les comptes disponibles</value></data>
+  <data name="Export.Accounts" xml:space="preserve"><value>Comptes</value></data>
+  <data name="Export.AllCategories" xml:space="preserve"><value>Toutes les catégories</value></data>
+  <data name="Export.Categories" xml:space="preserve"><value>Catégories et sous-catégories</value></data>
+  <data name="Export.IncludeArchived" xml:space="preserve"><value>Inclure les comptes archivés</value></data>
+  <data name="Export.None" xml:space="preserve"><value>Aucun</value></data>
+  <data name="Export.SelectedCount" xml:space="preserve"><value>{0} éléments sélectionnés</value></data>
+  <data name="Export.AllColumns" xml:space="preserve"><value>Toutes les colonnes</value></data>
+  <data name="Export.Columns" xml:space="preserve"><value>Colonnes</value></data>
+  <data name="Export.IncludeAllocations" xml:space="preserve"><value>Inclure les ventilations</value></data>
+  <data name="Export.Headers" xml:space="preserve"><value>Inclure les en-têtes</value></data>
+  <data name="Export.Encoding" xml:space="preserve"><value>Encodage</value></data>
+  <data name="Export.Separator" xml:space="preserve"><value>Séparateur de colonnes</value></data>
+  <data name="Export.Tab" xml:space="preserve"><value>Tabulation</value></data>
+  <data name="Export.Decimals" xml:space="preserve"><value>Séparateur décimal</value></data>
+  <data name="Export.DateStyle" xml:space="preserve"><value>Format de date</value></data>
+  <data name="Export.From" xml:space="preserve"><value>Du</value></data>
+  <data name="Export.Through" xml:space="preserve"><value>Au</value></data>
+  <data name="Export.DateHint" xml:space="preserve"><value>Dates facultatives au format affiché dans le registre.</value></data>
+  <data name="Export.DebitCredit" xml:space="preserve"><value>Séparer débit et crédit</value></data>
+  <data name="Export.Review" xml:space="preserve"><value>Vérifier le périmètre</value></data>
+  <data name="Export.Reading" xml:space="preserve"><value>Lecture du dossier enregistré…</value></data>
+  <data name="Export.Preparing" xml:space="preserve"><value>Préparation en cours…</value></data>
+  <data name="Export.Completed" xml:space="preserve"><value>Fichier enregistré.</value></data>
+  <data name="Export.Cancelled" xml:space="preserve"><value>Opération annulée.</value></data>
+  <data name="Export.SavedOnly" xml:space="preserve"><value>L’export repose sur la dernière sauvegarde. Les modifications de brouillon sont encore dans le dossier ouvert.</value></data>
+  <data name="Export.SaveFirst" xml:space="preserve"><value>Enregistrez le dossier avant de lancer un export.</value></data>
+  <data name="Export.ApplySearch" xml:space="preserve"><value>Appliquez d’abord la recherche à exporter.</value></data>
+  <data name="Export.GenerateReport" xml:space="preserve"><value>Calculez ou rejouez d’abord le rapport souhaité.</value></data>
+  <data name="Export.DocumentChanged" xml:space="preserve"><value>Le dossier enregistré a changé. Rouvrez l’export pour actualiser son périmètre.</value></data>
+  <data name="Export.SelectionChanged" xml:space="preserve"><value>La sélection est hors périmètre ou contient des brouillons. Ajustez les critères ou enregistrez les brouillons.</value></data>
+  <data name="Export.SelectAccounts" xml:space="preserve"><value>Sélectionnez un ou plusieurs comptes.</value></data>
+  <data name="Export.Summary" xml:space="preserve"><value>{0} opérations · {1} comptes · {2}</value></data>
+  <data name="Export.StatementScope" xml:space="preserve"><value>Un relevé exige toutes les opérations de la période des comptes sélectionnés.</value></data>
+  <data name="Export.TooManyRows" xml:space="preserve"><value>Plus d’un million d’opérations. Réduisez le périmètre.</value></data>
+  <data name="Export.TooManyPages" xml:space="preserve"><value>Le document ne tient pas dans la mise en page. Réduisez le périmètre ou les marges.</value></data>
+  <data name="Export.InvalidDestination" xml:space="preserve"><value>Le nom ou l’extension du fichier de destination est invalide.</value></data>
+  <data name="Export.DestinationExists" xml:space="preserve"><value>Le fichier de destination existe déjà.</value></data>
+  <data name="Export.DestinationChanged" xml:space="preserve"><value>Le fichier de destination a changé avant son remplacement.</value></data>
+  <data name="Export.Overwrite" xml:space="preserve"><value>Remplacer le fichier existant par cet export ?</value></data>
+  <data name="Export.InvalidColumns" xml:space="preserve"><value>Sélectionnez des colonnes distinctes. Les ventilations exigent la colonne Type de ligne.</value></data>
+  <data name="Export.InvalidCsv" xml:space="preserve"><value>Le séparateur ou le format choisi est invalide.</value></data>
+  <data name="Export.CsvLimits" xml:space="preserve"><value>Les ventilations sont des lignes distinctes. Les textes susceptibles de devenir des formules reçoivent une apostrophe de protection.</value></data>
+  <data name="Export.ExcelLimits" xml:space="preserve"><value>Les ventilations occupent un onglet distinct. Les montants qui dépassent la précision numérique d’Excel sont inscrits en texte exact.</value></data>
+  <data name="Export.ExcludedAllocations" xml:space="preserve"><value>Les ventilations sont exclues par le réglage choisi.</value></data>
+  <data name="Export.QifLimits" xml:space="preserve"><value>QIF ne porte pas la devise ni le mode de paiement. Les sauts de ligne sont aplatis et les états de rapprochement sont simplifiés. Le rapprochement des jambes d’un virement dépend du logiciel destinataire.</value></data>
+  <data name="Export.QifCurrency" xml:space="preserve"><value>Sélectionnez une seule devise. Un virement multidevise ne peut pas être représenté en QIF.</value></data>
+  <data name="Export.QifIncompleteTransfer" xml:space="preserve"><value>Sélectionnez les deux jambes de chaque virement inclus, avec leurs deux comptes.</value></data>
+  <data name="Export.QifNames" xml:space="preserve"><value>Des noms de compte sont identiques ou des noms contiennent des séparateurs réservés par QIF.</value></data>
+  <data name="Export.OfxIds" xml:space="preserve"><value>Le compte « {0} » nécessite un identifiant de compte et un code banque OFX distincts et renseignés.</value></data>
+  <data name="Export.OfxLimits" xml:space="preserve"><value>Relevé généré par Moneta. OFX simplifie les types, limite la longueur des libellés, et omet ventilations, catégories, rapprochements et relations de virement.</value></data>
+  <data name="Export.Transactions" xml:space="preserve"><value>Opérations</value></data>
+  <data name="Export.Allocations" xml:space="preserve"><value>Ventilations</value></data>
+  <data name="Export.NativeTotals" xml:space="preserve"><value>Totaux natifs par devise</value></data>
+  <data name="Export.ClosingBalances" xml:space="preserve"><value>Soldes de fin</value></data>
+  <data name="Export.ReportTotals" xml:space="preserve"><value>Totaux du rapport</value></data>
+  <data name="Export.ReportLines" xml:space="preserve"><value>Détail du rapport</value></data>
+  <data name="Export.ConvertedNet" xml:space="preserve"><value>Net converti connu</value></data>
+  <data name="Export.MissingConversions" xml:space="preserve"><value>Conversions manquantes</value></data>
+  <data name="Export.NativeAmount" xml:space="preserve"><value>Montant natif</value></data>
+  <data name="Export.ConvertedAmount" xml:space="preserve"><value>Montant converti</value></data>
+  <data name="Export.Unavailable" xml:space="preserve"><value>Indisponible</value></data>
+  <data name="Export.Proof" xml:space="preserve"><value>Preuve de conversion</value></data>
+  <data name="Export.Publication" xml:space="preserve"><value>Publication</value></data>
+  <data name="Export.StoredProof" xml:space="preserve"><value>Preuve historique enregistrée</value></data>
+  <data name="Export.PrintPreview" xml:space="preserve"><value>Aperçu avant impression</value></data>
+  <data name="Export.Print" xml:space="preserve"><value>Imprimer…</value></data>
+  <data name="Export.Paper" xml:space="preserve"><value>Papier</value></data>
+  <data name="Export.Margin" xml:space="preserve"><value>Marges en points</value></data>
+  <data name="Export.Landscape" xml:space="preserve"><value>Paysage</value></data>
+  <data name="Export.UpdateLayout" xml:space="preserve"><value>Actualisez l’aperçu pour appliquer la mise en page.</value></data>
+  <data name="Export.UpdatePreview" xml:space="preserve"><value>Actualiser l’aperçu</value></data>
+  <data name="Export.InvalidMargins" xml:space="preserve"><value>Choisissez des marges comprises entre 18 et 90 points.</value></data>
+  <data name="Export.PreviousPage" xml:space="preserve"><value>Page précédente</value></data>
+  <data name="Export.NextPage" xml:space="preserve"><value>Page suivante</value></data>
+  <data name="Export.Pages" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="Export.SubmittedToPrinter" xml:space="preserve"><value>Document transmis à l’imprimante.</value></data>
+  <data name="Export.SavePdf" xml:space="preserve"><value>Enregistrer le PDF</value></data>
+  <data name="Export.SaveCsv" xml:space="preserve"><value>Exporter en CSV</value></data>
+  <data name="Export.SaveExcel" xml:space="preserve"><value>Exporter en Excel</value></data>
+  <data name="Export.Column.RowType" xml:space="preserve"><value>Type de ligne</value></data>
+  <data name="Export.Column.Id" xml:space="preserve"><value>ID de l’opération</value></data>
+  <data name="Export.Column.Account" xml:space="preserve"><value>Compte</value></data>
+  <data name="Export.Column.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Export.Column.Label" xml:space="preserve"><value>Libellé</value></data>
+  <data name="Export.Column.Payee" xml:space="preserve"><value>Tiers</value></data>
+  <data name="Export.Column.Category" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="Export.Column.Subcategory" xml:space="preserve"><value>Sous-catégorie</value></data>
+  <data name="Export.Column.PaymentMethod" xml:space="preserve"><value>Mode de paiement</value></data>
+  <data name="Export.Column.Amount" xml:space="preserve"><value>Montant signé</value></data>
+  <data name="Export.Column.Debit" xml:space="preserve"><value>Débit</value></data>
+  <data name="Export.Column.Credit" xml:space="preserve"><value>Crédit</value></data>
+  <data name="Export.Column.Currency" xml:space="preserve"><value>Devise</value></data>
+  <data name="Export.Column.Reference" xml:space="preserve"><value>Référence</value></data>
+  <data name="Export.Column.Notes" xml:space="preserve"><value>Commentaire</value></data>
+  <data name="Export.Column.CheckNumber" xml:space="preserve"><value>Numéro de chèque</value></data>
+  <data name="Export.Column.Reconciliation" xml:space="preserve"><value>Rapprochement</value></data>
+  <data name="Export.Column.ReconciliationDate" xml:space="preserve"><value>Date de pointage</value></data>
+  <data name="Export.Column.TransferId" xml:space="preserve"><value>ID du virement</value></data>
+  <data name="Export.Column.TransferRole" xml:space="preserve"><value>Rôle du virement</value></data>
+  <data name="Export.Column.SourceAccount" xml:space="preserve"><value>Compte source</value></data>
+  <data name="Export.Column.DestinationAccount" xml:space="preserve"><value>Compte destinataire</value></data>
+  <data name="Export.Column.TransferDebitMinor" xml:space="preserve"><value>Débit du virement en unités mineures</value></data>
+  <data name="Export.Column.TransferDebitCurrency" xml:space="preserve"><value>Devise débitée</value></data>
+  <data name="Export.Column.TransferCreditMinor" xml:space="preserve"><value>Crédit du virement en unités mineures</value></data>
+  <data name="Export.Column.TransferCreditCurrency" xml:space="preserve"><value>Devise créditée</value></data>
+  <data name="Export.Column.TransferRateDate" xml:space="preserve"><value>Date du taux effectif</value></data>
+  <data name="Export.Column.TransferRateSource" xml:space="preserve"><value>Provenance du taux</value></data>
+  <data name="Export.Column.TransferNotes" xml:space="preserve"><value>Commentaire du virement</value></data>
+  <data name="Export.CloseDocument" xml:space="preserve"><value>Fermer le dossier</value></data>
+  <data name="Export.Column.Direction" xml:space="preserve"><value>Sens</value></data>
 </root>

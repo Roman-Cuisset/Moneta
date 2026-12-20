@@ -42,6 +42,7 @@ public partial class CheckNumberingWindow : Window
             var preference = CheckNumberingSettings.Get(_documentId, account.Account.Id);
             EnabledBox.IsChecked = preference?.Enabled == true;
             StartBox.Text = (preference?.StartNumber ?? 1).ToString(CultureInfo.InvariantCulture);
+            MethodBox.SelectedIndex = -1;
             MethodBox.Text = preference?.PaymentMethod ?? _model.PaymentMethods
                 .FirstOrDefault(item => item.Name is "Chèque" or "Check")?.Name ?? string.Empty;
             ShowStatus(string.Empty, error: false);

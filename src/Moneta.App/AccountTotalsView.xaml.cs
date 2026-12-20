@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Moneta.Core;
 using Moneta.Core.Presentation;
+using Moneta.Infrastructure.Exports;
 using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
@@ -12,6 +13,8 @@ public partial class AccountTotalsView : UserControl
     private BalanceInput[]? _balances;
     private CancellationTokenSource? _read;
     private DateOnly _date;
+    private AccountTotal? _displayedTotal;
+    private Currency? _displayedCurrency;
 
     public AccountTotalsView()
     {
@@ -85,6 +88,7 @@ public partial class AccountTotalsView : UserControl
         using var request = new CancellationTokenSource();
         _read = request;
         _balances = null;
+        _displayedTotal = null;
         Net.Text = L.Get("Fx.Loading");
         Today.Text = Subtotals.Text = "";
         Accounts.ItemsSource = null;
@@ -107,6 +111,7 @@ public partial class AccountTotalsView : UserControl
     private void RenderTotals()
     {
         if (_balances is null) return;
+        _displayedTotal = null;
         if (Target.SelectedItem is not Currency currency)
         {
             Net.Text = L.Get("ActiveCurrencies.Required");
@@ -122,6 +127,8 @@ public partial class AccountTotalsView : UserControl
         try
         {
             var total = Calculate(_balances);
+            _displayedTotal = total;
+            _displayedCurrency = currency;
             bool compact = Breakdown.Visibility == Visibility.Collapsed;
             Net.Text = compact ? L.Get("Fx.Net") + " · " + (total.Total is null
                 ? currency.Code + " · " + L.Get(total.Rows.Count == 0 ? "Fx.Empty" : "Fx.Partial") : Format(total)) : Format(total);
@@ -153,6 +160,30 @@ public partial class AccountTotalsView : UserControl
             Today.Text = Subtotals.Text = "";
             Accounts.ItemsSource = null;
         }
+    }
+
+    private void ExportTotals_Click(object sender, RoutedEventArgs args)
+    {
+        if (_displayedTotal is not { } total || _displayedCurrency is not { } target) return;
+        var headings = new[] { "Fx.Name", "Fx.Native", "Fx.Converted", "Fx.Proof" }.Select(key => L.Get(key)).ToArray();
+        var rows = total.Rows.Select(row => new[]
+        {
+            row.Input.Account.Name,
+            MoneyFormatter.Format(row.Input.Balance, row.Input.Account.Currency),
+            row.Converted is { } amount ? MoneyFormatter.Format(amount, target) : L.Get("Export.Unavailable"),
+            Describe(row, target)
+        });
+        var title = L.Get("Fx.Net");
+        var subtotals = total.Native.Select(value => new[] { value.CurrencyCode,
+            MoneyFormatter.Format(value.Amount, total.Rows.First(row => row.Input.Account.Currency.Code == value.CurrencyCode).Input.Account.Currency) });
+        var content = new PrintableContent(title, L.Format("Fx.Note", _date), L.Culture,
+        [
+            new(title, headings, [1.4, 1, 1, 2], rows),
+            new(L.Get("Export.NativeTotals"), [L.Get("Export.Column.Currency"), L.Get("Export.Column.Amount")], [1, 2], subtotals),
+            new(title, [L.Get("Export.ConvertedNet")], [1],
+                [new[] { total.Total is { } value ? MoneyFormatter.Format(value, target) : L.Get("Export.Unavailable") }])
+        ]);
+        new ExportPreviewWindow(content, exportTable: true) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 
     private string Describe(AccountValue row, Currency target)

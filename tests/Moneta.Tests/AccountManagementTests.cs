@@ -337,6 +337,7 @@ public sealed class AccountManagementTests
             DROP TABLE Allocations; DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
             DROP TABLE ScheduleDecisions; DROP TABLE SchedulePlans;
             ALTER TABLE Accounts DROP COLUMN holder;
+            ALTER TABLE Accounts DROP COLUMN bank_coordinates;
             ALTER TABLE Accounts DROP COLUMN bank_reference;
             ALTER TABLE Accounts DROP COLUMN bank_name;
             UPDATE Document SET schema_version=5,min_reader=5,min_writer=5,creator_version='Moneta-6';

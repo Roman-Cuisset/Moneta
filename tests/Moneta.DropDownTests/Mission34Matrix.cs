@@ -62,7 +62,7 @@ internal static class Mission34Matrix
                 category.Text = "Alimentation";
                 Pump();
                 if (!subcategory.IsEnabled || subcategory.Items.Count != 1 ||
-                    !Equals(subcategory.Items[0], "Courses"))
+                    subcategory.Items[0] is not EntryReference { Name: "Courses" })
                     throw new InvalidOperationException("subcategory availability did not recover");
                 subcategory.SelectedIndex = 0;
                 Pump();

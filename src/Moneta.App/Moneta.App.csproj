@@ -12,6 +12,7 @@
     <ApplicationIcon>../../assets/branding/moneta.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.7.0" />
     <Using Include="Moneta.Localization" />
     <InternalsVisibleTo Include="Moneta.DropDownTests" />
     <Resource Include="../../assets/branding/moneta.ico" Link="Branding/moneta.ico" />

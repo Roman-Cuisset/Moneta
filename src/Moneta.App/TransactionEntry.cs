@@ -27,23 +27,4 @@ internal sealed record TransactionEntry(string Date, int Direction, string Amoun
             Direction == 0 ? TransactionDirection.Debit : TransactionDirection.Credit,
             Label, Payee, Category, Subcategory, PaymentMode, Notes);
     }
-
-    internal static string[] Subcategories(IReadOnlyList<LedgerCategory> categories, string categoryName)
-    {
-        Guid? parent;
-        try
-        {
-            var key = FinancialRules.NameKey(categoryName);
-            parent = categories.FirstOrDefault(category => category.ParentId is null && FinancialRules.NameKey(category.Name) == key)?.Id;
-        }
-        catch (ArgumentException)
-        {
-            // A partial name remains editable and is validated only when staged.
-            return [];
-        }
-
-        return parent is null ? [] : Names(categories.Where(category => category.ParentId == parent).Select(category => category.Name));
-    }
-
-    internal static string[] Names(IEnumerable<string> names) => names.OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase).ToArray();
 }

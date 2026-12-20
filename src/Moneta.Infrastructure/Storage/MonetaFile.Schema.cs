@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text;
 using Microsoft.Data.Sqlite;
 using Moneta.Core;
@@ -56,7 +57,8 @@ public sealed partial class MonetaFile
             modified_utc TEXT NOT NULL,
             ordinal INTEGER NOT NULL UNIQUE CHECK(ordinal>=0)
         """ + (version >= 2 ? ",\n    is_archived INTEGER NOT NULL CHECK(is_archived IN (0,1))" : "") +
-        (version >= 6 ? ",\n    bank_name TEXT,\n    bank_reference TEXT,\n    holder TEXT" : "") + "\n) STRICT";
+        (version >= 6 ? ",\n    bank_name TEXT,\n    bank_reference TEXT,\n    holder TEXT" : "") +
+        (version >= 10 ? ",\n    bank_coordinates TEXT" : "") + "\n) STRICT";
 
     internal static string SchemaSql(int version)
     {
@@ -114,7 +116,8 @@ public sealed partial class MonetaFile
                 reader.GetInt64(5) != version || reader.GetInt64(6) != version ||
                 (reader.GetString(7) != "Moneta-6" && !(version >= 7 && reader.GetString(7) == "Moneta-7") &&
                  !(version >= 8 && reader.GetString(7) == "Moneta-8") &&
-                 !(version >= 9 && reader.GetString(7) == "Moneta-9")))
+                 !(version >= 9 && reader.GetString(7) == "Moneta-9") &&
+                 !(version >= 10 && reader.GetString(7) == "Moneta-10")))
                 throw Error(DocumentError.InvalidFormat, L.Get("MonetaFile.IncoherentMonetaMetadata"));
             id = ReadGuid(reader.GetString(2));
             name = reader.GetString(3);
@@ -146,7 +149,8 @@ public sealed partial class MonetaFile
         {
             command.Transaction = transaction;
             command.CommandText = "SELECT account_id,name,type,native_code,opening_minor,notes,created_utc,modified_utc,ordinal," +
-                (version >= 2 ? "is_archived" : "0") + (version >= 6 ? ",bank_name,bank_reference,holder" : ",NULL,NULL,NULL") + " FROM Accounts ORDER BY ordinal;";
+                (version >= 2 ? "is_archived" : "0") + (version >= 6 ? ",bank_name,bank_reference,holder" : ",NULL,NULL,NULL") +
+                (version >= 10 ? ",bank_coordinates" : ",NULL") + " FROM Accounts ORDER BY ordinal;";
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
@@ -161,7 +165,8 @@ public sealed partial class MonetaFile
                     IsArchived = ReadBoolean(reader, 9),
                     BankName = reader.IsDBNull(10) ? null : reader.GetString(10),
                     BankReference = reader.IsDBNull(11) ? null : reader.GetString(11),
-                    Holder = reader.IsDBNull(12) ? null : reader.GetString(12)
+                    Holder = reader.IsDBNull(12) ? null : reader.GetString(12),
+                    Coordinates = reader.IsDBNull(13) ? null : ReadCoordinates(reader.GetString(13))
                 });
             }
         }
@@ -304,6 +309,9 @@ public sealed partial class MonetaFile
                 ValidateAccountField(account.BankName, 120);
                 ValidateAccountField(account.BankReference, 120);
                 ValidateAccountField(account.Holder, 120);
+                if (BankCoordinates.Normalize(account.Coordinates) != account.Coordinates ||
+                    snapshot.SchemaVersion < 10 && account.Coordinates is not null)
+                    throw new ArgumentException(L.Get("BankCoordinates.InvalidField"));
                 ValidateTimes(account.CreatedUtc, account.ModifiedUtc);
                 if (registry.Get(account.Currency.Code) != account.Currency) throw new ArgumentException(L.Get("MonetaFile.DefinitionOfTheCurrencyOfTheInconsistentAccount"));
                 _ = ExactMoney.ToMinorUnits(account.OpeningBalance, account.Currency);
@@ -422,6 +430,12 @@ public sealed partial class MonetaFile
                 throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
             _ = ReadTimestamp(reader.GetString(4));
         }
+        if (first <= 9 && version >= 10)
+        {
+            if (!reader.Read() || reader.GetInt64(0) != 10 || reader.GetInt64(1) != 9 || reader.GetString(2) != "v9-to-v10" || reader.GetString(3) != "bank-coordinates-v10")
+                throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
+            _ = ReadTimestamp(reader.GetString(4));
+        }
         if (reader.Read()) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
     }
 
@@ -454,8 +468,9 @@ public sealed partial class MonetaFile
         using (var command = connection.CreateCommand())
         {
             command.Transaction = transaction;
-            command.CommandText = "INSERT INTO Document(singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id) VALUES(1,'Moneta',$id,$name,$version,$version,$version,'Moneta-9',$created,$modified,$selected) ON CONFLICT(singleton) DO UPDATE SET name=excluded.name,modified_utc=excluded.modified_utc,selected_account_id=excluded.selected_account_id;";
+            command.CommandText = "INSERT INTO Document(singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id) VALUES(1,'Moneta',$id,$name,$version,$version,$version,$creator,$created,$modified,$selected) ON CONFLICT(singleton) DO UPDATE SET name=excluded.name,modified_utc=excluded.modified_utc,selected_account_id=excluded.selected_account_id;";
             command.Parameters.AddWithValue("$version", CurrentSchemaVersion);
+            command.Parameters.AddWithValue("$creator", $"Moneta-{CurrentSchemaVersion}");
             command.Parameters.AddWithValue("$id", snapshot.Id.ToString("D"));
             command.Parameters.AddWithValue("$name", snapshot.Name);
             command.Parameters.AddWithValue("$created", snapshot.CreatedUtc.ToString("O", CultureInfo.InvariantCulture));
@@ -497,12 +512,12 @@ public sealed partial class MonetaFile
         {
             command.Transaction = transaction;
             command.CommandText = """
-                INSERT INTO Accounts(account_id,name,type,native_code,opening_minor,notes,created_utc,modified_utc,ordinal,is_archived,bank_name,bank_reference,holder)
-                VALUES($id,$name,$type,$currency,$minor,$notes,$created,$modified,$ordinal,$archived,$bank,$reference,$holder)
+                INSERT INTO Accounts(account_id,name,type,native_code,opening_minor,notes,created_utc,modified_utc,ordinal,is_archived,bank_name,bank_reference,holder,bank_coordinates)
+                VALUES($id,$name,$type,$currency,$minor,$notes,$created,$modified,$ordinal,$archived,$bank,$reference,$holder,$coordinates)
                 ON CONFLICT(account_id) DO UPDATE SET name=excluded.name,type=excluded.type,
                     native_code=excluded.native_code,opening_minor=excluded.opening_minor,
                     notes=excluded.notes,modified_utc=excluded.modified_utc,ordinal=excluded.ordinal,is_archived=excluded.is_archived,
-                    bank_name=excluded.bank_name,bank_reference=excluded.bank_reference,holder=excluded.holder;
+                    bank_name=excluded.bank_name,bank_reference=excluded.bank_reference,holder=excluded.holder,bank_coordinates=excluded.bank_coordinates;
                 """;
             var id = command.Parameters.Add("$id", SqliteType.Text);
             var name = command.Parameters.Add("$name", SqliteType.Text);
@@ -517,6 +532,7 @@ public sealed partial class MonetaFile
             var bank = command.Parameters.Add("$bank", SqliteType.Text);
             var reference = command.Parameters.Add("$reference", SqliteType.Text);
             var holder = command.Parameters.Add("$holder", SqliteType.Text);
+            var coordinates = command.Parameters.Add("$coordinates", SqliteType.Text);
             for (var index = 0; index < snapshot.Accounts.Count; index++)
             {
                 var account = snapshot.Accounts[index];
@@ -527,8 +543,37 @@ public sealed partial class MonetaFile
                 bank.Value = (object?)account.BankName ?? DBNull.Value;
                 reference.Value = (object?)account.BankReference ?? DBNull.Value;
                 holder.Value = (object?)account.Holder ?? DBNull.Value;
+                coordinates.Value = account.Coordinates is { } data ? JsonSerializer.Serialize(data) : DBNull.Value;
                 command.ExecuteNonQuery();
             }
         }
+    }
+
+    private static BankCoordinates ReadCoordinates(string json)
+    {
+        try
+        {
+            if (json.Length > 8192) throw new JsonException();
+            return JsonSerializer.Deserialize<BankCoordinates>(json) ?? throw new JsonException();
+        }
+        catch (JsonException error)
+        {
+            throw new DocumentException(DocumentError.Corrupt, L.Get("BankCoordinates.InvalidField"), error);
+        }
+    }
+
+    internal static void UpgradeV9(SqliteConnection connection)
+    {
+        var original = ReadValidated(connection, true);
+        if (original.SchemaVersion != 9) throw Error(DocumentError.UnsupportedVersion, L.Get("MonetaFile.UnknownDiagram"));
+        using var transaction = connection.BeginTransaction();
+        Execute(connection, """
+            ALTER TABLE Accounts ADD COLUMN bank_coordinates TEXT;
+            UPDATE Document SET schema_version=10,min_reader=10,min_writer=10;
+            PRAGMA user_version=10;
+            """, transaction);
+        InsertHistory(connection, transaction, 10, 9, "v9-to-v10", "bank-coordinates-v10");
+        VerifySnapshot(original with { SchemaVersion = 10 }, ReadWithinTransaction(connection, false, transaction));
+        transaction.Commit();
     }
 }

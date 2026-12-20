@@ -342,6 +342,7 @@ public sealed class TransferStorageTests
             DROP TABLE ScheduleDecisions; DROP TABLE SchedulePlans;
             DROP TABLE TransferLegs; DROP TABLE Transfers;
             ALTER TABLE Accounts DROP COLUMN holder;
+            ALTER TABLE Accounts DROP COLUMN bank_coordinates;
             ALTER TABLE Accounts DROP COLUMN bank_reference;
             ALTER TABLE Accounts DROP COLUMN bank_name;
             UPDATE Document SET schema_version=4,min_reader=4,min_writer=4,creator_version='Moneta-6';
@@ -353,7 +354,7 @@ public sealed class TransferStorageTests
         var destination = Path.Combine(directory, "migrated.moneta");
         using (var migrated = MonetaBackup.Migrate(FileName, destination))
         {
-            Assert.AreEqual(9, migrated.Snapshot.SchemaVersion); Assert.AreEqual(0L, migrated.Snapshot.TransferCount);
+            Assert.AreEqual(MonetaFile.CurrentSchemaVersion, migrated.Snapshot.SchemaVersion); Assert.AreEqual(0L, migrated.Snapshot.TransferCount);
             Assert.AreEqual(2L, migrated.Snapshot.OperationCount); Assert.AreEqual(1L, migrated.Snapshot.ReconciliationCount); Assert.AreEqual(3L, migrated.Snapshot.ReconciliationEventCount);
             Assert.AreEqual(ReconciliationSessionState.Reopened, migrated.ReadReconciliation(sessionId).Session.State);
             Assert.AreEqual(ReconciliationStatus.Unmarked, migrated.GetTransaction(legacy.Id)!.Status);

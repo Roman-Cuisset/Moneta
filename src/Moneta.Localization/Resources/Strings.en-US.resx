@@ -7035,4 +7035,149 @@ Active schedules: {4}</value>
   <data name="BankImport.OfxCorrection" xml:space="preserve">
     <value>Review this OFX correction manually in the register.</value>
   </data>
+  <data name="BankCoordinates.Title" xml:space="preserve"><value>Bank details</value></data>
+  <data name="BankCoordinates.Field" xml:space="preserve"><value>Field</value></data>
+  <data name="BankCoordinates.Value" xml:space="preserve"><value>Value</value></data>
+  <data name="BankCoordinates.Holder" xml:space="preserve"><value>Account holder</value></data>
+  <data name="BankCoordinates.Bank" xml:space="preserve"><value>Bank</value></data>
+  <data name="BankCoordinates.Address" xml:space="preserve"><value>Bank address</value></data>
+  <data name="BankCoordinates.Iban" xml:space="preserve"><value>IBAN</value></data>
+  <data name="BankCoordinates.Bic" xml:space="preserve"><value>BIC / SWIFT</value></data>
+  <data name="BankCoordinates.NationalAccount" xml:space="preserve"><value>Domestic account number</value></data>
+  <data name="BankCoordinates.BankCode" xml:space="preserve"><value>Bank code</value></data>
+  <data name="BankCoordinates.BranchCode" xml:space="preserve"><value>Branch code</value></data>
+  <data name="BankCoordinates.RibKey" xml:space="preserve"><value>RIB check digits</value></data>
+  <data name="BankCoordinates.NationalIdentifier" xml:space="preserve"><value>Additional domestic identifier</value></data>
+  <data name="BankCoordinates.LegacyReference" xml:space="preserve"><value>Existing bank reference</value></data>
+  <data name="BankCoordinates.InvalidIban" xml:space="preserve"><value>The IBAN country format or check digits are invalid.</value></data>
+  <data name="BankCoordinates.InvalidBic" xml:space="preserve"><value>Enter a BIC of 8 or 11 characters in the international format.</value></data>
+  <data name="BankCoordinates.InvalidField" xml:space="preserve"><value>A field exceeds its permitted length or contains an invalid character.</value></data>
+  <data name="BankCoordinates.LocalOnly" xml:space="preserve"><value>Fields are optional. Format validation is performed locally.</value></data>
+  <data name="BankCoordinates.Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="BankCoordinates.CopyAll" xml:space="preserve"><value>Copy bank details</value></data>
+  <data name="BankCoordinates.CopyFailed" xml:space="preserve"><value>The clipboard is unavailable.</value></data>
+  <data name="BankCoordinates.Copied" xml:space="preserve"><value>Bank details copied.</value></data>
+  <data name="BankCoordinates.Clear" xml:space="preserve"><value>Clear fields</value></data>
+  <data name="BankCoordinates.Stage" xml:space="preserve"><value>Stage changes</value></data>
+  <data name="BankCoordinates.ConfirmClear" xml:space="preserve"><value>Clear the bank details entered for this account? The legacy reference will be kept.</value></data>
+  <data name="BankCoordinates.ClearPending" xml:space="preserve"><value>Fields cleared. Stage the changes to apply the removal.</value></data>
+  <data name="Export.Title" xml:space="preserve"><value>Export transactions</value></data>
+  <data name="Export.Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Export.Scope" xml:space="preserve"><value>Scope</value></data>
+  <data name="Export.LedgerScope" xml:space="preserve"><value>Entire register</value></data>
+  <data name="Export.FilteredScope" xml:space="preserve"><value>All results from the applied search</value></data>
+  <data name="Export.PageScope" xml:space="preserve"><value>Current page</value></data>
+  <data name="Export.SelectedScope" xml:space="preserve"><value>Selected transactions</value></data>
+  <data name="Export.Statement" xml:space="preserve"><value>Account statement</value></data>
+  <data name="Export.AllAccounts" xml:space="preserve"><value>All available accounts</value></data>
+  <data name="Export.Accounts" xml:space="preserve"><value>Accounts</value></data>
+  <data name="Export.AllCategories" xml:space="preserve"><value>All categories</value></data>
+  <data name="Export.Categories" xml:space="preserve"><value>Categories and subcategories</value></data>
+  <data name="Export.IncludeArchived" xml:space="preserve"><value>Include archived accounts</value></data>
+  <data name="Export.None" xml:space="preserve"><value>None</value></data>
+  <data name="Export.SelectedCount" xml:space="preserve"><value>{0} items selected</value></data>
+  <data name="Export.AllColumns" xml:space="preserve"><value>All columns</value></data>
+  <data name="Export.Columns" xml:space="preserve"><value>Columns</value></data>
+  <data name="Export.IncludeAllocations" xml:space="preserve"><value>Include allocations</value></data>
+  <data name="Export.Headers" xml:space="preserve"><value>Include headers</value></data>
+  <data name="Export.Encoding" xml:space="preserve"><value>Encoding</value></data>
+  <data name="Export.Separator" xml:space="preserve"><value>Column separator</value></data>
+  <data name="Export.Tab" xml:space="preserve"><value>Tab</value></data>
+  <data name="Export.Decimals" xml:space="preserve"><value>Decimal separator</value></data>
+  <data name="Export.DateStyle" xml:space="preserve"><value>Date format</value></data>
+  <data name="Export.From" xml:space="preserve"><value>From</value></data>
+  <data name="Export.Through" xml:space="preserve"><value>Through</value></data>
+  <data name="Export.DateHint" xml:space="preserve"><value>Optional dates in the format used by the register.</value></data>
+  <data name="Export.DebitCredit" xml:space="preserve"><value>Separate debits and credits</value></data>
+  <data name="Export.Review" xml:space="preserve"><value>Review scope</value></data>
+  <data name="Export.Reading" xml:space="preserve"><value>Reading saved document…</value></data>
+  <data name="Export.Preparing" xml:space="preserve"><value>Preparing…</value></data>
+  <data name="Export.Completed" xml:space="preserve"><value>File saved.</value></data>
+  <data name="Export.Cancelled" xml:space="preserve"><value>Operation cancelled.</value></data>
+  <data name="Export.SavedOnly" xml:space="preserve"><value>The export uses the last save. Draft changes are still in the open document.</value></data>
+  <data name="Export.SaveFirst" xml:space="preserve"><value>Save the document before exporting.</value></data>
+  <data name="Export.ApplySearch" xml:space="preserve"><value>Apply the search before exporting.</value></data>
+  <data name="Export.GenerateReport" xml:space="preserve"><value>Generate or replay the report first.</value></data>
+  <data name="Export.DocumentChanged" xml:space="preserve"><value>The saved document changed. Reopen export to refresh its scope.</value></data>
+  <data name="Export.SelectionChanged" xml:space="preserve"><value>Some selected transactions are outside the scope or are drafts. Adjust the filters or save the drafts.</value></data>
+  <data name="Export.SelectAccounts" xml:space="preserve"><value>Select one or more accounts.</value></data>
+  <data name="Export.Summary" xml:space="preserve"><value>{0} transactions · {1} accounts · {2}</value></data>
+  <data name="Export.StatementScope" xml:space="preserve"><value>A statement requires all transactions within the period for the chosen accounts.</value></data>
+  <data name="Export.TooManyRows" xml:space="preserve"><value>More than one million transactions. Reduce the export scope.</value></data>
+  <data name="Export.TooManyPages" xml:space="preserve"><value>The document exceeds the page layout limits. Reduce the scope or margins.</value></data>
+  <data name="Export.InvalidDestination" xml:space="preserve"><value>The destination file name or extension is invalid.</value></data>
+  <data name="Export.DestinationExists" xml:space="preserve"><value>The destination file already exists.</value></data>
+  <data name="Export.DestinationChanged" xml:space="preserve"><value>The destination file changed before replacement.</value></data>
+  <data name="Export.Overwrite" xml:space="preserve"><value>Replace the existing file with this export?</value></data>
+  <data name="Export.InvalidColumns" xml:space="preserve"><value>Select distinct columns. Allocations require the row type column.</value></data>
+  <data name="Export.InvalidCsv" xml:space="preserve"><value>The selected separator or format is invalid.</value></data>
+  <data name="Export.CsvLimits" xml:space="preserve"><value>Allocations occupy separate rows. Text that could be interpreted as a formula is prefixed with a protective apostrophe.</value></data>
+  <data name="Export.ExcelLimits" xml:space="preserve"><value>Allocations are placed on a separate sheet. Amounts beyond Excel’s numeric precision are stored as exact text.</value></data>
+  <data name="Export.ExcludedAllocations" xml:space="preserve"><value>The current setting excludes allocations.</value></data>
+  <data name="Export.QifLimits" xml:space="preserve"><value>QIF does not store currency or payment method. Line breaks are flattened and reconciliation states are simplified. Matching transfer legs depends on the receiving application.</value></data>
+  <data name="Export.QifCurrency" xml:space="preserve"><value>Select one currency. QIF cannot represent a cross-currency transfer.</value></data>
+  <data name="Export.QifIncompleteTransfer" xml:space="preserve"><value>Include both legs of every exported transfer and their two accounts.</value></data>
+  <data name="Export.QifNames" xml:space="preserve"><value>Some account names are identical or names contain reserved QIF separators.</value></data>
+  <data name="Export.OfxIds" xml:space="preserve"><value>Account “{0}” needs valid bank and account codes that uniquely identify it in OFX.</value></data>
+  <data name="Export.OfxLimits" xml:space="preserve"><value>Statement generated by Moneta. OFX simplifies types, limits label lengths, and omits allocations, categories, reconciliation and transfer links.</value></data>
+  <data name="Export.Transactions" xml:space="preserve"><value>Transactions</value></data>
+  <data name="Export.Allocations" xml:space="preserve"><value>Allocations</value></data>
+  <data name="Export.NativeTotals" xml:space="preserve"><value>Native totals by currency</value></data>
+  <data name="Export.ClosingBalances" xml:space="preserve"><value>Closing balances</value></data>
+  <data name="Export.ReportTotals" xml:space="preserve"><value>Report totals</value></data>
+  <data name="Export.ReportLines" xml:space="preserve"><value>Report detail</value></data>
+  <data name="Export.ConvertedNet" xml:space="preserve"><value>Known converted net</value></data>
+  <data name="Export.MissingConversions" xml:space="preserve"><value>Missing conversions</value></data>
+  <data name="Export.NativeAmount" xml:space="preserve"><value>Native amount</value></data>
+  <data name="Export.ConvertedAmount" xml:space="preserve"><value>Converted amount</value></data>
+  <data name="Export.Unavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Export.Proof" xml:space="preserve"><value>Conversion evidence</value></data>
+  <data name="Export.Publication" xml:space="preserve"><value>Publication</value></data>
+  <data name="Export.StoredProof" xml:space="preserve"><value>Stored historical evidence</value></data>
+  <data name="Export.PrintPreview" xml:space="preserve"><value>Print preview</value></data>
+  <data name="Export.Print" xml:space="preserve"><value>Print…</value></data>
+  <data name="Export.Paper" xml:space="preserve"><value>Paper</value></data>
+  <data name="Export.Margin" xml:space="preserve"><value>Margins in points</value></data>
+  <data name="Export.Landscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="Export.UpdateLayout" xml:space="preserve"><value>Update the preview to apply the layout.</value></data>
+  <data name="Export.UpdatePreview" xml:space="preserve"><value>Update preview</value></data>
+  <data name="Export.InvalidMargins" xml:space="preserve"><value>Choose margins between 18 and 90 points.</value></data>
+  <data name="Export.PreviousPage" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Export.NextPage" xml:space="preserve"><value>Next page</value></data>
+  <data name="Export.Pages" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="Export.SubmittedToPrinter" xml:space="preserve"><value>Document sent to the printer.</value></data>
+  <data name="Export.SavePdf" xml:space="preserve"><value>Save PDF</value></data>
+  <data name="Export.SaveCsv" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="Export.SaveExcel" xml:space="preserve"><value>Export Excel</value></data>
+  <data name="Export.Column.RowType" xml:space="preserve"><value>Row type</value></data>
+  <data name="Export.Column.Id" xml:space="preserve"><value>Transaction ID</value></data>
+  <data name="Export.Column.Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Export.Column.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Export.Column.Label" xml:space="preserve"><value>Description</value></data>
+  <data name="Export.Column.Payee" xml:space="preserve"><value>Payee</value></data>
+  <data name="Export.Column.Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Export.Column.Subcategory" xml:space="preserve"><value>Subcategory</value></data>
+  <data name="Export.Column.PaymentMethod" xml:space="preserve"><value>Payment method</value></data>
+  <data name="Export.Column.Amount" xml:space="preserve"><value>Signed amount</value></data>
+  <data name="Export.Column.Debit" xml:space="preserve"><value>Debit</value></data>
+  <data name="Export.Column.Credit" xml:space="preserve"><value>Credit</value></data>
+  <data name="Export.Column.Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="Export.Column.Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Export.Column.Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Export.Column.CheckNumber" xml:space="preserve"><value>Cheque number</value></data>
+  <data name="Export.Column.Reconciliation" xml:space="preserve"><value>Reconciliation</value></data>
+  <data name="Export.Column.ReconciliationDate" xml:space="preserve"><value>Clearing date</value></data>
+  <data name="Export.Column.TransferId" xml:space="preserve"><value>Transfer ID</value></data>
+  <data name="Export.Column.TransferRole" xml:space="preserve"><value>Transfer role</value></data>
+  <data name="Export.Column.SourceAccount" xml:space="preserve"><value>Source account</value></data>
+  <data name="Export.Column.DestinationAccount" xml:space="preserve"><value>Destination account</value></data>
+  <data name="Export.Column.TransferDebitMinor" xml:space="preserve"><value>Transfer debit in minor units</value></data>
+  <data name="Export.Column.TransferDebitCurrency" xml:space="preserve"><value>Debit currency</value></data>
+  <data name="Export.Column.TransferCreditMinor" xml:space="preserve"><value>Transfer credit in minor units</value></data>
+  <data name="Export.Column.TransferCreditCurrency" xml:space="preserve"><value>Credit currency</value></data>
+  <data name="Export.Column.TransferRateDate" xml:space="preserve"><value>Effective rate date</value></data>
+  <data name="Export.Column.TransferRateSource" xml:space="preserve"><value>Rate source</value></data>
+  <data name="Export.Column.TransferNotes" xml:space="preserve"><value>Transfer notes</value></data>
+  <data name="Export.CloseDocument" xml:space="preserve"><value>Close document</value></data>
+  <data name="Export.Column.Direction" xml:space="preserve"><value>Direction</value></data>
 </root>

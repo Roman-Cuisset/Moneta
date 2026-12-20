@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Moneta.Core;
 using Moneta.Core.Presentation;
+using Moneta.Infrastructure.Exports;
 using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
@@ -23,6 +24,17 @@ public partial class ReportsWindow : Window
     private Guid? _predecessor;
     private bool _fromArchive;
     private bool _closed;
+
+    private void ExportReport_Click(object sender, RoutedEventArgs args)
+    {
+        if (_report is not { Content: var content })
+        {
+            Status.Text = L.Get("Export.GenerateReport");
+            return;
+        }
+        new ExportPreviewWindow(PrintableContent.Report(content, L.Get("ReportsWindow.ReportsAndBudgets"), L.Culture),
+            exportTable: true) { Owner = this }.ShowDialog();
+    }
     private readonly System.Windows.Threading.DispatcherTimer _categorySaveTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private readonly System.Windows.Threading.DispatcherTimer _categoryRefreshTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
 

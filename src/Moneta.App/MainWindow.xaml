@@ -232,6 +232,7 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.OpenAccessKey}" Command="{x:Static local:WindowCommands.Open}" AutomationProperties.AutomationId="OpenDocumentCommand" />
                         <MenuItem Header="{loc:LocalizedText Common.SaveAccessKey}" Command="{x:Static local:WindowCommands.Save}" AutomationProperties.AutomationId="SaveDocumentCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.SaveAsAccessKey}" Command="{x:Static local:WindowCommands.SaveAs}" AutomationProperties.AutomationId="SaveAsDocumentCommand" />
+                        <MenuItem Header="{loc:LocalizedText Export.CloseDocument}" Click="CloseDocument_Click" />
                         <Separator />
                         <MenuItem Header="{loc:LocalizedText MainWindow.BackUpDocumentAccessKey}" Command="{x:Static local:WindowCommands.Backup}" AutomationProperties.AutomationId="BackupDocumentCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.RestoreFromBackupAccessKey}" Command="{x:Static local:WindowCommands.Restore}" AutomationProperties.AutomationId="RestoreDocumentCommand" />
@@ -248,13 +249,16 @@
                             <MenuItem Header="OFX / QFX…" Click="ImportStatement_Click" Tag="Ofx" AutomationProperties.AutomationId="ImportOfxCommand" />
                         </MenuItem>
                         <MenuItem Header="{loc:LocalizedText MainWindow.EXportAccessKey}">
-                            <MenuItem Header="{loc:LocalizedText MainWindow.Csv}" Style="{StaticResource UnavailableMenuItem}" />
-                            <MenuItem Header="{loc:LocalizedText MainWindow.Qif}" Style="{StaticResource UnavailableMenuItem}" />
-                            <MenuItem Header="{loc:LocalizedText MainWindow.Html}" Style="{StaticResource UnavailableMenuItem}" />
-                            <MenuItem Header="{loc:LocalizedText MainWindow.Xml}" Style="{StaticResource UnavailableMenuItem}" />
-                            <MenuItem Header="{loc:LocalizedText MainWindow.Spreadsheet}" Style="{StaticResource UnavailableMenuItem}" />
+                            <MenuItem Header="{loc:LocalizedText MainWindow.Csv}" Click="Export_Click" Tag="Csv" />
+                            <MenuItem Header="Excel (.xlsx)…" Click="Export_Click" Tag="Excel" />
+                            <MenuItem Header="{loc:LocalizedText MainWindow.Qif}" Click="Export_Click" Tag="Qif" />
+                            <MenuItem Header="OFX…" Click="Export_Click" Tag="Ofx" />
+                            <MenuItem Header="PDF…" Click="Export_Click" Tag="Pdf" />
                         </MenuItem>
-                        <MenuItem Header="{loc:LocalizedText MainWindow.PrintARib}" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText Export.PrintPreview}" Click="Export_Click" Tag="Pdf" />
+                        <MenuItem Header="{loc:LocalizedText Export.Statement}" Click="Export_Click" Tag="Statement" />
+                        <MenuItem Header="{loc:LocalizedText BankCoordinates.Title}" Click="BankCoordinates_Click" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.PrintARib}" Click="BankCoordinates_Click" Tag="Print" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.SaveToExternalDisk}" Style="{StaticResource UnavailableMenuItem}" />
                         <Separator /><MenuItem Header="{loc:LocalizedText MainWindow.QuitAccessKey}" Command="ApplicationCommands.Close" />
                     </MenuItem>
@@ -393,7 +397,7 @@
         </Border>
         <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
                 <ToolBar SizeChanged="Toolbar_SizeChanged" Background="{DynamicResource SurfaceBrush}" BorderThickness="0" Padding="0" Margin="8,1" AutomationProperties.Name="{loc:LocalizedText MainWindow.QuickAccess}">
-                    <StackPanel Margin="4,2,10,3" ToolBar.OverflowMode="Never">
+                    <StackPanel x:Name="ToolbarDocumentSelector" Margin="4,2,10,3" Visibility="Collapsed" ToolBar.OverflowMode="Never">
                         <TextBlock x:Name="DocumentCaption" Text="{loc:LocalizedText MainWindow.NoDocumentOpen}" Style="{StaticResource MutedText}" Margin="2,0,0,2" MaxWidth="218" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="DocumentCaption" />
                         <ComboBox x:Name="AccountsSelector" Visibility="{Binding HasItems, RelativeSource={RelativeSource Self}, Converter={StaticResource AccountsVisibility}}" Width="208" ItemsSource="{Binding VisibleAccounts}" DisplayMemberPath="DisplayName"
                                   SelectedItem="{Binding SelectedAccount, Mode=OneWay}" SelectionChanged="AccountSelectionChanged" IsSynchronizedWithCurrentItem="False"
@@ -847,12 +851,20 @@
                 </Style>
             </Border.Style>
             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <TextBlock x:Name="StatusText" Text="{Binding StatusText, FallbackValue='Fichier → Nouveau dossier ou Ouvrir pour commencer'}" Style="{StaticResource MutedText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" AutomationProperties.AutomationId="StatusText" />
+                <DockPanel>
+                    <ProgressBar x:Name="DocumentActivityProgress" DockPanel.Dock="Right" Width="85" Margin="8,0" IsIndeterminate="True" Visibility="Collapsed"
+                                 AutomationProperties.Name="{loc:LocalizedText Export.Preparing}" />
+                    <TextBlock x:Name="StatusText" Text="{Binding StatusText, FallbackValue='Fichier → Nouveau dossier ou Ouvrir pour commencer'}" Style="{StaticResource MutedText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" AutomationProperties.AutomationId="StatusText" />
+                </DockPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
                     <TextBlock x:Name="UpdateActivity" Text="{loc:LocalizedText Dialog.Update.Checking}" Style="{StaticResource MutedText}"
                                Margin="0,0,10,0" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
+                    <ProgressBar x:Name="RateActivityProgress" Width="62" Margin="6,0" IsIndeterminate="True" Visibility="Collapsed"
+                                 AutomationProperties.Name="{loc:LocalizedText Fx.Loading}" />
                     <TextBlock x:Name="BackupStatus" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                MaxWidth="340" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
+                    <ProgressBar x:Name="BackupActivityProgress" Width="62" Margin="6,0" IsIndeterminate="True" Visibility="Collapsed"
+                                 AutomationProperties.Name="{loc:LocalizedText Backups.BackingUp}" />
                     <Button x:Name="BackupCancel" Content="{loc:LocalizedText Common.CancelBackup}" Click="BackupCancel_Click"
                             Margin="8,0,0,0" Visibility="Collapsed" />
                 </StackPanel>

@@ -1,10 +1,10 @@
 # Fidélité fonctionnelle à BankPerfect
 
-**Mission 35.** Les commandes d’import CSV, QIF et OFX/QFX sont disponibles avec correspondance des comptes, validation du brouillon et profils. La couverture QIF bancaire et OFX est délimitée dans le [contrat des relevés](BANK_STATEMENT_IMPORT.md). Les exports, l’impression et le RIB restent à réaliser. Le registre et l’importateur BankPerfect V5 restent sur leur contrat qualifié.
+**Missions 35 et 36.** L’import CSV, QIF et OFX/QFX propose la correspondance des comptes, des profils et une validation en brouillon. Moneta exporte en CSV, XLSX, QIF, OFX et PDF et propose l’aperçu avant impression et les coordonnées bancaires par compte. [Contrat des relevés](BANK_STATEMENT_IMPORT.md) · [Périmètres et limites des exports](EXPORTS_AND_PRINTING.md)
 
 L’Alpha 0.4.0 livre l’interface Windows modernisée, la saisie rapide et la calculatrice harmonisées, les comptes et le total multidevise, les opérations avancées (copier/coller, modification et remplacement groupés, ventilation, conversion en virement, échéances), les référentiels protégés, le relevé multicomptes, les filtres enregistrés, les colonnes personnalisables, la sélection multicatégorie des rapports et graphiques, le bloc-notes, la numérotation des chèques et le schéma SQLite 9. [Notes de version](releases/0.4.0.md) · [Transmission 34](MISSION_34_HANDOFF.md)
 
-**Limites actualisées après la 0.4.0.** Les exports et fonctions connexes restent prévus pour la 0.5.0. La protection par mot de passe et le verrouillage restent prévus pour la 0.7.0. Les champs supplémentaires BankPerfect par opération ne sont pas stockés par le schéma 9 ; l’import V5 refuse toujours les Extra non qualifiés sans perte silencieuse (0.8.0). Les filtres enregistrés, sélections de catégories, colonnes et numérotation des chèques sont des préférences locales hors du fichier `.moneta`.
+**Limites après la mission 36.** La protection par mot de passe et le verrouillage restent prévus pour la 0.7.0. Les champs supplémentaires BankPerfect par opération restent hors périmètre et l’import V5 refuse les Extra non qualifiés. Les filtres enregistrés, sélections de catégories, colonnes et numérotation des chèques sont des préférences locales hors du fichier `.moneta`.
 
 ## Portée et légende
 

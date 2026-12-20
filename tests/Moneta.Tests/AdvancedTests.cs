@@ -235,6 +235,7 @@ public sealed partial class FinancialReportsTests
             using var command = sql.CreateCommand();
             command.CommandText = """
                 DROP TABLE Allocations;
+                ALTER TABLE Accounts DROP COLUMN bank_coordinates;
                 UPDATE Document SET schema_version=8,min_reader=8,min_writer=8,creator_version='Moneta-8';
                 UPDATE MigrationHistory SET version=8,migration_id='create-v8',definition='native-accounts-v8';
                 PRAGMA user_version=8;
@@ -248,7 +249,7 @@ public sealed partial class FinancialReportsTests
         var recovery = MonetaBackup.Inspect(Path.Combine(_folder, "v9.avant-migration.moneta")).Snapshot;
         Assert.AreEqual(8, recovery.SchemaVersion);
         Assert.AreEqual(recovery.LedgerDigest, copy.Model!.CaptureDocument().LedgerDigest);
-        Assert.AreEqual(9, copy.Model.CaptureDocument().SchemaVersion);
+        Assert.AreEqual(MonetaFile.CurrentSchemaVersion, copy.Model.CaptureDocument().SchemaVersion);
     }
 
     [TestMethod]

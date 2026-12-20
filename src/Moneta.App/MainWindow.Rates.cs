@@ -58,6 +58,7 @@ public partial class MainWindow
         if (Dispatcher.HasShutdownStarted) return;
         Dispatcher.BeginInvoke(() =>
         {
+            RateActivityProgress.Visibility = App.Rates.IsRefreshing ? Visibility.Visible : Visibility.Collapsed;
             ApplyRateState();
             CommandManager.InvalidateRequerySuggested();
         });

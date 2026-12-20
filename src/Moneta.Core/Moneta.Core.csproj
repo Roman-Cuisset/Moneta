@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Currencies/iso-4217.tsv" LogicalName="Moneta.Core.iso-4217.tsv" />
+    <EmbeddedResource Include="Currencies/iban-formats.tsv" LogicalName="Moneta.Core.iban-formats.tsv" />
     <EmbeddedResource Include="Currencies/UNICODE-LICENSE.txt" LogicalName="Moneta.Core.UNICODE-LICENSE.txt" />
     <ProjectReference Include="../Moneta.Localization/Moneta.Localization.csproj" />
     <Using Include="Moneta.Localization" />

@@ -273,7 +273,9 @@ public sealed partial class MainViewModel
             Transactions.Sum(change => 96 + TransactionBytes(change.Before?.Value) + TransactionBytes(change.After?.Value)) +
             Transfers.Sum(change => 96 + TransferBytes(change.Before?.Value) + TransferBytes(change.After?.Value)) +
             (Accounts?.Estimate(account => 384 + TextBytes(account.Name, account.Type, account.Notes,
-                account.BankName, account.BankReference, account.Holder)) ?? 0) + Metadata.Bytes;
+                account.BankName, account.BankReference, account.Holder, account.Coordinates?.Iban, account.Coordinates?.Bic,
+                account.Coordinates?.NationalAccount, account.Coordinates?.BankCode, account.Coordinates?.BranchCode,
+                account.Coordinates?.RibKey, account.Coordinates?.BankAddress, account.Coordinates?.NationalIdentifier)) ?? 0) + Metadata.Bytes;
     }
 
     private static long TransactionBytes(Transaction? value) => value is null ? 0 :

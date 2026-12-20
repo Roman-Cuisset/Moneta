@@ -23,7 +23,7 @@ public sealed partial class MonetaFile
         using var transaction = connection.BeginTransaction();
         Execute(connection, AllocationSql + ";UPDATE Document SET schema_version=9,min_reader=9,min_writer=9; PRAGMA user_version=9;", transaction);
         InsertHistory(connection, transaction, 9, 8, "v8-to-v9", "allocations-v9");
-        VerifySnapshot(original with { SchemaVersion = 9 }, ReadWithinTransaction(connection, false, transaction));
+        VerifySnapshot(original with { SchemaVersion = 9 }, ReadWithinTransaction(connection, true, transaction));
         transaction.Commit();
     }
 

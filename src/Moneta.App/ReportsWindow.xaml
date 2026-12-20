@@ -84,6 +84,7 @@
                         <Button Content="{StaticResource NextChevron}" Margin="0,0,7,0" VerticalAlignment="Bottom" Click="NextPeriod_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.NextPeriod}" />
                     </WrapPanel>
                     <Button x:Name="Generate" Content="{loc:LocalizedText ReportsWindow.GenerateAccessKey}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom" Click="Generate_Click" Margin="0,0,6,0" />
+                    <Button Content="{loc:LocalizedText Export.PrintPreview}" VerticalAlignment="Bottom" Click="ExportReport_Click" Margin="0,0,6,0" />
                     <Button x:Name="CancelRun" Content="{loc:LocalizedText Common.CancelCalculation}" VerticalAlignment="Bottom"
                             Click="CancelRun_Click" IsEnabled="False" Visibility="Collapsed" />
                 </WrapPanel>
@@ -240,7 +241,7 @@
                         <DataGridTextColumn Header="{loc:LocalizedText ReportsWindow.Use}" Binding="{Binding Percent}" ElementStyle="{StaticResource NumberCell}" Width="88" />
                         <DataGridTemplateColumn Header="{loc:LocalizedText ReportsWindow.PlannedAchieved}" Width="111"><DataGridTemplateColumn.CellTemplate><DataTemplate>
                             <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" Height="9" Margin="5" Visibility="{Binding ProgressVisibility}">
-                                <ProgressBar.Style><Style TargetType="ProgressBar">
+                                <ProgressBar.Style><Style TargetType="ProgressBar" BasedOn="{StaticResource RoundedProgress}">
                                     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /><Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
                                     <Style.Triggers><DataTrigger Binding="{Binding Usage.Overrun}" Value="True"><Setter Property="Foreground" Value="{DynamicResource NegativeBrush}" /></DataTrigger></Style.Triggers>
                                 </Style></ProgressBar.Style>

@@ -17,10 +17,10 @@
                 <TextBox x:Name="Amount" MaxLength="50" AutomationProperties.Name="{loc:LocalizedText ScheduleEditorWindow.SourceAccountAmount}"/>
                 <StackPanel x:Name="OrdinaryFields">
                     <UniformGrid Columns="2">
-                        <StackPanel Margin="0,0,8,0"><Label Content="{loc:LocalizedText Common.PayeeAccessKey}"/><TextBox x:Name="Payee" MaxLength="120" AutomationProperties.Name="{loc:LocalizedText Common.Payee}"/></StackPanel>
-                        <StackPanel><Label Content="{loc:LocalizedText Common.PaymentMethod}"/><TextBox x:Name="Method" MaxLength="120" AutomationProperties.Name="{loc:LocalizedText Common.PaymentMethod}"/></StackPanel>
-                        <StackPanel Margin="0,0,8,0"><Label Content="{loc:LocalizedText Common.Category}"/><TextBox x:Name="Category" MaxLength="120" AutomationProperties.Name="{loc:LocalizedText Common.Category}"/></StackPanel>
-                        <StackPanel><Label Content="{loc:LocalizedText Common.Subcategory}"/><TextBox x:Name="Subcategory" MaxLength="120" AutomationProperties.Name="{loc:LocalizedText Common.Subcategory}"/></StackPanel>
+                        <StackPanel Margin="0,0,8,0"><Label Content="{loc:LocalizedText Common.PayeeAccessKey}" Target="{Binding ElementName=Payee}"/><loc:ReferenceComboBox x:Name="Payee" IsEditable="True" IsTextSearchEnabled="False" MaxInputLength="120" AutomationProperties.Name="{loc:LocalizedText Common.Payee}"/></StackPanel>
+                        <StackPanel><Label Content="{loc:LocalizedText Common.PaymentMethod}" Target="{Binding ElementName=Method}"/><loc:ReferenceComboBox x:Name="Method" IsEditable="True" IsTextSearchEnabled="False" MaxInputLength="120" AutomationProperties.Name="{loc:LocalizedText Common.PaymentMethod}"/></StackPanel>
+                        <StackPanel Margin="0,0,8,0"><Label Content="{loc:LocalizedText Common.Category}" Target="{Binding ElementName=Category}"/><loc:ReferenceComboBox x:Name="Category" IsEditable="True" IsTextSearchEnabled="False" MaxInputLength="120" AutomationProperties.Name="{loc:LocalizedText Common.Category}"/></StackPanel>
+                        <StackPanel><Label Content="{loc:LocalizedText Common.Subcategory}" Target="{Binding ElementName=Subcategory}"/><loc:ReferenceComboBox x:Name="Subcategory" IsEditable="True" IsTextSearchEnabled="False" MaxInputLength="120" AutomationProperties.Name="{loc:LocalizedText Common.Subcategory}"/></StackPanel>
                     </UniformGrid>
                 </StackPanel>
                 <StackPanel x:Name="TransferFields" Visibility="Collapsed">

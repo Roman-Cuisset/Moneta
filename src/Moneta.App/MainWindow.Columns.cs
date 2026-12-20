@@ -103,7 +103,7 @@ public partial class MainWindow
 
     private void SaveRegisterColumnLayout()
     {
-        if (_applyingColumns || _columnsDocumentId == Guid.Empty) return;
+        if (!_persistWindowPreferences || _applyingColumns || _columnsDocumentId == Guid.Empty) return;
         var prefs = CaptureRegisterColumns();
         var key = _columnsDocumentId.ToString("D");
         var previous = App.Settings.Current.RegisterLayouts;

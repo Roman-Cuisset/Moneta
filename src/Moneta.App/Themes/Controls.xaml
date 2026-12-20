@@ -447,7 +447,7 @@
                             <Border x:Name="PopupBorder" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                     Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="4" CornerRadius="7">
                                 <ScrollViewer CanContentScroll="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    <ItemsPresenter x:Name="ItemsHostPresenter" KeyboardNavigation.DirectionalNavigation="Contained" />
                                 </ScrollViewer>
                             </Border>
                         </Popup>
@@ -473,6 +473,60 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style x:Key="RoundedProgress" TargetType="ProgressBar">
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid ClipToBounds="True">
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="5" />
+                        <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"
+                                CornerRadius="5" ClipToBounds="True" />
+                        <Border x:Name="Pulse" Visibility="Collapsed" Width="36" HorizontalAlignment="Left"
+                                Background="{TemplateBinding Foreground}" CornerRadius="5">
+                            <Border.RenderTransform><TranslateTransform X="-36" /></Border.RenderTransform>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsIndeterminate" Value="True" />
+                                <Condition Property="IsVisible" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Indicator" Property="Opacity" Value="0.22" />
+                            <Setter TargetName="Pulse" Property="Visibility" Value="Visible" />
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard x:Name="ProgressPulse">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="Pulse" Storyboard.TargetProperty="Opacity"
+                                                         From="0.35" To="1" AutoReverse="True" Duration="0:0:0.65" />
+                                        <DoubleAnimation Storyboard.TargetName="Pulse"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                         From="-36" To="64" AutoReverse="True" Duration="0:0:0.65" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="ProgressPulse" /></MultiTrigger.ExitActions>
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ProgressBar" BasedOn="{StaticResource RoundedProgress}" />
+    <Style TargetType="{x:Type loc:ReferenceComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="Padding" Value="8,3,24,3" />
+        <Setter Property="StaysOpenOnEdit" Value="True" />
+        <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+        <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style TargetType="ComboBoxItem">
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="Background" Value="{DynamicResource TransparentBrush}" />
@@ -490,6 +544,7 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsHighlighted" Value="True"><Setter Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger>
+            <Trigger Property="loc:ReferenceComboBox.IsSuggestionHighlighted" Value="True"><Setter Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger>
             <Trigger Property="IsSelected" Value="True">
                 <Setter Property="Background" Value="{DynamicResource SelectionBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource SelectionTextBrush}" />

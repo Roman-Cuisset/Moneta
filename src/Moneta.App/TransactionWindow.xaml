@@ -74,12 +74,12 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,12,0">
                         <Label Content="{loc:LocalizedText TransactionWindow.PaymentMethodAccessKey}" Target="{Binding ElementName=EntryPaymentMode}" />
-                        <ComboBox x:Name="EntryPaymentMode" IsEditable="True" IsTextSearchEnabled="False"
+                        <loc:ReferenceComboBox x:Name="EntryPaymentMode" IsEditable="True" IsTextSearchEnabled="False"
                                   AutomationProperties.AutomationId="EntryPaymentMode" AutomationProperties.Name="{loc:LocalizedText TransactionWindow.MethodOfPaymentSuggestionOrFreeEntry}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1">
                         <Label Content="{loc:LocalizedText Common.PayeeAccessKey}" Target="{Binding ElementName=EntryPayee}" />
-                        <ComboBox x:Name="EntryPayee" IsEditable="True" IsTextSearchEnabled="False"
+                        <loc:ReferenceComboBox x:Name="EntryPayee" IsEditable="True" IsTextSearchEnabled="False"
                                   AutomationProperties.AutomationId="EntryPayee" AutomationProperties.Name="{loc:LocalizedText TransactionWindow.PayeeSuggestionOrFreeEntry}" />
                     </StackPanel>
                 </Grid>
@@ -87,12 +87,12 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,12,0">
                         <Label Content="{loc:LocalizedText TransactionWindow.CategoryAccessKey}" Target="{Binding ElementName=EntryCategory}" />
-                        <ComboBox x:Name="EntryCategory" IsEditable="True" IsTextSearchEnabled="False"
+                        <loc:ReferenceComboBox x:Name="EntryCategory" IsEditable="True" IsTextSearchEnabled="False"
                                   AutomationProperties.AutomationId="EntryCategory" AutomationProperties.Name="{loc:LocalizedText TransactionWindow.RootCategorySuggestionOrFreeEntry}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1">
                         <Label Content="{loc:LocalizedText TransactionWindow.SOurCategoryAccessKey}" Target="{Binding ElementName=EntrySubcategory}" />
-                        <ComboBox x:Name="EntrySubcategory" IsEditable="True" IsTextSearchEnabled="False"
+                        <loc:ReferenceComboBox x:Name="EntrySubcategory" IsEditable="True" IsTextSearchEnabled="False"
                                   AutomationProperties.AutomationId="EntrySubcategory" AutomationProperties.Name="{loc:LocalizedText TransactionWindow.SubcategoryOfChosenCategorySuggestionOrFreeEntry}" />
                     </StackPanel>
                 </Grid>

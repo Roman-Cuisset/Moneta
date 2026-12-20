@@ -22,7 +22,7 @@ public partial class UpdateWindow : Window
         _installed = installed;
         InitializeComponent();
         Versions.Text = L.Format("UpdateWindow.InstalledVersion0NewVersion1", (installed.ToString(3)), (offer.Manifest.Version));
-        Notes.Text = offer.Manifest.ReleaseNotes;
+        Notes.Document = ReleaseNotesDocument.Render(offer.Manifest.ReleaseNotes);
         Install.IsEnabled = UpdateChannel.SupportsInstall;
         if (!Install.IsEnabled) Status.Text = L.Get("UpdateWindow.InAppInstallationIsAvailableInTheInstalled");
         Loaded += (_, _) => Later.Focus();

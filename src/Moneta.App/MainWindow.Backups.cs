@@ -166,6 +166,7 @@ public partial class MainWindow
         var key = CurrentBackupKey();
         var state = key is null ? new BackupNotice() : Notice(key);
         var running = _runningBackup?.Kind is BackupKind && _runningBackup.Key == key;
+        BackupActivityProgress.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         BackupCancel.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         BackupCancel.IsEnabled = running && _backupCancellation?.IsCancellationRequested == false;
         BackupStatus.Visibility = key is not null && (running || state.Failure is not null || state.Latest is not null || state.Outcome is not null)

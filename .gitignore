@@ -29,7 +29,9 @@
 *.htm
 *.txt
 !/src/Moneta.Core/Currencies/iso-4217.tsv
+!/src/Moneta.Core/Currencies/iban-formats.tsv
 !/src/Moneta.Core/Currencies/UNICODE-LICENSE.txt
+!/packaging/notices/schwifty-LICENSE.txt
 *.pdf
 *.dat
 *.db

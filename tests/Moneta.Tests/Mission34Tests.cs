@@ -177,7 +177,7 @@ public sealed class Mission34Tests
                 new(ScheduleUnit.Once), Day.AddDays(20));
             work.Save();
             before = MonetaFile.Inspect(source);
-            Assert.AreEqual(9, before.SchemaVersion);
+            Assert.AreEqual(MonetaFile.CurrentSchemaVersion, before.SchemaVersion);
             Assert.AreEqual(1L, before.TransferCount);
             Assert.AreEqual(1L, before.ReconciliationCount);
             Assert.AreEqual(1, before.Budgets.Count);
@@ -192,6 +192,7 @@ public sealed class Mission34Tests
             using var command = sql.CreateCommand();
             command.CommandText = """
                 DROP TABLE Allocations;
+                ALTER TABLE Accounts DROP COLUMN bank_coordinates;
                 UPDATE Document SET schema_version=8,min_reader=8,min_writer=8,creator_version='Moneta-8';
                 UPDATE MigrationHistory SET version=8,migration_id='create-v8',definition='native-accounts-v8';
                 PRAGMA user_version=8;
@@ -213,7 +214,7 @@ public sealed class Mission34Tests
             Assert.AreEqual(before.LedgerDigest, recovery.Snapshot.LedgerDigest);
 
             var after = copy.Model!.CaptureDocument();
-            Assert.AreEqual(9, after.SchemaVersion);
+            Assert.AreEqual(MonetaFile.CurrentSchemaVersion, after.SchemaVersion);
             Assert.AreEqual(before.LedgerDigest, after.LedgerDigest);
             Assert.AreEqual(before.OperationCount, after.OperationCount);
             Assert.AreEqual(before.TransferCount, after.TransferCount);
@@ -246,9 +247,9 @@ public sealed class Mission34Tests
                 version.CommandText = "SELECT schema_version, min_reader, min_writer FROM Document;";
                 using var reader = version.ExecuteReader();
                 Assert.IsTrue(reader.Read());
-                Assert.AreEqual(9L, reader.GetInt64(0));
-                Assert.AreEqual(9L, reader.GetInt64(1), "Older Alphas must refuse this copy.");
-                Assert.AreEqual(9L, reader.GetInt64(2));
+                Assert.AreEqual((long)MonetaFile.CurrentSchemaVersion, reader.GetInt64(0));
+                Assert.AreEqual((long)MonetaFile.CurrentSchemaVersion, reader.GetInt64(1), "Older Alphas must refuse this copy.");
+                Assert.AreEqual((long)MonetaFile.CurrentSchemaVersion, reader.GetInt64(2));
             }
 
             var backup = copy.Backup(Path.Combine(_folder, "v9-backup.moneta"));

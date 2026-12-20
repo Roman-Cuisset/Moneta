@@ -5,7 +5,7 @@
     PreviewKeyDown="Entry_PreviewKeyDown" AutomationProperties.AutomationId="QuickEntry"
     AutomationProperties.Name="{loc:LocalizedText QuickEntry.Name}">
     <UserControl.Resources>
-        <Style TargetType="{x:Type loc:UpwardComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Style TargetType="{x:Type loc:UpwardComboBox}" BasedOn="{StaticResource {x:Type loc:ReferenceComboBox}}">
             <Setter Property="Padding" Value="5,3,17,3" />
             <Style.Triggers>
                 <!-- The editable TextBox sits above the toggle and intercepts clicks inside its bounds. -->

@@ -12,8 +12,8 @@ namespace Moneta.App;
 
 public partial class MainWindow : Window
 {
-    private readonly DocumentWorkspace _workspace = new(() => App.Settings.Current.RegisterNewestFirst,
-        () => App.Settings.Current.ActiveCurrencyCodes);
+    private readonly DocumentWorkspace _workspace;
+    private readonly bool _persistWindowPreferences;
     private bool _busy;
     private bool _allowClose;
     private bool _closingPrompt;
@@ -24,14 +24,18 @@ public partial class MainWindow : Window
     {
     }
 
-    internal MainWindow(BackupLibrary backupLibrary, Func<BackupPolicy> backupPolicy)
+    internal MainWindow(BackupLibrary backupLibrary, Func<BackupPolicy> backupPolicy,
+        DocumentWorkspace? workspace = null, bool persistWindowPreferences = true)
     {
         _backupLibrary = backupLibrary;
         _readBackupPolicy = backupPolicy;
+        _workspace = workspace ?? new DocumentWorkspace(() => App.Settings.Current.RegisterNewestFirst,
+            () => App.Settings.Current.ActiveCurrencyCodes);
+        _persistWindowPreferences = persistWindowPreferences;
         InitializeComponent();
         InitializeRegisterColumns();
         MonetaCaption.Attach(this);
-        RestoreWindowGeometry();
+        if (_persistWindowPreferences) RestoreWindowGeometry();
         WindowWorkArea.Attach(this);
         ApplyRegisterDensity();
         InitializeBackups();
@@ -47,7 +51,7 @@ public partial class MainWindow : Window
             App.Rates.Changed -= Rates_Changed;
             _rateSelection?.Cancel();
             if (_columnSaveTimer.IsEnabled) { _columnSaveTimer.Stop(); SaveRegisterColumnLayout(); }
-            SaveWindowGeometry();
+            if (_persistWindowPreferences) SaveWindowGeometry();
         };
         PropertyChangedEventManager.AddHandler(L.Current, LanguageChanged, nameof(L.CultureName));
         UpdateDocumentState();
@@ -141,6 +145,8 @@ public partial class MainWindow : Window
         StartTitle.Text = caption;
         StartNew.Visibility = model is null ? Visibility.Visible : Visibility.Collapsed;
         StartAccount.Visibility = model is null ? Visibility.Collapsed : Visibility.Visible;
+        ToolbarDocumentSelector.Visibility = model is null ? Visibility.Collapsed : Visibility.Visible;
+        DocumentActivityProgress.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
         DocumentCaption.Text = _operation ?? caption + state;
         DocumentCaption.ToolTip = _workspace.FilePath ?? caption + state;
         AccountsSelector.ToolTip = L.Get("MainWindow.ChooseAnAccountOfTheDocumentDisplayed");

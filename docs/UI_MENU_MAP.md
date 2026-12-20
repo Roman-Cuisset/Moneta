@@ -1,5 +1,7 @@
 # Cartographie des commandes et gestes
 
+**Mission 36.** **Fichier → Exporter** contient CSV, Excel, QIF, OFX et PDF. **Fichier → Relevé de comptes**, **Aperçu avant impression**, **Coordonnées bancaires**, **Imprimer un RIB** et **Fermer le dossier** complètent le parcours. La recherche et les rapports proposent l’export dans leur fenêtre. Le sélecteur de comptes quitte la barre d’outils quand le dossier est fermé. [Détails et limites](EXPORTS_AND_PRINTING.md)
+
 **Mission 35.** **Outils → Devises et taux de change** propose le catalogue ISO filtrable et la sélection active. **Outils → Sources des taux de change** gère une paire à la fois, son secours et la consultation des banques. **Fichier → Importer → CSV, QIF, OFX / QFX** ouvre l’assistant de relevé. La présentation de BankPerfect ci-dessous sert de référence historique. [Devises](CURRENCIES_AND_SETTINGS.md) · [Imports](BANK_STATEMENT_IMPORT.md)
 
 ## Contrat documentaire

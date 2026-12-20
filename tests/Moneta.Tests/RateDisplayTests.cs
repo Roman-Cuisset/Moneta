@@ -4,6 +4,7 @@ using Moneta.App;
 using Moneta.Core;
 using Moneta.Core.Presentation;
 using Moneta.Infrastructure.ExchangeRates;
+using Moneta.Infrastructure.Storage;
 
 namespace Moneta.Tests;
 
@@ -130,7 +131,7 @@ public sealed class RateDisplayTests
             Assert.AreEqual(140m, original.Credit.Amount);
             Assert.IsTrue(original.HasReconciledLeg);
             Assert.AreEqual(ReconciliationStatus.Marked, original.Debit.Status);
-            Assert.AreEqual(9, model.CaptureDocument().SchemaVersion);
+            Assert.AreEqual(MonetaFile.CurrentSchemaVersion, model.CaptureDocument().SchemaVersion);
             Assert.IsFalse(workspace.HasUnsavedChanges);
             CollectionAssert.AreEqual(database, SharedBytes(file));
             if (wal is not null) CollectionAssert.AreEqual(wal, SharedBytes(file + "-wal"));

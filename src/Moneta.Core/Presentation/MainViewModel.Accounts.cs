@@ -23,6 +23,15 @@ public sealed partial class MainViewModel
     public IReadOnlyList<AccountSummary> VisibleAccounts =>
         _showArchivedAccounts ? Accounts : Accounts.Where(item => !item.Account.IsArchived).ToArray();
 
+    public void EditBankCoordinates(Guid id, string? holder, string? bank, BankCoordinates? coordinates)
+    {
+        var summary = ManagedAccount(id);
+        var account = summary.Account;
+        var properties = new AccountProperties(account.Name, account.Type, account.Notes, bank, account.BankReference, holder);
+        var updated = ApplyAccountProperties(account, properties, existing: true) with { Coordinates = BankCoordinates.Normalize(coordinates) };
+        UpdateAccount(summary, updated, "UndoRedo.EditAccount");
+    }
+
     public void EditAccount(Guid id, AccountProperties properties)
     {
         ArgumentNullException.ThrowIfNull(properties);

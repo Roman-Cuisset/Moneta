@@ -47,14 +47,13 @@ public partial class ScheduleEditorWindow : Window
         Destination.SelectedItem = options.FirstOrDefault(item => item.Account?.Id == terms?.DestinationId && terms?.DestinationId is not null);
         FeeAccount.SelectedIndex = 0;
         if (terms?.FeeAccountId is { } fee) FeeAccount.SelectedItem = options.Single(item => item.Account?.Id == fee);
+        Payee.SetReferences(model.Payees.Select(item => new EntryReference(item.Id, item.Name)), terms?.Payee ?? "");
+        Method.SetReferences(model.PaymentMethods.Select(item => new EntryReference(item.Id, item.Name)), terms?.Method ?? "");
+        new EntryCategories(Category, Subcategory).Reset(model.Categories, terms?.Category ?? "", terms?.Subcategory ?? "");
         if (terms is not null)
         {
             LabelText.Text = terms.Label;
             Notes.Text = terms.Notes;
-            Payee.Text = terms.Payee ?? "";
-            Method.Text = terms.Method ?? "";
-            Category.Text = terms.Category ?? "";
-            Subcategory.Text = terms.Subcategory ?? "";
             Amount.Text = Format(terms.AmountMinor, _accounts[terms.AccountId].Currency);
             if (terms.DestinationId is { } target)
             {
@@ -128,13 +127,14 @@ public partial class ScheduleEditorWindow : Window
             rule.Validate();
             var amount = Parse(Amount.Text, source);
             var terms = kind == ScheduleKind.Transfer ? ReadTransfer(source, amount)
-                : new ScheduleTerms(kind, source.Id, amount, LabelText.Text.Trim(), Notes.Text, Optional(Payee), Optional(Category), Optional(Subcategory), Optional(Method));
+                : new ScheduleTerms(kind, source.Id, amount, LabelText.Text.Trim(), Notes.Text,
+                    Optional(Payee.Text), Optional(Category.Text), Optional(Subcategory.Text), Optional(Method.Text));
             terms.Validate(_accounts, active: _posting, posting: _posting);
             Terms = terms;
             Date = date;
             Until = end;
             Rule = rule;
-            RateProvenance = RateFields.Visibility == Visibility.Visible ? Optional(RateSource) : null;
+            RateProvenance = RateFields.Visibility == Visibility.Visible ? Optional(RateSource.Text) : null;
             DialogResult = true;
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or OverflowException)
@@ -156,7 +156,7 @@ public partial class ScheduleEditorWindow : Window
     private static Account? Selected(ComboBox control) => (control.SelectedItem as AccountChoice)?.Account;
     private static long Parse(string value, Account account) => ExactMoney.ToMinorUnits(MoneyInput.ParseLocalized(value, account.Currency), account.Currency);
     private static string Format(long value, Currency currency) => MoneyInput.FormatForEdit(ExactMoney.FromMinorUnits(value, currency), currency.DecimalPlaces);
-    private static string? Optional(TextBox control) => string.IsNullOrWhiteSpace(control.Text) ? null : control.Text.Trim();
+    private static string? Optional(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
     internal static DateOnly ReadDate(string value) => DateOnly.TryParseExact(value.Trim(), L.DatePattern, DisplayCulture, DateTimeStyles.None, out var date) && date != default
         ? date : throw new ArgumentException(L.Get("ScheduleEditorWindow.EnterADateInMmDdYyyyFormat"));
 }

@@ -6,12 +6,17 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Moneta.App;
 
-internal static class Program
+internal static partial class Program
 {
     [STAThread]
     static int Main(string[] args)
     {
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        if (args.Length is 2 or 3 && args[0] == "--mission36-benchmark")
+        {
+            Mission36Benchmarks.Run(args[1], onlyLargestPdf: args is [_, _, "pdf-100000"]);
+            return 0;
+        }
         var dictionaries = app.Resources.MergedDictionaries;
         ResourceDictionary Theme(string name) => new()
         {
@@ -22,6 +27,18 @@ internal static class Program
         foreach (var theme in new[] { "Light", "Dark" })
         {
             dictionaries.Add(Theme(theme));
+            if (args is ["--mission36", var exportDestination])
+            {
+                Mission36Matrix.Run(theme, exportDestination);
+                dictionaries.RemoveAt(1);
+                continue;
+            }
+            if (args is ["--mission36-entry"])
+            {
+                ExerciseRepeatedEntry(theme);
+                dictionaries.RemoveAt(1);
+                continue;
+            }
             if (args is ["--advanced", var advancedDestination])
             {
                 AdvancedMatrix.Run(theme, advancedDestination);
@@ -95,7 +112,7 @@ internal static class Program
             window.Close();
             dictionaries.RemoveAt(1);
         }
-        if (args is ["--advanced", _] or ["--mission33b", _] or ["--mission34", _]) return 0;
+        if (args is ["--advanced", _] or ["--mission33b", _] or ["--mission34", _] or ["--mission36", _] or ["--mission36-entry"]) return 0;
         Console.WriteLine($"Failed {failures}/{cases}");
         return failures == 0 ? 0 : 1;
     }

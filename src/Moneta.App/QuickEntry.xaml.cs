@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Moneta.Core;
 using Moneta.Core.Presentation;
@@ -21,16 +20,15 @@ public partial class QuickEntry : UserControl
     private readonly Dictionary<Guid, Buffer> _buffers = new();
     private MainViewModel? _model;
     private Account? _account;
-    private IReadOnlyList<LedgerCategory> _categories = [];
+    private readonly EntryCategories _categories;
     private TransactionEntry _baseline = BlankEntry();
     private CultureInfo _inputCulture = L.Culture;
-    private bool _loading;
     private bool _staging;
 
     public QuickEntry()
     {
         InitializeComponent();
-        EntryCategory.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(Category_TextChanged));
+        _categories = new EntryCategories(EntryCategory, EntrySubcategory, requireSuggestions: true);
     }
 
     private void EntryViewport_SizeChanged(object sender, SizeChangedEventArgs e) =>
@@ -65,7 +63,7 @@ public partial class QuickEntry : UserControl
 
     internal void RefreshSuggestions()
     {
-        if (_account is not null) SetFields(ReadFields());
+        if (_account is not null) SetFields(ReadFields(), keepSelection: true);
     }
 
     private void ModelChanged(object? sender, PropertyChangedEventArgs e)
@@ -118,26 +116,16 @@ public partial class QuickEntry : UserControl
     private TransactionEntry ReadFields() => new(EntryDate.Text, EntryDirection.SelectedIndex, EntryAmount.Text,
         "", EntryMode.Text, EntryPayee.Text, EntryCategory.Text, EntrySubcategory.Text);
 
-    private void SetFields(TransactionEntry fields)
+    private void SetFields(TransactionEntry fields, bool keepSelection = false)
     {
-        _loading = true;
-        try
-        {
-            var document = _model is { IsDemo: false } ? _model.CaptureDocument() : null;
-            _categories = document?.Categories ?? [];
-            EntryMode.ItemsSource = TransactionEntry.Names(document?.PaymentMethods.Select(item => item.Name) ?? []);
-            EntryPayee.ItemsSource = TransactionEntry.Names(document?.Payees.Select(item => item.Name) ?? []);
-            EntryCategory.ItemsSource = TransactionEntry.Names(_categories.Where(item => item.ParentId is null).Select(item => item.Name));
-            EntryDate.Text = fields.Date;
-            EntryDirection.SelectedIndex = fields.Direction;
-            EntryAmount.Text = fields.Amount;
-            EntryMode.Text = fields.PaymentMode;
-            EntryPayee.Text = fields.Payee;
-            EntryCategory.Text = fields.Category;
-            RefreshSubcategories(fields.Category, fields.Subcategory);
-            ErrorText.Text = string.Empty;
-        }
-        finally { _loading = false; }
+        var catalog = _model is { IsDemo: false } ? _model : null;
+        EntryMode.SetReferences(catalog?.PaymentMethods.Select(item => new EntryReference(item.Id, item.Name)) ?? [], fields.PaymentMode, keepSelection);
+        EntryPayee.SetReferences(catalog?.Payees.Select(item => new EntryReference(item.Id, item.Name)) ?? [], fields.Payee, keepSelection);
+        _categories.Reset(catalog?.Categories ?? [], fields.Category, fields.Subcategory, keepSelection);
+        EntryDate.Text = fields.Date;
+        EntryDirection.SelectedIndex = fields.Direction;
+        EntryAmount.Text = fields.Amount;
+        ErrorText.Text = string.Empty;
     }
 
     private void AmountCalculator_Click(object sender, RoutedEventArgs e)
@@ -151,33 +139,12 @@ public partial class QuickEntry : UserControl
         calculator.ShowDialog();
     }
 
-    private void Category_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        if (_loading) return;
-        RefreshSubcategories(e.OriginalSource is TextBox textBox ? textBox.Text : EntryCategory.Text, EntrySubcategory.Text);
-    }
-
-    private void RefreshSubcategories(string categoryName, string typed)
-    {
-        var names = TransactionEntry.Subcategories(_categories, categoryName);
-        EntrySubcategory.ItemsSource = names;
-        var available = names.Length > 0;
-        EntrySubcategory.IsEnabled = available;
-        if (!available)
-        {
-            EntrySubcategory.IsDropDownOpen = false;
-            EntrySubcategory.Text = string.Empty;
-        }
-        else EntrySubcategory.Text = typed;
-        EntrySubcategory.ToolTip = available ? null : L.Get("QuickEntry.NoSubcategoryAvailable");
-    }
-
     private void Entry_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (Keyboard.Modifiers != ModifierKeys.None || e.Key is not (Key.Enter or Key.Escape) ||
             EntryCalendar.IsOpen || (e.Key == Key.Enter && EntryCalendar.IsKeyboardFocusWithin) ||
-            EntryMode.IsDropDownOpen || EntryPayee.IsDropDownOpen || EntryCategory.IsDropDownOpen ||
-            EntrySubcategory.IsDropDownOpen || EntryDirection.IsDropDownOpen) return;
+            EntryMode.IsCompleting || EntryPayee.IsCompleting || EntryCategory.IsCompleting ||
+            EntrySubcategory.IsCompleting || EntryDirection.IsDropDownOpen) return;
         e.Handled = true;
         if (e.IsRepeat) return;
         if (e.Key == Key.Enter) Stage();

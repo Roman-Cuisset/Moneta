@@ -8,7 +8,7 @@ namespace Moneta.Infrastructure.Storage;
 /// <summary>A local, exclusively opened Moneta document. Financial changes are committed only by Save.</summary>
 public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline
 {
-    public const int CurrentSchemaVersion = 9;
+    public const int CurrentSchemaVersion = 10;
     public const int ApplicationId = 0x4D4E5441;
     private const int TimeoutSeconds = 3;
     private readonly FileStream ownership;
@@ -82,8 +82,8 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
                 WriteAnalysis(connection, transaction, snapshot, null);
                 WriteAllocations(connection, transaction, snapshot, null, changes);
                 if (provenance is not null) WriteBankPerfectProvenance(connection, transaction, provenance);
-                InsertHistory(connection, transaction, 9, 0, "create-v9",
-                    provenance is null ? "native-accounts-v9" : "native-accounts-v9+bankperfect-v1");
+                InsertHistory(connection, transaction, CurrentSchemaVersion, 0, $"create-v{CurrentSchemaVersion}",
+                    $"native-accounts-v{CurrentSchemaVersion}" + (provenance is null ? "" : "+bankperfect-v1"));
                 snapshot = ReadWithinTransaction(connection, false, transaction);
                 transaction.Commit();
                 Checkpoint(connection);

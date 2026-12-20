@@ -207,7 +207,8 @@ public static class MonetaBackup
         if (original.SchemaVersion <= 5) MonetaFile.UpgradeV5(connection);
         if (original.SchemaVersion <= 6) MonetaFile.UpgradeV6(connection);
         if (original.SchemaVersion <= 7) MonetaFile.UpgradeV7(connection);
-        MonetaFile.UpgradeV8(connection);
+        if (original.SchemaVersion <= 8) MonetaFile.UpgradeV8(connection);
+        MonetaFile.UpgradeV9(connection);
         var upgraded = MonetaFile.ReadValidated(connection);
         // Compare historical ledgers through their original canonical projection;
         // newer digests additionally certify reconciliation history and transfer links.
@@ -351,6 +352,11 @@ public static class MonetaBackup
                     writer.WriteString("bankName", account.BankName);
                     writer.WriteString("bankReference", account.BankReference);
                     writer.WriteString("holder", account.Holder);
+                    if (snapshot.SchemaVersion >= 10)
+                    {
+                        writer.WritePropertyName("bankCoordinates");
+                        JsonSerializer.Serialize(writer, account.Coordinates);
+                    }
                 }
                 writer.WriteBoolean("archived", account.IsArchived);
                 writer.WriteString("created", account.CreatedUtc.ToUniversalTime());

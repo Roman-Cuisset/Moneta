@@ -1,10 +1,10 @@
 # Moneta — feuille de route vers la v1.0.0
 
-**Mission 35 de la 0.5.0 Alpha.** Catalogue ISO 4217, devises actives par installation, choix des sources par paire, BCE, BoC, NBP, CNB et import bancaire avec aperçu, profils et brouillon. Les exports, l’impression et les coordonnées bancaires relèvent de la mission 36. La qualification de distribution et la publication relèvent de la mission 37. [Devises et sources](CURRENCIES_AND_SETTINGS.md) · [Imports](BANK_STATEMENT_IMPORT.md)
+**0.5.0 Alpha en préparation.** La mission 35 fournit le catalogue ISO 4217, les devises actives, les sources de change par paire et l’import bancaire. La mission 36 ajoute les exports, l’aperçu avant impression, les coordonnées bancaires et les améliorations de saisie et d’interface. La mission 37 couvre la qualification de distribution et la publication. [Devises et sources](CURRENCIES_AND_SETTINGS.md) · [Imports](BANK_STATEMENT_IMPORT.md) · [Exports et impression](EXPORTS_AND_PRINTING.md)
 
 ## Versions et périmètre validés
 
-État au 16 décembre 2026. Les versions 0.1.0, 0.2.0, 0.3.0 et 0.4.0 sont des préversions Alpha publiques. La 0.4.0 utilise le schéma SQLite 9 ; la version publique 0.3.0 conserve le schéma 8. La version 0.5.0 n’est pas commencée.
+Les versions 0.1.0, 0.2.0, 0.3.0 et 0.4.0 sont des préversions Alpha publiques. La 0.4.0 utilise le schéma SQLite 9 et la 0.3.0 le schéma 8. La 0.5.0 en préparation introduit le schéma 10 pour les coordonnées bancaires structurées.
 
 | Version | État | Périmètre |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 | **0.2.0** | **Publiée** le 25 novembre 2026 | Internationalisation FR/EN, ergonomie du registre et de la saisie, association Windows et détection des futures préversions Alpha avec catalogue signé. La mise à niveau depuis 0.1.0 est exceptionnellement manuelle. [Release v0.2.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.2.0) · [Notes de version](releases/0.2.0.md) |
 | **0.3.0** | **Publiée** le 2026-12-10 | Suppression des bordures noires parasites, barre de titre personnalisée, boutons de fenêtre Moneta, dialogues personnalisés et coins arrondis du registre. Carte « Solde actuel » simplifiée, avec détails du cours sur demande. Gestion complète des comptes, incluant modification, suppression, devise et solde initial. Annuler/Refaire dans le brouillon. [Release v0.3.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.3.0) · [Notes de version](releases/0.3.0.md) |
 | **0.4.0** | **Publiée** le 16 décembre 2026 | Mission 32 · interface Windows, change par paire et total des comptes. Mission 33A · opérations avancées, ventilation, conversion, échéances et services des référentiels. Mission 33B · interfaces des référentiels, relevé multicomptes, filtres enregistrés, colonnes personnalisables, sélection multicatégorie des rapports et graphiques, calculatrice, bloc-notes local et numérotation des chèques. Mission 34 · finitions de la saisie rapide, de la calculatrice et des sélecteurs multiples, qualification complète et publication. [Release v0.4.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0) · [Notes de version](releases/0.4.0.md) · [Transmission 34](MISSION_34_HANDOFF.md) |
-| **0.5.0** | Prévue | Import/export CSV, QIF et OFX, échanges avec un tableur et impression. |
+| **0.5.0** | En préparation | Import et échange CSV, QIF et OFX, classeur XLSX, PDF, impression, RIB et autocomplétion. |
 | **0.6.0** | Prévue | Budget annuel, rapports avancés, approfondissement des totaux multidevises, calculatrice et simulateur de crédit. |
 | **0.7.0** | Prévue | Protection par mot de passe et fonctionnalités avancées. |
 | **0.8.0** | Prévue | Consolidation de la compatibilité fonctionnelle et de l’import BankPerfect. |

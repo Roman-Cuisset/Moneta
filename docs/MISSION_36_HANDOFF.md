@@ -55,3 +55,19 @@ Verdict de reprise **GO pour la mission 36**. La qualification de distribution r
 2. **Barres de progression.** Créer un style Moneta commun avec extrémités arrondies, accent, piste harmonisée, modes déterminé et indéterminé, animation légère, clair/sombre et DPI. Le réutiliser pour mise à jour, imports, sauvegardes et restaurations.
 3. **Calculatrice.** Centrer la croix intérieure de Backspace et assurer la symétrie des diagonales en préservant la forme extérieure, la taille et la composition du bouton.
 4. **Barre d’outils sans dossier.** Masquer le sélecteur de comptes, son texte « Aucun dossier ouvert » et l’espace correspondant. Réafficher le sélecteur à l’ouverture. Conserver le message central et les commandes de création et d’ouverture.
+
+## Saisie des références
+
+La saisie rapide, la saisie détaillée et l’éditeur d’échéances proposent les modes de paiement, tiers, catégories et sous-catégories du dossier. Les correspondances de début de nom précèdent les correspondances partielles. La casse et les accents sont ignorés pendant la recherche. Les sous-catégories dépendent de la catégorie courante. Les flèches déplacent le surlignage et Entrée ou un clic valide la suggestion. Échap ferme les suggestions en conservant le texte saisi. La validation d’un brouillon ou d’une échéance reste une action distincte.
+
+Dans la reproduction initiale, l’ajout vidait le texte de « Carte » tout en conservant sa sélection dans la liste WPF. Au clic suivant sur « Carte », la sélection demeurait identique et le texte du brouillon restait vide. `ReferenceComboBox` réinitialise ensemble le texte et la sélection. Lors d’un rafraîchissement du catalogue, une référence choisie suit son identifiant si son nom change. La sélection est vidée si cet identifiant a disparu du catalogue.
+
+Le parcours `--mission36-entry` du banc WPF enchaîne dix créations rapides et dix créations détaillées par combinaison de langue et de thème. Les assertions portent aussi sur les quatre identifiants de référence et les montants lus dans le fichier SQLite rouvert. Il utilise un dossier synthétique temporaire. L’option par défaut du même banc exécute la matrice historique des listes.
+
+La qualification ciblée en Debug a réussi dans les quatre combinaisons FR/EN et clair/sombre, soit 80 opérations contrôlées après réouverture. Elle couvre la resélection après ajout, la souris et le clavier simulés, la recherche de suggestions, les sous-catégories dépendantes, les échéances, les filtres du registre et la numérotation des chèques. Le scénario de filtrage WPF sur 10 000 références synthétiques a retrouvé la dernière référence en 297 ms, traitement de l’interface compris. La matrice historique a réussi 300 cas sur 300. Les 87 tests ciblés du domaine, du stockage, des sauvegardes et de l’historique des brouillons ont réussi. La compilation du banc a produit zéro erreur et zéro avertissement.
+
+```powershell
+dotnet build tests/Moneta.DropDownTests -c Debug --no-restore -m:1
+dotnet run --project tests/Moneta.DropDownTests -c Debug --no-build -- --mission36-entry
+dotnet run --project tests/Moneta.DropDownTests -c Debug --no-build
+```

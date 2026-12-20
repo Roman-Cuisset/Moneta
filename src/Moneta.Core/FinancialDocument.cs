@@ -8,7 +8,7 @@ public sealed record FinancialDocument(
     IReadOnlyList<Currency> Currencies,
     IReadOnlyList<Account> Accounts)
 {
-    public int SchemaVersion { get; init; } = 9;
+    public int SchemaVersion { get; init; } = 10;
     public IReadOnlyList<Guid> RemovedCategories { get; internal init; } = [];
     public IReadOnlyList<Guid> RemovedPayees { get; internal init; } = [];
     public IReadOnlyList<Guid> RemovedMethods { get; internal init; } = [];

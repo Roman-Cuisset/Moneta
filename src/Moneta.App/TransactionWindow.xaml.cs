@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using Moneta.Core;
 using Moneta.Core.Presentation;
 
@@ -15,7 +14,6 @@ public partial class TransactionWindow : Window
     private readonly Currency _currency;
     private readonly Guid? _editingId;
     private readonly long _editingRevision;
-    private readonly IReadOnlyList<LedgerCategory> _categories;
     private readonly Guid _documentId;
     private readonly CheckNumberingPreference? _checkPreference;
     private string? _autoCheckText;
@@ -45,8 +43,6 @@ public partial class TransactionWindow : Window
         _editingRevision = editing?.Revision ?? 0;
         _documentId = model.DocumentId;
         _checkPreference = CheckNumberingSettings.Get(_documentId, _accountId);
-        var document = model.CaptureDocument();
-        _categories = document.Categories;
 
         InitializeComponent();
         Title = editing is null ? L.Get("Common.NewTransaction") : L.Get("TransactionWindow.ChangeTheTransaction");
@@ -65,16 +61,11 @@ public partial class TransactionWindow : Window
         };
         EntryLabel.Text = editing?.Label ?? string.Empty;
         EntryNotes.Text = editing?.Details ?? string.Empty;
-        EntryPaymentMode.ItemsSource = TransactionEntry.Names(document.PaymentMethods.Select(item => item.Name));
-        EntryPayee.ItemsSource = TransactionEntry.Names(document.Payees.Select(item => item.Name));
-        EntryCategory.ItemsSource = TransactionEntry.Names(_categories.Where(item => item.ParentId is null).Select(item => item.Name));
-        EntryPaymentMode.Text = editing?.PaymentMode ?? string.Empty;
-        EntryPayee.Text = editing?.Payee.Name ?? string.Empty;
-        EntryCategory.Text = editing?.Category.Name ?? string.Empty;
-        EntrySubcategory.Text = editing?.Category.Subcategory ?? string.Empty;
-        RefreshSubcategories(EntryCategory.Text);
-        EntryCategory.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(Category_TextChanged));
-        EntryPaymentMode.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(PaymentMode_TextChanged));
+        EntryPaymentMode.SetReferences(model.PaymentMethods.Select(item => new EntryReference(item.Id, item.Name)), editing?.PaymentMode ?? string.Empty);
+        EntryPayee.SetReferences(model.Payees.Select(item => new EntryReference(item.Id, item.Name)), editing?.Payee.Name ?? string.Empty);
+        new EntryCategories(EntryCategory, EntrySubcategory)
+            .Reset(model.Categories, editing?.Category.Name ?? string.Empty, editing?.Category.Subcategory ?? string.Empty);
+        EntryPaymentMode.EntryTextChanged += PaymentMode_TextChanged;
         Loaded += (_, _) =>
         {
             EntryDate.Focus();
@@ -82,7 +73,7 @@ public partial class TransactionWindow : Window
         };
     }
 
-    private void PaymentMode_TextChanged(object sender, TextChangedEventArgs e)
+    private void PaymentMode_TextChanged(object? sender, EventArgs e)
     {
         if (_checkPreference is not { Enabled: true } preference) return;
         if (!CheckNumberingSettings.MatchesMethod(EntryPaymentMode.Text, preference.PaymentMethod))
@@ -118,18 +109,6 @@ public partial class TransactionWindow : Window
             EntryAmount.SelectAll();
         }) { Owner = Window.GetWindow(this) };
         calculator.ShowDialog();
-    }
-
-    private void Category_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        RefreshSubcategories(e.OriginalSource is TextBox textBox ? textBox.Text : EntryCategory.Text);
-    }
-
-    private void RefreshSubcategories(string categoryName)
-    {
-        var typedName = EntrySubcategory.Text;
-        EntrySubcategory.ItemsSource = TransactionEntry.Subcategories(_categories, categoryName);
-        EntrySubcategory.Text = typedName;
     }
 
     private void Confirm_Click(object sender, RoutedEventArgs e)

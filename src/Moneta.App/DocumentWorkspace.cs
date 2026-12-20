@@ -64,6 +64,7 @@ public sealed class DocumentWorkspace : IDisposable
 
     public void New(string name) => Replace(new MainViewModel(FinancialDocument.New(name), newestFirst: _newestFirst()), null);
     public void OpenDemo() => Replace(new MainViewModel(DemoData.Create(), newestFirst: _newestFirst()), null);
+    public void Close() => Replace(null, null);
 
     public void Open(string path)
     {
@@ -124,7 +125,7 @@ public sealed class DocumentWorkspace : IDisposable
         return model;
     }
 
-    private void Replace(MainViewModel model, MonetaFile? file)
+    private void Replace(MainViewModel? model, MonetaFile? file)
     {
         _file?.Close();
         if (Model is not null)
@@ -134,8 +135,8 @@ public sealed class DocumentWorkspace : IDisposable
         }
         _file = file;
         Model = model;
-        if (_activeCurrencyCodes is not null) model.SetActiveCurrencies(_activeCurrencyCodes());
-        Model.PropertyChanged += ModelChanged;
+        if (_activeCurrencyCodes is not null) model?.SetActiveCurrencies(_activeCurrencyCodes());
+        if (Model is not null) Model.PropertyChanged += ModelChanged;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

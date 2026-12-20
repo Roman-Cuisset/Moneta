@@ -96,6 +96,7 @@
             </DataGrid.Columns>
         </DataGrid>
         <DockPanel Grid.Row="3" Margin="0,9,0,0">
+            <Button Content="{loc:LocalizedText Export.Title}" Click="ExportSearch_Click" Margin="8,0,0,0" />
             <Button Name="OpenResult" Content="{loc:LocalizedText LedgerSearchWindow.ShowInRegisterAccessKey}" Click="OpenResult_Click" Margin="8,0,0,0"
                     DockPanel.Dock="Right" IsEnabled="False"/>
             <Button Content="{loc:LocalizedText Common.ClearFilters}" Click="Clear_Click" Margin="0,0,7,0" DockPanel.Dock="Left"/>

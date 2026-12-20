@@ -301,6 +301,7 @@ public partial class BankImportWindow : Window
         if (_work is not null) return;
         using var request = new CancellationTokenSource();
         _work = request;
+        ActivityProgress.Visibility = Visibility.Visible;
         CancelWork.IsEnabled = true;
         Analyze.IsEnabled = Review.IsEnabled = Import.IsEnabled = Steps.IsEnabled = false;
         StatusText.Text = Text(status);
@@ -319,6 +320,7 @@ public partial class BankImportWindow : Window
         finally
         {
             _work = null;
+            ActivityProgress.Visibility = Visibility.Collapsed;
             CancelWork.IsEnabled = false;
             Analyze.IsEnabled = Steps.IsEnabled = true;
             Review.IsEnabled = _statement is not null;

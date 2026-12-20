@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Moneta.Core;
+using Moneta.Infrastructure.Exports;
 using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
@@ -38,6 +39,7 @@ public partial class LedgerSearchWindow : Window
     private FinancialDocument _document;
     private CancellationTokenSource? _request;
     private LedgerSearchCriteria? _applied;
+    internal LedgerSearchCriteria? AppliedExportFilter => _applied;
     private LedgerSearchPage? _page;
     private int _requestedPage;
     private Guid? _selectedResultId;
@@ -182,9 +184,13 @@ public partial class LedgerSearchWindow : Window
     private static void BindReference(ComboBox box, IEnumerable<RefChoice> items)
     {
         var text = box.Text ?? string.Empty;
-        box.ItemsSource = items.ToArray();
+        var choices = items.ToArray();
+        var selected = box.SelectedItem as RefChoice;
+        var current = selected is not null && selected.Label == text ? Array.Find(choices, item => item.Id == selected.Id) : null;
+        box.ItemsSource = choices;
         box.DisplayMemberPath = nameof(RefChoice.Label);
-        box.Text = text;
+        box.SelectedItem = current;
+        box.Text = current?.Label ?? text;
     }
 
     private void ReferenceTextChanged(object sender, TextChangedEventArgs e)
@@ -291,6 +297,8 @@ public partial class LedgerSearchWindow : Window
     {
         var items = catalog.ToArray();
         var text = box.Text.Trim();
+        if (box.SelectedItem is RefChoice selected && selected.Label == text)
+            return (selected.Id, null);
         if (storedId is { } id)
             return items.Any(item => item.Id == id) ? (id, null) : (id, text.Length == 0 ? null : text);
         var resolved = ResolveId(text, items);
@@ -432,6 +440,18 @@ public partial class LedgerSearchWindow : Window
         return ApplyAsync();
     }
 
+    private void ExportSearch_Click(object sender, RoutedEventArgs args)
+    {
+        if (_applied is null || _page is null)
+        {
+            SearchStatus.Text = L.Get("Export.ApplySearch");
+            return;
+        }
+        var page = _page.Rows.Select(row => row.Id).ToHashSet();
+        var selected = Results.SelectedItems.OfType<Result>().Select(row => row.Row.Id).ToHashSet();
+        new ExportWindow(_path, _document, ExportFormat.Csv, null, page, selected, _applied) { Owner = this }.ShowDialog();
+    }
+
     private void ResetFields()
     {
         _loadingFilters = true;
@@ -444,10 +464,11 @@ public partial class LedgerSearchWindow : Window
             FromDate.Clear();
             ThroughDate.Clear();
             Period.SelectedIndex = Kind.SelectedIndex = Pointing.SelectedIndex = CountryCurrency.SelectedIndex = 0;
-            Payee.Text = string.Empty;
-            Category.Text = string.Empty;
-            Subcategory.Text = string.Empty;
-            Method.Text = string.Empty;
+            foreach (var box in ReferenceBoxes)
+            {
+                box.SelectedIndex = -1;
+                box.Text = string.Empty;
+            }
             _payeeId = _categoryId = _subcategoryId = _methodId = null;
             SavedFilters.SelectedItem = null;
         }
@@ -557,6 +578,7 @@ public partial class LedgerSearchWindow : Window
     private static void SetReferenceText(ComboBox box, Guid? id, string? storedName, IEnumerable<(Guid Id, string Name)> catalog)
     {
         var items = catalog.ToArray();
+        box.SelectedIndex = -1;
         box.Text = id is { } key && items.FirstOrDefault(item => item.Id == key) is { Name: { } current } && current.Length > 0
             ? current
             : storedName is { Length: > 0 } ? storedName : id is not null ? L.Get("LedgerSearchWindow.MissingReference") : string.Empty;

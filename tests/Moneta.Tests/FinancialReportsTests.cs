@@ -317,6 +317,7 @@ public sealed partial class FinancialReportsTests
             using var command = sql.CreateCommand();
             command.CommandText = """
                 DROP TABLE Allocations; DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
+                ALTER TABLE Accounts DROP COLUMN bank_coordinates;
                 UPDATE Document SET schema_version=7,min_reader=7,min_writer=7,creator_version='Moneta-7';
                 UPDATE MigrationHistory SET version=7,migration_id='create-v7',definition='native-accounts-v7';
                 PRAGMA user_version=7;
@@ -330,7 +331,7 @@ public sealed partial class FinancialReportsTests
         var original = MonetaBackup.Inspect(Path.Combine(_folder, "copie.avant-migration.moneta"));
         var upgraded = MonetaFile.Inspect(destination);
         Assert.AreEqual(7, original.Snapshot.SchemaVersion);
-        Assert.AreEqual(9, upgraded.SchemaVersion);
+        Assert.AreEqual(MonetaFile.CurrentSchemaVersion, upgraded.SchemaVersion);
         Assert.AreEqual(schedule, upgraded.Schedules.Single().Id);
         Assert.AreEqual(original.Snapshot.LedgerDigest, upgraded.LedgerDigest);
         CollectionAssert.AreEqual(before, SHA256.HashData(File.ReadAllBytes(PathToDocument)));
