@@ -179,10 +179,20 @@ internal static class BankExchangeExport
 
     internal static string XmlText(string text)
     {
-        var output = new StringBuilder(text.Length);
-        foreach (var rune in text.EnumerateRunes())
-            output.Append(rune.Value is 9 or 10 or 13 or >= 32 and <= 0xD7FF or >= 0xE000 and <= 0xFFFD or >= 0x10000
-                ? rune.ToString() : "\uFFFD");
-        return output.ToString();
+        char[]? repaired = null;
+        for (var index = 0; index < text.Length; index++)
+        {
+            var character = text[index];
+            if (character is '\t' or '\n' or '\r' or >= '\u0020' and <= '\uD7FF' or >= '\uE000' and <= '\uFFFD')
+                continue;
+            if (char.IsHighSurrogate(character) && index + 1 < text.Length && char.IsLowSurrogate(text[index + 1]))
+            {
+                index++;
+                continue;
+            }
+            repaired ??= text.ToCharArray();
+            repaired[index] = '\uFFFD';
+        }
+        return repaired is null ? text : new string(repaired);
     }
 }

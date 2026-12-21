@@ -1,6 +1,6 @@
 # Fidélité fonctionnelle à BankPerfect
 
-**Missions 35 et 36.** L’import CSV, QIF et OFX/QFX propose la correspondance des comptes, des profils et une validation en brouillon. Moneta exporte en CSV, XLSX, QIF, OFX et PDF et propose l’aperçu avant impression et les coordonnées bancaires par compte. [Contrat des relevés](BANK_STATEMENT_IMPORT.md) · [Périmètres et limites des exports](EXPORTS_AND_PRINTING.md)
+**0.5.0 Alpha.** L’import CSV, QIF et OFX/QFX propose la correspondance des comptes, des profils et une validation en brouillon. Moneta exporte en CSV, XLSX, QIF, OFX et PDF et propose l’aperçu avant impression et les coordonnées bancaires par compte. L’autocomplétion des référentiels ignore la casse et les accents. [Notes de version](releases/0.5.0.md) · [Contrat des relevés](BANK_STATEMENT_IMPORT.md) · [Périmètres et limites des exports](EXPORTS_AND_PRINTING.md)
 
 L’Alpha 0.4.0 livre l’interface Windows modernisée, la saisie rapide et la calculatrice harmonisées, les comptes et le total multidevise, les opérations avancées (copier/coller, modification et remplacement groupés, ventilation, conversion en virement, échéances), les référentiels protégés, le relevé multicomptes, les filtres enregistrés, les colonnes personnalisables, la sélection multicatégorie des rapports et graphiques, le bloc-notes, la numérotation des chèques et le schéma SQLite 9. [Notes de version](releases/0.4.0.md) · [Transmission 34](MISSION_34_HANDOFF.md)
 

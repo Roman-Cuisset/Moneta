@@ -1,4 +1,13 @@
-# Premiers pas avec Moneta Alpha 0.4.0
+# Premiers pas avec Moneta Alpha
+
+## Parcours ajoutés à la 0.5.0
+
+- Choisissez les devises actives dans **Outils → Devises et taux de change**. Dans **Sources des taux de change**, sélectionnez une source principale et, si elle est disponible, une source de secours par paire. Les anciens montants et cours restent disponibles. [Devises et sources officielles](CURRENCIES_AND_SETTINGS.md)
+- Dans **Fichier → Importer**, choisissez le format du relevé, associez les comptes et vérifiez l’aperçu. Après validation, annulez ou enregistrez les écritures ajoutées au brouillon. [Préparer et vérifier un import bancaire](BANK_STATEMENT_IMPORT.md)
+- Enregistrez avec **Ctrl+S** avant d’exporter les dernières modifications. Choisissez le périmètre du registre et le format. Pour un PDF ou une impression, vérifiez le document paginé dans l’aperçu. Les coordonnées bancaires sont accessibles depuis le compte. [Exporter, imprimer et gérer les coordonnées bancaires](EXPORTS_AND_PRINTING.md)
+- À l’ouverture d’un dossier 0.4.0, sélectionnez un emplacement distinct pour la copie au schéma 10. Moneta produit une archive de récupération avant migration. Gardez l’original au schéma 9 avec ses sauvegardes. [Notes de mise à niveau](releases/0.5.0.md)
+
+## Installer la 0.4.0 Alpha
 
 Moneta s’installe sur Windows 11 x64. Téléchargez l’installateur depuis la release officielle et comparez son SHA-256 avec celui publié avant de l’ouvrir. L’installateur Alpha ne porte pas de signature Authenticode. Selon les paramètres de Windows, SmartScreen peut signaler un éditeur inconnu ou une réputation insuffisante. En cas de blocage, arrêtez l’installation et communiquez le message affiché. Votre profil Windows accueille l’application et ses raccourcis. Vous choisissez où stocker chaque dossier financier.
 

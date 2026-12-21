@@ -18,9 +18,10 @@
 
 <p align="center">
   <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0"><img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-0e7490?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Dernière version publique" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/licence-MIT-2ea44f?style=flat-square"></a>
   <img alt="Plateforme : Windows 11 x64" src="https://img.shields.io/badge/plateforme-Windows%2011%20x64-0b1f3a?style=flat-square">
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Téléchargements des fichiers distribués sur GitHub" src="https://img.shields.io/github/downloads/Roman-Cuisset/Moneta/total?label=t%C3%A9l%C3%A9chargements&amp;style=flat-square&amp;color=475569"></a>
 </p>
 
 <p align="center">
@@ -32,6 +33,12 @@
 </p>
 
 Moneta réunit vos comptes, vos opérations, vos devises, vos budgets et vos sauvegardes dans une application de bureau. Vos dossiers financiers restent des fichiers locaux que vous choisissez et maîtrisez. Aucun compte en ligne n’est nécessaire.
+
+Le badge de téléchargements compte les fichiers distribués par GitHub pour toutes les versions, y compris les fichiers techniques. Une même personne peut télécharger plusieurs fichiers.
+
+## Version candidate 0.5.0 Alpha
+
+La 0.5.0 Alpha candidate ajoute 154 devises, six fournisseurs officiels de change paramétrables par paire, l’import bancaire CSV/QIF/OFX, les exports CSV/XLSX/QIF/OFX/PDF, l’aperçu avant impression, la gestion des coordonnées bancaires et l’autocomplétion des référentiels. Elle migre les dossiers financiers du schéma 9 vers le schéma 10 sur une copie. [Notes de version](docs/releases/0.5.0.md)
 
 ## Nouveautés de l’Alpha 0.4.0
 

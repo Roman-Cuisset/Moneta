@@ -1,4 +1,14 @@
-# Moneta Alpha 0.4.0 screenshots
+# Moneta Alpha screenshots
+
+The 0.5.0 images use fictional test documents. The settings and import screens are taken from the bilingual Windows application.
+
+| 0.5.0 view | Français | English |
+| --- | --- | --- |
+| Active currencies | [Clair](currencies-fr.png) | [Light](currencies-en.png) |
+| Bank statement import | [Sombre](statement-import-fr.png) | [Dark](statement-import-en.png) |
+| Print preview | [Sombre](print-preview-fr.png) | [Dark](print-preview-en.png) |
+
+## 0.4.0 register and tools
 
 These screenshots show the Windows application running with a fictional verification document. The desktop and other applications are outside the captures. All captures come from the qualified 0.4.0 Alpha interface, in French, with light or dark theme.
 

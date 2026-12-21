@@ -28,6 +28,9 @@ internal static class Mission36Benchmarks
         var append = onlyLargestPdf && File.Exists(measurementsPath);
         using var measurements = new StreamWriter(measurementsPath, append);
         if (!append) measurements.WriteLine("operations\tstep\tmilliseconds\tmanaged_allocated_bytes\toutput_bytes");
+        using var resources = new StreamWriter(Path.Combine(destination, "ressources-exports.tsv"), append);
+        if (!append) resources.WriteLine("operations\tstep\tcpu_ms\tpeak_working_set_sampled_bytes\tpeak_private_sampled_bytes\tsamples");
+        using var process = Process.GetCurrentProcess();
         try
         {
             using var file = MonetaFile.Create(path, definition, operations);
@@ -35,11 +38,13 @@ internal static class Mission36Benchmarks
             {
                 var elapsed = Stopwatch.StartNew();
                 var startAllocations = GC.GetTotalAllocatedBytes(precise: true);
+                using var readSample = new ResourceSample(process.Id);
                 var data = MonetaFile.ReadExport(path, file.Snapshot, new(new LedgerSearchCriteria
                 {
                     AccountIds = [account.Id], Through = firstDay.AddDays(count / 50_000 - 1)
                 }, Statement: true));
                 Require(data.Operations.Count == count, "size after reading");
+                readSample.Record(resources, count, "SQLite");
                 if (!append) Record(count, "SQLite", elapsed, startAllocations, 0);
                 foreach (var format in onlyLargestPdf ? new[] { ExportFormat.Pdf } : Enum.GetValues<ExportFormat>())
                 {
@@ -48,6 +53,7 @@ internal static class Mission36Benchmarks
                         Columns = [ExportColumn.Date, ExportColumn.Label, ExportColumn.Amount, ExportColumn.Currency] };
                     startAllocations = GC.GetTotalAllocatedBytes(precise: true);
                     elapsed.Restart();
+                    using var sample = new ResourceSample(process.Id);
                     PrintedDocument? printout = null;
                     if (format == ExportFormat.Pdf)
                     {
@@ -56,6 +62,7 @@ internal static class Mission36Benchmarks
                     }
                     else ExportFiles.WriteLedger(target, false, data, format, options, culture);
                     Record(count, format.ToString(), elapsed, startAllocations, new FileInfo(target).Length);
+                    sample.Record(resources, count, format.ToString());
                     var verified = format switch
                     {
                         ExportFormat.Csv => File.ReadLines(target).Count() - 1,
@@ -82,6 +89,55 @@ internal static class Mission36Benchmarks
             measurements.WriteLine(line);
             measurements.Flush();
             Console.WriteLine(line);
+        }
+    }
+
+    private sealed class ResourceSample : IDisposable
+    {
+        private readonly Process process;
+        private readonly System.Threading.Timer timer;
+        private readonly TimeSpan startCpu;
+        private long resident;
+        private long privateBytes;
+        private int samples;
+
+        public ResourceSample(int processId)
+        {
+            process = Process.GetProcessById(processId);
+            startCpu = process.TotalProcessorTime;
+            Sample();
+            timer = new(_ => Sample(), null, 25, 25);
+        }
+
+        private void Sample()
+        {
+            lock (process)
+            {
+                process.Refresh();
+                resident = Math.Max(resident, process.WorkingSet64);
+                privateBytes = Math.Max(privateBytes, process.PrivateMemorySize64);
+                samples++;
+            }
+        }
+
+        public void Record(StreamWriter writer, int operations, string stage)
+        {
+            timer.Change(Timeout.Infinite, Timeout.Infinite);
+            lock (process)
+            {
+                Sample();
+                var cpu = process.TotalProcessorTime - startCpu;
+                writer.WriteLine(FormattableString.Invariant(
+                    $"{operations}\t{stage}\t{cpu.TotalMilliseconds:F1}\t{resident}\t{privateBytes}\t{samples}"));
+                writer.Flush();
+            }
+        }
+
+        public void Dispose()
+        {
+            // Wait for a queued sample before disposing its process handle.
+            timer.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            process.Dispose();
         }
     }
 

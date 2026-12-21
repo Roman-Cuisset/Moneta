@@ -18,9 +18,10 @@
 
 <p align="center">
   <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0"><img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-0e7490?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Latest public version" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
   <img alt="Platform: Windows 11 x64" src="https://img.shields.io/badge/platform-Windows%2011%20x64-0b1f3a?style=flat-square">
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Total GitHub release asset downloads" src="https://img.shields.io/github/downloads/Roman-Cuisset/Moneta/total?label=downloads&amp;style=flat-square&amp;color=475569"></a>
 </p>
 
 <p align="center">
@@ -32,6 +33,12 @@
 </p>
 
 Moneta brings your accounts, operations, currencies, budgets, and backups together in one desktop application. Your financial documents remain local files that you choose and control — no online account is required.
+
+The downloads badge counts GitHub release assets across all versions, including technical assets. One person may download several assets.
+
+## Alpha 0.5.0 candidate
+
+The 0.5.0 Alpha candidate adds 154 currencies, six official exchange rate providers with per-pair preferences, CSV/QIF/OFX bank imports, CSV/XLSX/QIF/OFX/PDF exports, print preview, bank details, and reference autocomplete. It migrates financial files from schema 9 to schema 10 on a separate copy. [Release notes](docs/releases/0.5.0.md)
 
 ## New in Alpha 0.4.0
 

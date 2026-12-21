@@ -146,6 +146,32 @@ public sealed class LedgerExportTests
     }
 
     [TestMethod]
+    public void ExcelAndOfxRepairInvalidXmlWithoutChangingValidUnicode()
+    {
+        var (document, account, _) = MakeDocument();
+        const string label = "Été\tПлатёж ₽ \U0001F4B6 \u0001 \uD800 \uDC00 \uFFFE";
+        const string repaired = "Été\tПлатёж ₽ \U0001F4B6 \uFFFD \uFFFD \uFFFD \uFFFD";
+        var ledger = Direct(document, Row(account, label, 12.30m, Day));
+
+        var excel = PathFor("unicode.xlsx");
+        ExportFiles.WriteLedger(excel, false, ledger, ExportFormat.Excel,
+            new() { IncludeAllocations = false, Columns = [ExportColumn.Label] }, English);
+        using var workbook = SpreadsheetDocument.Open(excel, false);
+        var labelCell = workbook.WorkbookPart!.WorksheetParts.First().Worksheet!.Descendants<Row>().ElementAt(1).Elements<Cell>().Single();
+        Assert.AreEqual(repaired, labelCell.InlineString!.InnerText);
+
+        var ofx = PathFor("unicode.ofx");
+        ExportFiles.WriteLedger(ofx, false, ledger with
+        {
+            Accounts = [account],
+            ClosingBalances = new Dictionary<Guid, decimal> { [account.Id] = -12.30m },
+            Scope = new(new(), Statement: true)
+        }, ExportFormat.Ofx, new(), English);
+        var xml = System.Xml.Linq.XDocument.Load(ofx);
+        Assert.AreEqual(repaired, xml.Descendants("NAME").Single().Value);
+    }
+
+    [TestMethod]
     public void QifReimportsAmountsSplitsChequeAndLinkedAccountsWithoutGuessingCurrency()
     {
         var (document, account, second) = MakeDocument();
