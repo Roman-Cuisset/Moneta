@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.4.0/Moneta-0.4.0-win-x64.exe"><strong>Download Moneta Alpha 0.4.0 for Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.5.0/Moneta-0.5.0-win-x64.exe"><strong>Download Moneta 0.5.0 Alpha for Windows</strong></a><br>
   <sub>Windows 11 x64 · standalone installer · .NET runtime included · no SDK required</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.5.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Latest public version" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
   <img alt="Platform: Windows 11 x64" src="https://img.shields.io/badge/platform-Windows%2011%20x64-0b1f3a?style=flat-square">
@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Official website</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">All releases</a> ·
-  <a href="docs/releases/0.4.0.md">What’s new</a> ·
+  <a href="docs/releases/0.5.0.md">What’s new</a> ·
   <a href="docs/ALPHA_GUIDE.md">Alpha guide</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
@@ -36,9 +36,14 @@ Moneta brings your accounts, operations, currencies, budgets, and backups togeth
 
 The downloads badge counts GitHub release assets across all versions, including technical assets. One person may download several assets.
 
-## Alpha 0.5.0 candidate
+## New in 0.5.0 Alpha
 
-The 0.5.0 Alpha candidate adds 154 currencies, six official exchange rate providers with per-pair preferences, CSV/QIF/OFX bank imports, CSV/XLSX/QIF/OFX/PDF exports, print preview, bank details, and reference autocomplete. It migrates financial files from schema 9 to schema 10 on a separate copy. [Release notes](docs/releases/0.5.0.md)
+- **Currencies and rates.** Select active currencies from 154 codes. Choose a primary source and an optional fallback per pair from six official providers.
+- **Bank imports.** Preview CSV, QIF, and OFX/QFX records, check duplicates, and reuse import profiles.
+- **Export and print.** Export the saved register to CSV, Excel, QIF, OFX, or PDF. Check the print preview before printing.
+- **Bank details and quick entry.** Store, copy, and print structured bank details. Autocomplete matches references across case and accents and supports repeated selections.
+
+[Release notes](docs/releases/0.5.0.md) · [New screenshots](docs/screenshots/README.md)
 
 ## New in Alpha 0.4.0
 
@@ -100,7 +105,7 @@ Moneta does not require an online account and does not send your financial docum
 
 ## Install, first steps and upgrade
 
-1. Download **[Moneta-0.4.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.4.0/Moneta-0.4.0-win-x64.exe)** and run it. It installs for your Windows user account and includes the .NET runtime; no Visual Studio or .NET SDK is required.
+1. Download **[Moneta-0.5.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.5.0/Moneta-0.5.0-win-x64.exe)** and run it. It installs for your Windows user account with the .NET runtime included.
 2. Open **Moneta** from the Start menu.
 3. To explore without creating a document, choose **Fichier → Mode démonstration**. The demo uses fictional data and cannot save financial changes.
 4. To start your own document, choose **Fichier → Nouveau dossier**, then **Comptes → Ajouter un compte**.
@@ -112,11 +117,11 @@ The application is available in French and US English; the menu names above are 
 
 From Alpha 0.3.0, choose **Help → Check for updates**, or close Moneta and run the official installer. Alpha 0.1.0 must first follow the [manual upgrade to 0.2.0](docs/releases/0.2.0.md). Make a verified backup before upgrading.
 
-**Schema 9 and migration from 0.3.0.** Version 0.4.0 uses SQLite schema 9. Opening a 0.3.0 document creates a separate migrated copy after a verified pre-migration backup (`avant-migration`), a transactional migration and an integrity check. The original schema 8 file is never modified and remains openable with Alpha 0.3.0. Alpha 0.3.0 cannot open a schema 9 copy: keep the original for rollback. Local preferences move to schema 5; saved filters, category selections, columns and cheque numbering remain local to the computer and are not stored inside `.moneta`.
+**Schema 10 and migration from 0.4.0.** Opening a schema 9 document creates a separate schema 10 copy after a verified pre-migration backup and an integrity check. Keep the original to reopen it in 0.4.0. Local preferences move to schema 6 and include active currencies, rate sources, and import profiles.
 
-Moneta 0.4.0 is not Authenticode-signed, and Windows may show a SmartScreen warning about an unknown publisher. The update catalogue is signed separately (ECDSA P-256). You can check the installer against the published [SHA-256 checksum](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.4.0/SHA256SUMS.txt). If you are unsure, do not run the file. Do not disable Windows protections to install Moneta.
+The 0.5.0 installer has Authenticode status `NotSigned`. Windows may show a SmartScreen warning about an unknown publisher. Moneta verifies the signed update catalogue (ECDSA P-256) and checks the installer digest. For manual installation, compare the file with the published [SHA-256 checksum](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.5.0/SHA256SUMS.txt).
 
-## Alpha 0.4.0
+## 0.5.0 Alpha
 
 Moneta is usable, but still in Alpha. **Windows 11 x64** is the only qualified target, and its interface is available in **French and US English**. Some features may still change. BankPerfect import covers only the supported V5 scope and refuses unsupported files. Conversions need an official rate or a valid local cache, and a few historical amounts below the smallest currency unit are rejected rather than rounded. Documents and backups are stored unencrypted, and the installer is not yet Authenticode-signed.
 
@@ -126,13 +131,13 @@ Try Moneta with a fictional document first, keep independent backups, and verify
 
 ## French and English
 
-Version 0.4.0 supports French and US English. Choose **Tools → Options → Language** in English or **Outils → Options → Langue** in French. The interface previews your choice immediately. Save to use it on your next launch. [Language and regional formats](docs/LOCALIZATION.md)
+Moneta supports French and US English. Choose **Tools → Options → Language** in English or **Outils → Options → Langue** in French. The interface previews your choice immediately. Save to use it on your next launch. [Language and regional formats](docs/LOCALIZATION.md)
 
 ## Documentation and feedback
 
 - [Alpha guide](docs/ALPHA_GUIDE.md) — installation, first steps, migration and recovery (French).
 - [Technical documentation](docs/) — architecture, file formats, BankPerfect import and reports (French).
-- [Changelog](CHANGELOG.md) and [release notes](docs/releases/0.4.0.md).
+- [Changelog](CHANGELOG.md) and [release notes](docs/releases/0.5.0.md).
 - [Report an issue](https://github.com/Roman-Cuisset/Moneta/issues).
 - [Earlier technical README](README_ARCHIVE.md) — detailed mission-by-mission verification record (French).
 

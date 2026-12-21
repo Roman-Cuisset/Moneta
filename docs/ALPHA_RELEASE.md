@@ -1,5 +1,9 @@
 # Préparer une release Moneta Alpha
 
+## Distribution de la 0.5.0 Alpha
+
+L’installateur autonome Windows 11 x64 embarque .NET et WPF 10.0.16 et SQLite 3.55.0. Le catalogue signé est distribué dans moneta-update.json. L’installateur a le statut Authenticode NotSigned. Le dossier 0.4.0 au schéma 9 reste disponible après migration vers une copie au schéma 10. [Release v0.5.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.5.0) · [Notes de version](releases/0.5.0.md)
+
 ## Distribution de l’Alpha 0.4.0
 
 L’installateur Windows 11 x64 autonome `Moneta-0.4.0-win-x64.exe` inclut .NET 10.0.16, WPF 10.0.16, Microsoft.Data.Sqlite 10.0.16 et SQLite 3.55.0 (SQLitePCLRaw 3.0.5). Il se distribue comme préversion avec un catalogue ECDSA P-256 (`moneta-update.json`), la somme SHA-256 (`SHA256SUMS.txt`) et les notes de version. [Release v0.4.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0) · [Notes de version](releases/0.4.0.md)

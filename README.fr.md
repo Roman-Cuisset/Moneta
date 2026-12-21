@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.4.0/Moneta-0.4.0-win-x64.exe"><strong>Télécharger Moneta Alpha 0.4.0 pour Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.5.0/Moneta-0.5.0-win-x64.exe"><strong>Télécharger Moneta 0.5.0 Alpha pour Windows</strong></a><br>
   <sub>Windows 11 x64 · installateur autonome · runtime .NET inclus · aucun SDK requis</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.5.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Dernière version publique" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/licence-MIT-2ea44f?style=flat-square"></a>
   <img alt="Plateforme : Windows 11 x64" src="https://img.shields.io/badge/plateforme-Windows%2011%20x64-0b1f3a?style=flat-square">
@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Site officiel</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">Toutes les versions</a> ·
-  <a href="docs/releases/0.4.0.md">Nouveautés</a> ·
+  <a href="docs/releases/0.5.0.md">Nouveautés</a> ·
   <a href="docs/ALPHA_GUIDE.md">Guide Alpha</a> ·
   <a href="CHANGELOG.md">Journal des versions</a>
 </p>
@@ -36,9 +36,14 @@ Moneta réunit vos comptes, vos opérations, vos devises, vos budgets et vos sau
 
 Le badge de téléchargements compte les fichiers distribués par GitHub pour toutes les versions, y compris les fichiers techniques. Une même personne peut télécharger plusieurs fichiers.
 
-## Version candidate 0.5.0 Alpha
+## Nouveautés de la 0.5.0 Alpha
 
-La 0.5.0 Alpha candidate ajoute 154 devises, six fournisseurs officiels de change paramétrables par paire, l’import bancaire CSV/QIF/OFX, les exports CSV/XLSX/QIF/OFX/PDF, l’aperçu avant impression, la gestion des coordonnées bancaires et l’autocomplétion des référentiels. Elle migre les dossiers financiers du schéma 9 vers le schéma 10 sur une copie. [Notes de version](docs/releases/0.5.0.md)
+- **Devises et cours.** Activez les devises utiles parmi 154 codes. Choisissez par paire une source principale et une source de secours parmi six fournisseurs officiels.
+- **Imports bancaires.** Prévisualisez les relevés CSV, QIF et OFX/QFX, contrôlez les doublons et réutilisez les profils d’import.
+- **Export et impression.** Exportez le registre enregistré en CSV, Excel, QIF, OFX ou PDF. Vérifiez le résultat dans l’aperçu avant impression.
+- **Coordonnées bancaires et saisie.** Enregistrez, copiez ou imprimez les coordonnées structurées. L’autocomplétion ignore la casse et les accents et permet de sélectionner plusieurs fois une référence.
+
+[Notes de version](docs/releases/0.5.0.md) · [Nouvelles captures](docs/screenshots/README.md)
 
 ## Nouveautés de l’Alpha 0.4.0
 
@@ -100,7 +105,7 @@ Moneta ne nécessite aucun compte en ligne et n’envoie pas vos dossiers financ
 
 ## Installation, premiers pas et mise à niveau
 
-1. Téléchargez **[Moneta-0.4.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.4.0/Moneta-0.4.0-win-x64.exe)** et lancez-le. L’installation se fait pour votre compte Windows et inclut le runtime .NET ; Visual Studio et le SDK .NET ne sont pas nécessaires.
+1. Téléchargez **[Moneta-0.5.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.5.0/Moneta-0.5.0-win-x64.exe)** et lancez-le. L’application s’installe dans votre profil Windows avec le runtime .NET inclus.
 2. Ouvrez **Moneta** depuis le menu Démarrer.
 3. Pour découvrir l’application sans créer de dossier, choisissez **Fichier → Mode démonstration**. La démonstration utilise des données fictives et ne peut pas enregistrer de modifications financières.
 4. Pour commencer votre propre dossier, choisissez **Fichier → Nouveau dossier**, puis **Comptes → Ajouter un compte**.
@@ -112,11 +117,11 @@ L’application est disponible en français et en anglais américain ; les noms 
 
 Depuis l’Alpha 0.3.0, choisissez **Aide → Rechercher les mises à jour**, ou fermez Moneta puis lancez l’installateur officiel. Depuis l’Alpha 0.1.0, suivez d’abord le [passage manuel à la 0.2.0](docs/releases/0.2.0.md). Effectuez une sauvegarde vérifiée avant la mise à niveau.
 
-**Schéma 9 et migration depuis la 0.3.0.** La version 0.4.0 utilise le schéma SQLite 9. L’ouverture d’un dossier 0.3.0 crée une copie migrée distincte, après sauvegarde vérifiée `avant-migration`, migration transactionnelle et contrôle d’intégrité. Le fichier d’origine au schéma 8 n’est jamais modifié et reste ouvrable par l’Alpha 0.3.0. Une Alpha 0.3.0 ne peut pas ouvrir une copie au schéma 9 : conservez l’original pour un retour arrière. Les préférences locales passent au schéma 5 ; filtres enregistrés, sélections de catégories, colonnes et numérotation des chèques restent locaux au poste et ne sont pas stockés dans `.moneta`.
+**Schéma 10 et migration depuis la 0.4.0.** L’ouverture d’un dossier au schéma 9 crée une copie au schéma 10 après sauvegarde vérifiée et contrôle d’intégrité. Gardez l’original pour l’ouvrir dans la 0.4.0. Les préférences locales passent au schéma 6 et comprennent les devises actives, les sources de change et les profils d’import.
 
-Moneta 0.4.0 n’est pas signé Authenticode et Windows peut afficher un avertissement SmartScreen concernant un éditeur inconnu. Le catalogue de mise à jour est signé séparément (ECDSA P-256). Vous pouvez vérifier l’installateur avec la [somme SHA-256 publiée](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.4.0/SHA256SUMS.txt). En cas de doute, ne lancez pas le fichier. Ne désactivez pas les protections Windows pour installer Moneta.
+Le statut Authenticode de l’installateur 0.5.0 est `NotSigned`. Windows peut afficher un avertissement SmartScreen concernant un éditeur inconnu. Moneta vérifie le catalogue signé (ECDSA P-256) et l’empreinte de l’installateur. Pour une installation manuelle, comparez le fichier à la [somme SHA-256 publiée](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.5.0/SHA256SUMS.txt).
 
-## Alpha 0.4.0
+## 0.5.0 Alpha
 
 Moneta est utilisable, mais encore en Alpha. **Windows 11 x64** est la seule cible qualifiée et l’interface est disponible en **français et en anglais américain**. Certaines fonctions peuvent évoluer. L’import BankPerfect se limite au périmètre V5 pris en charge et refuse les fichiers non pris en charge. Les conversions nécessitent un cours officiel ou un cache valide, et certains montants historiques inférieurs à l’unité minimale sont refusés plutôt qu’arrondis. Les dossiers et les sauvegardes ne sont pas chiffrés, et l’installateur ne porte pas encore de signature Authenticode.
 
@@ -126,13 +131,13 @@ Essayez d’abord Moneta avec un dossier fictif, conservez des sauvegardes indé
 
 ## Français et anglais
 
-La version 0.4.0 prend en charge le français et l’anglais américain. Ouvrez **Outils → Options → Langue** ou **Tools → Options → Language**. Le changement s’affiche immédiatement. Enregistrez les options pour retrouver votre choix au prochain démarrage. [Langues et formats régionaux](docs/LOCALIZATION.md)
+Moneta prend en charge le français et l’anglais américain. Ouvrez **Outils → Options → Langue** ou **Tools → Options → Language**. Le changement s’affiche immédiatement. Enregistrez les options pour retrouver votre choix au prochain démarrage. [Langues et formats régionaux](docs/LOCALIZATION.md)
 
 ## Documentation et retours
 
 - [Guide Alpha](docs/ALPHA_GUIDE.md) — installation, premiers pas, migration et récupération.
 - [Documentation technique](docs/) — architecture, formats de fichiers, import BankPerfect et rapports.
-- [Journal des versions](CHANGELOG.md) et [notes de version](docs/releases/0.4.0.md).
+- [Journal des versions](CHANGELOG.md) et [notes de version](docs/releases/0.5.0.md).
 - [Signaler un problème](https://github.com/Roman-Cuisset/Moneta/issues).
 - [Archive du README technique](README_ARCHIVE.md) — historique détaillé des missions et des vérifications.
 
