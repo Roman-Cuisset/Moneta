@@ -259,7 +259,7 @@ public sealed class BackupLibrary(TimeProvider? clock = null)
             }
             catch (Exception error) when (IsLibraryError(error)) { deferred = true; }
         }
-        return deferred ? "Versions non vérifiables, ouvertes ou inconnues conservées. La rotation a pu être partielle." : null;
+        return deferred ? L.Get("BackupLibrary.RotationPartial") : null;
     }
 
     private static bool KnownBundle(string path)
@@ -334,6 +334,6 @@ public sealed class BackupLibrary(TimeProvider? clock = null)
     }
 
     private static string PublishedName(Guid id) => "v-" + id.ToString("N", CultureInfo.InvariantCulture);
-    private static DocumentException InvalidVersion() => new(DocumentError.VerificationFailed, "Version historique incomplète ou incohérente.");
+    private static DocumentException InvalidVersion() => new(DocumentError.VerificationFailed, L.Get("BackupLibrary.InvalidVersion"));
     private static bool IsLibraryError(Exception error) => error is IOException or UnauthorizedAccessException or DocumentException or JsonException;
 }

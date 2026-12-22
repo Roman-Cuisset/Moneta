@@ -7,7 +7,7 @@ namespace Moneta.App;
 
 public partial class MarkingDateWindow : Window
 {
-    private static CultureInfo DisplayCulture => L.Culture;
+    private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly MainViewModel _model;
     private readonly TransactionSelection _selection;
     private bool _submitting;

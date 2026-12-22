@@ -57,13 +57,13 @@ public static class TransferRules
         ArgumentNullException.ThrowIfNull(destination);
         if (debited <= 0 || credited <= 0)
             throw new ArgumentException(L.Get("TransferRules.TheMainAmountsMustBeStrictlyPositive"));
-        var culture = CultureInfo.GetCultureInfo("fr-FR");
-        var ratio = $"Rapport exact : {credited.ToString("G29", culture)} {destination.Code} / {debited.ToString("G29", culture)} {source.Code} (hors frais)";
+        var culture = L.FormatCulture;
+        var ratio = L.Format("TransferRules.ExactRatio", credited.ToString("G29", culture), destination.Code, debited.ToString("G29", culture), source.Code);
         try
         {
             var quotient = credited / debited;
             if (quotient != 0m)
-                return $"Taux approximatif : 1 {source.Code} ≈ {quotient.ToString("G29", culture)} {destination.Code} · {ratio}";
+                return L.Format("TransferRules.ApproximateRate", source.Code, quotient.ToString("G29", culture), destination.Code, ratio);
         }
         catch (OverflowException) { }
         return ratio;

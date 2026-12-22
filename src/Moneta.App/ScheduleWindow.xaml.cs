@@ -11,7 +11,7 @@ namespace Moneta.App;
 public partial class ScheduleWindow : Window
 {
     private const int PageSize = 100;
-    private static CultureInfo DisplayCulture => L.Culture;
+    private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly MainViewModel _model;
     private readonly Func<Task<bool>> _save;
     private readonly Dictionary<Guid, Account> _accounts;
@@ -96,7 +96,7 @@ public partial class ScheduleWindow : Window
             var next = deferred[plan.Id].Select(item => (DateOnly?)item.Date).Append(plan.Next).Min();
             return new PlanRow(plan, next is { } date ? Date(date) : "—", plan.Terms.Label, Kind(plan.Terms),
                 Accounts(plan.Terms), Amount(plan.Terms), Frequency(plan.Rule), plan.Retired ? L.Get("ScheduleWindow.Deleted") :
-                plan.Suspended ? "Suspendue" : next is null ? L.Get("ScheduleWindow.Completed") : "Active");
+                plan.Suspended ? L.Get("ScheduleWindow.Suspended") : next is null ? L.Get("ScheduleWindow.Completed") : L.Get("ScheduleWindow.Active"));
         }).ToArray();
         if (Plans.Items.Count > 0)
             Plans.SelectedItem = Plans.Items.Cast<PlanRow>().FirstOrDefault(row => row.Plan.Id == selected) ?? Plans.Items[0];
@@ -146,8 +146,14 @@ public partial class ScheduleWindow : Window
     private static string Frequency(ScheduleRule rule)
     {
         if (rule.Unit == ScheduleUnit.Once) return L.Get("ScheduleWindow.Once");
-        var unit = rule.Unit switch { ScheduleUnit.Day => "j", ScheduleUnit.Week => "sem.", ScheduleUnit.Month => L.Get("ScheduleWindow.Months"), _ => "an(s)" };
-        return $"{rule.Interval} {unit}" + (rule.EndOfMonth ? " · dernier jour" : "");
+        var unit = rule.Unit switch
+        {
+            ScheduleUnit.Day => L.Get("ScheduleWindow.UnitDay"),
+            ScheduleUnit.Week => L.Get("ScheduleWindow.UnitWeek"),
+            ScheduleUnit.Month => L.Get("ScheduleWindow.Months"),
+            _ => L.Get("ScheduleWindow.UnitYear")
+        };
+        return $"{rule.Interval} {unit}" + (rule.EndOfMonth ? L.Get("ScheduleWindow.LastDaySuffix") : "");
     }
 
     private void UpdateActions()
@@ -295,7 +301,7 @@ internal sealed class ScheduleReportWindow : Window
         ShowInTaskbar = false;
         SetResourceReference(StyleProperty, "MonetaDialogWindow");
         var panel = new StackPanel { Margin = new Thickness(18) };
-        var date = new TextBox { Text = suggested.ToString(L.DatePattern, L.Culture), MaxLength = 10 };
+        var date = new TextBox { Text = suggested.ToString(L.DatePattern, L.FormatCulture), MaxLength = 10 };
         System.Windows.Automation.AutomationProperties.SetName(date, L.Get("ScheduleWindow.NewDateOfPostponement"));
         panel.Children.Add(new Label { Content = L.Get("ScheduleWindow.NewDateMmDdYyyy"), Target = date });
         panel.Children.Add(date);

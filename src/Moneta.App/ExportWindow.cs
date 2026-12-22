@@ -190,7 +190,7 @@ internal sealed class ExportWindow : Window
             _status.Text = summary;
             if (format == ExportFormat.Pdf)
             {
-                var printable = await Task.Run(() => PrintableContent.Ledger(ledger, culture), token);
+                var printable = await Task.Run(() => PrintableContent.Ledger(ledger, culture, L.FormatCulture), token);
                 token.ThrowIfCancellationRequested();
                 new ExportPreviewWindow(printable) { Owner = this }.ShowDialog();
                 return;
@@ -271,7 +271,7 @@ internal static class ExportUi
     {
         AllSummary = L.Get(all), NoneSummary = L.Get("Export.None"), ManySummaryFormat = L.Get("Export.SelectedCount")
     };
-    internal static TextBox DateInput(DateOnly? date) => new() { Text = date?.ToString(L.DatePattern, L.Culture) ?? "", MaxLength = 10 };
+    internal static TextBox DateInput(DateOnly? date) => new() { Text = date?.ToString(L.DatePattern, L.FormatCulture) ?? "", MaxLength = 10 };
     internal static DateOnly? ReadDate(TextBox field) => string.IsNullOrWhiteSpace(field.Text) ? null :
         ScheduleEditorWindow.ReadDate(field.Text);
 

@@ -56,7 +56,7 @@ public sealed record LedgerSearchCriteria
                 throw new ArgumentException(L.Get("LedgerSearch.EachTextSearchIsLimitedTo240Valid"));
     }
 
-    public static decimal? ParseAmount(string text) => ParseAmount(text, L.Culture);
+    public static decimal? ParseAmount(string text) => ParseAmount(text, L.FormatCulture);
 
     public static decimal? ParseAmount(string text, CultureInfo culture)
     {

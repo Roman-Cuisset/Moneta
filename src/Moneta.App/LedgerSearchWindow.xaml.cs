@@ -31,7 +31,7 @@ public partial class LedgerSearchWindow : Window
         };
     }
 
-    private static CultureInfo DisplayCulture => L.Culture;
+    private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly string _path;
     private readonly Guid _documentId;
     private readonly Func<LedgerSearchRow, Task<bool>> _navigate;
@@ -52,7 +52,7 @@ public partial class LedgerSearchWindow : Window
     private bool _closed;
     private bool _localizing;
     private bool _loadingFilters;
-    private CultureInfo _inputCulture = L.Culture;
+    private CultureInfo _inputCulture = L.FormatCulture;
     private Guid? _payeeId, _categoryId, _subcategoryId, _methodId;
 
     public LedgerSearchWindow(string path, FinancialDocument document, Func<LedgerSearchRow, Task<bool>> navigate,
@@ -228,9 +228,9 @@ public partial class LedgerSearchWindow : Window
             Bind(CountryCurrency, choices);
             foreach (var field in new[] { FromDate, ThroughDate })
             {
-                string pattern = _inputCulture.Name == L.English ? "MM/dd/yyyy" : "dd/MM/yyyy";
+                string pattern = L.DatePatternFor(_inputCulture);
                 if (DateOnly.TryParseExact(field.Text.Trim(), pattern, _inputCulture, DateTimeStyles.None, out var date))
-                    field.Text = date.ToString(L.DatePattern, L.Culture);
+                    field.Text = date.ToString(L.DatePattern, L.FormatCulture);
             }
             foreach (var field in new[] { ExactAmount, MinAmount, MaxAmount })
             {
@@ -241,7 +241,7 @@ public partial class LedgerSearchWindow : Window
                 }
                 catch (ArgumentException) { /* Keep malformed input available for correction. */ }
             }
-            _inputCulture = L.Culture;
+            _inputCulture = L.FormatCulture;
             RefreshAccounts();
             RefreshReferenceChoices();
             RefreshSavedFilters((SavedFilters.SelectedItem as SavedLedgerFilter)?.Id);

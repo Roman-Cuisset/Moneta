@@ -143,10 +143,11 @@ public sealed partial class MonetaFile
             case LedgerSearchKind.Transfers: clauses.Add("x.transfer_id IS NOT NULL"); break;
             case LedgerSearchKind.Fees: clauses.Add("x.transfer_id IS NOT NULL AND l.role=2"); break;
         }
+        var compare = L.Culture.CompareInfo;
         connection.CreateCollation("moneta_text", (left, right) =>
-            string.Compare(left?.Normalize(), right?.Normalize(), StringComparison.OrdinalIgnoreCase));
+            compare.Compare(left?.Normalize(), right?.Normalize(), CompareOptions.IgnoreCase));
         connection.CreateFunction<string?, string, bool>("moneta_contains",
-            (source, term) => source?.Normalize().Contains(term, StringComparison.OrdinalIgnoreCase) == true,
+            (source, term) => source is not null && compare.IndexOf(source.Normalize(), term, CompareOptions.IgnoreCase) >= 0,
             isDeterministic: true);
         void TextFilter(string column, string parameter, string? text)
         {
@@ -177,14 +178,14 @@ public sealed partial class MonetaFile
         TextFilter("m.name", "$method", query.PaymentMethod);
 
         var words = (query.Text ?? string.Empty).Normalize().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            .Distinct(StringComparer.Create(L.Culture, ignoreCase: true)).ToArray();
         if (words.Length > 0)
         {
             connection.CreateFunction("moneta_words", (string fields) =>
             {
                 var normalized = fields.Normalize();
                 foreach (var word in words)
-                    if (!normalized.Contains(word, StringComparison.OrdinalIgnoreCase)) return false;
+                    if (compare.IndexOf(normalized, word, CompareOptions.IgnoreCase) < 0) return false;
                 return true;
             }, isDeterministic: true);
             // A term contains no whitespace, so it can never match across this field separator.

@@ -6,7 +6,7 @@ namespace Moneta.App;
 internal sealed record TransactionEntry(string Date, int Direction, string Amount, string Label,
     string PaymentMode, string Payee, string Category, string Subcategory, string Notes = "")
 {
-    internal static string DatePattern(CultureInfo culture) => culture.Name == L.English ? "MM/dd/yyyy" : "dd/MM/yyyy";
+    internal static string DatePattern(CultureInfo culture) => L.DatePatternFor(culture);
 
     internal TransactionDraft CreateQuickDraft(Currency currency, CultureInfo culture)
     {

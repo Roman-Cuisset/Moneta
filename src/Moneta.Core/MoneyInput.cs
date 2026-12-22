@@ -6,30 +6,31 @@ namespace Moneta.Core;
 public static class MoneyInput
 {
     public static decimal ParseFrench(string text, Currency currency, bool allowNegative = false) =>
-        Parse(text, currency, allowNegative, CultureInfo.GetCultureInfo(L.French));
+        Parse(text, currency, allowNegative, CultureInfo.GetCultureInfo(L.French), CultureInfo.GetCultureInfo(L.French));
 
     public static decimal ParseLocalized(string text, Currency currency, bool allowNegative = false) =>
-        Parse(text, currency, allowNegative, L.Culture);
+        Parse(text, currency, allowNegative, L.FormatCulture, L.Culture);
 
     public static string FormatForEdit(decimal value, int? decimalPlaces = null)
     {
-        var text = value.ToString(decimalPlaces is { } places ? $"F{places}" : "0.############################", L.Culture);
-        var separator = text.IndexOf(L.Culture.NumberFormat.NumberDecimalSeparator, StringComparison.Ordinal);
+        var format = L.FormatCulture;
+        var text = value.ToString(decimalPlaces is { } places ? $"F{places}" : "0.############################", format);
+        var separator = text.IndexOf(format.NumberFormat.NumberDecimalSeparator, StringComparison.Ordinal);
         var magnitude = Math.Abs(value);
         // Disambiguate the generated text while keeping the exact amount editable.
         return separator >= 0 && text.Length - separator == 4 && magnitude is >= 1 and < 1000
             ? text + "0" : text;
     }
 
-    private static decimal Parse(string text, Currency currency, bool allowNegative, CultureInfo culture)
+    private static decimal Parse(string text, Currency currency, bool allowNegative, CultureInfo numberCulture, CultureInfo messageCulture)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(currency);
         if (FinancialCalculator.LooksLikeExpression(text))
         {
-            var result = FinancialCalculator.Evaluate(text, culture);
+            var result = FinancialCalculator.Evaluate(text, numberCulture);
             if (!allowNegative && result < 0)
-                throw new ArgumentException(L.Get("Money.InvalidInput", culture));
+                throw new ArgumentException(L.Get("Money.InvalidInput", messageCulture));
             try
             {
                 if (result > 0 && result > long.MaxValue / Scale(currency) ||
@@ -37,10 +38,10 @@ public static class MoneyInput
                     throw new OverflowException();
                 return ExactMoney.FromMinorUnits(ExactMoney.ToMinorUnits(result, currency), currency);
             }
-            catch (OverflowException) { throw new ArgumentException(L.Get("Money.InvalidInput", culture)); }
-            catch (ArgumentOutOfRangeException) { throw new ArgumentException(L.Get("Money.InvalidInput", culture)); }
+            catch (OverflowException) { throw new ArgumentException(L.Get("Money.InvalidInput", messageCulture)); }
+            catch (ArgumentOutOfRangeException) { throw new ArgumentException(L.Get("Money.InvalidInput", messageCulture)); }
         }
-        var (whole, fraction, negative) = ReadParts(text, allowNegative, culture);
+        var (whole, fraction, negative) = ReadParts(text, allowNegative, messageCulture);
         if (fraction.Length > currency.DecimalPlaces)
             throw new ArgumentException(L.Format("MoneyInput.ThisAmountExceedsTheAccuracyOf0Decimals", currency.DecimalPlaces, currency.Code));
         // Accumulate exact minor units, retaining the symmetric bounds of ExactMoney.

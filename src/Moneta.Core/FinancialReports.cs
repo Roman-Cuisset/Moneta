@@ -95,7 +95,6 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
 {
     public const int CurrentVersion = 2;
     public const int MaximumBalanceAccounts = 1000;
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
     public HistoricalQuotation? QuoteFor(ReportLine value) => value.Quotation is { } index ? Quotations[index] : null;
 
@@ -114,7 +113,7 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
             while (date <= Criteria.Through)
             {
                 var key = date.ToString("yyyy-MM", CultureInfo.InvariantCulture);
-                values.TryAdd(key, new ReportGroup(key, date.ToString("MMM yyyy", French), new(0m, 0m, 0, 0)));
+                values.TryAdd(key, new ReportGroup(key, date.ToString("MMM yyyy", L.Culture), new(0m, 0m, 0, 0)));
                 if (date.Year == 9999 && date.Month == 12) break;
                 date = date.AddMonths(1);
             }
@@ -199,7 +198,7 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
         if (categories.Length <= maxCategories) return categories;
         var top = categories.Take(maxCategories - 1);
         var remainder = RateConverter.SumRounded(categories.Skip(maxCategories - 1).Select(row => row.Total.Expense), Criteria.Target);
-        return top.Append(new ReportGroup("others", "Autres catégories", new(0m, remainder, 0, 0))).ToArray();
+        return top.Append(new ReportGroup("others", L.Get("Reports.OtherCategories"), new(0m, remainder, 0, 0))).ToArray();
     }
 
     private static ReportTotal Sum(IEnumerable<ReportLine> rows, Currency target)
@@ -223,12 +222,12 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
         var subject = row.Subject;
         return mode switch
         {
-            ReportGrouping.Month => (row.Input.Date.ToString("yyyy-MM", CultureInfo.InvariantCulture), row.Input.Date.ToString("MMM yyyy", French)),
+            ReportGrouping.Month => (row.Input.Date.ToString("yyyy-MM", CultureInfo.InvariantCulture), row.Input.Date.ToString("MMM yyyy", L.Culture)),
             ReportGrouping.Account => (subject.AccountId.ToString("D"), subject.Account),
             ReportGrouping.NativeCurrency => (row.Input.SourceCode, row.Input.SourceCode),
             ReportGrouping.Subcategory when subject.SubcategoryId is { } leaf => (leaf.ToString("D"), $"{subject.Category} › {subject.Subcategory}"),
-            _ when subject.CategoryId is { } root => (root.ToString("D"), subject.Category ?? "Catégorie indisponible"),
-            _ => ("uncategorized", "Sans catégorie")
+            _ when subject.CategoryId is { } root => (root.ToString("D"), subject.Category ?? L.Get("FinancialReports.CategoryUnavailable")),
+            _ => ("uncategorized", L.Get("ReportsWindow.WithoutCategory"))
         };
     }
 }

@@ -217,12 +217,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private static SaveFileDialog Destination(string title, string fileName = "Mes comptes.moneta") => new()
+    private static SaveFileDialog Destination(string title, string? fileName = null) => new()
     {
         Title = title + L.Get("MainWindow.ChooseANewFile"),
         Filter = L.Get("Common.DocumentMonetaMonetaMoneta"),
         DefaultExt = ".moneta", AddExtension = true, OverwritePrompt = false,
-        CheckPathExists = true, FileName = fileName
+        CheckPathExists = true, FileName = fileName ?? L.Get("MainWindow.DefaultFileName")
     };
 
     private async Task<bool> SaveAsync(bool saveAs = false, Window? dialogOwner = null)
@@ -235,7 +235,7 @@ public partial class MainWindow : Window
             if (dialog.ShowDialog(dialogOwner ?? this) != true) return false;
             path = dialog.FileName;
         }
-        var saved = await RunIo(() => _workspace.Save(path), "Enregistrement…");
+        var saved = await RunIo(() => _workspace.Save(path), L.Get("MainWindow.Saving"));
         if (saved) _ = RequestBackup(BackupKind.AfterSave);
         return saved;
     }

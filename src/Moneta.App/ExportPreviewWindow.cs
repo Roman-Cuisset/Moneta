@@ -84,7 +84,7 @@ internal sealed class ExportPreviewWindow : Window
     private async Task PrepareAsync()
     {
         if (_work is not null) return;
-        if (!double.TryParse(_margin.Text, NumberStyles.Number, L.Culture, out var margin) || !double.IsFinite(margin) || margin is < 18 or > 90)
+        if (!double.TryParse(_margin.Text, NumberStyles.Number, L.FormatCulture, out var margin) || !double.IsFinite(margin) || margin is < 18 or > 90)
         {
             _status.Text = L.Get("Export.InvalidMargins");
             return;
@@ -222,7 +222,14 @@ internal sealed class PrintedPaginator(PrintedDocument document, Size area, int 
         }
         foreach (var item in document.Pages[index].Text)
         {
-            var label = new TextBlock { Text = item.Text, FontFamily = new("Arial"), FontSize = item.Size * Dip, Foreground = Brushes.Black,
+            var family = item.FontFamily ?? document.FontFamily;
+            var fallback = family switch
+            {
+                DocumentExport.MicrosoftYaHei => "Microsoft YaHei UI, Segoe UI",
+                DocumentExport.YuGothic => "Yu Gothic UI, Segoe UI",
+                _ => "Segoe UI, Microsoft YaHei UI, Yu Gothic UI"
+            };
+            var label = new TextBlock { Text = item.Text, FontFamily = new(fallback), FontSize = item.Size * Dip, Foreground = Brushes.Black,
                 FontWeight = item.Bold ? FontWeights.Bold : FontWeights.Normal };
             Canvas.SetLeft(label, item.X * Dip);
             Canvas.SetTop(label, item.Y * Dip);

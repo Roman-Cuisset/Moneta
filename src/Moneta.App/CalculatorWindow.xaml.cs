@@ -15,7 +15,7 @@ public partial class CalculatorWindow : Window
     {
         _transfer = transfer;
         InitializeComponent();
-        DecimalKey.Content = L.Culture.NumberFormat.NumberDecimalSeparator;
+        DecimalKey.Content = L.FormatCulture.NumberFormat.NumberDecimalSeparator;
         Entry.Text = initial ?? string.Empty;
         UseResult.Visibility = transfer is null ? Visibility.Collapsed : Visibility.Visible;
         Loaded += (_, _) => { Entry.Focus(); Entry.CaretIndex = Entry.Text.Length; };
@@ -66,7 +66,7 @@ public partial class CalculatorWindow : Window
 
     private bool Evaluate()
     {
-        if (FinancialCalculator.TryEvaluate(Entry.Text, L.Culture, out var value, out var error))
+        if (FinancialCalculator.TryEvaluate(Entry.Text, L.FormatCulture, out var value, out var error))
         {
             _value = value;
             ResultText.Text = MoneyInput.FormatForEdit(value);

@@ -193,7 +193,7 @@ public sealed partial class MainViewModel
             _projectedBalance = MoneyFormatter.Format(estimate, _displayCurrency);
             var age = _valuationDate.DayNumber - _displayRates.EffectiveDate.DayNumber;
             var quotes = _displayRates.Quotes.Where(quote => quote.CurrencyCode == _selectedAccount.CurrencyCode || quote.CurrencyCode == _displayCurrency.Code)
-                .Select(quote => RateRules.DescribeQuote(quote, _displayRates.ReferenceCurrency, L.Culture));
+                .Select(quote => RateRules.DescribeQuote(quote, _displayRates.ReferenceCurrency, L.FormatCulture));
             DisplayRateSummary = L.Format("RateDisplay.SourceAndDate", RateRules.ProviderName(_rateProvider), _displayRates.EffectiveDate);
             if (age > 0)
             {

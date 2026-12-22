@@ -128,7 +128,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
     public bool CanNextPage => !IsDemo && _pageOffset + (long)_rows.Count < _totalCount;
     public string PageStatusText => IsDemo ? string.Empty : _totalCount == 0
         ? L.Get("MainViewModel.NoTransaction")
-        : $"{_pageOffset + 1:N0}–{_pageOffset + _rows.Count:N0} / {_totalCount:N0}";
+        : $"{(_pageOffset + 1).ToString("N0", L.FormatCulture)}–{(_pageOffset + _rows.Count).ToString("N0", L.FormatCulture)} / {_totalCount.ToString("N0", L.FormatCulture)}";
     public string LedgerErrorText => _ledgerErrorText;
     public bool NewestFirst
     {
@@ -542,7 +542,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
     public string SelectedRowDetails => _selectedRowDetails;
     public string StatusText => _selectedAccount is null ? EmptyAccountStatus
         : L.Format(IsDemo ? "MainViewModel.0Transactions12FictitiousDataInMemory" : "MainViewModel.0Transactions12",
-            (IsDemo ? _rows.Count : _totalCount).ToString("N0", L.Culture), _selectedAccount.Name, _selectedAccount.CurrencyCode);
+            (IsDemo ? _rows.Count : _totalCount).ToString("N0", L.FormatCulture), _selectedAccount.Name, _selectedAccount.CurrencyCode);
 
     public void RefreshDisplayLanguage()
     {
@@ -578,7 +578,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
     {
         var transaction = row.Transaction;
         var valuationText = transaction.Valuation is { } valuation
-            ? L.Format("MainViewModel.IndicativeValue0RateOf1Source2", MoneyFormatter.Format(valuation.Amount, valuation.Currency), valuation.RateDate.ToString(L.DatePattern, L.Culture), valuation.Source)
+            ? L.Format("MainViewModel.IndicativeValue0RateOf1Source2", MoneyFormatter.Format(valuation.Amount, valuation.Currency), valuation.RateDate.ToString(L.DatePattern, L.FormatCulture), valuation.Source)
             : L.Get("MainViewModel.NoValuation");
         var directionText = transaction.Direction == TransactionDirection.Debit ? L.Get("MainViewModel.FlowRate") : L.Get("MainViewModel.Credit");
         return L.Format("MainViewModel.Date0Wording1Payee2Category3", (row.DateText), (row.Label), (row.PayeeName), (row.CategoryName), (row.SubcategoryName), (row.PaymentModeName), (directionText), (MoneyFormatter.Format(transaction.Amount, transaction.Currency)), (row.MarkText), (transaction.Details), (valuationText));

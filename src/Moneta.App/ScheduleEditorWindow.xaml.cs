@@ -10,7 +10,7 @@ public partial class ScheduleEditorWindow : Window
 {
     private sealed record Choice<T>(T Value, string Name);
     private sealed record AccountChoice(Account? Account, string Name);
-    private static CultureInfo DisplayCulture => L.Culture;
+    private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly Dictionary<Guid, Account> _accounts;
     private readonly bool _posting;
 
@@ -25,7 +25,7 @@ public partial class ScheduleEditorWindow : Window
         _posting = occurrence is not null;
         _accounts = model.Accounts.ToDictionary(item => item.Account.Id, item => item.Account);
         InitializeComponent();
-        Heading.Text = _posting ? "Cette occurrence · confirmation avant Ctrl+S" :
+        Heading.Text = _posting ? L.Get("ScheduleEditorWindow.ConfirmOccurrenceHeading") :
             plan is null ? L.Get("ScheduleEditorWindow.NewSchedule") : L.Get("ScheduleEditorWindow.EditUpcomingTransactions");
         var terms = occurrence?.Terms ?? plan?.Terms;
         Kind.ItemsSource = new Choice<ScheduleKind>[] { new(ScheduleKind.Expense, L.Get("Common.Expense")), new(ScheduleKind.Income, L.Get("Common.Income2")), new(ScheduleKind.Transfer, L.Get("Common.Transfer")) };

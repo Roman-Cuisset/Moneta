@@ -8,7 +8,7 @@ namespace Moneta.App;
 
 public partial class TransactionWindow : Window
 {
-    private static CultureInfo DisplayCulture => L.Culture;
+    private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly MainViewModel _model;
     private readonly Guid _accountId;
     private readonly Currency _currency;

@@ -15,13 +15,33 @@ public sealed record UpdateManifest(
     [property: JsonRequired] string Installer,
     [property: JsonRequired] long Size,
     [property: JsonRequired] string Sha256,
-    [property: JsonRequired] string ReleaseNotes)
+    [property: JsonRequired] string ReleaseNotes,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyDictionary<string, string>? LocalizedReleaseNotes = null)
 {
     public const int MaximumEnvelopeBytes = 192 * 1024;
     public const long MaximumInstallerBytes = 300 * 1024 * 1024;
     public const int MaximumNoteLength = 24_000;
     public const string EnvelopeName = "moneta-update.json";
     public const string Target = "win-x64";
+
+    public (string Notes, bool IsFallback) ResolveReleaseNotes(System.Globalization.CultureInfo? culture = null)
+    {
+        var target = L.ResolveLanguage((culture ?? L.Culture).Name);
+        if (LocalizedReleaseNotes is { Count: > 0 } localized)
+        {
+            if (localized.TryGetValue(target, out var exact) && !string.IsNullOrWhiteSpace(exact))
+                return (exact, false);
+            var dash = target.IndexOf('-');
+            if (dash > 0 && localized.TryGetValue(target[..dash], out var baseText) && !string.IsNullOrWhiteSpace(baseText))
+                return (baseText, false);
+            if (localized.TryGetValue(L.English, out var en) && !string.IsNullOrWhiteSpace(en))
+                return (en, target != L.English);
+            if (localized.TryGetValue(L.French, out var fr) && !string.IsNullOrWhiteSpace(fr))
+                return (fr, target != L.French);
+        }
+        return (ReleaseNotes, target is not (L.French or L.English));
+    }
 
     public static UpdateManifest Verify(ReadOnlySpan<byte> bytes, ReadOnlySpan<byte> publicKey)
     {
@@ -47,7 +67,10 @@ public sealed record UpdateManifest(
                 manifest.Size is <= 0 or > MaximumInstallerBytes ||
                 manifest.Sha256 is not { Length: 64 } || !manifest.Sha256.All(Uri.IsHexDigit) ||
                 manifest.ReleaseNotes is not { Length: > 0 and <= MaximumNoteLength } ||
-                string.IsNullOrWhiteSpace(manifest.ReleaseNotes))
+                string.IsNullOrWhiteSpace(manifest.ReleaseNotes) ||
+                (manifest.LocalizedReleaseNotes is { } localized &&
+                    (localized.Count > 32 || localized.Any(kv => string.IsNullOrWhiteSpace(kv.Key) || kv.Key.Length > 20 ||
+                        string.IsNullOrWhiteSpace(kv.Value) || kv.Value.Length > MaximumNoteLength))))
                 throw new InvalidDataException(L.Get("UpdateManifest.TheSignedCatalogueDoesNotDescribeACompatible"));
             return manifest;
         }

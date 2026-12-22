@@ -30,7 +30,7 @@ public static class FinancialRules
         {
             if (category.Id == Guid.Empty || !categories.TryAdd(category.Id, category))
                 throw new ArgumentException(L.Get("FinancialRules.InvalidOrDuplicatedCategoryIdentifier"), nameof(metadata));
-            ValidateName(category.Name, 120, "catégorie");
+            ValidateName(category.Name, 120, L.Get("FinancialRules.Field.Category"));
             if (!categoryNames.Add((category.ParentId, NameKey(category.Name))))
                 throw new ArgumentException(L.Get("FinancialRules.ACategoryOfTheSameNameAlreadyExists"), nameof(metadata));
         }
@@ -40,8 +40,8 @@ public static class FinancialRules
                 (!categories.TryGetValue(parent, out var root) || root.ParentId is not null || parent == category.Id))
                 throw new ArgumentException(L.Get("FinancialRules.ASubcategoryMustDependOnARootCategory"), nameof(metadata));
         }
-        ValidateReferences(metadata.Payees.Select(value => (value.Id, value.Name)), 120, "tiers");
-        ValidateReferences(metadata.PaymentMethods.Select(value => (value.Id, value.Name)), 80, "mode de paiement");
+        ValidateReferences(metadata.Payees.Select(value => (value.Id, value.Name)), 120, L.Get("FinancialRules.Field.Payee"));
+        ValidateReferences(metadata.PaymentMethods.Select(value => (value.Id, value.Name)), 80, L.Get("FinancialRules.Field.PaymentMethod"));
     }
 
     public static void ValidateTransaction(Transaction value, FinancialDocument metadata) =>
@@ -86,7 +86,7 @@ public static class FinancialRules
             value.CreatedUtc.Offset != TimeSpan.Zero || value.ModifiedUtc.Offset != TimeSpan.Zero ||
             value.ModifiedUtc < value.CreatedUtc || value.Revision < 1)
             throw new ArgumentException(L.Get("FinancialRules.InvalidUtcDatesOrRevisionOfTransaction"), nameof(value));
-        ValidateName(value.Label, 240, "libellé");
+        ValidateName(value.Label, 240, L.Get("FinancialRules.Field.Label"));
         if (value.Details is null || value.Details.Length > 2000)
             throw new ArgumentException(L.Get("FinancialRules.NotesAreLimitedTo2000Characters"), nameof(value));
         if (value.Valuation is not null)
@@ -109,10 +109,10 @@ public static class FinancialRules
             ? (index is null ? metadata.PaymentMethods.SingleOrDefault(item => item.Id == methodId) : index.Methods.GetValueOrDefault(methodId))?.Name
                 ?? throw new ArgumentException(L.Get("FinancialRules.PaymentMethodMissingFromTheCatalogue"), nameof(value))
             : null;
-        if (value.PayeeId is not null) ValidateName(payee, 120, "tiers");
-        if (category is not null) ValidateName(category, 120, "catégorie");
-        if (subcategory is not null) ValidateName(subcategory, 120, "sous-catégorie");
-        if (method is not null) ValidateName(method, 80, "mode de paiement");
+        if (value.PayeeId is not null) ValidateName(payee, 120, L.Get("FinancialRules.Field.Payee"));
+        if (category is not null) ValidateName(category, 120, L.Get("FinancialRules.Field.Category"));
+        if (subcategory is not null) ValidateName(subcategory, 120, L.Get("FinancialRules.Field.Subcategory"));
+        if (method is not null) ValidateName(method, 80, L.Get("FinancialRules.Field.PaymentMethod"));
         if (value.Payee?.Name != payee || value.Category?.Name != (category ?? string.Empty) ||
             (value.Category?.Subcategory ?? string.Empty) != (subcategory ?? string.Empty) ||
             (value.PaymentMode ?? string.Empty) != (method ?? string.Empty))

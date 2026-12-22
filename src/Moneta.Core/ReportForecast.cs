@@ -43,7 +43,7 @@ public sealed class ReportForecast(HistoricalValuation valuation)
                 var account = accounts[terms.AccountId];
                 var native = ExactMoney.FromMinorUnits(draft.Terms.AmountMinor, account.Currency);
                 result.Add(new(item.Date, draft.Terms.Label, account.Id, account.Name, native, account.Currency.Code,
-                    terms.Kind == ScheduleKind.Income, false, ForecastValuation.Draft, Detail: "Écriture en brouillon · en attente de Ctrl+S."));
+                    terms.Kind == ScheduleKind.Income, false, ForecastValuation.Draft, Detail: L.Get("ReportForecast.DraftPendingSave")));
                 continue;
             }
             if (terms.Kind == ScheduleKind.Transfer)
@@ -58,11 +58,11 @@ public sealed class ReportForecast(HistoricalValuation valuation)
                     var credit = terms.DestinationMinor is { } received ? ExactMoney.FromMinorUnits(received, target.Currency)
                         : source.Currency.Code == target.Currency.Code ? native : (decimal?)null;
                     result.Add(new(item.Date, terms.Label, source.Id, $"{source.Name} → {target.Name}", native, source.Currency.Code,
-                        false, false, ForecastValuation.Transfer, Detail: "Virement interne, hors prévision des recettes et dépenses.",
+                        false, false, ForecastValuation.Transfer, Detail: L.Get("ReportForecast.InternalTransferExcluded"),
                         TransferCredit: credit, TransferCurrency: target.Currency.Code));
                 }
                 if (terms.FeeAccountId is { } fee && selection.Contains(fee))
-                    Add(item.Date, terms.Label + " · frais", fee, terms.FeeMinor, false, true);
+                    Add(item.Date, L.Format("ReportForecast.FeeSuffix", terms.Label), fee, terms.FeeMinor, false, true);
             }
             else if (selection.Contains(terms.AccountId)) Add(item.Date, terms.Label, terms.AccountId, terms.AmountMinor,
                 terms.Kind == ScheduleKind.Income, false);
@@ -96,7 +96,7 @@ public sealed class ReportForecast(HistoricalValuation valuation)
             var sameCurrency = account.Currency.Code == criteria.Target.Code;
             result.Add(new(date, label, id, account.Name, native, account.Currency.Code, income, fee,
                 sameCurrency ? ForecastValuation.Native : ForecastValuation.Missing, sameCurrency ? native : null,
-                Detail: sameCurrency ? null : "Estimation multidevise non activée."));
+                Detail: sameCurrency ? null : L.Get("ReportForecast.MulticurrencyEstimateDisabled")));
         }
     }
 

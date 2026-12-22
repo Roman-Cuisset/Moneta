@@ -57,7 +57,7 @@ public partial class MainWindow
             preview.ConfirmRows(due.Select(x =>
             {
                 var t = x.Terms;
-                return $"{x.Date.ToString(L.DatePattern, L.Culture)} · {t.Label} · {(t.Kind == ScheduleKind.Income ? "+" : "−")}{Native(t.AccountId, t.AmountMinor)}" +
+                return $"{x.Date.ToString(L.DatePattern, L.FormatCulture)} · {t.Label} · {(t.Kind == ScheduleKind.Income ? "+" : "−")}{Native(t.AccountId, t.AmountMinor)}" +
                     (t.DestinationId is Guid target ? " → " + Native(target, t.DestinationMinor ?? t.AmountMinor) : "") +
                     (t.FeeAccountId is Guid fee ? " · " + L.Get("Common.TransferFees") + " " + Native(fee, t.FeeMinor) : "");
             }), () => model.StageAutomatic(due, today));
@@ -129,7 +129,7 @@ public partial class MainWindow
                         drafts.Add(input.Collected!);
                     } while (ConfirmAdvanced(L.Get("Advanced.Another"), L.Get("Advanced.Multiple")));
                     var review = Dialog("Advanced.Multiple");
-                    review.ConfirmRows(drafts.Select(d => $"{d.Date.ToString(L.DatePattern, L.Culture)} · {d.Label} · " +
+                    review.ConfirmRows(drafts.Select(d => $"{d.Date.ToString(L.DatePattern, L.FormatCulture)} · {d.Label} · " +
                         MoneyFormatter.Format(d.Direction == TransactionDirection.Debit ? -d.Amount : d.Amount,
                             model.SelectedAccount!.Account.Currency)), () => model.AddBatch(drafts));
                     review.ShowDialog();

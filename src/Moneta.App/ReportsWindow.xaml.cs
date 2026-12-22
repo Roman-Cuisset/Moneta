@@ -13,7 +13,7 @@ namespace Moneta.App;
 public partial class ReportsWindow : Window
 {
     public const int CalendarView = -1;
-    private static CultureInfo DisplayCulture => L.Culture;
+    private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly DocumentWorkspace _workspace;
     private readonly MainViewModel _model;
     private readonly FinancialReportEngine _engine;
@@ -32,7 +32,7 @@ public partial class ReportsWindow : Window
             Status.Text = L.Get("Export.GenerateReport");
             return;
         }
-        new ExportPreviewWindow(PrintableContent.Report(content, L.Get("ReportsWindow.ReportsAndBudgets"), L.Culture),
+        new ExportPreviewWindow(PrintableContent.Report(content, L.Get("ReportsWindow.ReportsAndBudgets"), L.Culture, L.FormatCulture),
             exportTable: true) { Owner = this }.ShowDialog();
     }
     private readonly System.Windows.Threading.DispatcherTimer _categorySaveTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -60,13 +60,13 @@ public partial class ReportsWindow : Window
         _categoryRefreshTimer.Tick += async (_, _) => await RefreshForCategoryChangeAsync();
         Provider.SelectedIndex = provider == RateProvider.Cbr ? 1 : 0;
         var calendar = tab == CalendarView;
-        PeriodMonth.ItemsSource = Enumerable.Range(1, 12).Select(DisplayCulture.DateTimeFormat.GetMonthName).ToArray();
+        PeriodMonth.ItemsSource = Enumerable.Range(1, 12).Select(L.Culture.DateTimeFormat.GetMonthName).ToArray();
         Period.SelectedIndex = calendar ? 2 : 0;
         SetPeriod(Today);
         Grouping.SelectedIndex = PlotMode.SelectedIndex = 0;
         CalendarGrouping.SelectedIndex = CalendarAverage.SelectedIndex = 0;
         PopulateAccounts(selectAll: true);
-        BudgetMonth.Text = Today.ToString("MM/yyyy", DisplayCulture);
+        BudgetMonth.Text = Today.ToString("MM/yyyy", CultureInfo.InvariantCulture);
         UpdateBudgetRows([]);
         UpdateArchives();
         Views.SelectedIndex = calendar ? 0 : Math.Clamp(tab + 1, 1, Views.Items.Count - 1);
@@ -301,7 +301,7 @@ public partial class ReportsWindow : Window
         token.ThrowIfCancellationRequested();
         ShowReport(data, predecessor, false);
         var month = new DateOnly(criteria.From.Year, criteria.From.Month, 1);
-        BudgetMonth.Text = month.ToString("MM/yyyy", DisplayCulture);
+        BudgetMonth.Text = month.ToString("MM/yyyy", CultureInfo.InvariantCulture);
         var budgets = await CalculateBudgets(month, access == HistoricalRateAccess.Refresh ? HistoricalRateAccess.FetchMissing : access, token, data.Content);
         var forecast = await ProjectForecast(snapshot, criteria, false, HistoricalRateAccess.CacheOnly, drafts, token);
         token.ThrowIfCancellationRequested();
@@ -430,7 +430,7 @@ public partial class ReportsWindow : Window
         try
         {
             var month = BudgetEditorWindow.ReadMonth(BudgetMonth.Text).AddMonths(step);
-            BudgetMonth.Text = month.ToString("MM/yyyy", DisplayCulture);
+            BudgetMonth.Text = month.ToString("MM/yyyy", CultureInfo.InvariantCulture);
             UpdateBudgetRows([]);
         }
         catch (ArgumentException error) { Status.Text = error.Message; }
@@ -510,7 +510,7 @@ public partial class ReportsWindow : Window
                 _model.CurrencyChoicesForNewUse(original is null ? null : _model.ResolveCurrency(original.CurrencyCode))) { Owner = this };
             if (editor.ShowDialog() != true || editor.Result is not { } value) return;
             _model.PutBudget(value);
-            BudgetMonth.Text = value.Month.ToString("MM/yyyy", DisplayCulture);
+            BudgetMonth.Text = value.Month.ToString("MM/yyyy", CultureInfo.InvariantCulture);
             UpdateBudgetRows([]);
             Status.Text = L.Get("ReportsWindow.BudgetInDraftCtrlSSavesTheDocument");
         }

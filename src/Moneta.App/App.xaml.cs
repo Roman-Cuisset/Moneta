@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Windows;
 using Moneta.Core.Presentation;
@@ -14,20 +15,44 @@ public partial class App : Application
     private FileActivation? _fileActivation;
     public static ThemeController ThemeController { get; } = new();
     public static SettingsStore Settings { get; } = new();
-    private static readonly OfficialRateClient[] RateClients = RateProviders.All.Select(info => new OfficialRateClient(info.Provider)).ToArray();
+
+    // Instantiate HTTP clients, caches, and sessions lazily so unused providers add zero startup overhead.
+    private static readonly ConcurrentDictionary<RateProvider, OfficialRateClient> LazyClients = new();
+    private static OfficialRateClient ClientFor(RateProvider provider) =>
+        LazyClients.GetOrAdd(provider, static bank => new OfficialRateClient(bank));
+
+    private sealed class LazyOfficialRateSource(RateProvider provider) : IOfficialRateSource
+    {
+        public RateProvider Provider => provider;
+        public Task<RateDownload> FetchAsync(DateOnly date, CancellationToken cancellationToken = default) =>
+            ClientFor(provider).FetchAsync(date, cancellationToken);
+    }
+
+    private static readonly IOfficialRateSource[] LazySources =
+        RateProviders.All.Select(info => (IOfficialRateSource)new LazyOfficialRateSource(info.Provider)).ToArray();
+
     internal static readonly ProviderRateCache RateCache = new();
-    public static CurrentRates Rates { get; } = new(RateProviders.All.ToDictionary(info => info.Provider, _ => CreateRateSession()));
-    internal static ExchangeRateSession CreateRateSession() => new(RateCache, RateClients);
-    public static HistoricalValuation HistoricalFx { get; } = new(new HistoricalRateResolver(RateCache, RateClients), byPair: true, currentPreferences: () => Settings.Current.RatePairs);
+    public static CurrentRates Rates { get; } = CurrentRates.CreateLazy(_ => CreateRateSession());
+    internal static ExchangeRateSession CreateRateSession() => new(RateCache, provider => ClientFor(provider));
+    public static HistoricalValuation HistoricalFx { get; } = new(new HistoricalRateResolver(RateCache, LazySources), byPair: true, currentPreferences: () => Settings.Current.RatePairs);
     public static RateProvider SelectedRateProvider => Settings.Current.RateSource == "CBR" ? RateProvider.Cbr : RateProvider.Nbrb;
     internal static int RatePreferencesRevision { get; private set; }
+
+    internal static HashSet<RateProvider> DisabledRateProviders()
+    {
+        var result = new HashSet<RateProvider>();
+        foreach (var id in Settings.Current.DisabledRateProviders)
+            if (RateProviders.TryGetById(id, out var info)) result.Add(info!.Provider);
+        return result;
+    }
 
     internal static async Task LoadNeededRates(IEnumerable<string> source, string target, bool force = false,
         CancellationToken token = default)
     {
         var settings = Settings.Current;
         var automatic = settings.RefreshRatesAtStartup && Settings.LoadError is null;
-        var pairs = OfficialRatePolicy.NeededFor(source, target, SelectedRateProvider, settings.RatePairs);
+        var disabled = DisabledRateProviders();
+        var pairs = OfficialRatePolicy.NeededFor(source, target, SelectedRateProvider, settings.RatePairs, disabled);
         var primary = pairs.Select(item => item.Route.Primary).Distinct().ToArray();
         await Rates.LoadAsync(automatic, force, primary, token);
         if (token.IsCancellationRequested) return;
@@ -54,8 +79,9 @@ public partial class App : Application
         }
 
         ThemeController.Apply(settings.Theme);
-        ApplyLanguage(settings.Language);
+        ApplyLocale(settings.Language, settings.RegionalFormat);
         if (previous.RateSource != settings.RateSource || !ReferenceEquals(previous.RatePairs, settings.RatePairs) ||
+            !ReferenceEquals(previous.DisabledRateProviders, settings.DisabledRateProviders) ||
             previous.RefreshRatesAtStartup != settings.RefreshRatesAtStartup)
         {
             RatePreferencesRevision++;
@@ -86,12 +112,14 @@ public partial class App : Application
     private static void ShowSettingsError(string message, Window? owner = null) =>
         MonetaDialog.Show(owner ?? Current?.MainWindow, message, L.Get("App.LocalPreferencesMoneta"), kind: DialogKind.Warning);
 
-    internal static void ApplyLanguage(string language)
+    internal static void ApplyLanguage(string language) =>
+        ApplyLocale(language, Settings.Current.RegionalFormat);
+
+    internal static void ApplyLocale(string language, string regionalFormat)
     {
-        var culture = CultureInfo.GetCultureInfo(L.ResolveLanguage(language));
-        CultureInfo.DefaultThreadCurrentCulture = culture;
-        CultureInfo.DefaultThreadCurrentUICulture = culture;
-        L.SetLanguage(culture.Name);
+        L.SetLocale(language, regionalFormat);
+        CultureInfo.DefaultThreadCurrentCulture = L.FormatCulture;
+        CultureInfo.DefaultThreadCurrentUICulture = L.Culture;
     }
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -106,7 +134,7 @@ public partial class App : Application
             settingsError = ex.Message;
         }
 
-        ApplyLanguage(Settings.Current.Language);
+        ApplyLocale(Settings.Current.Language, Settings.Current.RegionalFormat);
         base.OnStartup(e);
         ThemeController.Apply(Settings.Current.Theme);
 
@@ -136,7 +164,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         Rates.Dispose();
-        foreach (var client in RateClients) client.Dispose();
+        foreach (var client in LazyClients.Values) client.Dispose();
         ThemeController.Dispose();
         _fileActivation?.Dispose();
         _running?.Dispose();

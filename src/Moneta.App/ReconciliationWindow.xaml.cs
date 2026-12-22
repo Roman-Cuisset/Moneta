@@ -12,7 +12,7 @@ namespace Moneta.App;
 public partial class ReconciliationWindow : Window
 {
     private const int PageSize = 100;
-    private static CultureInfo DisplayCulture => L.Culture;
+    private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly MainViewModel _model;
     private readonly IReconciliationSource _source;
     private readonly Account _account;
@@ -430,7 +430,7 @@ public partial class ReconciliationWindow : Window
     {
         public ReconciliationSession Session { get; }
         public string DateText => Session.StatementDate.ToString(L.DatePattern, DisplayCulture);
-        public string StateText => Session.State == ReconciliationSessionState.Validated ? L.Get("ReconciliationWindow.Validated") : "Rouvert";
+        public string StateText => Session.State == ReconciliationSessionState.Validated ? L.Get("ReconciliationWindow.Validated") : L.Get("ReconciliationWindow.Reopened");
         public string OpeningText { get; }
         public string ClosingText { get; }
         public string ValidatedText => Session.ValidatedUtc.ToLocalTime().ToString(L.DatePattern + " HH:mm:ss", DisplayCulture);

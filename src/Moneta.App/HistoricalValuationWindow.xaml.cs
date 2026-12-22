@@ -10,7 +10,7 @@ namespace Moneta.App;
 
 public partial class HistoricalValuationWindow : Window
 {
-    private static CultureInfo DisplayCulture => L.Culture;
+    private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly HistoricalValuation _engine;
     private readonly Func<CancellationToken, HistoricalInput>? _flow;
     private readonly Func<DateOnly, CancellationToken, HistoricalInput>? _balance;
@@ -31,7 +31,7 @@ public partial class HistoricalValuationWindow : Window
         TargetChoice.SelectedItem = choices.FirstOrDefault(item => item.Code == "EUR") ?? choices.FirstOrDefault();
         ProviderChoice.SelectedIndex = provider == RateProvider.Cbr ? 1 : 0;
         DateInput.Text = DateOnly.FromDateTime(DateTime.Today).ToString(L.DatePattern, DisplayCulture);
-        Heading.Text = flow is not null ? L.Get("HistoricalValuationWindow.TransactionValuation") : balance is not null ? L.Get("Common.ValorizationOfBalanceToDate") : "Convertisseur historique";
+        Heading.Text = flow is not null ? L.Get("HistoricalValuationWindow.TransactionValuation") : balance is not null ? L.Get("Common.ValorizationOfBalanceToDate") : L.Get("HistoricalValuationWindow.ConverterTitle");
         Scope.Text = flow is not null ? L.Get("HistoricalValuationWindow.TheDateAndAmountAreDerivedFromThe")
             : balance is not null ? L.Get("HistoricalValuationWindow.TheBalanceIncludesTransactionsRecordedUpToAnd")
             : L.Get("HistoricalValuationWindow.TheSupplierAndTheDateDetermineTheRate");
@@ -109,7 +109,7 @@ public partial class HistoricalValuationWindow : Window
                 ? $"{input.SourceCode} → {quote.ReferenceCurrency} → {proof.TargetCode}"
                 : $"{input.SourceCode} → {proof.TargetCode}";
             lines.Add(L.Format("Rates.ValuationPublication", RateRules.ProviderName(quote.Provider),
-                quote.EffectiveDate.ToString(L.DatePattern, L.Culture),
+                quote.EffectiveDate.ToString(L.DatePattern, DisplayCulture),
                 L.Get(quote.FromCache ? "Rates.FromLocalCache" : "Rates.FromDownload")));
             lines.Add(L.Format("HistoricalValuationWindow.Path0RecoveredOn1MmDdYyyy", (path), (quote.RetrievedUtc)));
             foreach (var leg in new[] { quote.Source, quote.Target }.OfType<OfficialRateQuote>())

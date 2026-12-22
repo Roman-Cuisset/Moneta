@@ -90,7 +90,7 @@ public partial class BankPerfectImportWindow : Window
         ImportButton.Visibility = preview?.Report.CanImport == true && Result is null ? Visibility.Visible : Visibility.Collapsed;
         ImportButton.IsEnabled = work is null;
         OpenButton.Visibility = Result is null ? Visibility.Collapsed : Visibility.Visible;
-        CloseButton.Content = work is null ? "Fermer" : L.Get("Common.Cancel");
+        CloseButton.Content = work is null ? L.Get("Common.Close") : L.Get("Common.Cancel");
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
@@ -109,22 +109,22 @@ public partial class BankPerfectImportWindow : Window
     {
         var text = new StringBuilder();
         text.AppendLine(report.CanImport ? L.Get("BankPerfectImportWindow.PreliminaryReportCompatible") : L.Get("BankPerfectImportWindow.PreliminaryReportBlocked"));
-        text.AppendLine(L.Format("BankPerfectImportWindow.Format01", (report.Reader.Format ?? "indéterminé"), (Count(report.Reader.Operations, "ligne", "lignes"))) +
-                        $"{Count(report.Reader.LinkedTransfers, "virement lié", "virements liés")} · " +
-                        Count(report.Reader.Categories, L.Get("BankPerfectImportWindow.Category"), L.Get("BankPerfectImportWindow.Categories")));
+        text.AppendLine(L.Format("BankPerfectImportWindow.Format01", (report.Reader.Format ?? L.Get("BankPerfectImportWindow.Indeterminate")), L.FormatPlural("BankPerfectImportWindow.LineCount", report.Reader.Operations)) +
+                        $"{L.FormatPlural("BankPerfectImportWindow.LinkedTransferCount", report.Reader.LinkedTransfers)} · " +
+                        L.FormatPlural("BankPerfectImportWindow.CategoryCount", report.Reader.Categories));
         text.AppendLine(L.Format("BankPerfectImportWindow.SourceStatesNp0P1R2", (report.Reader.NP), (report.Reader.P), (report.Reader.R)));
         foreach (var account in report.Accounts)
-            text.AppendLine(L.Format("BankPerfectImportWindow.01Balance2", (account.Name), (Count(account.OperationCount, "ligne", "lignes")), (Money(account.Balance, account.Currency))) +
+            text.AppendLine(L.Format("BankPerfectImportWindow.01Balance2", (account.Name), L.FormatPlural("BankPerfectImportWindow.LineCount", account.OperationCount), (Money(account.Balance, account.Currency))) +
                             L.Format("BankPerfectImportWindow.Cleared0", (Money(account.PointedBalance, account.Currency))));
         if (report.Issues.Count != 0) text.AppendLine();
         foreach (var issue in report.Issues.OrderByDescending(issue => issue.Blocking))
         {
             text.Append(issue.Kind switch
             {
-                BankPerfectImportIssueKind.Blocker => "Bloquant · ",
+                BankPerfectImportIssueKind.Blocker => L.Get("BankPerfectImportWindow.BlockerPrefix"),
                 BankPerfectImportIssueKind.HistoricalUncertainty => L.Get("BankPerfectImportWindow.UncertainHistory"),
-                BankPerfectImportIssueKind.ProvenanceOnly => "Provenance · ",
-                _ => "Information · "
+                BankPerfectImportIssueKind.ProvenanceOnly => L.Get("BankPerfectImportWindow.ProvenancePrefix"),
+                _ => L.Get("BankPerfectImportWindow.InformationPrefix")
             });
             if (issue.Source is { } source) text.Append(L.Format("BankPerfectImportWindow.Line0", (source.Line)));
             text.AppendLine(L.Diagnostic(issue.Message));
@@ -132,9 +132,7 @@ public partial class BankPerfectImportWindow : Window
         return text.ToString();
     }
 
-    private static string Count(int count, string singular, string plural) => $"{count} {(count > 1 ? plural : singular)}";
-
     private static string Money(decimal? amount, string? code) => amount is { } exact
-        ? $"{exact.ToString("#,0.00##########################", L.Culture)} {code}"
+        ? $"{exact.ToString("#,0.00##########################", L.FormatCulture)} {code}"
         : L.Get("BankPerfectImportWindow.Indeterminate");
 }

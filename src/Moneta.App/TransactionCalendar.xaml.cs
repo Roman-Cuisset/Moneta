@@ -48,7 +48,7 @@ public partial class TransactionCalendar : UserControl
             return;
         }
 
-        var culture = L.Culture;
+        var culture = L.FormatCulture;
         var selected = DateOnly.TryParseExact(input.Text.Trim(), TransactionEntry.DatePattern(culture), culture,
             DateTimeStyles.None, out var date) && date != default ? date.ToDateTime(TimeOnly.MinValue) : (DateTime?)null;
         Days.FirstDayOfWeek = culture.DateTimeFormat.FirstDayOfWeek;
@@ -101,7 +101,7 @@ public partial class TransactionCalendar : UserControl
     private void SelectDate(DateTime value)
     {
         if (!IsOpen || DateInput is not { } input) return;
-        input.Text = value.ToString(TransactionEntry.DatePattern(L.Culture), L.Culture);
+        input.Text = value.ToString(TransactionEntry.DatePattern(L.FormatCulture), L.FormatCulture);
         CloseCalendar();
     }
 

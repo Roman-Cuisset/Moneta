@@ -27,7 +27,7 @@ public static class FinancialCalculator
     {
         try
         {
-            value = Evaluate(expression ?? string.Empty, culture ?? CultureInfo.CurrentCulture);
+            value = Evaluate(expression ?? string.Empty, culture ?? L.FormatCulture);
             error = null;
             return true;
         }

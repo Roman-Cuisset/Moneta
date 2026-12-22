@@ -51,7 +51,8 @@ public partial class BankImportWindow : Window
         ReferenceKind.ItemsSource = Enum.GetValues<ImportReferenceKind>().Select(kind => new Choice<ImportReferenceKind>(kind, Text(kind.ToString()))).ToArray();
         SupplyProfiles(null);
         _ready = true;
-        SetOptions(new(format, DateFormat: L.Culture.TwoLetterISOLanguageName == "fr" ? "dd/MM/yyyy" : "M/d/yyyy"));
+        var defaultDateFormat = L.DatePattern is "dd/MM/yyyy" or "MM/dd/yyyy" or "dd.MM.yyyy" or "yyyy-MM-dd" ? L.DatePattern : "dd/MM/yyyy";
+        SetOptions(new(format, DateFormat: defaultDateFormat));
         ReferenceKind.SelectedIndex = 0;
         Loaded += (_, _) => Browse.Focus();
         Closing += (_, args) =>
@@ -269,7 +270,7 @@ public partial class BankImportWindow : Window
     private void PreviewRow_Changed(object sender, SelectionChangedEventArgs e)
     {
         PreviewDetail.Text = Rows.SelectedItem is PreviewRow row
-            ? string.Join(" · ", new[] { row.Line.ToString(L.Culture), row.Date, row.Label, row.Account, row.Amount, row.Status, row.Detail }
+            ? string.Join(" · ", new[] { row.Line.ToString(L.FormatCulture), row.Date, row.Label, row.Account, row.Amount, row.Status, row.Detail }
                 .Where(value => !string.IsNullOrEmpty(value)))
             : "";
     }
@@ -423,13 +424,13 @@ public partial class BankImportWindow : Window
         public BankImportPreviewRow Item { get; } = item;
         public int Line => Item.Source.Line;
         public bool CanInclude => Item.CanInclude;
-        public string Date => Item.Source.Draft?.Date.ToString(L.DatePattern, L.Culture) ?? "";
+        public string Date => Item.Source.Draft?.Date.ToString(L.DatePattern, L.FormatCulture) ?? "";
         public string Label => Item.Source.Draft?.Label ?? "";
         public string Account => Item.Destination?.Name ?? "";
         public string Status => Text("State" + Item.State);
         public string? Detail => Item.Detail;
         public string Amount => Item.Source.Draft is not { } draft ? "" :
-            ((draft.Direction == TransactionDirection.Debit ? -1 : 1) * draft.Amount).ToString("G29", L.Culture) +
+            ((draft.Direction == TransactionDirection.Debit ? -1 : 1) * draft.Amount).ToString("G29", L.FormatCulture) +
             " " + (Item.Source.CurrencyCode ?? Item.Destination?.Currency.Code ?? "");
         public bool Include
         {

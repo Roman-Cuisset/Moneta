@@ -17,6 +17,11 @@ internal static partial class Program
             Mission36Benchmarks.Run(args[1], onlyLargestPdf: args is [_, _, "pdf-100000"]);
             return 0;
         }
+        if (args is ["--mission38-benchmark", var m38BenchOut])
+        {
+            Mission38Matrix.RunBenchmarks(m38BenchOut);
+            return 0;
+        }
         var dictionaries = app.Resources.MergedDictionaries;
         ResourceDictionary Theme(string name) => new()
         {
@@ -60,6 +65,12 @@ internal static partial class Program
             if (args is ["--mission35", var currencyDestination])
             {
                 Mission35Matrix.Run(theme, currencyDestination);
+                dictionaries.RemoveAt(1);
+                continue;
+            }
+            if (args is ["--mission38", var m38Destination])
+            {
+                Mission38Matrix.Run(theme, m38Destination);
                 dictionaries.RemoveAt(1);
                 continue;
             }
@@ -112,7 +123,7 @@ internal static partial class Program
             window.Close();
             dictionaries.RemoveAt(1);
         }
-        if (args is ["--advanced", _] or ["--mission33b", _] or ["--mission34", _] or ["--mission36", _] or ["--mission36-entry"]) return 0;
+        if (args is ["--advanced", _] or ["--mission33b", _] or ["--mission34", _] or ["--mission35", _] or ["--mission36", _] or ["--mission36-entry"] or ["--mission38", _]) return 0;
         Console.WriteLine($"Failed {failures}/{cases}");
         return failures == 0 ? 0 : 1;
     }

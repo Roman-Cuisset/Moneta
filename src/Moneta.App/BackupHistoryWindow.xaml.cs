@@ -14,14 +14,16 @@ public partial class BackupHistoryWindow : Window
     private sealed class VersionRow(BackupHistoryEntry entry) : INotifyPropertyChanged
     {
         public BackupHistoryEntry Entry { get; } = entry;
-        public string Date => Entry.Version?.CreatedUtc.ToLocalTime().ToString(L.DatePattern + " HH:mm:ss", L.Culture) ?? "—";
+        public string Date => Entry.Version?.CreatedUtc.ToLocalTime().ToString(L.DatePattern + " HH:mm:ss", L.FormatCulture) ?? "—";
         public string Kind => Entry.Version?.Kind switch
         {
-            BackupKind.AfterSave => L.Get("BackupHistoryWindow.AfterCtrlS"), BackupKind.Daily => "Quotidienne",
-            BackupKind.Manual => "Manuelle", _ => "—"
+            BackupKind.AfterSave => L.Get("BackupHistoryWindow.AfterCtrlS"),
+            BackupKind.Daily => L.Get("BackupHistoryWindow.Daily"),
+            BackupKind.Manual => L.Get("BackupHistoryWindow.Manual"),
+            _ => "—"
         };
         public string Format => Entry.Version is { } version ? $"{version.FormatVersion} / {version.SchemaVersion}" : "—";
-        public string Size => Entry.Version is { } version ? $"{version.Length:N0} octets" : "—";
+        public string Size => Entry.Version is { } version ? L.Format("BackupHistoryWindow.SizeBytes", version.Length) : "—";
         public string Status { get; private set; } = entry.Status;
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -93,7 +95,7 @@ public partial class BackupHistoryWindow : Window
         catch (Exception error) when (IsBackupError(error))
         {
             var status = error is DocumentException { Error: DocumentError.VerificationFailed or DocumentError.Corrupt or
-                DocumentError.InvalidFormat or DocumentError.UnsupportedVersion } ? "Invalide" : L.Get("BackupHistoryWindow.NotVerified");
+                DocumentError.InvalidFormat or DocumentError.UnsupportedVersion } ? L.Get("BackupHistoryWindow.Invalid") : L.Get("BackupHistoryWindow.NotVerified");
             row.Report(status + " · " + error.Message);
             throw;
         }

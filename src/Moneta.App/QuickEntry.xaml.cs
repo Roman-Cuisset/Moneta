@@ -22,7 +22,7 @@ public partial class QuickEntry : UserControl
     private Account? _account;
     private readonly EntryCategories _categories;
     private TransactionEntry _baseline = BlankEntry();
-    private CultureInfo _inputCulture = L.Culture;
+    private CultureInfo _inputCulture = L.FormatCulture;
     private bool _staging;
 
     public QuickEntry()
@@ -56,7 +56,7 @@ public partial class QuickEntry : UserControl
             EntryDate.Text = TranslateDate(EntryDate.Text, _inputCulture);
             _baseline = _baseline with { Date = TranslateDate(_baseline.Date, _inputCulture) };
         }
-        _inputCulture = L.Culture;
+        _inputCulture = L.FormatCulture;
         ErrorText.Text = string.Empty;
         RefreshLabels();
     }
@@ -87,7 +87,7 @@ public partial class QuickEntry : UserControl
         if (_account is not null && ReadFields() is { } fields && fields != _baseline)
             _buffers[_account.Id] = new(fields, _baseline, _inputCulture);
         _account = selected;
-        _inputCulture = L.Culture;
+        _inputCulture = L.FormatCulture;
         _baseline = BlankEntry();
         var next = _baseline;
         if (selected is not null && _buffers.Remove(selected.Id, out var buffer))
@@ -106,12 +106,12 @@ public partial class QuickEntry : UserControl
         Notice.Text = _buffers.Count > 0 ? L.Format("QuickEntry.OtherAccounts", _buffers.Count) : string.Empty;
     }
 
-    private static TransactionEntry BlankEntry() => new(DateOnly.FromDateTime(DateTime.Today).ToString(L.DatePattern, L.Culture),
+    private static TransactionEntry BlankEntry() => new(DateOnly.FromDateTime(DateTime.Today).ToString(L.DatePattern, L.FormatCulture),
         0, "", "", "", "", "", "");
 
     private static string TranslateDate(string text, CultureInfo previous) =>
-        previous.Name != L.Culture.Name && DateOnly.TryParseExact(text.Trim(), TransactionEntry.DatePattern(previous),
-            previous, DateTimeStyles.None, out var date) ? date.ToString(L.DatePattern, L.Culture) : text;
+        previous.Name != L.FormatCulture.Name && DateOnly.TryParseExact(text.Trim(), TransactionEntry.DatePattern(previous),
+            previous, DateTimeStyles.None, out var date) ? date.ToString(L.DatePattern, L.FormatCulture) : text;
 
     private TransactionEntry ReadFields() => new(EntryDate.Text, EntryDirection.SelectedIndex, EntryAmount.Text,
         "", EntryMode.Text, EntryPayee.Text, EntryCategory.Text, EntrySubcategory.Text);

@@ -20,7 +20,10 @@ public partial class ActiveCurrenciesWindow : Window
             {
                 Content = required.Contains(currency.Code) ? L.Format("ActiveCurrencies.InUse", label) : label,
                 IsChecked = choices.Contains(currency.Code),
-                Margin = new Thickness(0, 3, 0, 3)
+                Margin = new Thickness(0, 3, 0, 3),
+                ToolTip = string.IsNullOrEmpty(currency.NumericCode)
+                    ? $"{currency.Code} · {currency.Name} ({currency.DecimalPlaces})"
+                    : $"{currency.Code} (ISO {currency.NumericCode}) · {currency.Name} ({currency.DecimalPlaces})"
             };
             _boxes.Add(currency, box);
             CurrencyRows.Children.Add(box);
@@ -33,10 +36,14 @@ public partial class ActiveCurrenciesWindow : Window
         var term = Search.Text.Trim();
         const CompareOptions comparison = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
         var compare = L.Culture.CompareInfo;
+        var invariant = CultureInfo.InvariantCulture.CompareInfo;
         foreach (var (currency, box) in _boxes)
-            box.Visibility = term.Length == 0 || currency.Code.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+            box.Visibility = term.Length == 0 ||
+                currency.Code.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                currency.NumericCode.Contains(term, StringComparison.Ordinal) ||
+                compare.IndexOf(currency.Name, term, comparison) >= 0 ||
                 compare.IndexOf(currency.FrenchName, term, comparison) >= 0 ||
-                compare.IndexOf(currency.EnglishName, term, comparison) >= 0
+                invariant.IndexOf(currency.EnglishName, term, comparison) >= 0
                 ? Visibility.Visible : Visibility.Collapsed;
     }
 

@@ -77,8 +77,8 @@ public sealed class LedgerRow : INotifyPropertyChanged
     public Guid? TransferId { get; }
     public bool IsTransfer => TransferId is not null;
     public string TransferText => IsTransfer ? L.Get("LedgerRow.LinkedTransfer") : string.Empty;
-    public string DateText => Transaction.Date.ToString(L.DatePattern, L.Culture);
-    public string MarkedOnText => Transaction.MarkedOn?.ToString(L.DatePattern, L.Culture) ?? string.Empty;
+    public string DateText => Transaction.Date.ToString(L.DatePattern, L.FormatCulture);
+    public string MarkedOnText => Transaction.MarkedOn?.ToString(L.DatePattern, L.FormatCulture) ?? string.Empty;
     public string DisplayDateText => _showMarkingDates ? MarkedOnText : DateText;
     public string Label => Transaction.Label;
     public string PayeeName => Transaction.Payee.Name;

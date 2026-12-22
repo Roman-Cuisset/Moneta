@@ -41,7 +41,7 @@ public static class WindowCommands
     public static RoutedUICommand NavigateTransfer { get; } = new(L.Get("Common.OtherSideOfTransfer"), nameof(NavigateTransfer), typeof(WindowCommands));
     public static RoutedUICommand DeleteTransfer { get; } = new(L.Get("WindowCommands.DeleteTheEntireTransfer"), nameof(DeleteTransfer), typeof(WindowCommands));
     public static RoutedUICommand TogglePointing { get; } = new(L.Get("WindowCommands.ToggleTheScore"), nameof(TogglePointing), typeof(WindowCommands));
-    public static RoutedUICommand MarkTransactions { get; } = new("Pointer", nameof(MarkTransactions), typeof(WindowCommands));
+    public static RoutedUICommand MarkTransactions { get; } = new(L.Get("WindowCommands.Mark"), nameof(MarkTransactions), typeof(WindowCommands));
     public static RoutedUICommand UnmarkTransactions { get; } = new(L.Get("WindowCommands.Depoint"), nameof(UnmarkTransactions), typeof(WindowCommands));
     public static RoutedUICommand MarkingDate { get; } = new(L.Get("Common.ClearingDate"), nameof(MarkingDate), typeof(WindowCommands));
     public static RoutedUICommand ShowMarkingDates { get; } = new(L.Get("WindowCommands.ShowScoreDates"), nameof(ShowMarkingDates), typeof(WindowCommands));
@@ -49,7 +49,7 @@ public static class WindowCommands
     public static RoutedUICommand ReleaseLegacyReconciliation { get; } = new(L.Get("WindowCommands.ReExaminingAnInheritedCloseState"), nameof(ReleaseLegacyReconciliation), typeof(WindowCommands));
     public static RoutedUICommand RefreshRates { get; } = new(L.Get("WindowCommands.UpdatingRates"), nameof(RefreshRates), typeof(WindowCommands));
     public static RoutedUICommand ShowRates { get; } = new(L.Get("WindowCommands.ExchangeRates"), nameof(ShowRates), typeof(WindowCommands));
-    public static RoutedUICommand HistoricalConverter { get; } = new("Convertisseur historique", nameof(HistoricalConverter), typeof(WindowCommands));
+    public static RoutedUICommand HistoricalConverter { get; } = new(L.Get("HistoricalValuationWindow.ConverterTitle"), nameof(HistoricalConverter), typeof(WindowCommands));
     public static RoutedUICommand HistoricalFlow { get; } = new(L.Get("WindowCommands.ValueOfTheRecordedTransaction"), nameof(HistoricalFlow), typeof(WindowCommands));
     public static RoutedUICommand HistoricalBalance { get; } = new(L.Get("Common.ValorizationOfBalanceToDate"), nameof(HistoricalBalance), typeof(WindowCommands));
     public static RoutedUICommand Reports { get; } = new(L.Get("WindowCommands.Reports"), nameof(Reports), typeof(WindowCommands));

@@ -11,12 +11,16 @@ public sealed record PrintableSection(string Title, string[] Headings, double[] 
 
 public sealed record PrintableContent(string Title, string Context, CultureInfo Culture, IReadOnlyList<PrintableSection> Sections)
 {
-    public static PrintableContent Ledger(ExportLedger ledger, CultureInfo culture)
+    public CultureInfo? FormatCulture { get; init; }
+    internal CultureInfo EffectiveFormatCulture => FormatCulture ?? Culture;
+
+    public static PrintableContent Ledger(ExportLedger ledger, CultureInfo culture, CultureInfo? formatCulture = null)
     {
+        var fmt = formatCulture ?? culture;
         string Key(string value) => L.Get("Export." + value, culture);
         string Head(ExportColumn column) => LedgerTable.Heading(column, culture);
-        string Date(DateOnly value) => value.ToString("d", culture);
-        string Amount(decimal amount, Currency currency) => amount.ToString("F" + currency.DecimalPlaces, culture) + " " + currency.Code;
+        string Date(DateOnly value) => value.ToString(L.DatePatternFor(fmt), fmt);
+        string Amount(decimal amount, Currency currency) => amount.ToString("F" + currency.DecimalPlaces, fmt) + " " + currency.Code;
         var units = ledger.Document.Currencies.ToDictionary(currency => currency.Code);
         var dates = ledger.Scope.Criteria;
         var start = dates.From ?? ledger.Operations.Select(row => row.Entry.Date).DefaultIfEmpty().Min();
@@ -57,7 +61,8 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
                     };
                 })));
         }
-        return new(Key(ledger.Scope.Statement ? "Statement" : "Transactions"), $"{ledger.Document.Name}   {dateText}", culture, sections);
+        return new(Key(ledger.Scope.Statement ? "Statement" : "Transactions"), $"{ledger.Document.Name}   {dateText}", culture, sections)
+        { FormatCulture = fmt };
     }
 
     public static PrintableContent Coordinates(Account account, CultureInfo culture)
@@ -81,17 +86,18 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
             .Select(item => new[] { L.Get("BankCoordinates." + item.Key, culture), item.Value! });
     }
 
-    public static PrintableContent Report(ReportContent report, string name, CultureInfo culture)
+    public static PrintableContent Report(ReportContent report, string name, CultureInfo culture, CultureInfo? formatCulture = null)
     {
+        var fmt = formatCulture ?? culture;
         string Key(string value) => L.Get("Export." + value, culture);
         string Head(ExportColumn column) => LedgerTable.Heading(column, culture);
         var target = report.Criteria.Target;
         var totals = report.Totals();
-        var amount = (decimal value) => value.ToString("F" + target.DecimalPlaces, culture) + " " + target.Code;
+        var amount = (decimal value) => value.ToString("F" + target.DecimalPlaces, fmt) + " " + target.Code;
         var lines = report.Flows.Concat(report.Balances);
         var summary = new PrintableSection(Key("ReportTotals"),
             [Head(ExportColumn.Credit), Head(ExportColumn.Debit), Key("ConvertedNet"), Key("MissingConversions")], [1, 1, 1, 1],
-            [new[] { amount(totals.Income), amount(totals.Expense), amount(totals.Net), totals.Missing.ToString(culture) }])
+            [new[] { amount(totals.Income), amount(totals.Expense), amount(totals.Net), totals.Missing.ToString(fmt) }])
         { TypedRows = [new ExportCell[] { new(totals.Income, target.DecimalPlaces), new(totals.Expense, target.DecimalPlaces),
             new(totals.Net, target.DecimalPlaces), new((decimal)totals.Missing) }] };
         string Evidence(ReportLine line) => report.QuoteFor(line) is { } quote ? $"{quote.Provider} · {quote.EffectiveDate:yyyy-MM-dd}\n{quote.PublicationId:D}" :
@@ -101,9 +107,9 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
             [1.1, 1.7, 1.5, 0.65, 1.3, 1.3, 2.2],
             lines.Select(line => new[]
             {
-                line.Input.Date.ToString("d", culture), line.Subject.Account,
+                line.Input.Date.ToString(L.DatePatternFor(fmt), fmt), line.Subject.Account,
                 string.Join(" / ", new[] { line.Subject.Category, line.Subject.Subcategory }.OfType<string>()),
-                line.Input.SourceCode, line.Input.NativeAmount.ToString("G29", culture),
+                line.Input.SourceCode, line.Input.NativeAmount.ToString("G29", fmt),
                 line.Converted is { } converted ? amount(converted) : Key("Unavailable"),
                 Evidence(line)
             }))
@@ -122,7 +128,7 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
                 quote.PublicationId.ToString("D"),
                 JsonSerializer.Serialize(quote, json)
             }));
-        var period = $"{report.Criteria.From.ToString("d", culture)} – {report.Criteria.Through.ToString("d", culture)} · {target.Code}";
-        return new(name, period, culture, [summary, movements, proofs]);
+        var period = $"{report.Criteria.From.ToString(L.DatePatternFor(fmt), fmt)} – {report.Criteria.Through.ToString(L.DatePatternFor(fmt), fmt)} · {target.Code}";
+        return new(name, period, culture, [summary, movements, proofs]) { FormatCulture = fmt };
     }
 }

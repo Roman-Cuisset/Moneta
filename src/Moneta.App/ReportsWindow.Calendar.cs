@@ -77,7 +77,7 @@ public partial class ReportsWindow
     {
         var group = L.Get("ReportsWindow.Group");
         var labels = months.Select(month => months[0].Year == months[^1].Year
-            ? month.ToString("MMMM", DisplayCulture) : month.ToString("MMM yyyy", DisplayCulture)).ToArray();
+            ? month.ToString("MMMM", L.Culture) : month.ToString("MMM yyyy", L.Culture)).ToArray();
         var average = CalendarAverage.SelectedIndex switch
         {
             1 => L.Get("ReportCalendar.AverageMonth"), 2 => L.Get("ReportCalendar.AverageYear"), _ => null

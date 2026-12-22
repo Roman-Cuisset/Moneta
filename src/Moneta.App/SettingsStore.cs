@@ -21,6 +21,7 @@ public sealed record LocalSettings
 {
     public string Theme { get; init; } = "Light";
     public string Language { get; init; } = L.French;
+    public string RegionalFormat { get; init; } = L.AutoRegionalFormat;
     public bool CompactRegister { get; init; }
     public bool RegisterNewestFirst { get; init; }
     public bool CheckUpdatesAtStartup { get; init; } = true;
@@ -31,6 +32,7 @@ public sealed record LocalSettings
     public string RateSource { get; init; } = "NBRB";
     public IReadOnlyList<string> ActiveCurrencyCodes { get; init; } = CurrencyCatalog.DefaultCodes;
     public Dictionary<string, RatePairPreference> RatePairs { get; init; } = new(StringComparer.Ordinal);
+    public IReadOnlyList<string> DisabledRateProviders { get; init; } = [];
     public IReadOnlyList<BankImportProfile> BankImportProfiles { get; init; } = [];
     public BackupPolicy Backups { get; init; } = new();
     public double? WindowLeft { get; init; }
@@ -56,7 +58,7 @@ public sealed class SettingsException : Exception
 /// <summary>Versioned, atomic storage independent of WPF and of financial data.</summary>
 public sealed class SettingsStore
 {
-    private const int SchemaVersion = 6;
+    private const int SchemaVersion = 7;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private bool _loaded;
     private SettingsException? _loadFailure;
@@ -83,11 +85,13 @@ public sealed class SettingsStore
         }
         catch (FileNotFoundException)
         {
-            // First launch: defaults remain in memory until an explicit save.
+            // First launch: detect Windows UI language if supported, keeping defaults in memory until an explicit save.
+            Current = new LocalSettings { Language = L.DetectSystemLanguage() };
         }
         catch (DirectoryNotFoundException)
         {
             // The local preferences directory is created only when saving.
+            Current = new LocalSettings { Language = L.DetectSystemLanguage() };
         }
         catch (Exception ex) when (ex is JsonException or SettingsException or IOException or UnauthorizedAccessException)
         {
@@ -129,6 +133,7 @@ public sealed class SettingsStore
                     SchemaVersion = SchemaVersion,
                     Theme = settings.Theme,
                     Language = settings.Language,
+                    RegionalFormat = settings.RegionalFormat,
                     CompactRegister = settings.CompactRegister,
                     RegisterNewestFirst = settings.RegisterNewestFirst,
                     CheckUpdatesAtStartup = settings.CheckUpdatesAtStartup,
@@ -137,6 +142,7 @@ public sealed class SettingsStore
                     RateSource = settings.RateSource,
                     ActiveCurrencyCodes = settings.ActiveCurrencyCodes,
                     RatePairs = settings.RatePairs,
+                    DisabledRateProviders = settings.DisabledRateProviders,
                     BankImportProfiles = settings.BankImportProfiles,
                     Backups = settings.Backups,
                     WindowLeft = settings.WindowLeft,
@@ -205,6 +211,7 @@ public sealed class SettingsStore
         {
             Theme = document.Theme,
             Language = L.ResolveLanguage(document.Language),
+            RegionalFormat = L.ResolveRegionalFormat(document.RegionalFormat),
             CompactRegister = document.CompactRegister,
             RegisterNewestFirst = document.RegisterNewestFirst,
             CheckUpdatesAtStartup = document.CheckUpdatesAtStartup,
@@ -216,6 +223,7 @@ public sealed class SettingsStore
                 ?? throw new SettingsException(L.Get("SettingsStore.TheRateProviderIsAbsentFromPreferences")),
             ActiveCurrencyCodes = document.ActiveCurrencyCodes ?? CurrencyCatalog.DefaultCodes,
             RatePairs = document.RatePairs ?? new(StringComparer.Ordinal),
+            DisabledRateProviders = document.DisabledRateProviders ?? [],
             BankImportProfiles = document.BankImportProfiles ?? [],
             Backups = document.SchemaVersion < 3 ? new() : document.Backups
                 ?? throw new SettingsException(L.Get("SettingsStore.TheSafeguardPolicyIsAbsentFromThePreferences")),
@@ -261,8 +269,15 @@ public sealed class SettingsStore
             settings.ActiveCurrencyCodes.Any(code => code is null || !CurrencyCatalog.TryGet(code, out _)) ||
             settings.ActiveCurrencyCodes.Distinct(StringComparer.Ordinal).Count() != settings.ActiveCurrencyCodes.Count)
             throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
-        if (settings.Language is not (L.French or L.English))
+        if (!L.IsSupportedLanguage(settings.Language))
             throw new SettingsException(L.Get("Settings.UnsupportedLanguage"));
+        if (!L.IsSupportedRegionalFormat(settings.RegionalFormat))
+            throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
+        if (settings.DisabledRateProviders is null ||
+            settings.DisabledRateProviders.Count > RateProviders.All.Count ||
+            settings.DisabledRateProviders.Any(id => string.IsNullOrWhiteSpace(id) || !RateProviders.TryGetById(id, out _)) ||
+            settings.DisabledRateProviders.Distinct(StringComparer.OrdinalIgnoreCase).Count() != settings.DisabledRateProviders.Count)
+            throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
         try
         {
             OfficialRatePolicy.ValidatePreferences(settings.RatePairs);
@@ -333,6 +348,7 @@ public sealed class SettingsStore
         public required int SchemaVersion { get; init; }
         public required string Theme { get; init; }
         public string? Language { get; init; }
+        public string? RegionalFormat { get; init; }
         public bool CompactRegister { get; init; }
         public bool RegisterNewestFirst { get; init; }
         public required bool CheckUpdatesAtStartup { get; init; }
@@ -341,6 +357,7 @@ public sealed class SettingsStore
         public string? RateSource { get; init; }
         public IReadOnlyList<string>? ActiveCurrencyCodes { get; init; }
         public Dictionary<string, RatePairPreference>? RatePairs { get; init; }
+        public IReadOnlyList<string>? DisabledRateProviders { get; init; }
         public IReadOnlyList<BankImportProfile>? BankImportProfiles { get; init; }
         public BackupPolicy? Backups { get; init; }
         public double? WindowLeft { get; init; }

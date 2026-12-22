@@ -34,7 +34,7 @@
                             <DataGridTextColumn Header="{loc:LocalizedText Common.Type}" Binding="{Binding Kind}" Width="85"/>
                             <DataGridTextColumn Header="{loc:LocalizedText Common.Account}" Binding="{Binding Accounts}" Width="2*" MinWidth="125"/>
                             <DataGridTextColumn Header="{loc:LocalizedText Common.NativeAmount}" Binding="{Binding Amount}" Width="155" ElementStyle="{StaticResource MoneyCell}"/>
-                            <DataGridTextColumn Header="Fréquence" Binding="{Binding Frequency}" Width="120"/>
+                            <DataGridTextColumn Header="{loc:LocalizedText ScheduleWindow.Frequency}" Binding="{Binding Frequency}" Width="120"/>
                             <DataGridTextColumn Header="{loc:LocalizedText Common.State}" Binding="{Binding State}" Width="120"/>
                         </DataGrid.Columns>
                     </DataGrid>
@@ -63,7 +63,7 @@
                             <DataGridTextColumn Header="{loc:LocalizedText Common.Type}" Binding="{Binding Kind}" Width="85"/>
                             <DataGridTextColumn Header="{loc:LocalizedText Common.Account}" Binding="{Binding Accounts}" Width="2*" MinWidth="125"/>
                             <DataGridTextColumn Header="{loc:LocalizedText Common.NativeAmount}" Binding="{Binding Amount}" Width="155" ElementStyle="{StaticResource MoneyCell}"/>
-                            <DataGridTextColumn Header="Fréquence" Binding="{Binding Frequency}" Width="115"/>
+                            <DataGridTextColumn Header="{loc:LocalizedText ScheduleWindow.Frequency}" Binding="{Binding Frequency}" Width="115"/>
                             <DataGridTextColumn Header="{loc:LocalizedText Common.State}" Binding="{Binding State}" Width="90"/>
                         </DataGrid.Columns>
                     </DataGrid>

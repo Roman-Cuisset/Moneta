@@ -20,7 +20,7 @@ public partial class BudgetEditorWindow : Window
         InitializeComponent();
         Heading.Text = duplicate ? L.Get("BudgetEditorWindow.DuplicateBudget") : original is null ? L.Get("BudgetEditorWindow.NewBudget") : L.Get("BudgetEditorWindow.ChangeBudget");
         NameInput.Text = original?.Name ?? "";
-        MonthInput.Text = month.ToString("MM/yyyy", DisplayCulture);
+        MonthInput.Text = month.ToString("MM/yyyy", CultureInfo.InvariantCulture);
         var choices = currencies ?? document.Currencies;
         CurrencyInput.ItemsSource = choices;
         var currency = choices.FirstOrDefault(item => item.Code == (original?.CurrencyCode ?? "EUR")) ?? choices.FirstOrDefault();
@@ -64,6 +64,12 @@ public partial class BudgetEditorWindow : Window
         catch (ArgumentException error) { ErrorText.Text = error.Message; }
     }
 
-    internal static DateOnly ReadMonth(string text) => DateOnly.TryParseExact("01/" + text.Trim(), "dd/MM/yyyy", CultureInfo.InvariantCulture,
-        DateTimeStyles.None, out var month) && month != default ? month : throw new ArgumentException(L.Get("BudgetEditorWindow.EnterTheMonthInMmYyyyFormat"));
+    internal static DateOnly ReadMonth(string text)
+    {
+        var normalized = text.Trim().Replace('.', '/').Replace('-', '/');
+        return DateOnly.TryParseExact("01/" + normalized, "dd/MM/yyyy", CultureInfo.InvariantCulture,
+            DateTimeStyles.None, out var month) && month != default
+            ? month
+            : throw new ArgumentException(L.Get("BudgetEditorWindow.EnterTheMonthInMmYyyyFormat"));
+    }
 }
