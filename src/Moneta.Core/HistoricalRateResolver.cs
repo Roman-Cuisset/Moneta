@@ -35,7 +35,7 @@ public sealed class HistoricalRateResolver(IHistoricalRateCache cache, IEnumerab
         var download = await source.FetchAsync(date, cancellationToken).ConfigureAwait(false);
         Check(download.Rates, provider, date);
         try { await Task.Run(() => cache.Store(download, cancellationToken), cancellationToken).ConfigureAwait(false); }
-        catch (RateException error) { notice = "Cours reçu mais cache non enregistré. " + error.Message; }
+        catch (RateException error) { notice = L.Get("HistoricalRateResolver.RateReceivedCacheNotSaved") + " " + error.Message; }
         return new(download.Rates, false, notice);
     }
 
@@ -85,7 +85,7 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
             var input = inputs[index];
             Validate(input, target);
             if (input.Use == HistoricalUse.Forecast || input.Date > today)
-                result[index] = new(input, null, HistoricalFailure.Future, "Une date future exige une méthode prévisionnelle explicite.");
+                result[index] = new(input, null, HistoricalFailure.Future, L.GetCanonical("HistoricalRateResolver.FutureDateRequiresForecast"));
             else if (input.SourceCode == target.Code) result[index] = Calculate(input, target, null);
             else
             {
@@ -209,9 +209,10 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
 
     internal static void ValidateDate(RateProvider provider, DateOnly date, DateOnly requested, DateOnly effective, DateTimeOffset retrieved)
     {
-        // XML_daily supplies the official quotation in force on date_req, including extended holidays.
-        // NBRB's ondate rows must attest the date itself. An empty reply proves no earlier rate.
-        if (date != requested || effective > date || (provider is not (RateProvider.Cbr or RateProvider.Cnb) && effective != date) ||
+        // Providers with AllowsPriorEffectiveDate supply the official quotation in force on requestedDate (e.g. CBR, CNB, CBA, CBAR, monthly tables).
+        // Exact-date providers attest the requested date itself.
+        var allowsPrior = RateProviders.Get(provider).AllowsPriorEffectiveDate;
+        if (date != requested || effective > date || (!allowsPrior && effective != date) ||
             (effective < date && DateOnly.FromDateTime(retrieved.UtcDateTime) < date))
             throw new RateException(RateFailure.InvalidResponse, L.GetCanonical("HistoricalRateResolver.TheAnswerDoesNotAttestToARate"));
     }

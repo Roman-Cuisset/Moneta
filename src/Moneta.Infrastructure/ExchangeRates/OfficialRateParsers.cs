@@ -20,7 +20,9 @@ public static partial class OfficialRateParsers
         if (payload.Length > MaximumPayloadBytes)
             throw Invalid(L.GetCanonical("OfficialRateParsers.TheRateResponseExceedsTheAuthorizedSize"));
         if (payload.IsEmpty)
-            throw Invalid(L.GetCanonical("OfficialRateParsers.TheRateResponseIsEmpty"));
+            throw provider == RateProvider.Cnbm
+                ? ExtendedMissing()
+                : Invalid(L.GetCanonical("OfficialRateParsers.TheRateResponseIsEmpty"));
 
         // Own the exact received bytes: callers may reuse their transport buffers.
         var bytes = payload.ToArray();
@@ -32,9 +34,9 @@ public static partial class OfficialRateParsers
                 RateProvider.Cbr => ParseCbr(bytes),
                 RateProvider.Ecb => ParseEcb(bytes, requestedDate),
                 RateProvider.Boc => ParseBoc(bytes, requestedDate),
-                RateProvider.Nbp => ParseNbp(bytes, requestedDate),
-                RateProvider.Cnb => ParseCnb(bytes),
-                _ => throw new ArgumentOutOfRangeException(nameof(provider))
+                RateProvider.Nbp => ParseNbpTable(bytes, requestedDate, "A"),
+                RateProvider.Cnb => ParseCnbTable(bytes, allowZeroSkip: false),
+                _ => ParseInternational(provider, bytes, requestedDate)
             };
             var rates = new OfficialRateSet(Guid.NewGuid(), provider, RateRules.ReferenceCurrency(provider),
                 requestedDate, effectiveDate, retrievedUtc, endpoint, Convert.ToHexString(SHA256.HashData(bytes)),

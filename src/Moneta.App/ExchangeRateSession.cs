@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Moneta.Core;
 
 namespace Moneta.App;
@@ -14,7 +15,7 @@ public sealed record RateSessionState(RateProvider Provider, DateOnly Date, Offi
 public sealed class ExchangeRateSession : IDisposable
 {
     private readonly IRateCache _cache;
-    private readonly IReadOnlyDictionary<RateProvider, IOfficialRateSource> _sources;
+    private readonly Func<RateProvider, IOfficialRateSource?> _sourceLookup;
     private readonly TimeProvider _clock;
     private readonly TimeSpan _deadline;
     private readonly object _gate = new();
@@ -25,13 +26,23 @@ public sealed class ExchangeRateSession : IDisposable
 
     public ExchangeRateSession(IRateCache cache, IEnumerable<IOfficialRateSource> sources,
         TimeProvider? clock = null, TimeSpan? deadline = null)
+        : this(cache, BuildLookup(sources), clock, deadline) { }
+
+    internal ExchangeRateSession(IRateCache cache, Func<RateProvider, IOfficialRateSource?> sourceLookup,
+        TimeProvider? clock = null, TimeSpan? deadline = null)
     {
         _cache = cache;
-        _sources = sources.ToDictionary(source => source.Provider);
+        _sourceLookup = sourceLookup;
         _clock = clock ?? TimeProvider.System;
         _deadline = deadline ?? TimeSpan.FromSeconds(20);
         if (_deadline <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(deadline));
         _state = new(RateProvider.Nbrb, Today, null, false, true, () => L.Get("ExchangeRateSession.UnloadedRates"));
+    }
+
+    private static Func<RateProvider, IOfficialRateSource?> BuildLookup(IEnumerable<IOfficialRateSource> sources)
+    {
+        var map = sources.ToDictionary(source => source.Provider);
+        return provider => map.GetValueOrDefault(provider);
     }
 
     public DateOnly Today => DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
@@ -118,12 +129,15 @@ public sealed class ExchangeRateSession : IDisposable
             RateDownload? response = null;
             try
             {
-                if (!_sources.TryGetValue(provider, out var source))
+                var source = _sourceLookup(provider);
+                if (source is null)
                     throw new RateException(RateFailure.Unavailable, L.GetCanonical("ExchangeRateSession.SupplierNotAvailable"));
-                for (var days = 0; days <= 7 && date.DayNumber > days; days++)
+                var info = RateProviders.Get(provider);
+                var candidates = BuildProbeDates(info, date);
+                for (var index = 0; index < candidates.Count; index++)
                 {
-                    try { response = await source.FetchAsync(date.AddDays(-days), deadline.Token); break; }
-                    catch (RateException error) when (error.Failure == RateFailure.Unavailable && days < 7) { }
+                    try { response = await source.FetchAsync(candidates[index], deadline.Token); break; }
+                    catch (RateException error) when (error.Failure == RateFailure.Unavailable && index < candidates.Count - 1) { }
                 }
                 if (response is null) throw new RateException(RateFailure.Unavailable, L.GetCanonical("ExchangeRateSession.NoPublicationInTheEightDatesInterviewed"));
                 if (response.Rates.Provider != provider)
@@ -186,6 +200,21 @@ public sealed class ExchangeRateSession : IDisposable
         }
     }
 
+    private static List<DateOnly> BuildProbeDates(RateProviderInfo info, DateOnly date)
+    {
+        var dates = new List<DateOnly> { date };
+        if (info.Frequency == RateFrequency.Monthly)
+        {
+            var previousMonthEnd = new DateOnly(date.Year, date.Month, 1).AddDays(-1);
+            if (previousMonthEnd >= info.Earliest) dates.Add(previousMonthEnd);
+            return dates;
+        }
+        var maxLookback = Math.Max(0, info.LookbackDays);
+        for (var days = 1; days <= maxLookback && date.DayNumber > days; days++)
+            dates.Add(date.AddDays(-days));
+        return dates;
+    }
+
     private static string CacheMessage(OfficialRateSet? rates, string warning, bool persistent) =>
         (rates is null ? L.Get("ExchangeRateSession.RatesNotAvailableNoCacheApplicableInThe")
             : persistent ? L.Get("ExchangeRateSession.DiskCacheUsedConnectionNotVerifiedTheActual")
@@ -216,7 +245,10 @@ public sealed class ExchangeRateSession : IDisposable
 
 public sealed class CurrentRates : IDisposable
 {
-    private readonly IReadOnlyDictionary<RateProvider, ExchangeRateSession> _sessions;
+    public const int MaxConcurrentRefreshes = 4;
+    private readonly ConcurrentDictionary<RateProvider, ExchangeRateSession> _sessions = new();
+    private readonly Func<RateProvider, ExchangeRateSession>? _factory;
+    private readonly TimeProvider _clock;
     private readonly SemaphoreSlim _refresh = new(1, 1);
 
     public CurrentRates(ExchangeRateSession nbrb, ExchangeRateSession cbr) : this(
@@ -224,14 +256,49 @@ public sealed class CurrentRates : IDisposable
 
     public CurrentRates(IReadOnlyDictionary<RateProvider, ExchangeRateSession> sessions)
     {
-        _sessions = sessions;
-        foreach (var session in sessions.Values) session.Changed += OnChanged;
+        _clock = TimeProvider.System;
+        foreach (var (provider, session) in sessions)
+        {
+            _sessions[provider] = session;
+            session.Changed += OnChanged;
+        }
     }
 
-    public DateOnly Today => _sessions[RateProvider.Nbrb].Today;
+    private CurrentRates(Func<RateProvider, ExchangeRateSession> factory, TimeProvider? clock)
+    {
+        _factory = factory;
+        _clock = clock ?? TimeProvider.System;
+    }
+
+    internal static CurrentRates CreateLazy(Func<RateProvider, ExchangeRateSession> factory, TimeProvider? clock = null) =>
+        new(factory, clock);
+
+    public DateOnly Today => _sessions.TryGetValue(RateProvider.Nbrb, out var nbrb)
+        ? nbrb.Today
+        : DateOnly.FromDateTime(_clock.GetLocalNow().DateTime);
+
+    public IReadOnlyCollection<RateProvider> LoadedProviders => _sessions.Keys.ToArray();
+
+    private ExchangeRateSession SessionFor(RateProvider bank)
+    {
+        if (_sessions.TryGetValue(bank, out var existing)) return existing;
+        if (_factory is null) throw new KeyNotFoundException($"No rate session registered for {bank}.");
+        return _sessions.GetOrAdd(bank, provider =>
+        {
+            var created = _factory(provider);
+            created.Changed += OnChanged;
+            return created;
+        });
+    }
+
     public RateSessionState StateFor(RateProvider bank)
     {
-        var state = _sessions[bank].State;
+        if (!_sessions.TryGetValue(bank, out var session))
+        {
+            if (_factory is null) throw new KeyNotFoundException($"No rate session registered for {bank}.");
+            return new(bank, Today, null, false, true, () => L.Get("ExchangeRateSession.UnloadedRates"));
+        }
+        var state = session.State;
         return state.Provider == bank ? state : state with { Provider = bank, Rates = null };
     }
 
@@ -243,7 +310,8 @@ public sealed class CurrentRates : IDisposable
     public async Task LoadAsync(bool automatic, bool force = false, IEnumerable<RateProvider>? providers = null,
         CancellationToken token = default)
     {
-        var selected = (providers ?? _sessions.Keys).Distinct().ToArray();
+        var selected = (providers ?? (_factory is null ? _sessions.Keys : [RateProvider.Nbrb, RateProvider.Cbr]))
+            .Distinct().ToArray();
         if (selected.Length == 0) return;
         // An explicitly requested set can arrive while a different set is loading.
         if (providers is null && !await _refresh.WaitAsync(0, token)) return;
@@ -251,9 +319,18 @@ public sealed class CurrentRates : IDisposable
         try
         {
             if (token.IsCancellationRequested) return;
-            Task Read(RateProvider bank) => force
-                ? _sessions[bank].RefreshAsync(bank, Today, token)
-                : _sessions[bank].InitializeAsync(bank, automatic, token);
+            using var throttle = new SemaphoreSlim(MaxConcurrentRefreshes, MaxConcurrentRefreshes);
+            async Task Read(RateProvider bank)
+            {
+                await throttle.WaitAsync(token);
+                try
+                {
+                    var session = SessionFor(bank);
+                    if (force) await session.RefreshAsync(bank, Today, token);
+                    else await session.InitializeAsync(bank, automatic, token);
+                }
+                finally { throttle.Release(); }
+            }
             await Task.WhenAll(selected.Select(Read));
         }
         finally

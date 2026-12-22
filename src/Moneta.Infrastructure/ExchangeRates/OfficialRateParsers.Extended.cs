@@ -51,12 +51,12 @@ public static partial class OfficialRateParsers
         return RequirePublication(requested, quotes);
     }
 
-    private static (DateOnly, List<OfficialRateQuote>) ParseNbp(byte[] bytes, DateOnly requested)
+    private static (DateOnly, List<OfficialRateQuote>) ParseNbpTable(byte[] bytes, DateOnly requested, string expectedTable)
     {
         using var json = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 8 });
         var table = json.RootElement;
         if (table.GetArrayLength() == 0) throw ExtendedMissing();
-        if (table.GetArrayLength() != 1 || RequiredString(table[0], "table") != "A" ||
+        if (table.GetArrayLength() != 1 || RequiredString(table[0], "table") != expectedTable ||
             ParseIso(RequiredString(table[0], "effectiveDate")) != requested) throw ExtendedInvalid();
         var id = RequiredString(table[0], "no");
         var rows = table[0].GetProperty("rates");
@@ -66,7 +66,7 @@ public static partial class OfficialRateParsers
         return RequirePublication(requested, quotes);
     }
 
-    private static (DateOnly, List<OfficialRateQuote>) ParseCnb(byte[] bytes)
+    private static (DateOnly, List<OfficialRateQuote>) ParseCnbTable(byte[] bytes, bool allowZeroSkip)
     {
         using var reader = new StringReader(StrictUtf8.GetString(bytes).TrimStart('\uFEFF'));
         var line = reader.ReadLine() ?? throw ExtendedInvalid();
@@ -77,9 +77,16 @@ public static partial class OfficialRateParsers
         var quotes = new List<OfficialRateQuote>();
         while (reader.ReadLine() is { } row)
         {
+            if (row.Length == 0) continue;
             var fields = row.Split('|');
             if (fields.Length != 5 || !long.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out var nominal))
                 throw ExtendedInvalid();
+            if (allowZeroSkip)
+            {
+                if (IsExcludedNonMonetary(fields[3])) continue;
+                if (decimal.TryParse(fields[4], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var check) && check == 0m)
+                    continue;
+            }
             quotes.Add(new(fields[3], RateRules.ParseOfficialDecimal(fields[4]), nominal, header[1], Name: fields[1]));
             if (quotes.Count > MaximumEntries) throw ExtendedInvalid();
         }

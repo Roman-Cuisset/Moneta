@@ -8,9 +8,11 @@ namespace Moneta.App;
 
 public partial class RatesWindow : Window
 {
-    private static CultureInfo DisplayCulture => L.Culture;
+    private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly ExchangeRateSession _session;
     private readonly CancellationTokenSource _lifetime = new();
+    private readonly RateProviderInfo[] _allProviders;
+    private readonly HashSet<string> _activeCodes;
     private bool _updating;
     private long _historyGeneration;
 
@@ -18,11 +20,17 @@ public partial class RatesWindow : Window
     {
         _session = session;
         InitializeComponent();
-        ProviderChoice.ItemsSource = RateProviders.All;
         var choices = (currencies ?? new CurrencyRegistry().Currencies).ToArray();
+        _activeCodes = choices.Select(c => c.Code).ToHashSet(StringComparer.Ordinal);
+        _allProviders = RateProviders.All
+            .OrderBy(info => info.Institution, StringComparer.Create(L.Culture, ignoreCase: true))
+            .ThenBy(info => info.Id, StringComparer.Ordinal)
+            .ToArray();
+        UpdateProviderChoices(session.State.Provider);
         ConvertSource.ItemsSource = ConvertTarget.ItemsSource = choices;
         ConvertSource.SelectedItem = choices.FirstOrDefault(currency => currency.Code == "BYN") ?? choices.FirstOrDefault();
         ConvertTarget.SelectedItem = choices.FirstOrDefault(currency => currency.Code == "EUR") ?? choices.FirstOrDefault();
+        ConvertInput.Text = MoneyInput.FormatForEdit(1000m, (ConvertSource.SelectedItem as Currency)?.DecimalPlaces ?? 2);
         _session.Changed += Session_Changed;
         Closed += (_, _) =>
         {
@@ -35,6 +43,18 @@ public partial class RatesWindow : Window
             ProviderChoice.Focus();
         };
         RefreshView();
+    }
+
+    private void UpdateProviderChoices(RateProvider ensureIncluded)
+    {
+        var relevant = _allProviders
+            .Where(info => info.Provider == ensureIncluded ||
+                _activeCodes.Contains(info.ReferenceCurrency) ||
+                _activeCodes.Any(code => info.Coverage.Contains(code)))
+            .ToArray();
+        var list = relevant.Length == 0 ? _allProviders : relevant;
+        if (ProviderChoice.ItemsSource is not RateProviderInfo[] existing || !existing.SequenceEqual(list))
+            ProviderChoice.ItemsSource = list;
     }
 
     private void Session_Changed(object? sender, EventArgs e)
@@ -50,6 +70,7 @@ public partial class RatesWindow : Window
         _updating = true;
         try
         {
+            UpdateProviderChoices(state.Provider);
             ProviderChoice.SelectedValue = state.Provider;
             QueryDate.Text = state.Date.ToString(L.DatePattern, DisplayCulture);
             QueryDate.IsEnabled = !state.IsRefreshing;

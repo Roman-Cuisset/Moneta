@@ -1,0 +1,43 @@
+STATUS,200
+MESSAGEID,M181000I
+MESSAGE,Successfully completed
+DATE,2026-12-22T01:51:11.427+09:00
+PARAMETER,FORMAT,CSV
+PARAMETER,LANG,EN
+PARAMETER,DB,FM08
+PARAMETER,STARTDATE,202612
+PARAMETER,ENDDATE,202612
+PARAMETER,STARTPOSITION,
+NEXTPOSITION,
+SERIES_CODE,NAME_OF_TIME_SERIES,UNIT,FREQUENCY,CATEGORY,LAST_UPDATE,SURVEY_DATES,VALUES
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261201,159.76
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261202,160.85
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261203,160.84
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261204,160.94
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261205,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261206,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261207,160.66
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261208,160.53
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261209,161.22
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261210,161.07
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261211,161.24
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261212,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261213,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261214,161.65
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261215,161.86
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261216,162.1
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261217,162.17
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261218,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261219,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261220,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261221,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261222,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261223,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261224,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261225,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261226,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261227,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261228,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261229,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261230,null
+FXERD04,"US.Dollar/Yen Spot Rate at 17:00 in JST, Tokyo Market",Yen per U.S. Dollar,DAILY,Foreign Exchange Rates,20261221,20261231,null

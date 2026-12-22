@@ -1,0 +1,126 @@
+30 Nov 2026 #11
+Country|Currency|Amount|Code|Rate
+Afghanistan|afghani|100|AFN|33.504
+Albania|lek|100|ALL|27.490
+Algeria|dinar|100|DZD|16.376
+Angola|kwanza|100|AOA|2.454
+Argentina|peso|100|ARS|1.399
+Armenia|dram|100|AMD|6.249
+Aruba|florin|1|AWG|12.587
+Azerbaijan|manat|1|AZN|13.218
+Bahamas|dollar|1|BSD|22.404
+Bahrain|dinar|1|BHD|59.427
+Bangladesh|taka|100|BDT|17.887
+Barbados|dollar|1|BBD|11.213
+BCEAO|franc CFA|100|XOF|3.772
+BEAC|franc CFA|100|XAF|3.758
+Belarus|ruble|1|BYN|7.465
+Belize|dollar|1|BZD|11.201
+Bermuda|dollar|1|BMD|22.404
+Bhutan|ngultrum|100|BTN|24.273
+Bolivia|boliviano|1|BOB|1.899
+Bosnia and Herzegovina|convertible mark|1|BAM|12.481
+Botswana|pula|1|BWP|1.490
+Brunei|dollar|1|BND|17.347
+Burundi|franc|1000|BIF|7.450
+Cambodia|riel|1000|KHR|5.488
+Cape Verde|escudo|100|CVE|22.143
+Cayman Islands|dollar|1|KYD|27.074
+Chile|peso|100|CLP|2.162
+Colombia|peso|1000|COP|6.423
+Comoros|franc|100|KMF|4.985
+Congo Dem.|franc |1000|CDF|9.707
+Costa Rica|colon|100|CRC|5.085
+Cuba|peso|100|CUP|93.350
+Curacao and St. Maarten|guilder|1|XCG|12.587
+Djibouti|franc|100|DJF|12.615
+Dominican Republic|peso|100|DOP|37.427
+East Caribbean|dollar|1|XCD|8.329
+Egypt|pound|100|EGP|41.222
+El Salvador|colon|1|SVC|2.561
+Eritrea|nakfa|1|ERN|1.494
+Ethiopia|birr|100|ETB|13.770
+Falkland Islands|pound|1|FKP|29.229
+Fiji|dollar|1|FJD|9.609
+French Polynesia|franc CFP|100|XPF|20.520
+Gambia|dalasi|100|GMD|30.113
+Georgia|lari|1|GEL|8.755
+Ghana|Cedi|1|GHS|1.892
+Gibraltar|pound|1|GIP|29.229
+Guatemala|quetzal|1|GTQ|2.929
+Guinea|franc|1000|GNF|2.532
+Guyana|dollar|100|GYD|10.782
+Haiti|gourde|100|HTG|17.169
+Honduras|lempira|100|HNL|83.369
+Iran|rial|10000|IRR|0.114
+Iraq|dinar|1000|IQD|14.827
+Jamaica|dollar|100|JMD|14.296
+Jordan|dinar|1|JOD|31.644
+Kazakhstan|tenge|100|KZT|4.901
+Kenya|shilling|100|KES|17.227
+Korea, north|won|100|KPW|17.234
+Kuwait|dinar|1|KWD|72.517
+Kyrgyzstan|som|100|KGS|25.619
+Lao|kip|1000|LAK|0.997
+Lebanon|pound|1000|LBP|0.250
+Lesotho|loti|1|LSL|1.283
+Liberia|dollar|100|LRD|13.745
+Libya|dinar|1|LYD|3.465
+Macao|pataca|1|MOP|2.777
+Madagascar|ariary|1000|MGA|4.981
+Malawi|kwacha|100|MWK|1.305
+Maldives|rufiyaa|1|MVR|1.453
+Mauritania|ouguiya|100|MRU|54.913
+Mauritius|rupee|100|MUR|47.729
+Moldova|leu|1|MDL|1.222
+Mongolia|tugrik|1000|MNT|6.208
+Morocco|dirham|1|MAD|2.222
+Mozambique|metical|100|MZN|35.421
+Myanmar|kyat|1000|MMK|10.701
+Namibia|dollar|1|NAD|1.283
+Nepal|rupee|100|NPR|15.171
+Nicaragua|cordoba oro|100|NIO|61.213
+Nigeria|naira|100|NGN|1.646
+North Macedonia|denar|100|MKD|39.829
+Oman|rial|1|OMR|58.194
+Pakistan|rupee|100|PKR|8.112
+Panama|balboa|1|PAB|22.404
+Papua|kina|1|PGK|4.808
+Paraguay|guarani|1000|PYG|3.507
+Peru|sol|1|PEN|6.433
+Qatar|rial|1|QAR|6.147
+Russia|rouble|100|RUB|27.231
+Rwanda|franc|100|RWF|1.516
+Saint Helena|pound|1|SHP|29.229
+Samoa|tala|1|WST|7.741
+Sao Tome|dobra|100|STN|99.657
+Saudi Arabia|riyal|1|SAR|5.972
+Serbia|dinar|100|RSD|20.771
+Seychelles|rupee|1|SCR|1.627
+Sierra Leon|leone|1|SLE|0.987
+Solomon Islands|dollar|1|SBD|2.697
+Somalia|shilling|1000|SOS|39.444
+South Sudan|pound|100|SSP|0.394
+Sri Lanka|rupee|100|LKR|6.728
+Sudan|pound|1000|SDG|37.434
+Suriname|dollar|100|SRD|60.380
+Swaziland|lilangeni|1|SZL|1.283
+Syria|pound|10000|SYP|1843.647
+Tadjikistan|somoni|1|TJS|2.414
+Taiwan|new dollar|100|TWD|68.072
+Tanzania|shilling|1000|TZS|8.391
+Tonga|pa`anga|1|TOP|8.872
+Trinidad|dollar|1|TTD|3.332
+Tunisia|dinar|1|TND|7.352
+Turkmenistan|new manat|1|TMT|6.410
+Uganda|shilling|1000|UGX|5.198
+Ukraine|hryvna|100|UAH|49.758
+United Arab Emirates|dirham|1|AED|6.100
+Uruguay|peso|100|UYU|55.047
+Uzbekistan|sum|1000|UZS|1.865
+Vanuatu|vatu|100|VUV|18.717
+Venezuela|bolivar|1|VEF|0.000
+Vietnam|dong|10000|VND|8.664
+Yemen|rial|100|YER|9.486
+Zambia|kwacha|1|ZMW|1.071
+Zimbabwe|dollar|1000|ZWL|0.000

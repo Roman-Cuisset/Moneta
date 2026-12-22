@@ -19,5 +19,6 @@
     <Compile Include="../../src/Moneta.App/TransactionEntry.cs" Link="TransactionEntry.cs" />
     <Compile Include="../../src/Moneta.App/DialogActions.cs" Link="DialogActions.cs" />
     <Compile Include="../../src/Moneta.App/NotesStore.cs" Link="NotesStore.cs" />
+    <None Include="Fixtures\OfficialRates\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

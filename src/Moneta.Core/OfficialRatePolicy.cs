@@ -18,18 +18,29 @@ public static class OfficialRatePolicy
     public static string PairKey(string source, string target) =>
         string.CompareOrdinal(source, target) < 0 ? $"{source}/{target}" : $"{target}/{source}";
 
-    public static IEnumerable<RateProviderInfo> Compatible(string source, string target) =>
-        RateProviders.All.Where(provider => provider.Covers(source, target));
+    public static IEnumerable<RateProviderInfo> Compatible(string source, string target,
+        IReadOnlySet<RateProvider>? disabled = null) =>
+        RateProviders.All.Where(provider => provider.Covers(source, target) &&
+            (disabled is null || !disabled.Contains(provider.Provider)));
+
+    public static bool IsDirect(RateProviderInfo provider, string source, string target) =>
+        provider.ReferenceCurrency == source || provider.ReferenceCurrency == target;
 
     public static RatePairPreference Route(string source, string target, RateProvider rubByn,
-        IReadOnlyDictionary<string, RatePairPreference>? overrides = null)
+        IReadOnlyDictionary<string, RatePairPreference>? overrides = null,
+        IReadOnlySet<RateProvider>? disabled = null)
     {
         if (overrides?.TryGetValue(PairKey(source, target), out var route) == true) return route;
         var legacy = ResolveLegacy(source, target, rubByn);
         if (PairKey(source, target) is "BYN/EUR" or "EUR/RUB" or "BYN/RUB") return new(legacy);
-        var compatible = Compatible(source, target).ToArray();
+        var compatible = Compatible(source, target, disabled).ToArray();
+        if (compatible.Length == 0 && disabled is not null)
+            compatible = Compatible(source, target).ToArray();
         var preferred = compatible.FirstOrDefault(info => info.Provider == RateProvider.Ecb) ??
-            compatible.FirstOrDefault(info => info.ReferenceCurrency == source || info.ReferenceCurrency == target) ??
+            compatible.FirstOrDefault(info => info.Frequency is RateFrequency.Daily or RateFrequency.BusinessDays &&
+                (info.ReferenceCurrency == source || info.ReferenceCurrency == target)) ??
+            compatible.FirstOrDefault(info => info.Frequency is RateFrequency.Daily or RateFrequency.BusinessDays) ??
+            compatible.FirstOrDefault(info => info.Frequency == RateFrequency.Weekly) ??
             compatible.FirstOrDefault();
         return new(preferred?.Provider ?? legacy);
     }
@@ -38,9 +49,10 @@ public static class OfficialRatePolicy
         Route(source, target, rubByn).Primary;
 
     public static (string Code, RatePairPreference Route)[] NeededFor(IEnumerable<string> sourceCodes, string target,
-        RateProvider rubByn, IReadOnlyDictionary<string, RatePairPreference>? overrides = null) =>
+        RateProvider rubByn, IReadOnlyDictionary<string, RatePairPreference>? overrides = null,
+        IReadOnlySet<RateProvider>? disabled = null) =>
         sourceCodes.Where(code => code != target).Distinct(StringComparer.Ordinal)
-            .Select(code => (Code: code, Route: Route(code, target, rubByn, overrides)))
+            .Select(code => (Code: code, Route: Route(code, target, rubByn, overrides, disabled)))
             .Where(item => RateProviders.Get(item.Route.Primary).Covers(item.Code, target)).ToArray();
 
     public static bool ContainsPair(OfficialRateSet set, string source, string target) =>
@@ -71,7 +83,9 @@ public sealed record AccountTotal(IReadOnlyList<AccountValue> Rows, IReadOnlyLis
     decimal? Total, Currency Target)
 {
     public static AccountTotal Calculate(IEnumerable<BalanceInput> accounts, Currency target, bool archived,
-        DateOnly date, RateProvider rubByn, Func<RateProvider, OfficialRateSet?> rates, IReadOnlyDictionary<string, RatePairPreference>? preferences = null)
+        DateOnly date, RateProvider rubByn, Func<RateProvider, OfficialRateSet?> rates,
+        IReadOnlyDictionary<string, RatePairPreference>? preferences = null,
+        IReadOnlySet<RateProvider>? disabled = null)
     {
         var rows = new List<AccountValue>();
         foreach (var input in accounts)
@@ -84,7 +98,7 @@ public sealed record AccountTotal(IReadOnlyList<AccountValue> Rows, IReadOnlyLis
                 continue;
             }
             var route = preferences is null ? new(OfficialRatePolicy.ResolveLegacy(code, target.Code, rubByn)) :
-                OfficialRatePolicy.Route(code, target.Code, rubByn, preferences);
+                OfficialRatePolicy.Route(code, target.Code, rubByn, preferences, disabled);
             bool Usable(OfficialRateSet? candidate, RateProvider bank) => candidate?.Provider == bank &&
                 candidate.EffectiveDate <= date && date.DayNumber - candidate.EffectiveDate.DayNumber <= RateRules.MaximumAgeDays &&
                 OfficialRatePolicy.ContainsPair(candidate, code, target.Code);

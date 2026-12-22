@@ -109,7 +109,7 @@ public static class RateConverter
             throw new ArgumentException(L.GetCanonical("RateConverter.TheCurrencyCodeMustContainThreeCapitalLetters"), parameter);
     }
 
-    private static RateException Missing(string code) => new(RateFailure.Unavailable, $"Aucun cours officiel de cette publication pour {code}.");
+    private static RateException Missing(string code) => new(RateFailure.Unavailable, L.Format("RateConverter.NoOfficialQuoteForCurrency", code));
 
     // Every decimal enters as its exact base-10 coefficient. Only Round materializes money.
     private readonly struct Fraction

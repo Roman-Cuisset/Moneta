@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>  <message:MessageGroup xmlns:message="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message"  xmlns:common="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/common"  xmlns:frb="http://www.federalreserve.gov/structure/compact/common"  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xsi:schemaLocation="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message SDMXMessage.xsd http://www.federalreserve.gov/structure/compact/common frb_common.xsd"><message:Header xmlns:message="http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message">
+    <message:ID>H10</message:ID>
+    <message:Test>false</message:Test>
+    <message:Name>G.5/H.10 - Foreign Exchange Rates</message:Name>
+    <message:Prepared>2026-12-14T14:50:38</message:Prepared>
+    <message:Sender id="FRB">
+      <message:Name>Federal Reserve Board</message:Name>
+      <message:Contact>
+        <message:Email>https://www.federalreserve.gov/apps/ContactUs/feedback.aspx?refurl=/releases/h10/%25</message:Email>
+      </message:Contact>
+    </message:Sender>
+  </message:Header>
+<frb:DataSet id="H10" xmlns:kf="http://www.federalreserve.gov/structure/compact/H10_H10" xsi:schemaLocation="http://www.federalreserve.gov/structure/compact/H10_H10 H10_H10.xsd">
+<kf:Series CURRENCY="NA" FREQ="9" FX="AUD" SERIES_NAME="RXI$US_N.B.AL" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Australia Dollar (USD per AUD)</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Australian Dollar</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="0.6528" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="EUR" SERIES_NAME="RXI$US_N.B.EU" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>EMU Members Euro (USD per EUR)</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Euro-Area Euro</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="1.0790" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="NZD" SERIES_NAME="RXI$US_N.B.NZ" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>New Zealand Dollar (USD per NZD)</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>New Zealand Dollar</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="0.5385" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="GBP" SERIES_NAME="RXI$US_N.B.UK" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>United Kingdom Pound (USD per GBP)</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>United Kingdom Pound</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="1.2918" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="BRL" SERIES_NAME="RXI_N.B.BZ" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Brazil Real</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Brazilian Real</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="5.7299" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="CAD" SERIES_NAME="RXI_N.B.CA" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Canada Dollar</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Canadian Dollar</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="1.4365" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="CNY" SERIES_NAME="RXI_N.B.CH" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>China, P.R. Yuan</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Chinese Yuan</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="6.6808" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="DKK" SERIES_NAME="RXI_N.B.DN" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Denmark Krone</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Danish Krone</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="6.9275" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="HKD" SERIES_NAME="RXI_N.B.HK" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Hong Kong Dollar</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Hong Kong Dollar</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="7.8301" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="INR" SERIES_NAME="RXI_N.B.IN" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>India Rupee</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Indian Rupee</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="92.3300" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="JPY" SERIES_NAME="RXI_N.B.JA" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Japan Yen</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Japanese Yen</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="161.3300" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="MYR" SERIES_NAME="RXI_N.B.MA" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Malaysia Ringgit</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Malaysian Ringgit</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="4.1710" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="MXN" SERIES_NAME="RXI_N.B.MX" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Mexico Peso</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Mexican Peso</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="19.8390" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="NOK" SERIES_NAME="RXI_N.B.NO" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Norway Krone</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Norwegian Krone</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="9.9651" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="ZAL" SERIES_NAME="RXI_N.B.SF" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>South Africa Rand</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>South African Rand</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="17.4525" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="SGD" SERIES_NAME="RXI_N.B.SI" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Singapore Dollar</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Singapore Dollar</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="1.2969" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="KRW" SERIES_NAME="RXI_N.B.KO" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>South Korea Won</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>South Korean Won</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="1325.2800" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="LKR" SERIES_NAME="RXI_N.B.SL" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Sri Lanka Rupee</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Sri Lankan Rupee</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="332.6500" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="SEK" SERIES_NAME="RXI_N.B.SD" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Sweden Krona</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Swedish Krona</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="10.4550" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="CHF" SERIES_NAME="RXI_N.B.SZ" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Switzerland Franc</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Swiss Franc</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="0.8616" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="TWD" SERIES_NAME="RXI_N.B.TA" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Taiwan Dollar</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Taiwanese N.T. Dollar</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="33.0600" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="THB" SERIES_NAME="RXI_N.B.TH" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Thailand Baht</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Thailand Baht</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="33.9600" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+<kf:Series CURRENCY="NA" FREQ="9" FX="VEB" SERIES_NAME="RXI_N.B.VES" UNIT="Number" UNIT_MULT="1">
+<frb:Annotations>
+<common:Annotation>
+<common:AnnotationType>Short Description</common:AnnotationType>
+<common:AnnotationText>Venezuela Bolivar</common:AnnotationText>
+</common:Annotation>
+<common:Annotation>
+<common:AnnotationType>Long Description</common:AnnotationType>
+<common:AnnotationText>Venezuelan Bolivar</common:AnnotationText>
+</common:Annotation>
+</frb:Annotations>
+<frb:Obs OBS_STATUS="A" OBS_VALUE="936.9750" TIME_PERIOD="2026-12-11"/>
+</kf:Series>
+</frb:DataSet>
+</message:MessageGroup>

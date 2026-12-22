@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using Moneta.Core;
 
 namespace Moneta.Infrastructure.ExchangeRates;
@@ -13,24 +14,25 @@ public sealed class OfficialRateClient : IOfficialRateSource, IDisposable
     public OfficialRateClient(RateProvider provider, HttpMessageHandler? handler = null, TimeSpan? timeout = null)
     {
         if (!Enum.IsDefined(provider)) throw new ArgumentOutOfRangeException(nameof(provider));
-        this.timeout = timeout ?? TimeSpan.FromSeconds(10);
+        this.timeout = timeout ?? TimeSpan.FromSeconds(15);
         if (this.timeout <= TimeSpan.Zero || this.timeout.TotalMilliseconds > uint.MaxValue - 1)
             throw new ArgumentOutOfRangeException(nameof(timeout));
         Provider = provider;
+        var info = RateProviders.Get(provider);
         client = new HttpClient(handler ?? new SocketsHttpHandler
         {
             AllowAutoRedirect = false,
             UseCookies = false,
             UseProxy = true,
             Credentials = null,
-            // The ECB CSV endpoint timed out on this Windows transport when compression was advertised.
-            AutomaticDecompression = provider == RateProvider.Ecb ? DecompressionMethods.None
+            // Some official CSV endpoints time out on Windows transport when compression is advertised.
+            AutomaticDecompression = info.DisableCompression ? DecompressionMethods.None
                 : DecompressionMethods.GZip | DecompressionMethods.Deflate
         }, disposeHandler: true)
         {
             Timeout = System.Threading.Timeout.InfiniteTimeSpan
         };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Moneta/0.5");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Moneta/0.6");
     }
 
     private sealed class Pending(CancellationTokenSource lifetime, Task<RateDownload> response)
@@ -81,34 +83,38 @@ public sealed class OfficialRateClient : IOfficialRateSource, IDisposable
     {
         if (date == default) throw new ArgumentOutOfRangeException(nameof(date));
         cancellationToken.ThrowIfCancellationRequested();
-        var endpoint = RateProviders.Get(Provider).Endpoint(date);
+        var info = RateProviders.Get(Provider);
+        var endpoint = info.Endpoint(date);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(timeout);
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
+            using var request = info.PostBody is { } buildBody
+                ? new HttpRequestMessage(HttpMethod.Post, endpoint)
+                {
+                    Content = new StringContent(buildBody(date), Encoding.UTF8, "text/xml")
+                }
+                : new HttpRequestMessage(HttpMethod.Get, endpoint);
+            if (info.SoapAction is { } soapAction)
+                request.Headers.Add("SOAPAction", soapAction);
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
             // Redirects are HTTP failures; never contact a supplied Location or another provider.
-            if (response.StatusCode == HttpStatusCode.NotFound && Provider is RateProvider.Nbp or RateProvider.Ecb)
+            if (response.StatusCode == HttpStatusCode.NotFound && info.NotFoundMeansUnavailable)
                 throw new RateException(RateFailure.Unavailable, RateRules.ProviderName(Provider));
+            if (response.StatusCode == HttpStatusCode.NoContent && info.NoContentMeansUnavailable)
+                throw new RateException(RateFailure.Unavailable, RateRules.ProviderName(Provider));
+            if (response.StatusCode == HttpStatusCode.BadRequest && info.BadRequestNotFoundMeansUnavailable)
+            {
+                var errorBody = await ReadBoundedAsync(response, deadline.Token).ConfigureAwait(false);
+                if (Encoding.UTF8.GetString(errorBody).Contains("EXTRACT-NOTFOUND", StringComparison.Ordinal))
+                    throw new RateException(RateFailure.Unavailable, RateRules.ProviderName(Provider));
+                throw new RateException(RateFailure.Http, L.Format("OfficialRateClient.TheOfficialServiceRepliedHttp0", (int)response.StatusCode));
+            }
             if (!response.IsSuccessStatusCode)
                 throw new RateException(RateFailure.Http, L.Format("OfficialRateClient.TheOfficialServiceRepliedHttp0", (int)response.StatusCode));
-            if (response.Content.Headers.ContentLength > OfficialRateParsers.MaximumPayloadBytes)
-                throw new RateException(RateFailure.InvalidResponse, L.GetCanonical("OfficialRateClient.TheRateResponseExceedsTheAuthorizedSize"));
-            await using var body = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false);
-            using var buffer = new MemoryStream();
-            var block = new byte[8192];
-            while (true)
-            {
-                var read = await body.ReadAsync(block, deadline.Token).ConfigureAwait(false);
-                if (read == 0) break;
-                if (buffer.Length + read > OfficialRateParsers.MaximumPayloadBytes)
-                    throw new RateException(RateFailure.InvalidResponse, L.GetCanonical("OfficialRateClient.TheRateResponseExceedsTheAuthorizedSize"));
-                buffer.Write(block, 0, read);
-            }
+            var bytes = await ReadBoundedAsync(response, deadline.Token).ConfigureAwait(false);
             deadline.Token.ThrowIfCancellationRequested();
-            var download = OfficialRateParsers.Parse(Provider, date, DateTimeOffset.UtcNow, endpoint,
-                buffer.GetBuffer().AsMemory(0, checked((int)buffer.Length)));
+            var download = OfficialRateParsers.Parse(Provider, date, DateTimeOffset.UtcNow, endpoint, bytes);
             deadline.Token.ThrowIfCancellationRequested();
             return download;
         }
@@ -129,6 +135,24 @@ public sealed class OfficialRateClient : IOfficialRateSource, IDisposable
         {
             throw new RateException(RateFailure.Network, L.GetCanonical("OfficialRateClient.TheResponseOfTheOfficialServiceWasInterrupted"), ex);
         }
+    }
+
+    private static async Task<byte[]> ReadBoundedAsync(HttpResponseMessage response, CancellationToken token)
+    {
+        if (response.Content.Headers.ContentLength > OfficialRateParsers.MaximumPayloadBytes)
+            throw new RateException(RateFailure.InvalidResponse, L.GetCanonical("OfficialRateClient.TheRateResponseExceedsTheAuthorizedSize"));
+        await using var body = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+        using var buffer = new MemoryStream();
+        var block = new byte[8192];
+        while (true)
+        {
+            var read = await body.ReadAsync(block, token).ConfigureAwait(false);
+            if (read == 0) break;
+            if (buffer.Length + read > OfficialRateParsers.MaximumPayloadBytes)
+                throw new RateException(RateFailure.InvalidResponse, L.GetCanonical("OfficialRateClient.TheRateResponseExceedsTheAuthorizedSize"));
+            buffer.Write(block, 0, read);
+        }
+        return buffer.ToArray();
     }
 
     public void Dispose() => client.Dispose();

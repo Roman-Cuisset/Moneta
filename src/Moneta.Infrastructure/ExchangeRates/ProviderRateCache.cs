@@ -1,31 +1,39 @@
+using System.Collections.Concurrent;
 using Moneta.Core;
 
 namespace Moneta.Infrastructure.ExchangeRates;
 
 public sealed class ProviderRateCache : IRateCache, IHistoricalRateCache
 {
-    private readonly Dictionary<RateProvider, SqliteRateCache> _caches;
+    private readonly string _directory;
+    private readonly SqliteRateCache _legacy;
+    private readonly ConcurrentDictionary<RateProvider, SqliteRateCache> _dedicated = new();
 
     public ProviderRateCache(string? directory = null)
     {
-        directory ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Moneta");
-        var legacy = new SqliteRateCache(Path.Combine(directory, "exchange-rates.sqlite"));
-        _caches = RateProviders.All.ToDictionary(info => info.Provider, info => info.Provider is RateProvider.Nbrb or RateProvider.Cbr
-            ? legacy : new SqliteRateCache(Path.Combine(directory, $"exchange-rates-{info.Id.ToLowerInvariant()}.sqlite"), info.Provider));
+        _directory = directory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Moneta");
+        _legacy = new SqliteRateCache(Path.Combine(_directory, "exchange-rates.sqlite"));
     }
 
+    private SqliteRateCache CacheFor(RateProvider provider) =>
+        provider is RateProvider.Nbrb or RateProvider.Cbr
+            ? _legacy
+            : _dedicated.GetOrAdd(provider, static (bank, dir) =>
+                new SqliteRateCache(Path.Combine(dir, $"exchange-rates-{RateProviders.Get(bank).Id.ToLowerInvariant()}.sqlite"), bank),
+                _directory);
+
     public OfficialRateSet? Find(RateProvider provider, DateOnly date, int maximumAgeDays = 31,
-        CancellationToken cancellationToken = default) => _caches[provider].Find(provider, date, maximumAgeDays, cancellationToken);
+        CancellationToken cancellationToken = default) => CacheFor(provider).Find(provider, date, maximumAgeDays, cancellationToken);
 
     public OfficialRateSet? FindForRequestedDate(RateProvider provider, DateOnly date, CancellationToken cancellationToken = default) =>
-        _caches[provider].FindForRequestedDate(provider, date, cancellationToken);
+        CacheFor(provider).FindForRequestedDate(provider, date, cancellationToken);
 
     public IReadOnlyList<RateHistoryEntry> ReadHistory(RateProvider provider, int offset = 0, int count = 100,
-        CancellationToken cancellationToken = default) => _caches[provider].ReadHistory(provider, offset, count, cancellationToken);
+        CancellationToken cancellationToken = default) => CacheFor(provider).ReadHistory(provider, offset, count, cancellationToken);
 
     public OfficialRateSet? LastRetrieved(RateProvider provider, CancellationToken token = default) =>
-        _caches[provider].LastRetrieved(provider, token);
+        CacheFor(provider).LastRetrieved(provider, token);
 
     public void Store(RateDownload download, CancellationToken cancellationToken = default) =>
-        _caches[download.Rates.Provider].Store(download, cancellationToken);
+        CacheFor(download.Rates.Provider).Store(download, cancellationToken);
 }

@@ -8,8 +8,8 @@ namespace Moneta.App;
 
 public partial class TransferWindow : Window
 {
-    private const string DefaultRateSource = "Montants saisis par l’utilisateur";
-    private static CultureInfo DisplayCulture => L.Culture;
+    private static string DefaultRateSource => L.Get("TransferWindow.DefaultRateSource");
+    private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly MainViewModel _model;
     private readonly TransferDetails? _editing;
     private readonly bool _readOnly;
@@ -258,10 +258,10 @@ public partial class TransferWindow : Window
                 ? MoneyFormatter.Format(proof.Value, target) + " · " + FormatDate(quote.EffectiveDate) +
                     (quote.EffectiveDate < date ? " · " + L.Get("Fx.Old") : "") + " · " +
                     string.Join(" · ", new[] { quote.Source, quote.Target }.OfType<OfficialRateQuote>()
-                        .Select(q => RateRules.DescribeQuote(q, quote.ReferenceCurrency, L.Culture)))
+                        .Select(q => RateRules.DescribeQuote(q, quote.ReferenceCurrency, DisplayCulture)))
                 : L.Get("Fx.Missing");
             RateDescription.Text += "\n" + L.Get("Fx.Bank") + " · " + RateRules.ProviderName(result.Proof?.Quotation?.Provider ??
-                OfficialRatePolicy.Route(source.Code, target.Code, bank, App.Settings.Current.RatePairs).Primary) + " · " + detail +
+                OfficialRatePolicy.Route(source.Code, target.Code, bank, App.Settings.Current.RatePairs, App.DisabledRateProviders()).Primary) + " · " + detail +
                 (result.Proof?.Quotation?.FallbackFor is not null ? " · " + L.Get("RateSources.Fallback") : "");
         }
         catch (OperationCanceledException) when (pending.IsCancellationRequested) { }

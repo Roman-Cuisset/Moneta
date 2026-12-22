@@ -37,11 +37,21 @@ public static class RateRules
         ValidateEndpoint(rates);
         if (rates.Quotes is null || rates.Quotes.Count is < 1 or > 1000)
             throw Invalid(L.GetCanonical("RateRules.ThePublicationMustContainBetween1And1000"));
+        var info = RateProviders.Get(rates.Provider);
         var codes = new HashSet<string>(rates.Quotes.Count, StringComparer.Ordinal);
         foreach (var quote in rates.Quotes)
         {
-            if (quote is null || !IsCurrencyCode(quote.CurrencyCode) || quote.CurrencyCode == reference ||
-                !codes.Add(quote.CurrencyCode) || quote.UnitsPerReference != (rates.Provider == RateProvider.Ecb) || quote.OfficialValue <= 0 || quote.Nominal is < 1 or > 1_000_000_000 ||
+            if (quote is null)
+                throw Invalid(L.GetCanonical("RateRules.AnOfficialRateIsInvalidOrDuplicated"));
+            var validDirection = info.Direction switch
+            {
+                RateQuotationDirection.ReferencePerForeign => !quote.UnitsPerReference,
+                RateQuotationDirection.ForeignPerReference => quote.UnitsPerReference,
+                RateQuotationDirection.Mixed => true,
+                _ => false
+            };
+            if (!IsCurrencyCode(quote.CurrencyCode) || quote.CurrencyCode == reference ||
+                !codes.Add(quote.CurrencyCode) || !validDirection || quote.OfficialValue <= 0 || quote.Nominal is < 1 or > 1_000_000_000 ||
                 !ValidText(quote.SourceId, 128) || !ValidText(quote.Name, 512) ||
                 !ValidNumericCode(quote.NumericCode))
                 throw Invalid(L.GetCanonical("RateRules.AnOfficialRateIsInvalidOrDuplicated"));
@@ -110,7 +120,7 @@ public static class RateRules
             (int)(uint)(coefficient >> 64), false, (byte)scale);
     }
 
-    internal static bool IsCurrencyCode(string code) => code is { Length: 3 } &&
+    public static bool IsCurrencyCode([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] string? code) => code is { Length: 3 } &&
         code[0] is >= 'A' and <= 'Z' && code[1] is >= 'A' and <= 'Z' && code[2] is >= 'A' and <= 'Z';
 
     private static bool IsDigit(char value) => value is >= '0' and <= '9';

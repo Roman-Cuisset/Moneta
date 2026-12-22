@@ -121,7 +121,8 @@ public partial class AccountTotalsView : UserControl
         }
         var bank = App.SelectedRateProvider;
         AccountTotal Calculate(IEnumerable<BalanceInput> values) => AccountTotal.Calculate(values, currency,
-            Archived.IsChecked == true, _date, bank, source => App.Rates.StateFor(source).Rates, App.Settings.Current.RatePairs);
+            Archived.IsChecked == true, _date, bank, source => App.Rates.StateFor(source).Rates,
+            App.Settings.Current.RatePairs, App.DisabledRateProviders());
         string Format(AccountTotal total) => total.Total is decimal amount ? MoneyFormatter.Format(amount, currency)
             : L.Get(total.Rows.Count == 0 ? "Fx.Empty" : "Fx.Incomplete");
         try
@@ -182,7 +183,7 @@ public partial class AccountTotalsView : UserControl
             new(L.Get("Export.NativeTotals"), [L.Get("Export.Column.Currency"), L.Get("Export.Column.Amount")], [1, 2], subtotals),
             new(title, [L.Get("Export.ConvertedNet")], [1],
                 [new[] { total.Total is { } value ? MoneyFormatter.Format(value, target) : L.Get("Export.Unavailable") }])
-        ]);
+        ]) { FormatCulture = L.FormatCulture };
         new ExportPreviewWindow(content, exportTable: true) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 
@@ -191,9 +192,9 @@ public partial class AccountTotalsView : UserControl
         if (row.Provider is not { } bank) return L.Get("Common.SameCurrency");
         var name = RateRules.ProviderName(bank);
         if (row.Rates is not { } set) return name + " · " + L.Get("Fx.Missing");
-        return name + (row.UsedFallback ? " · " + L.Get("RateSources.Fallback") : "") + " · " + set.EffectiveDate.ToString(L.DatePattern, L.Culture) +
+        return name + (row.UsedFallback ? " · " + L.Get("RateSources.Fallback") : "") + " · " + set.EffectiveDate.ToString(L.DatePattern, L.FormatCulture) +
             (set.EffectiveDate < _date ? " · " + L.Get("Fx.Old") : "") + " · " +
             string.Join(" · ", set.Quotes.Where(q => q.CurrencyCode == row.Input.Account.Currency.Code ||
-                q.CurrencyCode == target.Code).Select(q => RateRules.DescribeQuote(q, set.ReferenceCurrency, L.Culture)));
+                q.CurrencyCode == target.Code).Select(q => RateRules.DescribeQuote(q, set.ReferenceCurrency, L.FormatCulture)));
     }
 }

@@ -1,6 +1,18 @@
 namespace Moneta.Core;
 
-public enum RateProvider { Nbrb = 0, Cbr = 1, Ecb = 2, Boc = 3, Nbp = 4, Cnb = 5 }
+public enum RateProvider
+{
+    Nbrb = 0, Cbr = 1, Ecb = 2, Boc = 3, Nbp = 4, Cnb = 5,
+    Fed = 6, Bcb = 7, Nb = 8, Sr = 9, Dn = 10, Bnr = 11,
+    Nbu = 12, Tcmb = 13, Boj = 14, Cfets = 15, Nbk = 16, Cba = 17,
+    Nbg = 18, Rba = 19, Boi = 20, Nbpb = 21, Cnbm = 22, Cbu = 23,
+    Nbt = 24, Bnm = 25, Cbar = 26, Bcra = 27, Nbrm = 28, Nrb = 29,
+    Cbbh = 30, Inforeuro = 31
+}
+
+public enum RateQuotationKind { Official, Reference, Indicative, Average, ClosingSell, IndicativeBuy, IndicativeSell }
+public enum RateFrequency { Daily, BusinessDays, Weekly, Monthly }
+public enum RateQuotationDirection { ReferencePerForeign, ForeignPerReference, Mixed }
 
 // The provider publishes either reference units per nominal, or quoted units per reference nominal.
 public sealed record OfficialRateQuote(string CurrencyCode, decimal OfficialValue, long Nominal,

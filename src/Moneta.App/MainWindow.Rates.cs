@@ -69,7 +69,7 @@ public partial class MainWindow
         if (_workspace.Model is not { } model) return;
         model.SetRateResolver(static (source, target) =>
         {
-            var route = OfficialRatePolicy.Route(source, target, App.SelectedRateProvider, App.Settings.Current.RatePairs);
+            var route = OfficialRatePolicy.Route(source, target, App.SelectedRateProvider, App.Settings.Current.RatePairs, App.DisabledRateProviders());
             var today = App.Rates.Today;
             OfficialRateSet? Usable(RateSessionState state) => state.Rates is { } set && set.Provider == state.Provider &&
                 set.EffectiveDate <= today && today.DayNumber - set.EffectiveDate.DayNumber <= RateRules.MaximumAgeDays &&
