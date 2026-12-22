@@ -129,9 +129,11 @@ Versions prévues : imports/exports CSV, QIF et OFX, échanges avec un tableur e
 
 Essayez d’abord Moneta avec un dossier fictif, conservez des sauvegardes indépendantes et vérifiez une restauration avant de l’utiliser avec des données importantes.
 
-## Français et anglais
+## Langues
 
-Moneta prend en charge le français et l’anglais américain. Ouvrez **Outils → Options → Langue** ou **Tools → Options → Language**. Le changement s’affiche immédiatement. Enregistrez les options pour retrouver votre choix au prochain démarrage. [Langues et formats régionaux](docs/LOCALIZATION.md)
+La version publique actuelle (**0.5.0 Alpha**) est disponible en **français** et en **anglais américain**. Ouvrez **Outils → Options → Langue** ou **Tools → Options → Language** pour basculer immédiatement, puis enregistrez pour retrouver votre choix au prochain démarrage.
+
+**En préparation pour la 0.6.0 Alpha (sur `main`) :** Moneta s’étend à **15 langues embarquées hors ligne** — Français, English, Русский, Deutsch, Español, Italiano, Português, Polski, Беларуская, Українська, Nederlands, Čeština, 简体中文, 日本語 et Türkçe — avec formats régionaux dissociés et **32 fournisseurs officiels de change** couvrant les 154 devises ISO 4217. Ces nouveautés ne sont pas encore incluses dans l’installateur public 0.5.0. [Langues, formats régionaux et contribution aux traductions](docs/LOCALIZATION.md) · [Fournisseurs officiels de change](docs/OFFICIAL_RATE_PROVIDERS.md)
 
 ## Documentation et retours
 

@@ -129,9 +129,11 @@ Planned for later versions: import/export CSV, QIF and OFX, spreadsheet exchange
 
 Try Moneta with a fictional document first, keep independent backups, and verify a restore before using it with important data.
 
-## French and English
+## Languages
 
-Moneta supports French and US English. Choose **Tools → Options → Language** in English or **Outils → Options → Langue** in French. The interface previews your choice immediately. Save to use it on your next launch. [Language and regional formats](docs/LOCALIZATION.md)
+The current public release (**0.5.0 Alpha**) is available in **French** and **US English**. Choose **Tools → Options → Language** in English or **Outils → Options → Langue** in French to switch immediately, then save to keep your preference on the next launch.
+
+**In preparation for 0.6.0 Alpha (on `main`):** Moneta expands to **15 embedded offline languages** — Français, English, Русский, Deutsch, Español, Italiano, Português, Polski, Беларуская, Українська, Nederlands, Čeština, 简体中文, 日本語, and Türkçe — with independent regional number/date formats and **32 verified official exchange-rate providers** covering all 154 ISO 4217 currencies. These additions are not yet part of the published 0.5.0 installer. [Languages, regional formats & translation guide](docs/LOCALIZATION.md) · [Official rate providers](docs/OFFICIAL_RATE_PROVIDERS.md)
 
 ## Documentation and feedback
 
