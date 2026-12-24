@@ -1,27 +1,21 @@
 {
-  "generated_utc": "2026-12-21T17:29:06Z",
+  "generated_utc": "2026-12-24T16:00:36Z",
+  "date_semantics": {
+    "provider_archive_start": "Earliest date exposed by the provider\u0027s historical archive endpoint (may predate a currency\u0027s existence).",
+    "currency_introduced_date": "Verified official ISO 4217 introduction date for modern/redenominated/successor currencies (empty when pre-1991 or unverified).",
+    "earliest_theoretical_history": "max(provider_archive_start, currency_introduced_date). NOT a verified historical quotation date.",
+    "earliest_verified_quote": "Oldest quotation date actually parsed and verified by Moneta from live checks or saved official fixtures."
+  },
   "catalog_currencies": 154,
   "total_unordered_pairs": 11781,
-  "v0_5_0": {
-    "providers": 6,
-    "covered_currencies": 63,
-    "multi_provider_currencies": 40,
-    "historical_currencies": 63,
-    "manual_only_currencies": 91,
-    "single_provider_convertible_pairs": 1687,
-    "pair_coverage_percent": 14.32
-  },
-  "mission_38": {
+  "mission_39": {
     "providers": 32,
     "covered_currencies": 154,
     "multi_provider_currencies": 152,
-    "historical_currencies": 154,
-    "cross_convertible_currencies": 154,
-    "manual_only_currencies": 0,
     "single_provider_convertible_pairs": 11714,
     "uncovered_pairs_count": 67,
     "pair_coverage_percent": 99.43,
-    "uncovered_pair_reason": "No cross-provider chaining: pairs between a currency covered only by NBPB (ZWG) or CNBM (KPW) and a currency absent from that single provider remain unavailable.",
+    "known_introduced_currencies_guarded": 38,
     "sample_uncovered_pairs": [
       "AUD/KPW",
       "AUD/ZWG",
@@ -51,7 +45,7 @@
       "iso_numeric": "784",
       "decimal_places": 2,
       "english_name": "United Arab Emirates Dirham",
-      "french_name": "dirham des Émirats arabes unis",
+      "french_name": "dirham des \u00C9mirats arabes unis",
       "provider_count_v050": 2,
       "provider_count_m38": 18,
       "providers": "NBRB;CBR;BCB;BNR;NBU;TCMB;CFETS;NBK;CBA;NBG;NBPB;CNBM;CBU;NBT;BNM;CBAR;NRB;INFOREURO",
@@ -60,9 +54,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "AFN",
@@ -78,9 +75,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2002-10-07",
+      "earliest_theoretical_history": "2002-10-07",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "Introduced 2002-10-07; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "ALL",
@@ -96,16 +96,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "AMD",
       "iso_numeric": "051",
       "decimal_places": 2,
       "english_name": "Armenian Dram",
-      "french_name": "dram arménien",
+      "french_name": "dram arm\u00E9nien",
       "provider_count_v050": 2,
       "provider_count_m38": 12,
       "providers": "NBRB;CBR;BCB;NBK;CBA;NBG;NBPB;CNBM;CBU;NBT;BNM;INFOREURO",
@@ -114,9 +117,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "1993-11-22",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1993-11-22; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "AOA",
@@ -132,9 +138,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "1999-12-01",
+      "earliest_theoretical_history": "1999-12-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1999-12-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "ARS",
@@ -150,9 +159,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "AUD",
@@ -168,9 +180,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "AWG",
@@ -186,16 +201,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "AZN",
       "iso_numeric": "944",
       "decimal_places": 2,
       "english_name": "Azerbaijani Manat",
-      "french_name": "manat azéri",
+      "french_name": "manat az\u00E9ri",
       "provider_count_v050": 1,
       "provider_count_m38": 13,
       "providers": "CBR;BCB;NBU;TCMB;NBK;NBG;NBPB;CNBM;CBU;NBT;BNM;CBAR;INFOREURO",
@@ -204,9 +222,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "2006-01-01",
+      "earliest_theoretical_history": "2006-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2006-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "BAM",
@@ -222,9 +243,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "1998-06-22",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "Introduced 1998-06-22; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "BBD",
@@ -240,9 +264,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "BDT",
@@ -258,16 +285,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "BHD",
       "iso_numeric": "048",
       "decimal_places": 3,
       "english_name": "Bahraini Dinar",
-      "french_name": "dinar bahreïni",
+      "french_name": "dinar bahre\u00EFni",
       "provider_count_v050": 1,
       "provider_count_m38": 7,
       "providers": "CBR;BCB;NBPB;CNBM;CBU;NRB;INFOREURO",
@@ -276,9 +306,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "BIF",
@@ -294,9 +327,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "BMD",
@@ -312,16 +348,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "BND",
       "iso_numeric": "096",
       "decimal_places": 2,
       "english_name": "Brunei Dollar",
-      "french_name": "dollar brunéien",
+      "french_name": "dollar brun\u00E9ien",
       "provider_count_v050": 0,
       "provider_count_m38": 5,
       "providers": "BCB;NBPB;CNBM;CBU;INFOREURO",
@@ -330,9 +369,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "BOB",
@@ -348,16 +390,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "BRL",
       "iso_numeric": "986",
       "decimal_places": 2,
       "english_name": "Brazilian Real",
-      "french_name": "réal brésilien",
+      "french_name": "r\u00E9al br\u00E9silien",
       "provider_count_v050": 6,
       "provider_count_m38": 19,
       "providers": "NBRB;CBR;ECB;BOC;NBP;CNB;FED;BCB;NB;SR;DN;BNR;NBK;CBA;NBG;CBU;BCRA;NBRM;INFOREURO",
@@ -366,16 +411,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "1994-07-01",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1994-07-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "BSD",
       "iso_numeric": "044",
       "decimal_places": 2,
       "english_name": "Bahamian Dollar",
-      "french_name": "dollar bahaméen",
+      "french_name": "dollar baham\u00E9en",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -384,9 +432,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "BTN",
@@ -402,9 +453,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "BWP",
@@ -420,16 +474,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "BYN",
       "iso_numeric": "933",
       "decimal_places": 2,
       "english_name": "Belarusian Ruble",
-      "french_name": "rouble biélorusse",
+      "french_name": "rouble bi\u00E9lorusse",
       "provider_count_v050": 2,
       "provider_count_m38": 14,
       "providers": "NBRB;CBR;BCB;NB;NBK;CBA;NBG;NBPB;CNBM;CBU;NBT;BNM;CBAR;INFOREURO",
@@ -438,16 +495,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "2016-07-01",
+      "earliest_theoretical_history": "2016-07-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2016-07-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "BZD",
       "iso_numeric": "084",
       "decimal_places": 2,
       "english_name": "Belize Dollar",
-      "french_name": "dollar bélizéen",
+      "french_name": "dollar b\u00E9liz\u00E9en",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -456,9 +516,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "CAD",
@@ -474,9 +537,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "CDF",
@@ -492,9 +558,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "1998-06-30",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1998-06-30; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "CHF",
@@ -510,9 +579,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "CLP",
@@ -528,9 +600,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "CNY",
@@ -546,9 +621,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "COP",
@@ -564,16 +642,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "CRC",
       "iso_numeric": "188",
       "decimal_places": 2,
-      "english_name": "Costa Rican Colón",
-      "french_name": "colón costaricain",
+      "english_name": "Costa Rican Col\u00F3n",
+      "french_name": "col\u00F3n costaricain",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -582,9 +663,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "CUP",
@@ -600,9 +684,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "CVE",
@@ -618,16 +705,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "CZK",
       "iso_numeric": "203",
       "decimal_places": 2,
       "english_name": "Czech Koruna",
-      "french_name": "couronne tchèque",
+      "french_name": "couronne tch\u00E8que",
       "provider_count_v050": 5,
       "provider_count_m38": 23,
       "providers": "NBRB;CBR;ECB;NBP;CNB;BCB;NB;SR;DN;BNR;NBU;NBK;CBA;NBG;CNBM;CBU;NBT;BNM;CBAR;BCRA;NBRM;CBBH;INFOREURO",
@@ -636,9 +726,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "DJF",
@@ -654,9 +747,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "DKK",
@@ -672,9 +768,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "DOP",
@@ -690,16 +789,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "DZD",
       "iso_numeric": "012",
       "decimal_places": 2,
       "english_name": "Algerian Dinar",
-      "french_name": "dinar algérien",
+      "french_name": "dinar alg\u00E9rien",
       "provider_count_v050": 1,
       "provider_count_m38": 8,
       "providers": "CBR;BCB;NBU;NBPB;CNBM;CBU;NBT;INFOREURO",
@@ -708,16 +810,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "EGP",
       "iso_numeric": "818",
       "decimal_places": 2,
       "english_name": "Egyptian Pound",
-      "french_name": "livre égyptienne",
+      "french_name": "livre \u00E9gyptienne",
       "provider_count_v050": 1,
       "provider_count_m38": 12,
       "providers": "CBR;BCB;BNR;NBU;NBK;NBG;BOI;NBPB;CNBM;CBU;NBT;INFOREURO",
@@ -726,16 +831,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "ERN",
       "iso_numeric": "232",
       "decimal_places": 2,
       "english_name": "Eritrean Nakfa",
-      "french_name": "nafka érythréen",
+      "french_name": "nafka \u00E9rythr\u00E9en",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -744,16 +852,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "1997-11-08",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1997-11-08; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "ETB",
       "iso_numeric": "230",
       "decimal_places": 2,
       "english_name": "Ethiopian Birr",
-      "french_name": "birr éthiopien",
+      "french_name": "birr \u00E9thiopien",
       "provider_count_v050": 1,
       "provider_count_m38": 5,
       "providers": "CBR;BCB;NBPB;CNBM;INFOREURO",
@@ -762,9 +873,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "EUR",
@@ -780,9 +894,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "1999-01-01",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1999-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "FJD",
@@ -798,16 +915,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "FKP",
       "iso_numeric": "238",
       "decimal_places": 2,
       "english_name": "Falkland Islands Pound",
-      "french_name": "livre des îles Malouines",
+      "french_name": "livre des \u00EEles Malouines",
       "provider_count_v050": 0,
       "provider_count_m38": 3,
       "providers": "BCB;CNBM;INFOREURO",
@@ -816,9 +936,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "GBP",
@@ -834,16 +957,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "GEL",
       "iso_numeric": "981",
       "decimal_places": 2,
       "english_name": "Georgian Lari",
-      "french_name": "lari géorgien",
+      "french_name": "lari g\u00E9orgien",
       "provider_count_v050": 1,
       "provider_count_m38": 13,
       "providers": "CBR;BCB;NBU;NBK;CBA;NBG;NBPB;CNBM;CBU;NBT;BNM;CBAR;INFOREURO",
@@ -852,16 +978,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "1995-09-25",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1995-09-25; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "GHS",
       "iso_numeric": "936",
       "decimal_places": 2,
       "english_name": "Ghanaian Cedi",
-      "french_name": "cédi ghanéen",
+      "french_name": "c\u00E9di ghan\u00E9en",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -870,9 +999,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2007-07-01",
+      "earliest_theoretical_history": "2007-07-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2007-07-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "GIP",
@@ -888,9 +1020,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "GMD",
@@ -906,16 +1041,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "GNF",
       "iso_numeric": "324",
       "decimal_places": 0,
       "english_name": "Guinean Franc",
-      "french_name": "franc guinéen",
+      "french_name": "franc guin\u00E9en",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -924,16 +1062,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "GTQ",
       "iso_numeric": "320",
       "decimal_places": 2,
       "english_name": "Guatemalan Quetzal",
-      "french_name": "quetzal guatémaltèque",
+      "french_name": "quetzal guat\u00E9malt\u00E8que",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -942,9 +1083,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "GYD",
@@ -960,9 +1104,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "HKD",
@@ -978,9 +1125,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "HNL",
@@ -996,16 +1146,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "HTG",
       "iso_numeric": "332",
       "decimal_places": 2,
       "english_name": "Haitian Gourde",
-      "french_name": "gourde haïtienne",
+      "french_name": "gourde ha\u00EFtienne",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -1014,9 +1167,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "HUF",
@@ -1032,16 +1188,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "IDR",
       "iso_numeric": "360",
       "decimal_places": 2,
       "english_name": "Indonesian Rupiah",
-      "french_name": "roupie indonésienne",
+      "french_name": "roupie indon\u00E9sienne",
       "provider_count_v050": 5,
       "provider_count_m38": 17,
       "providers": "CBR;ECB;BOC;NBP;CNB;BCB;NB;SR;DN;BNR;NBU;NBK;RBA;CBU;NBT;NBRM;INFOREURO",
@@ -1050,16 +1209,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "ILS",
       "iso_numeric": "376",
       "decimal_places": 2,
       "english_name": "Israeli New Shekel",
-      "french_name": "nouveau shekel israélien",
+      "french_name": "nouveau shekel isra\u00E9lien",
       "provider_count_v050": 3,
       "provider_count_m38": 19,
       "providers": "ECB;NBP;CNB;BCB;NB;SR;DN;BNR;NBU;NBK;NBG;BOI;CBU;NBT;BNM;CBAR;BCRA;NBRM;INFOREURO",
@@ -1068,9 +1230,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "BusinessDays;Daily;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "INR",
@@ -1086,9 +1251,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "IQD",
@@ -1104,9 +1272,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "IRR",
@@ -1122,15 +1293,18 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "ISK",
       "iso_numeric": "352",
       "decimal_places": 0,
-      "english_name": "Icelandic Króna",
+      "english_name": "Icelandic Kr\u00F3na",
       "french_name": "couronne islandaise",
       "provider_count_v050": 4,
       "provider_count_m38": 14,
@@ -1140,16 +1314,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "JMD",
       "iso_numeric": "388",
       "decimal_places": 2,
       "english_name": "Jamaican Dollar",
-      "french_name": "dollar jamaïcain",
+      "french_name": "dollar jama\u00EFcain",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -1158,9 +1335,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "JOD",
@@ -1176,9 +1356,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "JPY",
@@ -1194,16 +1377,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "KES",
       "iso_numeric": "404",
       "decimal_places": 2,
       "english_name": "Kenyan Shilling",
-      "french_name": "shilling kényan",
+      "french_name": "shilling k\u00E9nyan",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -1212,9 +1398,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "KGS",
@@ -1230,9 +1419,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "1993-05-10",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1993-05-10; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "KHR",
@@ -1248,9 +1440,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "KMF",
@@ -1266,16 +1461,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "KPW",
       "iso_numeric": "408",
       "decimal_places": 2,
       "english_name": "North Korean Won",
-      "french_name": "won nord-coréen",
+      "french_name": "won nord-cor\u00E9en",
       "provider_count_v050": 0,
       "provider_count_m38": 1,
       "providers": "CNBM",
@@ -1284,16 +1482,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "2004-01-30",
+      "provider_archive_start": "2004-01-30",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "2004-01-30",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Monthly",
-      "restrictions": "Monthly publication only (CNBM)"
+      "restrictions": "Monthly publication only (CNBM); historical quotes prior to earliest_verified_quote not individually verified."
     },
     {
       "iso_code": "KRW",
       "iso_numeric": "410",
       "decimal_places": 0,
       "english_name": "South Korean Won",
-      "french_name": "won sud-coréen",
+      "french_name": "won sud-cor\u00E9en",
       "provider_count_v050": 5,
       "provider_count_m38": 24,
       "providers": "CBR;ECB;BOC;NBP;CNB;FED;BCB;NB;SR;DN;BNR;NBU;TCMB;CFETS;NBK;NBG;RBA;CBU;NBT;BNM;CBAR;NBRM;NRB;INFOREURO",
@@ -1302,16 +1503,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "KWD",
       "iso_numeric": "414",
       "decimal_places": 3,
       "english_name": "Kuwaiti Dinar",
-      "french_name": "dinar koweïtien",
+      "french_name": "dinar kowe\u00EFtien",
       "provider_count_v050": 1,
       "provider_count_m38": 13,
       "providers": "NBRB;BCB;TCMB;NBK;NBG;NBPB;CNBM;CBU;NBT;BNM;CBAR;NRB;INFOREURO",
@@ -1320,16 +1524,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "KYD",
       "iso_numeric": "136",
       "decimal_places": 2,
       "english_name": "Cayman Islands Dollar",
-      "french_name": "dollar des îles Caïmans",
+      "french_name": "dollar des \u00EEles Ca\u00EFmans",
       "provider_count_v050": 0,
       "provider_count_m38": 3,
       "providers": "BCB;CNBM;INFOREURO",
@@ -1338,9 +1545,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "KZT",
@@ -1356,9 +1566,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "1993-11-15",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1993-11-15; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "LAK",
@@ -1374,9 +1587,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "LBP",
@@ -1392,9 +1608,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Daily;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "LKR",
@@ -1410,16 +1629,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "LRD",
       "iso_numeric": "430",
       "decimal_places": 2,
       "english_name": "Liberian Dollar",
-      "french_name": "dollar libérien",
+      "french_name": "dollar lib\u00E9rien",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -1428,9 +1650,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "LSL",
@@ -1446,9 +1671,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "LYD",
@@ -1464,9 +1692,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "MAD",
@@ -1482,9 +1713,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "MDL",
@@ -1500,9 +1734,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "1993-11-29",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1993-11-29; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "MGA",
@@ -1518,16 +1755,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2005-01-01",
+      "earliest_theoretical_history": "2005-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2005-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "MKD",
       "iso_numeric": "807",
       "decimal_places": 2,
       "english_name": "Macedonian Denar",
-      "french_name": "denar macédonien",
+      "french_name": "denar mac\u00E9donien",
       "provider_count_v050": 0,
       "provider_count_m38": 6,
       "providers": "BCB;NBPB;CNBM;BNM;NBRM;INFOREURO",
@@ -1536,9 +1776,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "MMK",
@@ -1554,9 +1797,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "MNT",
@@ -1572,9 +1818,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "MOP",
@@ -1590,9 +1839,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "MRU",
@@ -1608,9 +1860,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2018-01-01",
+      "earliest_theoretical_history": "2018-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2018-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "MUR",
@@ -1626,9 +1881,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "MVR",
@@ -1644,9 +1902,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "MWK",
@@ -1662,9 +1923,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "MXN",
@@ -1680,9 +1944,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "1993-01-01",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "BusinessDays;Daily;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1993-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "MYR",
@@ -1698,9 +1965,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "BusinessDays;Daily;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "MZN",
@@ -1716,9 +1986,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2006-07-01",
+      "earliest_theoretical_history": "2006-07-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2006-07-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "NAD",
@@ -1734,16 +2007,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "NGN",
       "iso_numeric": "566",
       "decimal_places": 2,
       "english_name": "Nigerian Naira",
-      "french_name": "naira nigérian",
+      "french_name": "naira nig\u00E9rian",
       "provider_count_v050": 1,
       "provider_count_m38": 6,
       "providers": "CBR;BCB;NBPB;CNBM;NBT;INFOREURO",
@@ -1752,16 +2028,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "NIO",
       "iso_numeric": "558",
       "decimal_places": 2,
-      "english_name": "Nicaraguan Córdoba",
-      "french_name": "córdoba oro nicaraguayen",
+      "english_name": "Nicaraguan C\u00F3rdoba",
+      "french_name": "c\u00F3rdoba oro nicaraguayen",
       "provider_count_v050": 0,
       "provider_count_m38": 5,
       "providers": "BCB;NBPB;CNBM;BCRA;INFOREURO",
@@ -1770,16 +2049,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "NOK",
       "iso_numeric": "578",
       "decimal_places": 2,
       "english_name": "Norwegian Krone",
-      "french_name": "couronne norvégienne",
+      "french_name": "couronne norv\u00E9gienne",
       "provider_count_v050": 6,
       "provider_count_m38": 27,
       "providers": "NBRB;CBR;ECB;BOC;NBP;CNB;FED;BCB;NB;SR;DN;BNR;NBU;TCMB;CFETS;NBK;CBA;NBG;BOI;CBU;NBT;BNM;CBAR;BCRA;NBRM;CBBH;INFOREURO",
@@ -1788,16 +2070,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "NPR",
       "iso_numeric": "524",
       "decimal_places": 2,
       "english_name": "Nepalese Rupee",
-      "french_name": "roupie népalaise",
+      "french_name": "roupie n\u00E9palaise",
       "provider_count_v050": 0,
       "provider_count_m38": 6,
       "providers": "BCB;NBPB;CNBM;NBT;NRB;INFOREURO",
@@ -1806,16 +2091,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "NZD",
       "iso_numeric": "554",
       "decimal_places": 2,
       "english_name": "New Zealand Dollar",
-      "french_name": "dollar néo-zélandais",
+      "french_name": "dollar n\u00E9o-z\u00E9landais",
       "provider_count_v050": 6,
       "provider_count_m38": 24,
       "providers": "NBRB;CBR;ECB;BOC;NBP;CNB;FED;BCB;NB;SR;DN;BNR;NBU;CFETS;CBA;NBG;RBA;CBU;NBT;BNM;CBAR;BCRA;NBRM;INFOREURO",
@@ -1824,9 +2112,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "OMR",
@@ -1842,16 +2133,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "PAB",
       "iso_numeric": "590",
       "decimal_places": 2,
       "english_name": "Panamanian Balboa",
-      "french_name": "balboa panaméen",
+      "french_name": "balboa panam\u00E9en",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -1860,16 +2154,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "PEN",
       "iso_numeric": "604",
       "decimal_places": 2,
       "english_name": "Peruvian Sol",
-      "french_name": "sol péruvien",
+      "french_name": "sol p\u00E9ruvien",
       "provider_count_v050": 1,
       "provider_count_m38": 6,
       "providers": "BOC;BCB;NBPB;CNBM;BCRA;INFOREURO",
@@ -1878,16 +2175,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "1991-07-01",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1991-07-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "PGK",
       "iso_numeric": "598",
       "decimal_places": 2,
       "english_name": "Papua New Guinean Kina",
-      "french_name": "kina papouan-néo-guinéen",
+      "french_name": "kina papouan-n\u00E9o-guin\u00E9en",
       "provider_count_v050": 0,
       "provider_count_m38": 5,
       "providers": "BCB;RBA;NBPB;CNBM;INFOREURO",
@@ -1896,9 +2196,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "PHP",
@@ -1914,9 +2217,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "BusinessDays;Daily;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "PKR",
@@ -1932,9 +2238,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Daily;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "PLN",
@@ -1950,16 +2259,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "1995-01-01",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1995-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "PYG",
       "iso_numeric": "600",
       "decimal_places": 0,
       "english_name": "Paraguayan Guarani",
-      "french_name": "guaraní paraguayen",
+      "french_name": "guaran\u00ED paraguayen",
       "provider_count_v050": 0,
       "provider_count_m38": 5,
       "providers": "BCB;NBPB;CNBM;BCRA;INFOREURO",
@@ -1968,9 +2280,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "QAR",
@@ -1986,9 +2301,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "RON",
@@ -2004,9 +2322,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "2005-07-01",
+      "earliest_theoretical_history": "2005-07-01",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2005-07-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "RSD",
@@ -2022,9 +2343,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "2006-10-25",
+      "earliest_theoretical_history": "2006-10-25",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2006-10-25; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "RUB",
@@ -2040,9 +2364,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "1998-01-01",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1998-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "RWF",
@@ -2058,9 +2385,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "SAR",
@@ -2076,16 +2406,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "SBD",
       "iso_numeric": "090",
       "decimal_places": 2,
       "english_name": "Solomon Islands Dollar",
-      "french_name": "dollar des îles Salomon",
+      "french_name": "dollar des \u00EEles Salomon",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -2094,9 +2427,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "SCR",
@@ -2112,9 +2448,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "SDG",
@@ -2130,16 +2469,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2007-01-10",
+      "earliest_theoretical_history": "2007-01-10",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "Introduced 2007-01-10; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "SEK",
       "iso_numeric": "752",
       "decimal_places": 2,
       "english_name": "Swedish Krona",
-      "french_name": "couronne suédoise",
+      "french_name": "couronne su\u00E9doise",
       "provider_count_v050": 6,
       "provider_count_m38": 28,
       "providers": "NBRB;CBR;ECB;BOC;NBP;CNB;FED;BCB;NB;SR;DN;BNR;NBU;TCMB;CFETS;NBK;CBA;NBG;BOI;CBU;NBT;BNM;CBAR;BCRA;NBRM;NRB;CBBH;INFOREURO",
@@ -2148,9 +2490,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "SGD",
@@ -2166,16 +2511,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "SHP",
       "iso_numeric": "654",
       "decimal_places": 2,
       "english_name": "St. Helena Pound",
-      "french_name": "livre de Sainte-Hélène",
+      "french_name": "livre de Sainte-H\u00E9l\u00E8ne",
       "provider_count_v050": 0,
       "provider_count_m38": 3,
       "providers": "BCB;CNBM;INFOREURO",
@@ -2184,16 +2532,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "SLE",
       "iso_numeric": "925",
       "decimal_places": 2,
       "english_name": "Sierra Leonean Leone",
-      "french_name": "leone sierra-léonais",
+      "french_name": "leone sierra-l\u00E9onais",
       "provider_count_v050": 0,
       "provider_count_m38": 3,
       "providers": "NBPB;CNBM;INFOREURO",
@@ -2202,9 +2553,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2022-07-01",
+      "earliest_theoretical_history": "2022-07-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2022-07-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "SOS",
@@ -2220,9 +2574,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "SRD",
@@ -2238,9 +2595,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2004-01-01",
+      "earliest_theoretical_history": "2004-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2004-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "SSP",
@@ -2256,16 +2616,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2011-07-18",
+      "earliest_theoretical_history": "2011-07-18",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2011-07-18; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "STN",
       "iso_numeric": "930",
       "decimal_places": 2,
-      "english_name": "São Tomé & Príncipe Dobra",
-      "french_name": "dobra santoméen",
+      "english_name": "S\u00E3o Tom\u00E9 \u0026 Pr\u00EDncipe Dobra",
+      "french_name": "dobra santom\u00E9en",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -2274,16 +2637,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2018-01-01",
+      "earliest_theoretical_history": "2018-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2018-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "SVC",
       "iso_numeric": "222",
       "decimal_places": 2,
-      "english_name": "Salvadoran colón",
-      "french_name": "colón salvadorien",
+      "english_name": "Salvadoran col\u00F3n",
+      "french_name": "col\u00F3n salvadorien",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -2292,9 +2658,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "SYP",
@@ -2310,9 +2679,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "SZL",
@@ -2328,16 +2700,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "THB",
       "iso_numeric": "764",
       "decimal_places": 2,
       "english_name": "Thai Baht",
-      "french_name": "baht thaïlandais",
+      "french_name": "baht tha\u00EFlandais",
       "provider_count_v050": 5,
       "provider_count_m38": 20,
       "providers": "CBR;ECB;BOC;NBP;CNB;FED;BCB;NB;SR;DN;BNR;NBU;CFETS;NBK;RBA;CBU;NBT;NBRM;NRB;INFOREURO",
@@ -2346,9 +2721,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "TJS",
@@ -2364,16 +2742,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "2000-10-30",
+      "earliest_theoretical_history": "2000-10-30",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2000-10-30; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "TMT",
       "iso_numeric": "934",
       "decimal_places": 2,
       "english_name": "Turkmenistani Manat",
-      "french_name": "nouveau manat turkmène",
+      "french_name": "nouveau manat turkm\u00E8ne",
       "provider_count_v050": 1,
       "provider_count_m38": 10,
       "providers": "CBR;BCB;NBG;NBPB;CNBM;CBU;NBT;BNM;CBAR;INFOREURO",
@@ -2382,9 +2763,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "2009-01-01",
+      "earliest_theoretical_history": "2009-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2009-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "TND",
@@ -2400,16 +2784,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Daily;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "TOP",
       "iso_numeric": "776",
       "decimal_places": 2,
-      "english_name": "Tongan Paʻanga",
-      "french_name": "pa’anga tongan",
+      "english_name": "Tongan Pa\u02BBanga",
+      "french_name": "pa\u2019anga tongan",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -2418,9 +2805,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "TRY",
@@ -2436,16 +2826,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "2005-01-01",
+      "earliest_theoretical_history": "2005-01-01",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2005-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "TTD",
       "iso_numeric": "780",
       "decimal_places": 2,
-      "english_name": "Trinidad & Tobago Dollar",
-      "french_name": "dollar de Trinité-et-Tobago",
+      "english_name": "Trinidad \u0026 Tobago Dollar",
+      "french_name": "dollar de Trinit\u00E9-et-Tobago",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -2454,16 +2847,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "TWD",
       "iso_numeric": "901",
       "decimal_places": 2,
       "english_name": "New Taiwan Dollar",
-      "french_name": "nouveau dollar taïwanais",
+      "french_name": "nouveau dollar ta\u00EFwanais",
       "provider_count_v050": 1,
       "provider_count_m38": 9,
       "providers": "BOC;FED;BCB;NB;RBA;NBPB;CNBM;NBT;INFOREURO",
@@ -2472,9 +2868,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "TZS",
@@ -2490,9 +2889,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "UAH",
@@ -2508,9 +2910,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "1996-09-02",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1996-09-02; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "UGX",
@@ -2526,16 +2931,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "USD",
       "iso_numeric": "840",
       "decimal_places": 2,
       "english_name": "US Dollar",
-      "french_name": "dollar des États-Unis",
+      "french_name": "dollar des \u00C9tats-Unis",
       "provider_count_v050": 6,
       "provider_count_m38": 30,
       "providers": "NBRB;CBR;ECB;BOC;NBP;CNB;FED;BCB;NB;SR;DN;BNR;NBU;TCMB;BOJ;CFETS;NBK;CBA;NBG;RBA;BOI;CBU;NBT;BNM;CBAR;BCRA;NBRM;NRB;CBBH;INFOREURO",
@@ -2544,9 +2952,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "UYU",
@@ -2562,9 +2973,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "UZS",
@@ -2580,16 +2994,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1998-01-01",
+      "provider_archive_start": "1998-01-01",
+      "currency_introduced_date": "1994-07-01",
+      "earliest_theoretical_history": "1998-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 1994-07-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "VES",
       "iso_numeric": "928",
       "decimal_places": 2,
-      "english_name": "Venezuelan Bolívar",
-      "french_name": "bolivar vénézuélien",
+      "english_name": "Venezuelan Bol\u00EDvar",
+      "french_name": "bolivar v\u00E9n\u00E9zu\u00E9lien",
       "provider_count_v050": 0,
       "provider_count_m38": 5,
       "providers": "FED;BCB;NBPB;CBU;INFOREURO",
@@ -2598,16 +3015,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2018-08-20",
+      "earliest_theoretical_history": "2018-08-20",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "BusinessDays;Weekly;Daily;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2018-08-20; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "VND",
       "iso_numeric": "704",
       "decimal_places": 0,
       "english_name": "Vietnamese Dong",
-      "french_name": "dông vietnamien",
+      "french_name": "d\u00F4ng vietnamien",
       "provider_count_v050": 2,
       "provider_count_m38": 13,
       "providers": "NBRB;CBR;BCB;NB;NBU;NBK;RBA;NBPB;CNBM;CBU;NBT;BCRA;INFOREURO",
@@ -2616,9 +3036,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "Daily;BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "VUV",
@@ -2634,9 +3057,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "WST",
@@ -2652,9 +3078,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "XAF",
@@ -2670,16 +3099,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "XCD",
       "iso_numeric": "951",
       "decimal_places": 2,
       "english_name": "East Caribbean Dollar",
-      "french_name": "dollar des Caraïbes orientales",
+      "french_name": "dollar des Cara\u00EFbes orientales",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -2688,16 +3120,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "XCG",
       "iso_numeric": "532",
       "decimal_places": 2,
       "english_name": "Caribbean guilder",
-      "french_name": "florin caribéen",
+      "french_name": "florin carib\u00E9en",
       "provider_count_v050": 0,
       "provider_count_m38": 4,
       "providers": "BCB;NBPB;CNBM;INFOREURO",
@@ -2706,9 +3141,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2025-03-31",
+      "earliest_theoretical_history": "2025-03-31",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2025-03-31 (CBCS / SIX Amendment 176, replaces ANG)."
     },
     {
       "iso_code": "XOF",
@@ -2724,9 +3162,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "XPF",
@@ -2742,16 +3183,19 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "YER",
       "iso_numeric": "886",
       "decimal_places": 2,
       "english_name": "Yemeni Rial",
-      "french_name": "riyal yéménite",
+      "french_name": "riyal y\u00E9m\u00E9nite",
       "provider_count_v050": 0,
       "provider_count_m38": 5,
       "providers": "BCB;NBPB;CNBM;CBU;INFOREURO",
@@ -2760,9 +3204,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1999-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly;Daily",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "ZAR",
@@ -2778,9 +3225,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1996-09-02",
+      "provider_archive_start": "1996-09-02",
+      "currency_introduced_date": "",
+      "earliest_theoretical_history": "1996-09-02",
+      "earliest_verified_quote": "2026-12-01",
       "frequencies": "Daily;BusinessDays;Monthly",
-      "restrictions": ""
+      "restrictions": "earliest_verified_quote reflects latest live/fixture check only; earlier archive coverage not exhaustively probed."
     },
     {
       "iso_code": "ZMW",
@@ -2796,9 +3246,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "1999-01-01",
+      "provider_archive_start": "1999-01-01",
+      "currency_introduced_date": "2013-01-01",
+      "earliest_theoretical_history": "2013-01-01",
+      "earliest_verified_quote": "2026-11-30",
       "frequencies": "BusinessDays;Weekly;Monthly",
-      "restrictions": ""
+      "restrictions": "Introduced 2013-01-01; earliest_verified_quote reflects latest live/fixture check only."
     },
     {
       "iso_code": "ZWG",
@@ -2814,9 +3267,12 @@
       "inverse_quotation": true,
       "cross_conversion_available": true,
       "historical_available": true,
-      "earliest_history": "2002-01-02",
+      "provider_archive_start": "2002-01-02",
+      "currency_introduced_date": "2024-06-25",
+      "earliest_theoretical_history": "2024-06-25",
+      "earliest_verified_quote": "2026-12-16",
       "frequencies": "Weekly",
-      "restrictions": "Weekly publication only (NBPB)"
+      "restrictions": "Weekly publication only (NBPB); introduced 2024-06-25 (SIX Amendment 177, replaces ZWL)."
     }
   ]
 }

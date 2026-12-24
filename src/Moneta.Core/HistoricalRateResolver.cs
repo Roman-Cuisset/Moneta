@@ -87,6 +87,14 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
             if (input.Use == HistoricalUse.Forecast || input.Date > today)
                 result[index] = new(input, null, HistoricalFailure.Future, L.GetCanonical("HistoricalRateResolver.FutureDateRequiresForecast"));
             else if (input.SourceCode == target.Code) result[index] = Calculate(input, target, null);
+            else if (CurrencyHistory.GetIntroductionDate(input.SourceCode) is { } srcIntro && input.Date < srcIntro)
+                result[index] = new(input, null, HistoricalFailure.MissingRate,
+                    L.FormatCanonical("HistoricalRateResolver.CurrencyNotYetIntroduced", input.SourceCode,
+                        srcIntro.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
+            else if (CurrencyHistory.GetIntroductionDate(target.Code) is { } dstIntro && input.Date < dstIntro)
+                result[index] = new(input, null, HistoricalFailure.MissingRate,
+                    L.FormatCanonical("HistoricalRateResolver.CurrencyNotYetIntroduced", target.Code,
+                        dstIntro.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
             else
             {
                 var route = !byPair ? new(provider) : preferences is null

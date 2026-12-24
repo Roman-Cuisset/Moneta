@@ -29,6 +29,9 @@ public static class RateRules
         if (rates.EffectiveDate < referenceSince)
             throw Invalid(L.FormatCanonical("RateRules.ThePublicationPrecedesTheCurrentReferenceCurrency0", reference) +
                 L.FormatCanonical("RateRules.0NoAutomaticRenominationIsApplied", referenceSince.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)));
+        if (CurrencyHistory.GetIntroductionDate(reference) is { } refIntroduced && rates.EffectiveDate < refIntroduced)
+            throw Invalid(L.FormatCanonical("RateRules.ThePublicationPrecedesTheCurrentReferenceCurrency0", reference) +
+                L.FormatCanonical("RateRules.0NoAutomaticRenominationIsApplied", refIntroduced.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)));
         if (!ValidText(rates.PayloadSha256, 64) || rates.PayloadSha256.Length != 64)
             throw Invalid(L.GetCanonical("RateRules.ThePrintOfThePublicationIsInvalid"));
         foreach (var character in rates.PayloadSha256)
@@ -55,6 +58,11 @@ public static class RateRules
                 !ValidText(quote.SourceId, 128) || !ValidText(quote.Name, 512) ||
                 !ValidNumericCode(quote.NumericCode))
                 throw Invalid(L.GetCanonical("RateRules.AnOfficialRateIsInvalidOrDuplicated"));
+            if (CurrencyHistory.GetIntroductionDate(quote.CurrencyCode) is { } introduced && rates.EffectiveDate < introduced)
+                throw Invalid(L.FormatCanonical("RateRules.QuotePrecedesCurrencyIntroduction",
+                    quote.CurrencyCode,
+                    rates.EffectiveDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    introduced.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
         }
     }
 
