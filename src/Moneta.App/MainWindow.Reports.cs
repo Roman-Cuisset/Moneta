@@ -24,7 +24,8 @@ public partial class MainWindow
     private void Reports_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         if (_workspace.SavedSnapshot is null) return;
-        var tab = e.Parameter is "Calendar" ? ReportsWindow.CalendarView
+        var tab = e.Parameter is "Dashboard" ? ReportsWindow.DashboardView
+            : e.Parameter is "Calendar" ? ReportsWindow.CalendarView
             : e.Command == WindowCommands.Budgets ? 6 : e.Command == WindowCommands.CategoryReports ? 2
             : int.TryParse(e.Parameter as string, CultureInfo.InvariantCulture, out var index) ? index : 0;
         ReportsWindow? window = null;

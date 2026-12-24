@@ -60,8 +60,13 @@
                 <WrapPanel>
                     <WrapPanel x:Name="PeriodFields">
                         <StackPanel Margin="0,0,7,0"><Label Content="{loc:LocalizedText ReportsWindow.PeriodAccessKey}" Target="{Binding ElementName=Period}" />
-                            <ComboBox x:Name="Period" Width="115" SelectionChanged="Period_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.TypeOfPeriod}">
-                                <ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Quarter}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Year}"/><ComboBoxItem Content="{loc:LocalizedText Common.Custom}"/>
+                            <ComboBox x:Name="Period" Width="138" SelectionChanged="Period_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.TypeOfPeriod}">
+                                <ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Quarter}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Year}"/><ComboBoxItem Content="{loc:LocalizedText Reports.Last12Months}"/><ComboBoxItem Content="{loc:LocalizedText Common.Custom}"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,7,0"><Label Content="{loc:LocalizedText Reports.CompareWith}" Target="{Binding ElementName=CompareMode}" />
+                            <ComboBox x:Name="CompareMode" Width="176" AutomationProperties.Name="{loc:LocalizedText Reports.CompareWith}">
+                                <ComboBoxItem Content="{loc:LocalizedText Reports.CompareNone}"/><ComboBoxItem Content="{loc:LocalizedText Reports.ComparePrevious}"/><ComboBoxItem Content="{loc:LocalizedText Reports.ComparePreviousYear}"/>
                             </ComboBox>
                         </StackPanel>
                         <StackPanel x:Name="PresetPeriod" Orientation="Horizontal">
@@ -116,12 +121,74 @@
         </StackPanel>
         </ScrollViewer>
         <TabControl x:Name="Views" Grid.Row="1" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.ViewsOfTheReport}">
+            <TabItem x:Name="DashboardTab" Header="{loc:LocalizedText Reports.Dashboard}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock x:Name="DashboardPeriodBadge" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" Visibility="Collapsed" />
+                            <TextBlock x:Name="DashboardScope" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <UniformGrid Columns="4" Margin="0,0,0,8">
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Reports.NetWorth}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashNetWorth" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashNetWorthDelta" Style="{StaticResource MutedText}" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Reports.Assets}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashAssets" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashAssetsNote" Style="{StaticResource MutedText}" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Reports.Liabilities}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashLiabilities" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashLiabilitiesNote" Style="{StaticResource MutedText}" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="{loc:LocalizedText Reports.ConsolidatedBalance}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashConsolidated" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashBalanceWarning" Style="{StaticResource MutedText}" /></StackPanel></Border>
+                        </UniformGrid>
+                        <UniformGrid Columns="4" Margin="0,0,0,12">
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText ReportsWindow.KnownRevenue}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashIncome" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashIncomeDelta" Style="{StaticResource MutedText}" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText ReportsWindow.KnownExpenditure}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashExpense" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashExpenseDelta" Style="{StaticResource MutedText}" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Reports.NetSavings}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashNetSavings" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashNetDelta" Style="{StaticResource MutedText}" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="{loc:LocalizedText Reports.SavingsRate}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashSavingsRate" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashSavingsNote" Style="{StaticResource MutedText}" /></StackPanel></Border>
+                        </UniformGrid>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource SurfaceCard}" Padding="10">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:LocalizedText Reports.NetWorthEvolution}" Style="{StaticResource SectionHeading}" Margin="0,0,0,4" />
+                                    <local:ReportPlots x:Name="DashNetWorthPlot" IsCompact="True" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource SurfaceCard}" Padding="10">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:LocalizedText ReportsWindow.MajorExpenditureByCategory}" Style="{StaticResource SectionHeading}" Margin="0,0,0,4" />
+                                    <local:ReportPlots x:Name="DashExpensePlot" IsCompact="True" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource SurfaceCard}" Padding="10">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:LocalizedText Reports.MonthlyAveragesAndFx}" Style="{StaticResource SectionHeading}" Margin="0,0,0,6" />
+                                    <TextBlock x:Name="DashAveragesText" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                    <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,8" />
+                                    <TextBlock Text="{loc:LocalizedText Reports.FxDecomposition}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                    <TextBlock x:Name="DashFxText" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource SurfaceCard}" Padding="10">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:LocalizedText Reports.AssetsByCurrency}" Style="{StaticResource SectionHeading}" Margin="0,0,0,6" />
+                                    <DataGrid x:Name="DashCurrencyGrid" Style="{StaticResource ReportGrid}" MaxHeight="160" AutomationProperties.Name="{loc:LocalizedText Reports.AssetsByCurrency}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{loc:LocalizedText Export.Column.Currency}" Binding="{Binding CurrencyCode}" Width="80" />
+                                            <DataGridTextColumn Header="{loc:LocalizedText ReportsWindow.Native}" Binding="{Binding Native}" ElementStyle="{StaticResource NumberCell}" Width="120" />
+                                            <DataGridTextColumn Header="{loc:LocalizedText ReportsWindow.Valued}" Binding="{Binding Converted}" ElementStyle="{StaticResource NumberCell}" Width="*" />
+                                            <DataGridTextColumn Header="{loc:LocalizedText Common.Accounts}" Binding="{Binding AccountCount}" ElementStyle="{StaticResource NumberCell}" Width="75" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
             <TabItem x:Name="CalendarTab" Header="{loc:LocalizedText ReportCalendar.Tab}">
                 <DockPanel Margin="8">
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,7">
                         <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-                            <ComboBox x:Name="CalendarGrouping" Width="126" Margin="0,0,6,0" SelectionChanged="CalendarGrouping_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.FinancialConsolidation}">
-                                <ComboBoxItem Content="{loc:LocalizedText Common.Category}"/><ComboBoxItem Content="{loc:LocalizedText Common.Subcategory}"/><ComboBoxItem Content="{loc:LocalizedText Common.Account}"/><ComboBoxItem Content="{loc:LocalizedText Common.NativeCurrency}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}"/>
+                            <ComboBox x:Name="CalendarGrouping" Width="150" Margin="0,0,6,0" SelectionChanged="CalendarGrouping_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.FinancialConsolidation}">
+                                <ComboBoxItem Content="{loc:LocalizedText Common.Category}"/><ComboBoxItem Content="{loc:LocalizedText Common.Subcategory}"/><ComboBoxItem Content="{loc:LocalizedText Common.Account}"/><ComboBoxItem Content="{loc:LocalizedText Common.NativeCurrency}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}"/><ComboBoxItem Content="{loc:LocalizedText Common.Payee}"/><ComboBoxItem Content="{loc:LocalizedText Common.PaymentMethod}"/>
                             </ComboBox>
                             <ComboBox x:Name="CalendarAverage" Width="152" SelectionChanged="CalendarAverage_Changed" AutomationProperties.Name="{loc:LocalizedText ReportCalendar.Aggregation}">
                                 <ComboBoxItem Content="{loc:LocalizedText ReportCalendar.Total}"/><ComboBoxItem Content="{loc:LocalizedText ReportCalendar.AverageMonth}"/><ComboBoxItem Content="{loc:LocalizedText ReportCalendar.AverageYear}"/>
@@ -169,7 +236,7 @@
                 </DataGrid>
             </DockPanel></TabItem>
             <TabItem Header="{loc:LocalizedText ReportsWindow.Distribution}"><DockPanel Margin="8">
-                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,7"><Label Content="{loc:LocalizedText ReportsWindow.GroupingBy}" Target="{Binding ElementName=Grouping}" /><ComboBox x:Name="Grouping" Width="165" SelectionChanged="Grouping_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.FinancialConsolidation}"><ComboBoxItem Content="{loc:LocalizedText Common.Category}"/><ComboBoxItem Content="{loc:LocalizedText Common.Subcategory}"/><ComboBoxItem Content="{loc:LocalizedText Common.Account}"/><ComboBoxItem Content="{loc:LocalizedText Common.NativeCurrency}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}"/></ComboBox></WrapPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,7"><Label Content="{loc:LocalizedText ReportsWindow.GroupingBy}" Target="{Binding ElementName=Grouping}" /><ComboBox x:Name="Grouping" Width="180" SelectionChanged="Grouping_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.FinancialConsolidation}"><ComboBoxItem Content="{loc:LocalizedText Common.Category}"/><ComboBoxItem Content="{loc:LocalizedText Common.Subcategory}"/><ComboBoxItem Content="{loc:LocalizedText Common.Account}"/><ComboBoxItem Content="{loc:LocalizedText Common.NativeCurrency}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}"/><ComboBoxItem Content="{loc:LocalizedText Common.Payee}"/><ComboBoxItem Content="{loc:LocalizedText Common.PaymentMethod}"/></ComboBox></WrapPanel>
                 <DataGrid x:Name="Groups" Style="{StaticResource ReportGrid}" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.TotalsCombined}">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{loc:LocalizedText ReportsWindow.Group}" Binding="{Binding Label}" Width="*" />
@@ -181,7 +248,7 @@
                 </DataGrid>
             </DockPanel></TabItem>
             <TabItem Header="{loc:LocalizedText Common.Charts}"><DockPanel Margin="8">
-                <WrapPanel DockPanel.Dock="Top"><Label Content="{loc:LocalizedText ReportsWindow.Graph}" Target="{Binding ElementName=PlotMode}" /><ComboBox x:Name="PlotMode" Width="230" SelectionChanged="Plot_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.ChoosingTheChart}"><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Apportionment}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.ExpenditurePerMonth}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.IncomeAndExpenditurePerMonth}"/></ComboBox></WrapPanel>
+                <WrapPanel DockPanel.Dock="Top"><Label Content="{loc:LocalizedText ReportsWindow.Graph}" Target="{Binding ElementName=PlotMode}" /><ComboBox x:Name="PlotMode" Width="270" SelectionChanged="Plot_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.ChoosingTheChart}"><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Apportionment}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.ExpenditurePerMonth}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.IncomeAndExpenditurePerMonth}"/><ComboBoxItem Content="{loc:LocalizedText Reports.NetWorthEvolution}"/><ComboBoxItem Content="{loc:LocalizedText Reports.CumulativeCashFlow}"/><ComboBoxItem Content="{loc:LocalizedText Reports.AssetsAndLiabilities}"/></ComboBox></WrapPanel>
                 <TextBlock x:Name="ChartNotice" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,6,0,5" />
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><local:ReportPlots x:Name="Plots" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.GraphOfTheReportData}" /></ScrollViewer>
             </DockPanel></TabItem>

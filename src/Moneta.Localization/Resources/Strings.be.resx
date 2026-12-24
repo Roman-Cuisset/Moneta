@@ -7967,4 +7967,148 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
   <data name="WindowCommands.ValueOfTheRecordedTransaction" xml:space="preserve">
     <value>Ацэнка запісанай аперацыі</value>
   </data>
+  <data name="HistoricalRateResolver.CurrencyNotYetIntroduced" xml:space="preserve">
+    <value>Валюта {0} яшчэ не існавала на гэтую дату (афіцыйна ўведзена {1}).</value>
+  </data>
+  <data name="QuickEntry.ClearEntry" xml:space="preserve">
+    <value>Ачысціць хуткі ўвод (Esc)</value>
+  </data>
+  <data name="QuickEntry.ComplexNotPrefilled" xml:space="preserve">
+    <value>Звязаная аперацыя (перавод або размеркаванне) не падстаўляецца ў хуткі ўвод. Выкарыстайце «Змяніць» або «Дубліраваць».</value>
+  </data>
+  <data name="QuickEntry.PrefilledWithMissingSubcategory" xml:space="preserve">
+    <value>Падкатэгорыя адсутнічае ў бягучым даведніку і не была скапіявана.</value>
+  </data>
+  <data name="QuickEntry.ProtectedDraft" xml:space="preserve">
+    <value>Бягучы ўвод захаваны. Дадайце або ачысціце радок, каб загрузіць іншую аперацыю.</value>
+  </data>
+  <data name="RateRules.QuotePrecedesCurrencyIntroduction" xml:space="preserve">
+    <value>Каціроўка {0} ад {1} папярэднічае афіцыйнаму ўвядзенню валюты ({2}).</value>
+  </data>
+  <data name="Reports.AsOfDate" xml:space="preserve">
+    <value>На {0}</value>
+  </data>
+  <data name="Reports.Assets" xml:space="preserve">
+    <value>Актывы</value>
+  </data>
+  <data name="Reports.AssetsAndLiabilities" xml:space="preserve">
+    <value>Актывы і абавязацельствы па рахунках</value>
+  </data>
+  <data name="Reports.AssetsByCurrency" xml:space="preserve">
+    <value>Размеркаванне актываў па валютах</value>
+  </data>
+  <data name="Reports.AssetsLiabilitiesChartNote" xml:space="preserve">
+    <value>Станоўчыя (актывы) і адмоўныя (абавязацельствы) рэшткі пералічаны па гістарычным курсе на канец перыяду.</value>
+  </data>
+  <data name="Reports.CompareNone" xml:space="preserve">
+    <value>Няма</value>
+  </data>
+  <data name="Reports.ComparePrevious" xml:space="preserve">
+    <value>Папярэдні перыяд</value>
+  </data>
+  <data name="Reports.ComparePreviousYear" xml:space="preserve">
+    <value>Папярэдні год</value>
+  </data>
+  <data name="Reports.CompareWith" xml:space="preserve">
+    <value>Параўнанне</value>
+  </data>
+  <data name="Reports.ComparisonSeries" xml:space="preserve">
+    <value>Параўноўваемы перыяд</value>
+  </data>
+  <data name="Reports.ConsolidatedBalance" xml:space="preserve">
+    <value>Зводны баланс</value>
+  </data>
+  <data name="Reports.CumulativeCashFlow" xml:space="preserve">
+    <value>Накоплены чысты паток</value>
+  </data>
+  <data name="Reports.CumulativeChartNote" xml:space="preserve">
+    <value>Штомесячны назапашаны чысты паток (без унутраных пераводаў у абраным перыметры).</value>
+  </data>
+  <data name="Reports.Dashboard" xml:space="preserve">
+    <value>Зводная панэль</value>
+  </data>
+  <data name="Reports.FlowEffect" xml:space="preserve">
+    <value>Эфект грашовых патокаў</value>
+  </data>
+  <data name="Reports.FxDecomposition" xml:space="preserve">
+    <value>Раскладанне курсавой розніцы</value>
+  </data>
+  <data name="Reports.FxDecompositionUnavailable" xml:space="preserve">
+    <value>Раскладанне недаступна: на абедзвюх межах перыяду патрэбны поўныя гістарычныя курсы.</value>
+  </data>
+  <data name="Reports.FxEffect" xml:space="preserve">
+    <value>Эфект абменнага курсу</value>
+  </data>
+  <data name="Reports.IncompletePeriod" xml:space="preserve">
+    <value>Няпоўны перыяд</value>
+  </data>
+  <data name="Reports.Last12Months" xml:space="preserve">
+    <value>Апошнія 12 месяцаў</value>
+  </data>
+  <data name="Reports.Liabilities" xml:space="preserve">
+    <value>Абавязацельствы</value>
+  </data>
+  <data name="Reports.MissingBalancesCount" xml:space="preserve">
+    <value>Без курсу (рэштак): {0}</value>
+  </data>
+  <data name="Reports.MissingFlowsCount" xml:space="preserve">
+    <value>Без курсу (патокаў): {0}</value>
+  </data>
+  <data name="Reports.MonthlyAveragesAndFx" xml:space="preserve">
+    <value>Сярэднія за месяц і валюты</value>
+  </data>
+  <data name="Reports.MonthlyAvgExpense" xml:space="preserve">
+    <value>Сярэднія выдаткі за месяц</value>
+  </data>
+  <data name="Reports.MonthlyAvgIncome" xml:space="preserve">
+    <value>Сярэднія прыбыткі за месяц</value>
+  </data>
+  <data name="Reports.MonthlyAvgNet" xml:space="preserve">
+    <value>Сярэднія зберажэнні за месяц</value>
+  </data>
+  <data name="Reports.MonthsCount" xml:space="preserve">
+    <value>За мінулых мес.: {0}</value>
+  </data>
+  <data name="Reports.NegativeBalances" xml:space="preserve">
+    <value>Адмоўныя рэшткі</value>
+  </data>
+  <data name="Reports.NetSavings" xml:space="preserve">
+    <value>Чыстыя зберажэнні</value>
+  </data>
+  <data name="Reports.NetWorth" xml:space="preserve">
+    <value>Агульны баланс</value>
+  </data>
+  <data name="Reports.NetWorthChartNote" xml:space="preserve">
+    <value>Гістарычная ацэнка на кожную кантрольную дату (ніколі па бягучым курсе).</value>
+  </data>
+  <data name="Reports.NetWorthEvolution" xml:space="preserve">
+    <value>Дынаміка агульнага балансу</value>
+  </data>
+  <data name="Reports.NetWorthMissingNotice" xml:space="preserve">
+    <value>Частковы графік: гістарычныя курсы недаступныя для {0}. Пропускі не замяняюцца нулём.</value>
+  </data>
+  <data name="Reports.NetWorthUnavailable" xml:space="preserve">
+    <value>Гістарычны баланс недаступны з-за адсутнасці дапушчальных курсаў.</value>
+  </data>
+  <data name="Reports.NoPayee" xml:space="preserve">
+    <value>Без контрагента</value>
+  </data>
+  <data name="Reports.NoPaymentMethod" xml:space="preserve">
+    <value>Без спосабу аплаты</value>
+  </data>
+  <data name="Reports.PositiveBalances" xml:space="preserve">
+    <value>Станоўчыя рэшткі</value>
+  </data>
+  <data name="Reports.RoundingResidual" xml:space="preserve">
+    <value>Хібнасць акруглення</value>
+  </data>
+  <data name="Reports.SavingsRate" xml:space="preserve">
+    <value>Норма зберажэнняў</value>
+  </data>
+  <data name="Reports.SavingsRateUnavailable" xml:space="preserve">
+    <value>Недаступна (нулявы або адмоўны прыбытак)</value>
+  </data>
+  <data name="Reports.TotalChange" xml:space="preserve">
+    <value>Агульнае змяненне</value>
+  </data>
 </root>

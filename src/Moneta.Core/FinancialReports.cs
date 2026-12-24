@@ -55,6 +55,14 @@ public sealed record ReportSubject(Guid AccountId, string Account, Guid? Categor
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? AllocationIndex { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? PayeeId { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Payee { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? PaymentMethodId { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PaymentMethod { get; init; }
 }
 
 public sealed record ReportInput(ReportSubject Subject, HistoricalInput Input);
@@ -64,7 +72,7 @@ public sealed record ReportSource(IReadOnlyList<ReportInput> Flows, IReadOnlyLis
 public sealed record ReportLine(ReportSubject Subject, HistoricalInput Input, decimal? Converted,
     int? Quotation, HistoricalFailure? Failure, string? Detail);
 
-public enum ReportGrouping { Category, Subcategory, Account, NativeCurrency, Month }
+public enum ReportGrouping { Category, Subcategory, Account, NativeCurrency, Month, Payee, PaymentMethod }
 
 public sealed record ReportTotal(decimal Income, decimal Expense, int Eligible, int Missing)
 {
@@ -226,6 +234,10 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
             ReportGrouping.Account => (subject.AccountId.ToString("D"), subject.Account),
             ReportGrouping.NativeCurrency => (row.Input.SourceCode, row.Input.SourceCode),
             ReportGrouping.Subcategory when subject.SubcategoryId is { } leaf => (leaf.ToString("D"), $"{subject.Category} › {subject.Subcategory}"),
+            ReportGrouping.Payee when subject.PayeeId is { } payeeId => (payeeId.ToString("D"), subject.Payee ?? L.Get("Reports.NoPayee")),
+            ReportGrouping.Payee => ("no-payee", L.Get("Reports.NoPayee")),
+            ReportGrouping.PaymentMethod when subject.PaymentMethodId is { } methodId => (methodId.ToString("D"), subject.PaymentMethod ?? L.Get("Reports.NoPaymentMethod")),
+            ReportGrouping.PaymentMethod => ("no-method", L.Get("Reports.NoPaymentMethod")),
             _ when subject.CategoryId is { } root => (root.ToString("D"), subject.Category ?? L.Get("FinancialReports.CategoryUnavailable")),
             _ => ("uncategorized", L.Get("ReportsWindow.WithoutCategory"))
         };

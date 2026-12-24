@@ -7967,4 +7967,148 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   <data name="WindowCommands.ValueOfTheRecordedTransaction" xml:space="preserve">
     <value>Waardering van opgeslagen transactie</value>
   </data>
+  <data name="HistoricalRateResolver.CurrencyNotYetIntroduced" xml:space="preserve">
+    <value>De valuta {0} bestond op deze datum nog niet (officieel ingevoerd op {1}).</value>
+  </data>
+  <data name="QuickEntry.ClearEntry" xml:space="preserve">
+    <value>Snelle invoer wissen (Esc)</value>
+  </data>
+  <data name="QuickEntry.ComplexNotPrefilled" xml:space="preserve">
+    <value>Gekoppelde transactie (overboeking of verdeling) wordt niet vooraf ingevuld. Gebruik Bewerken of Dupliceren.</value>
+  </data>
+  <data name="QuickEntry.PrefilledWithMissingSubcategory" xml:space="preserve">
+    <value>Subcategorie is niet beschikbaar in de huidige catalogus en werd niet overgenomen.</value>
+  </data>
+  <data name="QuickEntry.ProtectedDraft" xml:space="preserve">
+    <value>Huidige invoer behouden. Voeg toe of wis de balk om een andere transactie te laden.</value>
+  </data>
+  <data name="RateRules.QuotePrecedesCurrencyIntroduction" xml:space="preserve">
+    <value>Koers voor {0} op {1} ligt vóór de officiële invoering van de valuta ({2}).</value>
+  </data>
+  <data name="Reports.AsOfDate" xml:space="preserve">
+    <value>Per {0}</value>
+  </data>
+  <data name="Reports.Assets" xml:space="preserve">
+    <value>Activa</value>
+  </data>
+  <data name="Reports.AssetsAndLiabilities" xml:space="preserve">
+    <value>Activa en schulden per rekening</value>
+  </data>
+  <data name="Reports.AssetsByCurrency" xml:space="preserve">
+    <value>Verdeling van activa per valuta</value>
+  </data>
+  <data name="Reports.AssetsLiabilitiesChartNote" xml:space="preserve">
+    <value>Positieve (activa) en negatieve (schulden) saldi omgerekend tegen de historische koers op de einddatum.</value>
+  </data>
+  <data name="Reports.CompareNone" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="Reports.ComparePrevious" xml:space="preserve">
+    <value>Vorige periode</value>
+  </data>
+  <data name="Reports.ComparePreviousYear" xml:space="preserve">
+    <value>Vorig jaar</value>
+  </data>
+  <data name="Reports.CompareWith" xml:space="preserve">
+    <value>Vergelijken met</value>
+  </data>
+  <data name="Reports.ComparisonSeries" xml:space="preserve">
+    <value>Vergelijkingsperiode</value>
+  </data>
+  <data name="Reports.ConsolidatedBalance" xml:space="preserve">
+    <value>Geconsolideerd saldo</value>
+  </data>
+  <data name="Reports.CumulativeCashFlow" xml:space="preserve">
+    <value>Cumulatieve nettokasstroom</value>
+  </data>
+  <data name="Reports.CumulativeChartNote" xml:space="preserve">
+    <value>Maandelijkse cumulatieve som van gewaardeerde nettostromen (exclusief interne overboekingen).</value>
+  </data>
+  <data name="Reports.Dashboard" xml:space="preserve">
+    <value>Overzicht</value>
+  </data>
+  <data name="Reports.FlowEffect" xml:space="preserve">
+    <value>Effect van kasstromen</value>
+  </data>
+  <data name="Reports.FxDecomposition" xml:space="preserve">
+    <value>Uitsplitsing wisselkoerseffect</value>
+  </data>
+  <data name="Reports.FxDecompositionUnavailable" xml:space="preserve">
+    <value>Uitsplitsing niet beschikbaar: beide uiteinden van de periode vereisen volledige historische koersen.</value>
+  </data>
+  <data name="Reports.FxEffect" xml:space="preserve">
+    <value>Wisselkoerseffect</value>
+  </data>
+  <data name="Reports.IncompletePeriod" xml:space="preserve">
+    <value>Onvolledige periode</value>
+  </data>
+  <data name="Reports.Last12Months" xml:space="preserve">
+    <value>Laatste 12 maanden</value>
+  </data>
+  <data name="Reports.Liabilities" xml:space="preserve">
+    <value>Schulden</value>
+  </data>
+  <data name="Reports.MissingBalancesCount" xml:space="preserve">
+    <value>{0} saldo(’s) zonder koers</value>
+  </data>
+  <data name="Reports.MissingFlowsCount" xml:space="preserve">
+    <value>{0} stroom/stromen zonder koers</value>
+  </data>
+  <data name="Reports.MonthlyAveragesAndFx" xml:space="preserve">
+    <value>Maandgemiddelden en koersen</value>
+  </data>
+  <data name="Reports.MonthlyAvgExpense" xml:space="preserve">
+    <value>Gemiddelde maanduitgaven</value>
+  </data>
+  <data name="Reports.MonthlyAvgIncome" xml:space="preserve">
+    <value>Gemiddeld maandinkomen</value>
+  </data>
+  <data name="Reports.MonthlyAvgNet" xml:space="preserve">
+    <value>Gemiddelde maandbesparing</value>
+  </data>
+  <data name="Reports.MonthsCount" xml:space="preserve">
+    <value>Over {0} verstreken maand(en)</value>
+  </data>
+  <data name="Reports.NegativeBalances" xml:space="preserve">
+    <value>Negatieve saldi</value>
+  </data>
+  <data name="Reports.NetSavings" xml:space="preserve">
+    <value>Nettobesparing</value>
+  </data>
+  <data name="Reports.NetWorth" xml:space="preserve">
+    <value>Netto vermogen</value>
+  </data>
+  <data name="Reports.NetWorthChartNote" xml:space="preserve">
+    <value>Historische waardering op elk peilmoment (nooit tegen de huidige koers).</value>
+  </data>
+  <data name="Reports.NetWorthEvolution" xml:space="preserve">
+    <value>Ontwikkeling van het vermogen</value>
+  </data>
+  <data name="Reports.NetWorthMissingNotice" xml:space="preserve">
+    <value>Gedeeltelijke curve: historische koersen ontbreken voor {0}. Ontbrekende punten worden nooit als nul getekend.</value>
+  </data>
+  <data name="Reports.NetWorthUnavailable" xml:space="preserve">
+    <value>Historisch vermogen niet beschikbaar wegens ontbrekende geschikte koersen.</value>
+  </data>
+  <data name="Reports.NoPayee" xml:space="preserve">
+    <value>Zonder begunstigde</value>
+  </data>
+  <data name="Reports.NoPaymentMethod" xml:space="preserve">
+    <value>Zonder betaalmethode</value>
+  </data>
+  <data name="Reports.PositiveBalances" xml:space="preserve">
+    <value>Positieve saldi</value>
+  </data>
+  <data name="Reports.RoundingResidual" xml:space="preserve">
+    <value>Afrondingsverschil</value>
+  </data>
+  <data name="Reports.SavingsRate" xml:space="preserve">
+    <value>Spaarquote</value>
+  </data>
+  <data name="Reports.SavingsRateUnavailable" xml:space="preserve">
+    <value>Niet beschikbaar (inkomen ≤ 0)</value>
+  </data>
+  <data name="Reports.TotalChange" xml:space="preserve">
+    <value>Totale verandering</value>
+  </data>
 </root>

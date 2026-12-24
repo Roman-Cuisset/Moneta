@@ -52,11 +52,14 @@ public sealed partial class MonetaFile
             query.Parameters.AddWithValue("$limit", HistoricalValuation.MaximumBatchSize + 1);
             query.CommandText = """
                 SELECT t.transaction_id,t.account_id,t.date,coalesce(b.amount_minor,t.amount_minor),t.native_code,t.direction,t.revision,
-                       coalesce(b.category_id,t.category_id),g.name,coalesce(b.subcategory_id,t.subcategory_id),s.name,l.transfer_id,b.ordinal
+                       coalesce(b.category_id,t.category_id),g.name,coalesce(b.subcategory_id,t.subcategory_id),s.name,l.transfer_id,b.ordinal,
+                       t.payee_id,p.name,t.payment_method_id,m.name
                 FROM Transactions t
                 LEFT JOIN Allocations b ON b.transaction_id=t.transaction_id
                 LEFT JOIN Categories g ON g.category_id=coalesce(b.category_id,t.category_id)
                 LEFT JOIN Categories s ON s.category_id=coalesce(b.subcategory_id,t.subcategory_id)
+                LEFT JOIN Payees p ON p.payee_id=t.payee_id
+                LEFT JOIN PaymentMethods m ON m.payment_method_id=t.payment_method_id
                 LEFT JOIN TransferLegs l ON l.transaction_id=t.transaction_id
                 LEFT JOIN Transfers v ON v.transfer_id=l.transfer_id
                 WHERE t.is_deleted=0 AND t.date BETWEEN $from AND $through
@@ -81,7 +84,13 @@ public sealed partial class MonetaFile
                     var amount = ExactMoney.FromMinorUnits(direction == TransactionDirection.Credit ? minor : -minor, account.Currency);
                     var subject = new ReportSubject(account.Id, labels[account.Id], NullableId(reader, 7), reader.IsDBNull(8) ? null : reader.GetString(8),
                         NullableId(reader, 9), reader.IsDBNull(10) ? null : reader.GetString(10))
-                    { AllocationIndex = reader.IsDBNull(12) ? null : reader.GetInt32(12) };
+                    {
+                        AllocationIndex = reader.IsDBNull(12) ? null : reader.GetInt32(12),
+                        PayeeId = NullableId(reader, 13),
+                        Payee = reader.IsDBNull(14) ? null : reader.GetString(14),
+                        PaymentMethodId = NullableId(reader, 15),
+                        PaymentMethod = reader.IsDBNull(16) ? null : reader.GetString(16)
+                    };
                     rows.Add(new(subject, new(HistoricalUse.Flow, date, amount, account.Currency.Code,
                         ReadGuid(reader.GetString(0)), reader.GetInt64(6), kind, transfer)));
                 }

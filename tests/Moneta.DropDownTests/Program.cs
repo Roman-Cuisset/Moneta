@@ -22,6 +22,11 @@ internal static partial class Program
             Mission38Matrix.RunBenchmarks(m38BenchOut);
             return 0;
         }
+        if (args is ["--generate-coverage-matrix", var repoRoot])
+        {
+            Mission39Matrix.GenerateCoverageMatrix(repoRoot);
+            return 0;
+        }
         var dictionaries = app.Resources.MergedDictionaries;
         ResourceDictionary Theme(string name) => new()
         {
@@ -71,6 +76,18 @@ internal static partial class Program
             if (args is ["--mission38", var m38Destination])
             {
                 Mission38Matrix.Run(theme, m38Destination);
+                dictionaries.RemoveAt(1);
+                continue;
+            }
+            if (args is ["--mission39-entry"])
+            {
+                if (theme == "Light") Mission39Matrix.RunQuickEntryDuplicationTests();
+                dictionaries.RemoveAt(1);
+                continue;
+            }
+            if (args is ["--mission39-reports", var m39Out])
+            {
+                Mission39Matrix.RunReportsMatrix(theme, m39Out);
                 dictionaries.RemoveAt(1);
                 continue;
             }

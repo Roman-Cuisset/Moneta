@@ -79,6 +79,29 @@ public static class RateConverter
     internal static decimal Average(decimal total, int periods, Currency target) =>
         (Fraction.FromDecimal(total) / Fraction.FromDecimal(periods)).Round(target.DecimalPlaces);
 
+    internal static (decimal FlowEffect, decimal FxEffect) DecomposeNetWorthChange(
+        IEnumerable<(decimal StartNative, decimal EndNative, HistoricalQuotation? StartQuote, HistoricalQuotation? EndQuote)> accounts,
+        Currency target)
+    {
+        ValidateTarget(target);
+        var flowSum = Fraction.Zero;
+        var fxSum = Fraction.Zero;
+        foreach (var (startNative, endNative, startQuote, endQuote) in accounts)
+        {
+            var r0 = QuotationFactor(startQuote);
+            var r1 = QuotationFactor(endQuote);
+            var b0 = Fraction.FromDecimal(startNative);
+            var b1 = Fraction.FromDecimal(endNative);
+            // Flow effect valued at end-of-period rate R1; FX effect on opening balance B0 * (R1 - R0).
+            flowSum += (b1 + Fraction.FromDecimal(-startNative)) * r1;
+            fxSum += b0 * (r1 + (Fraction.Zero + (-r0)));
+        }
+        return (flowSum.Round(target.DecimalPlaces), fxSum.Round(target.DecimalPlaces));
+    }
+
+    private static Fraction QuotationFactor(HistoricalQuotation? quote) =>
+        quote is null ? Fraction.One : Factor(quote.Source) / Factor(quote.Target);
+
     private static OfficialRateQuote? FindQuote(string code, OfficialRateSet rates)
     {
         if (code == rates.ReferenceCurrency) return null;
@@ -169,6 +192,9 @@ public static class RateConverter
             return new Fraction(left._numerator * leftScale + right._numerator * rightScale,
                 left._denominator * leftScale);
         }
+
+        public static Fraction operator -(Fraction value) =>
+            value._numerator.IsZero ? Zero : new Fraction(-value._numerator, value._denominator, reduced: true);
 
         public decimal Round(int scale)
         {

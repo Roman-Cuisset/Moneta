@@ -12,12 +12,14 @@ namespace Moneta.App;
 
 public partial class ReportsWindow : Window
 {
+    public const int DashboardView = -2;
     public const int CalendarView = -1;
     private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly DocumentWorkspace _workspace;
     private readonly MainViewModel _model;
     private readonly FinancialReportEngine _engine;
     private readonly ReportForecast _forecast;
+    private readonly NetWorthEngine _netWorthEngine;
     private readonly Func<Task<bool>> _save;
     private CancellationTokenSource? _operation;
     private RenderedReport? _report;
@@ -27,12 +29,13 @@ public partial class ReportsWindow : Window
 
     private void ExportReport_Click(object sender, RoutedEventArgs args)
     {
-        if (_report is not { Content: var content })
+        if (_report is not { Content: var content } rendered)
         {
             Status.Text = L.Get("Export.GenerateReport");
             return;
         }
-        new ExportPreviewWindow(PrintableContent.Report(content, L.Get("ReportsWindow.ReportsAndBudgets"), L.Culture, L.FormatCulture),
+        new ExportPreviewWindow(PrintableContent.Report(content, L.Get("ReportsWindow.ReportsAndBudgets"), L.Culture, L.FormatCulture,
+            rendered.NetWorth, rendered.Indicators),
             exportTable: true) { Owner = this }.ShowDialog();
     }
     private readonly System.Windows.Threading.DispatcherTimer _categorySaveTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -45,6 +48,7 @@ public partial class ReportsWindow : Window
         _model = workspace.Model!;
         _engine = engine;
         _forecast = forecast;
+        _netWorthEngine = new NetWorthEngine(App.HistoricalFx);
         _save = save;
         InitializeComponent();
         GlobalBalance.Connect(workspace, compact: true);
@@ -59,9 +63,11 @@ public partial class ReportsWindow : Window
         _categorySaveTimer.Tick += (_, _) => { _categorySaveTimer.Stop(); SaveCategoryFilter(); };
         _categoryRefreshTimer.Tick += async (_, _) => await RefreshForCategoryChangeAsync();
         Provider.SelectedIndex = provider == RateProvider.Cbr ? 1 : 0;
+        var dashboard = tab == DashboardView;
         var calendar = tab == CalendarView;
         PeriodMonth.ItemsSource = Enumerable.Range(1, 12).Select(L.Culture.DateTimeFormat.GetMonthName).ToArray();
-        Period.SelectedIndex = calendar ? 2 : 0;
+        Period.SelectedIndex = dashboard ? 3 : calendar ? 2 : 0;
+        CompareMode.SelectedIndex = dashboard ? 1 : 0;
         SetPeriod(Today);
         Grouping.SelectedIndex = PlotMode.SelectedIndex = 0;
         CalendarGrouping.SelectedIndex = CalendarAverage.SelectedIndex = 0;
@@ -69,15 +75,16 @@ public partial class ReportsWindow : Window
         BudgetMonth.Text = Today.ToString("MM/yyyy", CultureInfo.InvariantCulture);
         UpdateBudgetRows([]);
         UpdateArchives();
-        Views.SelectedIndex = calendar ? 0 : Math.Clamp(tab + 1, 1, Views.Items.Count - 1);
-        ScopePanel.IsExpanded = !calendar;
+        Views.SelectedIndex = dashboard ? 0 : calendar ? 1 : Math.Clamp(tab + 2, 2, Views.Items.Count - 1);
+        ScopePanel.IsExpanded = !calendar && !dashboard;
         if (calendar) ReportTitle.Text = L.Get("ReportCalendar.Title");
+        if (dashboard) ReportTitle.Text = L.Get("Reports.Dashboard");
         Status.Text = L.Get("ReportsWindow.ChooseThePerimeterThenGenerateTheReportSaved");
         BuildCalendarColumns(ReportContent.CalendarMonths(ScheduleEditorWindow.ReadDate(StartDate.Text),
             ScheduleEditorWindow.ReadDate(EndDate.Text)));
         Loaded += (_, _) =>
         {
-            if (calendar) Generate_Click(Generate, new RoutedEventArgs());
+            if (calendar || dashboard) Generate_Click(Generate, new RoutedEventArgs());
             else Generate.Focus();
         };
         Closed += (_, _) =>
@@ -175,18 +182,15 @@ public partial class ReportsWindow : Window
     private void Period_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (StartDate is null || EndDate is null) return;
-        var isCustom = Period.SelectedIndex == 3;
+        var isCustom = Period.SelectedIndex == 4;
         var selected = ReadKnownDate();
-        if (e.RemovedItems.Count > 0 && !ReferenceEquals(e.RemovedItems[0], Period.Items[3]) &&
+        if (e.RemovedItems.Count > 0 && !ReferenceEquals(e.RemovedItems[0], Period.Items[4]) &&
             TryPresetDate(out var preset))
         {
             var oldIndex = Period.Items.IndexOf(e.RemovedItems[0]);
-            selected = PresetBounds(preset, oldIndex).Start;
-            if (isCustom)
-            {
-                var previous = PresetBounds(preset, oldIndex);
-                ShowPeriod(previous.Start, previous.End);
-            }
+            var previous = PresetBounds(preset, oldIndex);
+            selected = previous.End;
+            if (isCustom) ShowPeriod(previous.Start, previous.End);
         }
         if (!isCustom) SetPeriod(selected);
         CustomPeriod.Visibility = isCustom ? Visibility.Visible : Visibility.Collapsed;
@@ -219,14 +223,14 @@ public partial class ReportsWindow : Window
         try
         {
             var (start, end) = PeriodBounds();
-            if (Period.SelectedIndex == 3)
+            if (Period.SelectedIndex == 4)
             {
                 var length = end.DayNumber - start.DayNumber + 1;
                 if (length < 1) throw new ArgumentException(L.Get("ReportsWindow.CheckTheOrderOfTheDatesOfThe"));
                 ShowPeriod(start.AddDays(step * length), end.AddDays(step * length));
             }
-            else SetPeriod(start.AddMonths(step * (Period.SelectedIndex == 2 ? 12 : Period.SelectedIndex == 1 ? 3 : 1)));
-            if (Views.SelectedItem == CalendarTab) Generate_Click(Generate, new RoutedEventArgs());
+            else SetPeriod(start.AddMonths(step * (Period.SelectedIndex is 2 or 3 ? 12 : Period.SelectedIndex == 1 ? 3 : 1)));
+            if (Views.SelectedItem == CalendarTab || Views.SelectedItem == DashboardTab) Generate_Click(Generate, new RoutedEventArgs());
         }
         catch (ArgumentException error) { Status.Text = error.Message; }
     }
@@ -234,17 +238,23 @@ public partial class ReportsWindow : Window
     private void SetPeriod(DateOnly date)
     {
         var (start, end) = PresetBounds(date, Period.SelectedIndex);
-        PeriodYear.Text = date.Year.ToString(DisplayCulture);
-        PeriodMonth.SelectedIndex = date.Month - 1;
+        PeriodYear.Text = end.Year.ToString(DisplayCulture);
+        PeriodMonth.SelectedIndex = end.Month - 1;
         ShowPeriod(start, end);
     }
 
     private static (DateOnly Start, DateOnly End) PresetBounds(DateOnly date, int index)
     {
-        var firstMonth = index == 2 ? 1 : index == 1 ? (date.Month - 1) / 3 * 3 + 1 : date.Month;
-        var months = index == 2 ? 12 : index == 1 ? 3 : 1;
-        var lastMonth = firstMonth + months - 1;
-        return (new(date.Year, firstMonth, 1), new(date.Year, lastMonth, DateTime.DaysInMonth(date.Year, lastMonth)));
+        var preset = index switch
+        {
+            0 => ReportPeriodPreset.Month,
+            1 => ReportPeriodPreset.Quarter,
+            2 => ReportPeriodPreset.Year,
+            3 => ReportPeriodPreset.Last12Months,
+            _ => ReportPeriodPreset.Custom
+        };
+        var range = PeriodRange.ForPreset(date, preset);
+        return (range.Start, range.End);
     }
 
     private void ShowPeriod(DateOnly start, DateOnly end)
@@ -255,11 +265,18 @@ public partial class ReportsWindow : Window
 
     private (DateOnly Start, DateOnly End) PeriodBounds()
     {
-        if (Period.SelectedIndex == 3)
+        if (Period.SelectedIndex == 4)
             return (ScheduleEditorWindow.ReadDate(StartDate.Text), ScheduleEditorWindow.ReadDate(EndDate.Text));
         if (!TryPresetDate(out var date)) throw new ArgumentException(L.Get("ReportCalendar.ValidYear"));
         return PresetBounds(date, Period.SelectedIndex);
     }
+
+    private ReportComparisonMode SelectedComparison => CompareMode.SelectedIndex switch
+    {
+        1 => ReportComparisonMode.PreviousPeriod,
+        2 => ReportComparisonMode.PreviousYear,
+        _ => ReportComparisonMode.None
+    };
 
     private ReportCriteria ReadCriteria()
     {
@@ -286,9 +303,12 @@ public partial class ReportsWindow : Window
     {
         var snapshot = Saved;
         var path = _workspace.FilePath!;
-        criteria = criteria with { ObservedThrough = Today };
+        var observed = Today;
+        criteria = criteria with { ObservedThrough = observed };
         var drafts = DraftPostings();
         var grouping = (ReportGrouping)CalendarGrouping.SelectedIndex;
+        var comparisonMode = SelectedComparison;
+        var comparisonRange = PeriodRange.ForComparison(criteria.From, criteria.Through, comparisonMode);
         var data = await Task.Run(async () =>
         {
             var source = MonetaFile.ReadReport(path, snapshot, criteria, cancellationToken: token, includeFutureBookedFlows: true);
@@ -296,7 +316,36 @@ public partial class ReportsWindow : Window
             if (future.Length > 0)
                 source = source with { Flows = source.Flows.Where(row => row.Input.Date <= criteria.ObservedThrough).ToArray() };
             var report = await _engine.GenerateAsync(criteria, source, access, token).ConfigureAwait(false);
-            return RenderedReport.Create(report, future, grouping, criteria.ObservedThrough.Value, token);
+
+            // Historical net worth series (single chronological SQLite pass + batched FX lookup).
+            var snapDates = NetWorthSeries.BuildSnapshotDates(criteria.From, criteria.Through, observed);
+            NetWorthSeries? netWorth = null;
+            if (snapDates.Length > 0)
+            {
+                var nativeHistory = MonetaFile.ReadNetWorthHistory(path, snapshot, criteria.Accounts, criteria.IncludeArchived, snapDates, token);
+                netWorth = await _netWorthEngine.ComputeAsync(nativeHistory, criteria.Target, criteria.Provider,
+                    report.Criteria.RatePairs, access == HistoricalRateAccess.Refresh ? HistoricalRateAccess.FetchMissing : access, token)
+                    .ConfigureAwait(false);
+            }
+
+            // Optional period comparison (cached rates only to avoid doubling network requests unless user refreshes).
+            ReportContent? comparisonReport = null;
+            NetWorthSeries? comparisonNetWorth = null;
+            if (comparisonRange is not null && comparisonRange.Start <= observed)
+            {
+                var compCriteria = criteria with { From = comparisonRange.Start, Through = comparisonRange.End, ObservedThrough = observed };
+                var compSource = MonetaFile.ReadReport(path, snapshot, compCriteria, cancellationToken: token);
+                comparisonReport = await _engine.GenerateAsync(compCriteria, compSource, HistoricalRateAccess.CacheOnly, token).ConfigureAwait(false);
+                var compDates = NetWorthSeries.BuildSnapshotDates(comparisonRange.Start, comparisonRange.End, observed);
+                if (compDates.Length > 0)
+                {
+                    var compHistory = MonetaFile.ReadNetWorthHistory(path, snapshot, criteria.Accounts, criteria.IncludeArchived, compDates, token);
+                    comparisonNetWorth = await _netWorthEngine.ComputeAsync(compHistory, criteria.Target, criteria.Provider,
+                        report.Criteria.RatePairs, HistoricalRateAccess.CacheOnly, token).ConfigureAwait(false);
+                }
+            }
+
+            return RenderedReport.Create(report, future, grouping, observed, token, netWorth, comparisonReport, comparisonNetWorth, comparisonMode);
         }, token);
         token.ThrowIfCancellationRequested();
         ShowReport(data, predecessor, false);
@@ -316,6 +365,7 @@ public partial class ReportsWindow : Window
         _fromArchive = frozen;
         _predecessor = predecessor;
         ShowCalendar(value.Calendar);
+        ShowDashboard(value, frozen);
         FutureFlowsNotice.Visibility = value.Future.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         FutureFlowsNotice.Text = L.Get("ReportCalendar.FutureDetails");
         var criteria = value.Content.Criteria;
@@ -356,6 +406,102 @@ public partial class ReportsWindow : Window
         UpdateActions();
     }
 
+    private void ShowDashboard(RenderedReport value, bool frozen)
+    {
+        var criteria = value.Content.Criteria;
+        var target = criteria.Target;
+        var ind = value.Indicators;
+        DashboardScope.Text = $"{criteria.From.ToString("d", DisplayCulture)} – {criteria.Through.ToString("d", DisplayCulture)}  ·  {target.Code}  ·  {criteria.Accounts.Count:N0}";
+        DashboardPeriodBadge.Visibility = ind.PeriodIncomplete ? Visibility.Visible : Visibility.Collapsed;
+        DashboardPeriodBadge.Text = ind.PeriodIncomplete ? L.Get("Reports.IncompletePeriod") : string.Empty;
+
+        var na = L.Get("ReportsWindow.NotAvailable");
+        // For an in-progress period (Through > ObservedThrough), display the latest observed historical net worth (as of today)
+        // instead of failing on the future end date; missing real rates still strictly show Not Available.
+        var useObservedSnapshot = !frozen && ind.PeriodIncomplete && value.NetWorth?.Latest is not null;
+        var nwValue = useObservedSnapshot ? value.NetWorth!.Latest!.NetWorth : ind.NetWorth;
+        var assetsValue = useObservedSnapshot ? value.NetWorth!.Latest!.Assets : ind.TotalAssets;
+        var liabilitiesValue = useObservedSnapshot ? value.NetWorth!.Latest!.Liabilities : ind.TotalLiabilities;
+        var consolidatedValue = useObservedSnapshot ? value.NetWorth!.Latest!.NetWorth : value.Consolidated;
+        var balancesComplete = useObservedSnapshot ? value.NetWorth!.Latest!.IsComplete : ind.BalancesComplete;
+        var missingBalanceCount = useObservedSnapshot ? value.NetWorth!.Latest!.MissingCurrencies.Count : ind.MissingBalanceCount;
+        var balanceAsOf = useObservedSnapshot ? value.NetWorth!.Latest!.Date : criteria.Through;
+
+        DashNetWorth.Text = nwValue is { } nw ? Money(nw, target) : na;
+        DashAssets.Text = assetsValue is { } assets ? Money(assets, target) : na;
+        DashLiabilities.Text = liabilitiesValue is { } liab ? Money(liab, target) : na;
+        DashConsolidated.Text = consolidatedValue is { } cons ? Money(cons, target) : na;
+
+        DashAssetsNote.Text = balancesComplete ? L.Get("Reports.PositiveBalances") : L.Format("Reports.MissingBalancesCount", missingBalanceCount);
+        DashLiabilitiesNote.Text = balancesComplete ? L.Get("Reports.NegativeBalances") : na;
+        DashBalanceWarning.Text = balancesComplete ? L.Format("Reports.AsOfDate", balanceAsOf.ToString("d", DisplayCulture)) : L.Format("Reports.MissingBalancesCount", missingBalanceCount);
+
+        DashIncome.Text = Money(ind.Income, target);
+        DashExpense.Text = Money(ind.Expenses, target);
+        DashNetSavings.Text = ind.FlowsComplete ? Money(ind.NetSavings, target) : na;
+        DashSavingsRate.Text = ind.SavingsRate is { } sr ? $"{sr.ToString("N1", DisplayCulture)} %" : na;
+        DashSavingsNote.Text = ind.SavingsRate.HasValue
+            ? L.Format("Reports.MonthsCount", ind.ElapsedMonths)
+            : !ind.FlowsComplete ? L.Format("Reports.MissingFlowsCount", ind.MissingFlowCount) : L.Get("Reports.SavingsRateUnavailable");
+
+        // Comparison deltas (only when comparison mode is active and not replaying a frozen report).
+        string FormatDelta(ComparisonDelta? delta)
+        {
+            if (frozen || delta is null || delta.Absolute is not { } abs) return string.Empty;
+            var sign = abs > 0 ? "+" : "";
+            var pct = delta.Percent is { } p ? $" ({sign}{p.ToString("N1", DisplayCulture)} %)" : "";
+            return $"{sign}{Money(abs, target)}{pct}" + (delta.IsIncomplete ? " *" : "");
+        }
+
+        if (value.Comparison is { } comp && !frozen)
+        {
+            var prevInd = FinancialIndicators.Compute(comp, Today);
+            var prevNw = value.ComparisonNetWorth?.Latest is { } compLatest ? compLatest.NetWorth : prevInd.NetWorth;
+            DashNetWorthDelta.Text = FormatDelta(ComparisonDelta.Compute(nwValue, prevNw, ind.PeriodIncomplete || prevInd.PeriodIncomplete));
+            DashIncomeDelta.Text = FormatDelta(ComparisonDelta.Compute(ind.Income, prevInd.Income, !ind.FlowsComplete || !prevInd.FlowsComplete));
+            DashExpenseDelta.Text = FormatDelta(ComparisonDelta.Compute(ind.Expenses, prevInd.Expenses, !ind.FlowsComplete || !prevInd.FlowsComplete));
+            DashNetDelta.Text = FormatDelta(ComparisonDelta.Compute(ind.FlowsComplete ? ind.NetSavings : null, prevInd.FlowsComplete ? prevInd.NetSavings : null));
+        }
+        else
+        {
+            DashNetWorthDelta.Text = DashIncomeDelta.Text = DashExpenseDelta.Text = DashNetDelta.Text = string.Empty;
+        }
+
+        // Mini charts on dashboard.
+        DashNetWorthPlot.SetNetWorthData(value.NetWorth?.Points ?? [], target, value.ComparisonNetWorth?.Points);
+        DashExpensePlot.SetData(value.Donut, target, ReportPlots.ModeDonut);
+
+        // Monthly averages text.
+        DashAveragesText.Text = string.Join(Environment.NewLine,
+            $"{L.Get("Reports.MonthlyAvgIncome")}: {(ind.MonthlyAverageIncome is { } ai ? Money(ai, target) : na)}",
+            $"{L.Get("Reports.MonthlyAvgExpense")}: {(ind.MonthlyAverageExpenses is { } ae ? Money(ae, target) : na)}",
+            $"{L.Get("Reports.MonthlyAvgNet")}: {(ind.MonthlyAverageNetSavings is { } an ? Money(an, target) : na)}");
+
+        // FX Decomposition text.
+        if (value.NetWorth?.Decomposition is { } dec)
+        {
+            DashFxText.Text = string.Join(Environment.NewLine,
+                $"{L.Get("Reports.FlowEffect")}: {Money(dec.FlowEffect, target)}",
+                $"{L.Get("Reports.FxEffect")}: {Money(dec.FxEffect, target)}",
+                $"{L.Get("Reports.TotalChange")}: {Money(dec.TotalChange, target)}",
+                $"{L.Get("Reports.RoundingResidual")}: {Money(dec.RoundingResidual, target)}");
+        }
+        else
+        {
+            DashFxText.Text = frozen ? L.Get("ReportsWindow.TheProofFreezesTheFlowsAndBalancesThe") : L.Get("Reports.FxDecompositionUnavailable");
+        }
+
+        // Assets by currency grid.
+        DashCurrencyGrid.ItemsSource = (value.NetWorth?.LatestCurrencyBreakdown ?? [])
+            .Select(item => new
+            {
+                item.CurrencyCode,
+                Native = item.NativeTotal.ToString("G29", DisplayCulture),
+                Converted = item.ConvertedTotal is { } cv ? Money(cv, target) : na,
+                item.AccountCount
+            }).ToArray();
+    }
+
     private void ShowFlows()
     {
         if (_report is not { } view || Flows is null) return;
@@ -373,11 +519,35 @@ public partial class ReportsWindow : Window
     {
         if (_report is not { } view || Plots is null || PlotMode.SelectedIndex < 0) return;
         var mode = PlotMode.SelectedIndex;
-        var groups = mode == 0 ? view.Donut : view.Groups[ReportGrouping.Month];
-        Plots.SetData(groups, view.Content.Criteria.Target, mode);
-        ChartNotice.Text = !view.Total.Complete
-            ? L.Get("ReportsWindow.IncompleteReportGraphsOfKnownAmountsOnlyMonth")
-            : L.Get("ReportsWindow.TheGraphsShowTheRoundedLinesOfThe");
+        var target = view.Content.Criteria.Target;
+        switch (mode)
+        {
+            case ReportPlots.ModeNetWorthLine:
+                Plots.SetNetWorthData(view.NetWorth?.Points ?? [], target, view.ComparisonNetWorth?.Points);
+                ChartNotice.Text = view.NetWorth is { HasMissingPoints: true } nw
+                    ? L.Format("Reports.NetWorthMissingNotice", string.Join(", ", nw.MissingCurrencies))
+                    : L.Get("Reports.NetWorthChartNote");
+                break;
+            case ReportPlots.ModeCumulativeFlow:
+                Plots.SetCumulativeData(view.Cumulative, target);
+                ChartNotice.Text = !view.Total.Complete
+                    ? L.Get("ReportsWindow.IncompleteReportGraphsOfKnownAmountsOnlyMonth")
+                    : L.Get("Reports.CumulativeChartNote");
+                break;
+            case ReportPlots.ModeAssetsLiabilities:
+                Plots.SetAssetsLiabilitiesData(view.NetWorth?.Latest?.Accounts ?? [], target);
+                ChartNotice.Text = view.Indicators.BalancesComplete
+                    ? L.Get("Reports.AssetsLiabilitiesChartNote")
+                    : L.Format("Reports.MissingBalancesCount", view.Indicators.MissingBalanceCount);
+                break;
+            default:
+                var groups = mode == ReportPlots.ModeDonut ? view.Donut : view.Groups[ReportGrouping.Month];
+                Plots.SetData(groups, target, mode);
+                ChartNotice.Text = !view.Total.Complete
+                    ? L.Get("ReportsWindow.IncompleteReportGraphsOfKnownAmountsOnlyMonth")
+                    : L.Get("ReportsWindow.TheGraphsShowTheRoundedLinesOfThe");
+                break;
+        }
     }
 
     private void Detail_Changed(object sender, SelectionChangedEventArgs e)
@@ -737,16 +907,24 @@ public partial class ReportsWindow : Window
 
     private sealed record RenderedReport(ReportContent Content, ReportTotal Total, decimal? Consolidated,
         Dictionary<ReportGrouping, IReadOnlyList<ReportGroup>> Groups, IReadOnlyList<ReportGroup> Donut,
-        LineView[] Lines, LineView[] Missing, ReportLine[] Future, ReportCalendar Calendar)
+        LineView[] Lines, LineView[] Missing, ReportLine[] Future, ReportCalendar Calendar,
+        FinancialIndicators Indicators, IReadOnlyList<CumulativeFlowPoint> Cumulative,
+        NetWorthSeries? NetWorth, ReportContent? Comparison, NetWorthSeries? ComparisonNetWorth,
+        ReportComparisonMode ComparisonMode)
     {
-        public static RenderedReport Create(ReportContent content, ReportLine[] future, ReportGrouping grouping, DateOnly observed, CancellationToken token)
+        public static RenderedReport Create(ReportContent content, ReportLine[] future, ReportGrouping grouping, DateOnly observed, CancellationToken token,
+            NetWorthSeries? netWorth = null, ReportContent? comparison = null, NetWorthSeries? comparisonNetWorth = null,
+            ReportComparisonMode comparisonMode = ReportComparisonMode.None)
         {
             var total = content.Totals();
             var groups = Enum.GetValues<ReportGrouping>().ToDictionary(mode => mode, content.Group);
             var donut = content.ExpenseDistribution(content.Criteria.HasCategoryFilter ? int.MaxValue : 8);
             var lines = content.Flows.Concat(future).Select(row => new LineView(content, row)).ToArray();
+            var indicators = FinancialIndicators.Compute(content, observed);
+            var cumulative = NetWorthSeries.BuildCumulativeCashFlow(content);
             return new(content, total, content.ConsolidatedBalance(), groups, donut, lines,
-                lines.Where(row => !row.Value.HasValue).ToArray(), future, content.Calendar(grouping, future, observed, token));
+                lines.Where(row => !row.Value.HasValue).ToArray(), future, content.Calendar(grouping, future, observed, token),
+                indicators, cumulative, netWorth, comparison, comparisonNetWorth, comparisonMode);
         }
     }
 }

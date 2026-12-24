@@ -86,7 +86,8 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
             .Select(item => new[] { L.Get("BankCoordinates." + item.Key, culture), item.Value! });
     }
 
-    public static PrintableContent Report(ReportContent report, string name, CultureInfo culture, CultureInfo? formatCulture = null)
+    public static PrintableContent Report(ReportContent report, string name, CultureInfo culture, CultureInfo? formatCulture = null,
+        NetWorthSeries? netWorth = null, FinancialIndicators? indicators = null)
     {
         var fmt = formatCulture ?? culture;
         string Key(string value) => L.Get("Export." + value, culture);
@@ -95,12 +96,75 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
         var totals = report.Totals();
         var amount = (decimal value) => value.ToString("F" + target.DecimalPlaces, fmt) + " " + target.Code;
         var lines = report.Flows.Concat(report.Balances);
+        var sections = new List<PrintableSection>();
         var summary = new PrintableSection(Key("ReportTotals"),
             [Head(ExportColumn.Credit), Head(ExportColumn.Debit), Key("ConvertedNet"), Key("MissingConversions")], [1, 1, 1, 1],
-            [new[] { amount(totals.Income), amount(totals.Expense), amount(totals.Net), totals.Missing.ToString(fmt) }])
+            [new[] { amount(totals.Income), amount(totals.Expense), totals.Complete ? amount(totals.Net) : Key("Unavailable"), totals.Missing.ToString(fmt) }])
         { TypedRows = [new ExportCell[] { new(totals.Income, target.DecimalPlaces), new(totals.Expense, target.DecimalPlaces),
-            new(totals.Net, target.DecimalPlaces), new((decimal)totals.Missing) }] };
-        string Evidence(ReportLine line) => report.QuoteFor(line) is { } quote ? $"{quote.Provider} · {quote.EffectiveDate:yyyy-MM-dd}\n{quote.PublicationId:D}" :
+            new(totals.Complete ? totals.Net : null, target.DecimalPlaces), new((decimal)totals.Missing) }] };
+        sections.Add(summary);
+
+        if (indicators is not null)
+        {
+            var savingsRate = indicators.SavingsRate is { } sr ? sr.ToString("N1", fmt) + " %" : Key("Unavailable");
+            var assets = indicators.TotalAssets is { } a ? amount(a) : Key("Unavailable");
+            var liab = indicators.TotalLiabilities is { } l ? amount(l) : Key("Unavailable");
+            var nw = indicators.NetWorth is { } w ? amount(w) : Key("Unavailable");
+            sections.Add(new(L.Get("Reports.Dashboard", culture),
+                [L.Get("Reports.Assets", culture), L.Get("Reports.Liabilities", culture),
+                 L.Get("Reports.NetWorth", culture), L.Get("Reports.SavingsRate", culture)],
+                [1, 1, 1, 1],
+                [new[] { assets, liab, nw, savingsRate }])
+            {
+                TypedRows = [new ExportCell[] { new(indicators.TotalAssets, target.DecimalPlaces),
+                    new(indicators.TotalLiabilities, target.DecimalPlaces),
+                    new(indicators.NetWorth, target.DecimalPlaces),
+                    new(indicators.SavingsRate, 1) }]
+            });
+        }
+
+        if (netWorth is { Points.Count: > 0 })
+        {
+            sections.Add(new(L.Get("Reports.NetWorthEvolution", culture),
+                [Head(ExportColumn.Date), L.Get("Reports.Assets", culture), L.Get("Reports.Liabilities", culture),
+                 L.Get("Reports.NetWorth", culture), Key("MissingConversions")],
+                [1.1, 1.2, 1.2, 1.2, 1.5],
+                netWorth.Points.Select(p => new[]
+                {
+                    p.Date.ToString(L.DatePatternFor(fmt), fmt),
+                    p.Assets is { } a ? amount(a) : Key("Unavailable"),
+                    p.Liabilities is { } l ? amount(l) : Key("Unavailable"),
+                    p.NetWorth is { } w ? amount(w) : Key("Unavailable"),
+                    string.Join(", ", p.MissingCurrencies)
+                }))
+            {
+                TypedRows = netWorth.Points.Select(p => new ExportCell[]
+                {
+                    new(p.Date),
+                    new(p.Assets, target.DecimalPlaces),
+                    new(p.Liabilities, target.DecimalPlaces),
+                    new(p.NetWorth, target.DecimalPlaces),
+                    new(string.Join(", ", p.MissingCurrencies))
+                })
+            });
+        }
+
+        if (netWorth?.Decomposition is { } dec)
+        {
+            sections.Add(new(L.Get("Reports.FxDecomposition", culture),
+                [L.Get("Reports.FlowEffect", culture), L.Get("Reports.FxEffect", culture),
+                 L.Get("Reports.TotalChange", culture), L.Get("Reports.RoundingResidual", culture)],
+                [1, 1, 1, 1],
+                [new[] { amount(dec.FlowEffect), amount(dec.FxEffect), amount(dec.TotalChange), amount(dec.RoundingResidual) }])
+            {
+                TypedRows = [new ExportCell[] { new(dec.FlowEffect, target.DecimalPlaces), new(dec.FxEffect, target.DecimalPlaces),
+                    new(dec.TotalChange, target.DecimalPlaces), new(dec.RoundingResidual, target.DecimalPlaces) }]
+            });
+        }
+
+        string Evidence(ReportLine line) => report.QuoteFor(line) is { } quote ? $"{quote.Provider} · {quote.EffectiveDate:yyyy-MM-dd}" +
+            (quote.FallbackFor is not null ? " · " + L.Get("RateSources.Fallback", culture) : "") +
+            $"\n{quote.PublicationId:D}" :
             line.Failure is { } failure ? failure + " " + line.Detail : "";
         var movements = new PrintableSection(Key("ReportLines"), [Head(ExportColumn.Date), Head(ExportColumn.Account),
             Head(ExportColumn.Category), Head(ExportColumn.Currency), Key("NativeAmount"), Key("ConvertedAmount") + " " + target.Code, Key("Proof")],
@@ -128,7 +192,9 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
                 quote.PublicationId.ToString("D"),
                 JsonSerializer.Serialize(quote, json)
             }));
+        sections.Add(movements);
+        sections.Add(proofs);
         var period = $"{report.Criteria.From.ToString(L.DatePatternFor(fmt), fmt)} – {report.Criteria.Through.ToString(L.DatePatternFor(fmt), fmt)} · {target.Code}";
-        return new(name, period, culture, [summary, movements, proofs]) { FormatCulture = fmt };
+        return new(name, period, culture, sections) { FormatCulture = fmt };
     }
 }

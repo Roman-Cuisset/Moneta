@@ -349,6 +349,7 @@
                         <MenuItem Header="{loc:LocalizedText Advanced.Use}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Use" />
                     </MenuItem>
                     <MenuItem Header="{loc:LocalizedText MainWindow.ReportsAccessKey}">
+                        <MenuItem Header="{loc:LocalizedText Reports.Dashboard}" Command="{x:Static local:WindowCommands.Reports}" CommandParameter="Dashboard" AutomationProperties.AutomationId="DashboardReportCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.OverviewAccessKey}" Command="{x:Static local:WindowCommands.Reports}" CommandParameter="0" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.IncomeAndExpenses}" Command="{x:Static local:WindowCommands.Reports}" CommandParameter="1" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ByCategoryAccessKey}" Command="{x:Static local:WindowCommands.CategoryReports}" />

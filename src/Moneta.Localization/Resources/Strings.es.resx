@@ -7967,4 +7967,148 @@ Ambos movimientos y las comisiones asociadas se eliminarán juntos. Se conservar
   <data name="WindowCommands.ValueOfTheRecordedTransaction" xml:space="preserve">
     <value>Valoración de la operación guardada</value>
   </data>
+  <data name="HistoricalRateResolver.CurrencyNotYetIntroduced" xml:space="preserve">
+    <value>La divisa {0} aún no existía en esta fecha (introducida oficialmente el {1}).</value>
+  </data>
+  <data name="QuickEntry.ClearEntry" xml:space="preserve">
+    <value>Vaciar entrada rápida (Esc)</value>
+  </data>
+  <data name="QuickEntry.ComplexNotPrefilled" xml:space="preserve">
+    <value>Operación vinculada (transferencia o desglose) no copiada en la entrada rápida. Use Editar o Duplicar.</value>
+  </data>
+  <data name="QuickEntry.PrefilledWithMissingSubcategory" xml:space="preserve">
+    <value>La subcategoría no está disponible en el catálogo actual y no se copió.</value>
+  </data>
+  <data name="QuickEntry.ProtectedDraft" xml:space="preserve">
+    <value>Entrada en curso conservada. Añádala o vacíe la barra para cargar otra operación.</value>
+  </data>
+  <data name="RateRules.QuotePrecedesCurrencyIntroduction" xml:space="preserve">
+    <value>La cotización de {0} del {1} es anterior a la introducción oficial de la divisa ({2}).</value>
+  </data>
+  <data name="Reports.AsOfDate" xml:space="preserve">
+    <value>Al {0}</value>
+  </data>
+  <data name="Reports.Assets" xml:space="preserve">
+    <value>Activos</value>
+  </data>
+  <data name="Reports.AssetsAndLiabilities" xml:space="preserve">
+    <value>Activos y deudas por cuenta</value>
+  </data>
+  <data name="Reports.AssetsByCurrency" xml:space="preserve">
+    <value>Distribución de activos por divisa</value>
+  </data>
+  <data name="Reports.AssetsLiabilitiesChartNote" xml:space="preserve">
+    <value>Saldos positivos (activos) y negativos (deudas) convertidos al tipo histórico aplicable en la fecha final.</value>
+  </data>
+  <data name="Reports.CompareNone" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="Reports.ComparePrevious" xml:space="preserve">
+    <value>Período anterior</value>
+  </data>
+  <data name="Reports.ComparePreviousYear" xml:space="preserve">
+    <value>Año anterior</value>
+  </data>
+  <data name="Reports.CompareWith" xml:space="preserve">
+    <value>Comparación</value>
+  </data>
+  <data name="Reports.ComparisonSeries" xml:space="preserve">
+    <value>Período comparado</value>
+  </data>
+  <data name="Reports.ConsolidatedBalance" xml:space="preserve">
+    <value>Saldo consolidado</value>
+  </data>
+  <data name="Reports.CumulativeCashFlow" xml:space="preserve">
+    <value>Flujo neto acumulado</value>
+  </data>
+  <data name="Reports.CumulativeChartNote" xml:space="preserve">
+    <value>Acumulado mensual de flujos netos valorados (excluyendo transferencias internas del ámbito).</value>
+  </data>
+  <data name="Reports.Dashboard" xml:space="preserve">
+    <value>Panel</value>
+  </data>
+  <data name="Reports.FlowEffect" xml:space="preserve">
+    <value>Efecto de los flujos financieros</value>
+  </data>
+  <data name="Reports.FxDecomposition" xml:space="preserve">
+    <value>Desglose del efecto cambiario</value>
+  </data>
+  <data name="Reports.FxDecompositionUnavailable" xml:space="preserve">
+    <value>Desglose no disponible: ambos extremos del período requieren tipos de cambio históricos completos.</value>
+  </data>
+  <data name="Reports.FxEffect" xml:space="preserve">
+    <value>Efecto del tipo de cambio</value>
+  </data>
+  <data name="Reports.IncompletePeriod" xml:space="preserve">
+    <value>Período incompleto</value>
+  </data>
+  <data name="Reports.Last12Months" xml:space="preserve">
+    <value>Últimos 12 meses</value>
+  </data>
+  <data name="Reports.Liabilities" xml:space="preserve">
+    <value>Deudas</value>
+  </data>
+  <data name="Reports.MissingBalancesCount" xml:space="preserve">
+    <value>{0} saldo(s) sin cotización</value>
+  </data>
+  <data name="Reports.MissingFlowsCount" xml:space="preserve">
+    <value>{0} flujo(s) sin cotización</value>
+  </data>
+  <data name="Reports.MonthlyAveragesAndFx" xml:space="preserve">
+    <value>Promedios mensuales y cambio</value>
+  </data>
+  <data name="Reports.MonthlyAvgExpense" xml:space="preserve">
+    <value>Gastos mensuales medios</value>
+  </data>
+  <data name="Reports.MonthlyAvgIncome" xml:space="preserve">
+    <value>Ingresos mensuales medios</value>
+  </data>
+  <data name="Reports.MonthlyAvgNet" xml:space="preserve">
+    <value>Ahorro mensual medio</value>
+  </data>
+  <data name="Reports.MonthsCount" xml:space="preserve">
+    <value>En {0} mes(es) transcurrido(s)</value>
+  </data>
+  <data name="Reports.NegativeBalances" xml:space="preserve">
+    <value>Saldos negativos</value>
+  </data>
+  <data name="Reports.NetSavings" xml:space="preserve">
+    <value>Ahorro neto</value>
+  </data>
+  <data name="Reports.NetWorth" xml:space="preserve">
+    <value>Patrimonio neto</value>
+  </data>
+  <data name="Reports.NetWorthChartNote" xml:space="preserve">
+    <value>Valoración histórica en cada fecha de control (nunca al tipo de cambio actual).</value>
+  </data>
+  <data name="Reports.NetWorthEvolution" xml:space="preserve">
+    <value>Evolución del patrimonio neto</value>
+  </data>
+  <data name="Reports.NetWorthMissingNotice" xml:space="preserve">
+    <value>Curva parcial: tipos históricos no disponibles para {0}. Los puntos ausentes nunca se trazan como cero.</value>
+  </data>
+  <data name="Reports.NetWorthUnavailable" xml:space="preserve">
+    <value>Patrimonio histórico no disponible por falta de cotizaciones admisibles.</value>
+  </data>
+  <data name="Reports.NoPayee" xml:space="preserve">
+    <value>Sin beneficiario</value>
+  </data>
+  <data name="Reports.NoPaymentMethod" xml:space="preserve">
+    <value>Sin método de pago</value>
+  </data>
+  <data name="Reports.PositiveBalances" xml:space="preserve">
+    <value>Saldos positivos</value>
+  </data>
+  <data name="Reports.RoundingResidual" xml:space="preserve">
+    <value>Diferencia de redondeo</value>
+  </data>
+  <data name="Reports.SavingsRate" xml:space="preserve">
+    <value>Tasa de ahorro</value>
+  </data>
+  <data name="Reports.SavingsRateUnavailable" xml:space="preserve">
+    <value>No disponible (ingresos nulos o negativos)</value>
+  </data>
+  <data name="Reports.TotalChange" xml:space="preserve">
+    <value>Variación total</value>
+  </data>
 </root>
