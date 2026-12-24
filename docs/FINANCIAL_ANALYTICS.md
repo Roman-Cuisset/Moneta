@@ -87,7 +87,7 @@ Pour éviter de recalculer l’intégralité du registre à chaque point tempore
 Entre deux dates complètes $t_0 < t_1$ couvrant les mêmes comptes $i$ :
 
 - **Variation globale :** $\Delta V = V(t_1) - V(t_0)$
-- **Effet des flux financiers** (valorisé au taux de fin de période $R_i(t_1)$) :
+- **Effet des variations de soldes valorisées (`FlowEffect`)** (valorisé au taux de fin de période — distinct du flux net comptable revenus − dépenses lorsque des virements traversent les limites du périmètre) :
   $$\text{FlowEffect} = \sum_i \bigl(B_i(t_1) - B_i(t_0)\bigr) \cdot R_i(t_1)$$
 - **Effet des taux de change** (appliqué au solde d’ouverture $B_i(t_0)$) :
   $$\text{FxEffect} = \sum_i B_i(t_0) \cdot \bigl(R_i(t_1) - R_i(t_0)\bigr)$$
@@ -114,5 +114,5 @@ Tous les calculs intermédiaires sont effectués en fractions rationnelles exact
 ## 7. Limites connues
 
 - Les budgets avancés, prévisions multi-horizons, scénarios isolés, amortissements d’emprunts et règles de catégorisation automatique ont été livrés en **mission 40** et sont documentés dans [PLANNING_LOANS_RULES.md](PLANNING_LOANS_RULES.md). Le tableau de bord intègre des bandeaux compacts de synthèse budgétaire et des emprunts.
-- Les comparaisons automatiques utilisent uniquement les cours déjà présents en cache (`CacheOnly`) afin d’éviter de doubler les requêtes réseau.
+- Les comparaisons automatiques utilisent uniquement les cours déjà présents en cache (`CacheOnly`) par défaut afin d’éviter de doubler les requêtes réseau ; lorsqu’une cotation manque, l’interface affiche les devises et dates concernées ainsi qu’un bouton explicite **Compléter les cours manquants**.
 - Le tableau de bord ne dispose pas encore d’enregistrement de vues/graphiques personnalisés.

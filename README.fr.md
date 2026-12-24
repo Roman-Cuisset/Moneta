@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.5.0/Moneta-0.5.0-win-x64.exe"><strong>Télécharger Moneta 0.5.0 Alpha pour Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.6.0/Moneta-0.6.0-win-x64.exe"><strong>Télécharger Moneta 0.6.0 Alpha pour Windows</strong></a><br>
   <sub>Windows 11 x64 · installateur autonome · runtime .NET inclus · aucun SDK requis</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.5.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.6.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Dernière version publique" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/licence-MIT-2ea44f?style=flat-square"></a>
   <img alt="Plateforme : Windows 11 x64" src="https://img.shields.io/badge/plateforme-Windows%2011%20x64-0b1f3a?style=flat-square">
@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Site officiel</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">Toutes les versions</a> ·
-  <a href="docs/releases/0.5.0.md">Nouveautés</a> ·
+  <a href="docs/releases/0.6.0.md">Nouveautés</a> ·
   <a href="docs/ALPHA_GUIDE.md">Guide Alpha</a> ·
   <a href="CHANGELOG.md">Journal des versions</a>
 </p>
@@ -35,6 +35,18 @@
 Moneta réunit vos comptes, vos opérations, vos devises, vos budgets et vos sauvegardes dans une application de bureau. Vos dossiers financiers restent des fichiers locaux que vous choisissez et maîtrisez. Aucun compte en ligne n’est nécessaire.
 
 Le badge de téléchargements compte les fichiers distribués par GitHub pour toutes les versions, y compris les fichiers techniques. Une même personne peut télécharger plusieurs fichiers.
+
+## Nouveautés de la 0.6.0 Alpha
+
+- **15 langues hors ligne et formats régionaux indépendants.** Français, anglais, russe, allemand, espagnol, italien, portugais, polonais, biélorusse, ukrainien, néerlandais, tchèque, chinois simplifié, japonais et turc (2 877 clés par langue, 43 155 chaînes). Langue, formats de dates/nombres, devises natives et sources de change sont dissociés.
+- **154 devises et 32 sources officielles.** 152 devises multi-sources, 11 714 paires théoriquement convertibles intra-fournisseur sur 11 781 et garde-fous `CurrencyHistory` sur les dates officielles d’introduction (`ZWG`, `XCG`, `SLE`, `VES`, `MRU`, `STN`, `BYN`…).
+- **Tableau de bord et rapports avancés.** Patrimoine net, avoirs, dettes, revenus, dépenses, taux d’épargne, moyennes mensuelles, décomposition des effets de change, 6 graphiques WPF natifs, regroupements par tiers et mode de paiement, et action explicite pour compléter les cours manquants en mode cache seul.
+- **Duplication rapide BankPerfect.** Un simple clic sur une opération ordinaire préremplit les sept champs de la barre de saisie rapide sans modifier l’originale.
+- **Budgets avancés, prévisions et scénarios.** Budgets mensuels, annuels (répartition exacte Jan–Déc) et personnalisés, objectifs de revenus, alertes configurables, séparation explicite dépense brute / crédits de même catégorie / remboursements opt-in, prévisions combinées sans déduction inventée et simulateur de scénarios isolé.
+- **Simulateur de crédit (`Ctrl+L`) et catégorisation automatique locale.** Échéances constantes, amortissement constant et taux nul, remboursements anticipés, génération anti-doublon des échéances futures et moteur local indépendant de la langue intégré en saisie rapide, saisie détaillée, import bancaire et application en masse atomique.
+- **Migration schéma 11.** À l’ouverture d’un dossier 0.5.0 (schéma 10), Moneta crée une copie migrée et une sauvegarde vérifiée avant migration en conservant l’original intact.
+
+[Notes de version](docs/releases/0.6.0.md) · [Budgets, emprunts et règles](docs/PLANNING_LOANS_RULES.md) · [Analyses financières](docs/FINANCIAL_ANALYTICS.md)
 
 ## Nouveautés de la 0.5.0 Alpha
 

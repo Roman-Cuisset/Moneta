@@ -107,6 +107,21 @@ public sealed class Mission40LoanTests
         Assert.AreEqual(1, plans.Count(p => p.Terms.Kind == ScheduleKind.Transfer));
         Assert.AreEqual(3, plans.Count(p => p.Terms.Kind == ScheduleKind.Expense));
 
+        // Duplicate detection: identical regeneration must match and create zero duplicates
+        var regenerated = LoanIntegration.BuildSchedulePlans(terms, summary, pay, debt);
+        var existing = LoanIntegration.FindExistingSchedules(terms, plans);
+        Assert.AreEqual(4, existing.Count);
+        Assert.IsTrue(LoanIntegration.SchedulesMatch(existing, regenerated));
+
+        // Modified terms must be detected as different from existing active plans
+        var modifiedTerms = terms with { AnnualRate = 0.05m };
+        var modifiedPlans = LoanIntegration.BuildSchedulePlans(modifiedTerms, LoanCalculator.Compute(modifiedTerms, Eur), pay, debt);
+        Assert.IsFalse(LoanIntegration.SchedulesMatch(existing, modifiedPlans));
+
+        // Retired schedules are excluded from active match (history preserved)
+        var retired = plans.Select(p => p with { Retired = true }).ToArray();
+        Assert.AreEqual(0, LoanIntegration.FindExistingSchedules(terms, retired).Count);
+
         var dir = Directory.CreateTempSubdirectory("MonetaLoanM40-").FullName;
         try
         {

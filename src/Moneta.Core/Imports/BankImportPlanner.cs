@@ -23,6 +23,7 @@ public static class BankImportPlanner
             Account? account = null;
             var state = ImportDuplicate.Invalid;
             var detail = row.Issue;
+            var resolvedRow = row;
             if (row.Draft is { } draft && detail is null)
             {
                 if (!mapped.TryGetValue(row.AccountKey, out var destination))
@@ -44,7 +45,7 @@ public static class BankImportPlanner
                                     ExactMoney.ToMinorUnits(draft.Amount, account.Currency),
                                     draft.PayeeName, draft.Label, draft.PaymentMode));
                                 if (ruleMatch is not null)
-                                    draft = RuleEngine.ApplyToDraft(draft, ruleMatch, document);
+                                    resolvedRow = row with { Draft = RuleEngine.ApplyToDraft(draft, ruleMatch, document) };
                             }
                             id = Identity(statement, row, account.Id);
                             state = ImportDuplicate.New;
@@ -54,7 +55,7 @@ public static class BankImportPlanner
                 }
                 else detail = L.Get("BankImport.Account");
             }
-            working.Add(new(row, account, id, state, detail));
+            working.Add(new(resolvedRow, account, id, state, detail));
         }
 
         var eligible = working.Where(row => row.State == ImportDuplicate.New).ToArray();

@@ -8698,4 +8698,27 @@ Beide Buchungen und die zugehörigen Gebühren werden zusammen entfernt. Bereits
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>das Umsortieren der Regeln</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Terminbuchung ohne Kategorie für „{0}“ ({1}) erkannt: kein Abzug erfunden, beide Ströme werden getrennt angezeigt.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Diese Darlehenstermine sind bereits identisch im Terminplaner vorhanden (kein Duplikat erstellt).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>{0} vorhandene Terminbuchung(en) für dieses Darlehen weichen von den aktuellen Parametern ab. Bestehende künftige Termine beenden (bereits gebuchte Historie bleibt unverändert) und {1} neue erstellen?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Hinweis: Der Terminplaner von Moneta speichert feste wiederkehrende Beträge auf Basis der ersten Rate; bei variabler Tilgung passen Sie den Betrag beim Verbuchen jeder Fälligkeit an.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Nettoveränderung der zum Periodenendkurs bewerteten Salden (weicht bei bereichsüberschreitenden Umbuchungen vom buchhalterischen Saldo Einnahmen − Ausgaben ab).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Vergleich im Nur-Cache-Modus unvollständig: fehlende Kurse ({0}). Klicken Sie unten, um die erforderlichen Kurse abzurufen.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Fehlende Kurse abrufen</value>
+  </data>
 </root>

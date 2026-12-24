@@ -209,8 +209,8 @@ public partial class BudgetEditorWindow : Window
             {
                 thresholds = ThresholdsInput.Text
                     .Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .Select(s => decimal.TryParse(s, NumberStyles.Number, CultureInfo.InvariantCulture, out var t) ? t
-                        : decimal.TryParse(s, NumberStyles.Number, L.FormatCulture, out var t2) ? t2
+                    .Select(s => decimal.TryParse(s, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var t) ? t
+                        : decimal.TryParse(s, NumberStyles.AllowDecimalPoint, L.FormatCulture, out var t2) ? t2
                         : throw new ArgumentException(L.Get("Budget.InvalidThreshold")))
                     .Distinct()
                     .Order()

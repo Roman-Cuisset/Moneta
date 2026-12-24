@@ -58,7 +58,7 @@
                                 <Label Content="{loc:LocalizedText BudgetEditorWindow.CurrencyAccessKey}" Target="{Binding ElementName=LoanCurrency}" />
                                 <ComboBox x:Name="LoanCurrency" DisplayMemberPath="Code" />
                             </StackPanel>
-                            <StackPanel Margin="0,0,10,6" Width="110">
+                            <StackPanel Margin="0,0,10,6" MinWidth="135">
                                 <Label Content="{loc:LocalizedText Loan.AnnualRatePercent}" Target="{Binding ElementName=LoanRate}" />
                                 <TextBox x:Name="LoanRate" Text="3.5" />
                             </StackPanel>
@@ -91,19 +91,19 @@
                             </StackPanel>
                         </WrapPanel>
                         <WrapPanel Margin="0,0,0,8">
-                            <StackPanel Margin="0,0,10,6" Width="130">
+                            <StackPanel Margin="0,0,10,6" MinWidth="155">
                                 <Label Content="{loc:LocalizedText Loan.Fees}" Target="{Binding ElementName=LoanFees}" />
                                 <TextBox x:Name="LoanFees" Text="0" />
                             </StackPanel>
-                            <StackPanel Margin="0,0,10,6" Width="145">
+                            <StackPanel Margin="0,0,10,6" MinWidth="165">
                                 <Label Content="{loc:LocalizedText Loan.Insurance}" Target="{Binding ElementName=LoanInsurance}" />
                                 <TextBox x:Name="LoanInsurance" Text="0" />
                             </StackPanel>
-                            <StackPanel Margin="0,0,10,6" Width="180">
+                            <StackPanel Margin="0,0,10,6" MinWidth="230">
                                 <Label Content="{loc:LocalizedText Loan.PaymentAccount}" Target="{Binding ElementName=PaymentAccountBox}" />
                                 <ComboBox x:Name="PaymentAccountBox" DisplayMemberPath="Label" />
                             </StackPanel>
-                            <StackPanel Margin="0,0,10,6" Width="180">
+                            <StackPanel Margin="0,0,10,6" MinWidth="220">
                                 <Label Content="{loc:LocalizedText Loan.DebtAccount}" Target="{Binding ElementName=DebtAccountBox}" />
                                 <ComboBox x:Name="DebtAccountBox" DisplayMemberPath="Label" />
                             </StackPanel>

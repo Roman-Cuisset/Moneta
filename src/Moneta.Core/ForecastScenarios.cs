@@ -110,21 +110,19 @@ public sealed class CashFlowProjectionEngine
         var accountScope = selectedAccountIds is { Count: > 0 } ? selectedAccountIds.ToHashSet() : null;
 
         // 1. Scheduled transactions (excluded if BudgetAssumptions only)
-        var scheduledByMonthCategory = new Dictionary<(int Year, int Month, string Currency), decimal>();
+        var eligibleScheduled = new List<(DateOnly Date, string Currency, Guid AccountId, bool IsIncome, bool IsFee, decimal AbsAmount, string Label, string? Category, string? Subcategory)>();
         if (sourceMode is ForecastSourceMode.ScheduledOnly or ForecastSourceMode.Combined)
         {
             foreach (var row in scheduledRows)
             {
                 if (row.Date < startDate || row.Date > endDate) continue;
                 if (row.Status is ForecastValuation.Transfer or ForecastValuation.Draft) continue;
+                if (accountScope is not null && !accountScope.Contains(row.AccountId)) continue;
                 var amt = row.IsIncome ? row.Native * incomeFactor : -row.Native * expenseFactor;
                 var cur = byCode.GetValueOrDefault(row.Currency, target);
                 amt = Math.Round(amt, cur.DecimalPlaces, MidpointRounding.ToEven);
                 events.Add((row.Date, row.Currency, amt, row.Label));
-
-                var mKey = (row.Date.Year, row.Date.Month, row.Currency);
-                var absAmt = Math.Abs(amt);
-                scheduledByMonthCategory[mKey] = scheduledByMonthCategory.GetValueOrDefault(mKey) + absAmt;
+                eligibleScheduled.Add((row.Date, row.Currency, row.AccountId, row.IsIncome, row.IsFee, Math.Abs(amt), row.Label, row.Category, row.Subcategory));
             }
         }
 
@@ -137,20 +135,65 @@ public sealed class CashFlowProjectionEngine
                 overlapWarnings.Add(L.Get("Forecast.BudgetOverlapWarning"));
             }
 
-            var usedCombinedKeys = new HashSet<(int Year, int Month, string Currency)>();
+            // Build lookup for matching category/subcategory names to IDs inside budgets (including parent -> child expansion).
+            var childrenByParent = categories.Where(c => c.ParentId.HasValue)
+                .ToLookup(c => c.ParentId!.Value, c => c.Id);
+            var catById = categories.ToDictionary(c => c.Id);
+            var remainingByRow = eligibleScheduled.Select(r => r.AbsAmount).ToArray();
+
+            HashSet<Guid> ExpandBudgetCategories(BudgetPlan b)
+            {
+                var set = new HashSet<Guid>(b.Categories);
+                foreach (var id in b.Categories)
+                    foreach (var child in childrenByParent[id])
+                        set.Add(child);
+                return set;
+            }
+
+            bool CategoryMatches(string? rowCat, string? rowSub, HashSet<Guid> expandedIds)
+            {
+                if (string.IsNullOrWhiteSpace(rowCat)) return false;
+                var catKey = FinancialRules.NameKey(rowCat);
+                var subKey = string.IsNullOrWhiteSpace(rowSub) ? null : FinancialRules.NameKey(rowSub);
+                foreach (var id in expandedIds)
+                {
+                    if (!catById.TryGetValue(id, out var cat)) continue;
+                    if (subKey is not null)
+                    {
+                        if (cat.ParentId is { } parentId && catById.TryGetValue(parentId, out var parent) &&
+                            FinancialRules.NameKey(parent.Name) == catKey &&
+                            FinancialRules.NameKey(cat.Name) == subKey)
+                            return true;
+                        if (cat.ParentId is null && FinancialRules.NameKey(cat.Name) == catKey)
+                            return true;
+                    }
+                    else if (cat.ParentId is null && FinancialRules.NameKey(cat.Name) == catKey)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
             foreach (var budget in budgets)
             {
                 if (accountScope is not null && !budget.Accounts.Any(accountScope.Contains)) continue;
                 var bCur = byCode.GetValueOrDefault(budget.CurrencyCode, target);
+                var bAccountSet = budget.Accounts.ToHashSet();
+                var bCatSet = ExpandBudgetCategories(budget);
+                var bIsIncome = budget.Kind == BudgetKind.IncomeTarget;
+                var totalBudgetDays = Math.Max(1, budget.End.DayNumber - budget.Month.DayNumber + 1);
                 var cursor = new DateOnly(startDate.Year, startDate.Month, 1);
                 var endMonth = new DateOnly(endDate.Year, endDate.Month, 1);
                 while (cursor <= endMonth)
                 {
                     var mStart = cursor;
                     var mEnd = new DateOnly(cursor.Year, cursor.Month, DateTime.DaysInMonth(cursor.Year, cursor.Month));
-                    if (mEnd >= budget.Month && mStart <= budget.End)
+                    var overlapStart = mStart > budget.Month ? mStart : budget.Month;
+                    var overlapEnd = mEnd < budget.End ? mEnd : budget.End;
+                    if (overlapEnd >= overlapStart)
                     {
-                        var eventDate = mEnd > endDate ? endDate : (mEnd < startDate ? startDate : mEnd);
+                        var eventDate = overlapEnd > endDate ? endDate : (overlapEnd < startDate ? startDate : overlapEnd);
                         decimal planned;
                         if (budget.PeriodKind == BudgetPeriodKind.Annual)
                             planned = ExactMoney.FromMinorUnits(BudgetAllocation.MonthPlannedMinor(budget, cursor.Month), bCur);
@@ -158,31 +201,61 @@ public sealed class CashFlowProjectionEngine
                             planned = ExactMoney.FromMinorUnits(budget.PlannedMinor, bCur);
                         else
                         {
-                            var months = Math.Max(1, (budget.End.Year - budget.Month.Year) * 12 + budget.End.Month - budget.Month.Month + 1);
-                            planned = Math.Round(ExactMoney.FromMinorUnits(budget.PlannedMinor, bCur) / months, bCur.DecimalPlaces, MidpointRounding.ToEven);
+                            // Prorate custom budgets by exact overlapping day count (handles partial months faithfully).
+                            var overlapDays = overlapEnd.DayNumber - overlapStart.DayNumber + 1;
+                            planned = Math.Round(ExactMoney.FromMinorUnits(budget.PlannedMinor, bCur) * overlapDays / totalBudgetDays,
+                                bCur.DecimalPlaces, MidpointRounding.ToEven);
                         }
 
-                        var factor = budget.Kind == BudgetKind.IncomeTarget ? incomeFactor : expenseFactor;
+                        var factor = bIsIncome ? incomeFactor : expenseFactor;
                         planned = Math.Round(planned * factor, bCur.DecimalPlaces, MidpointRounding.ToEven);
 
                         if (sourceMode == ForecastSourceMode.Combined)
                         {
-                            var mKey = (cursor.Year, cursor.Month, budget.CurrencyCode);
-                            var scheduledAmt = scheduledByMonthCategory.GetValueOrDefault(mKey);
-                            if (scheduledAmt > 0m && !usedCombinedKeys.Contains(mKey))
+                            // Only deduct scheduled rows that can be reliably matched by period, currency, direction, account, AND category.
+                            var matchedScheduled = 0m;
+                            var hasUncertain = false;
+                            for (var idx = 0; idx < eligibleScheduled.Count; idx++)
                             {
-                                // Avoid double counting: keep only residual budget above already scheduled amount.
-                                var residual = Math.Max(0m, planned - scheduledAmt);
-                                usedCombinedKeys.Add(mKey);
+                                var r = eligibleScheduled[idx];
+                                if (r.Date.Year != cursor.Year || r.Date.Month != cursor.Month) continue;
+                                if (!string.Equals(r.Currency, budget.CurrencyCode, StringComparison.Ordinal)) continue;
+                                if (r.IsIncome != bIsIncome) continue;
+                                if (!bAccountSet.Contains(r.AccountId)) continue;
+                                if (string.IsNullOrWhiteSpace(r.Category))
+                                {
+                                    hasUncertain = true;
+                                    continue;
+                                }
+                                if (!CategoryMatches(r.Category, r.Subcategory, bCatSet)) continue;
+                                var available = remainingByRow[idx];
+                                if (available <= 0m) continue;
+                                var take = Math.Min(available, Math.Max(0m, planned - matchedScheduled));
+                                if (take > 0m)
+                                {
+                                    remainingByRow[idx] = RateConverter.Difference(available, take);
+                                    matchedScheduled = RateConverter.SumRounded([matchedScheduled, take], bCur);
+                                }
+                            }
+
+                            if (matchedScheduled > 0m)
+                            {
+                                var residual = Math.Max(0m, RateConverter.Difference(planned, matchedScheduled));
                                 overlapWarnings.Add(L.Format("Forecast.CombinedOverlapAdjusted",
                                     budget.Name, cursor.ToString("MM/yyyy")));
                                 planned = residual;
+                            }
+                            else if (hasUncertain)
+                            {
+                                // Never invent a correspondence for uncategorized scheduled rows; keep both and flag uncertainty.
+                                overlapWarnings.Add(L.Format("Forecast.CombinedOverlapUncertain",
+                                    budget.Name, cursor.ToString("MM/yyyy")));
                             }
                         }
 
                         if (planned > 0m)
                         {
-                            var signed = budget.Kind == BudgetKind.IncomeTarget ? planned : -planned;
+                            var signed = bIsIncome ? planned : -planned;
                             events.Add((eventDate, budget.CurrencyCode, signed, budget.Name));
                         }
                     }

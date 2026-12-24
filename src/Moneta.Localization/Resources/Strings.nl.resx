@@ -8698,4 +8698,27 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>het herschikken van regels</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Geplande transactie zonder categorie gevonden voor ‘{0}’ ({1}): geen aftrek verzonnen, beide stromen worden apart getoond.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Deze leningschema’s bestaan al identiek in het overzicht (geen duplicaat aangemaakt).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>{0} bestaande schema(’s) voor deze lening wijken af van de huidige instellingen. Bestaande toekomstige schema’s beëindigen (reeds geboekte historie blijft intact) en {1} nieuwe aanmaken?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Opmerking: de planner van Moneta slaat vaste terugkerende bedragen op basis van de eerste termijn op; pas bij variabele aflossing het bedrag aan bij het boeken van elke termijn.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Nettowijziging van saldi gewaardeerd tegen de eindkoers (verschilt van het boekhoudkundige saldo inkomsten − uitgaven bij overboekingen buiten het bereik).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Vergelijking onvolledig in alleen-cachemodus: ontbrekende koersen ({0}). Klik hieronder om de benodigde koersen op te halen.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Ontbrekende koersen ophalen</value>
+  </data>
 </root>

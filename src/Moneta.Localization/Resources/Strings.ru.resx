@@ -8698,4 +8698,27 @@ EUR ↔ BYN · Национальный банк Республики Белар
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>изменение порядка правил</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Обнаружен платёж по расписанию без категории для «{0}» ({1}): вычет не выполняется, оба потока показаны отдельно.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Эти платежи по кредиту уже присутствуют в расписании без изменений (дубликаты не созданы).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>Существующие платежи по этому кредиту ({0}) отличаются от текущих параметров. Снять с учёта будущие платежи (уже проведённая история сохранится) и создать {1} новых?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Примечание: расписание Moneta хранит фиксированные суммы на основе первого платежа; при переменном погашении корректируйте сумму при проведении каждой операции.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Чистое изменение остатков, оценённых по курсу на конец периода (отличается от бухгалтерского сальдо доходов и расходов при переводах за пределы выборки).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Сравнение неполное в режиме только кэш: отсутствуют котировки ({0}). Нажмите ниже, чтобы загрузить недостающие курсы.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Загрузить недостающие курсы</value>
+  </data>
 </root>

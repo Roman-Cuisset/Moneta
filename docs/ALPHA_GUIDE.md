@@ -1,5 +1,14 @@
 # Premiers pas avec Moneta Alpha
 
+## Parcours ajoutés à la 0.6.0 Alpha
+
+- Choisissez votre langue parmi **15 langues** et votre **format régional** de façon indépendante dans **Outils → Options → Langue**. Les devises natives et les montants enregistrés ne sont jamais modifiés. [Localisation](LOCALIZATION.md)
+- Accédez aux **32 sources officielles de change** dans **Outils → Sources des taux de change** (filtre par nom, pays ou devise). [Fournisseurs officiels](OFFICIAL_RATE_PROVIDERS.md)
+- Ouvrez **Rapports → Tableau de bord** pour consulter le patrimoine net, les avoirs, les dettes, l’épargne nette, le taux d’épargne, les moyennes mensuelles, les 6 graphiques et la décomposition des effets de change. Si une comparaison en mode cache seul manque de cotations, cliquez sur **Compléter les cours manquants**. [Analyses financières](FINANCIAL_ANALYTICS.md)
+- Cliquez une fois sur une opération ordinaire du registre pour préremplir la barre de saisie rapide (**duplication rapide BankPerfect**) ; utilisez **×** ou `Échap` pour vider.
+- Explorez **Outils → Budget annuel**, l’onglet **Prévisions** (avec **Scénarios…**), **Outils → Simulateur de crédit** (`Ctrl+L`) et **Outils → Règles de catégorisation**. [Budgets, prévisions, emprunts et règles](PLANNING_LOANS_RULES.md)
+- À l’ouverture d’un dossier 0.5.0 (schéma 10), sélectionnez un emplacement distinct pour la copie au **schéma 11**. Moneta produit une archive vérifiée avant migration et **conserve le dossier original intact**. [Notes de version 0.6.0](releases/0.6.0.md)
+
 ## Parcours ajoutés à la 0.5.0
 
 - Choisissez les devises actives dans **Outils → Devises et taux de change**. Dans **Sources des taux de change**, sélectionnez une source principale et, si elle est disponible, une source de secours par paire. Les anciens montants et cours restent disponibles. [Devises et sources officielles](CURRENCIES_AND_SETTINGS.md)

@@ -8698,4 +8698,27 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>зміну порядку правил</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Виявлено заплановану операцію без категорії для «{0}» ({1}): відрахування не виконується, обидва потоки показано окремо.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Ці платежі за кредитом уже присутні в розкладі без змін (дублікати не створено).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>Наявні платежі за цим кредитом ({0}) відрізняються від поточних параметрів. Зняти майбутні платежі (проведена історія залишиться незмінною) і створити {1} нових?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Примітка: розклад Moneta зберігає фіксовані суми на основі першого платежу; при змінному погашенні коригуйте суму під час проведення кожної операції.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Чиста зміна залишків, оцінених за курсом на кінець періоду (відрізняється від бухгалтерського сальдо доходів і витрат при переказах за межі вибірки).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Порівняння неповне в режимі лише кеш: відсутні котирування ({0}). Натисніть нижче, щоб завантажити потрібні курси.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Завантажити відсутні курси</value>
+  </data>
 </root>

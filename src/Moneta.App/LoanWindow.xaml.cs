@@ -29,6 +29,7 @@ public partial class LoanWindow : Window
         LoanKind.SelectedIndex = 0;
         EarlyMode.SelectedIndex = 0;
         LoanStart.Text = DateOnly.FromDateTime(DateTime.Today).ToString(L.DatePattern, L.FormatCulture);
+        LoanRate.Text = (3.5m).ToString("G29", L.FormatCulture);
 
         var accounts = new List<AccountChoice> { new(null, "—") };
         if (model is not null)
@@ -204,7 +205,9 @@ public partial class LoanWindow : Window
 
     private void GenerateSchedules_Click(object sender, RoutedEventArgs e)
     {
-        if (_model is null || _currentTerms is null || _currentSummary is null) return;
+        if (_model is null) return;
+        ComputeCurrent();
+        if (_currentTerms is null || _currentSummary is null) return;
         if (_currentTerms.PaymentAccountId is not { } payId || _currentTerms.DebtAccountId is not { } debtId)
         {
             LoanStatus.Text = L.Get("Loan.LinkAccountsFirst");
@@ -216,7 +219,29 @@ public partial class LoanWindow : Window
             var debtAccount = _model.Accounts.Single(a => a.Account.Id == debtId).Account;
             var plans = LoanIntegration.BuildSchedulePlans(_currentTerms, _currentSummary, payAccount, debtAccount);
             if (plans.Count == 0) return;
-            var preview = string.Join("\n", plans.Select(p => $"• {p.Terms.Label} ({p.Terms.Kind}) — {ExactMoney.FromMinorUnits(p.Terms.AmountMinor, payAccount.Currency):N2} {payAccount.Currency.Code}"));
+
+            var existing = LoanIntegration.FindExistingSchedules(_currentTerms, _model.Schedules);
+            if (existing.Count > 0 && LoanIntegration.SchedulesMatch(existing, plans))
+            {
+                LoanStatus.Text = L.Get("Loan.SchedulesAlreadyUpToDate");
+                return;
+            }
+
+            var preview = string.Join("\n", plans.Select(p =>
+                $"• {p.Terms.Label} ({p.Terms.Kind}) — {ExactMoney.FromMinorUnits(p.Terms.AmountMinor, payAccount.Currency).ToString("N" + payAccount.Currency.DecimalPlaces, L.FormatCulture)} {payAccount.Currency.Code}"));
+            if (_currentTerms.Kind != LoanAmortizationKind.ZeroInterest)
+                preview += "\n\n" + L.Get("Loan.FirstInstallmentEstimateNote");
+
+            if (existing.Count > 0)
+            {
+                if (MonetaDialog.Show(this, L.Format("Loan.ConfirmReplaceSchedules", existing.Count, plans.Count, preview),
+                        L.Get("Loan.IntegrationTitle"), DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes)
+                    return;
+                var replaced = _model.ReplaceLoanSchedulePlans(existing.Select(p => p.Id).ToArray(), plans);
+                LoanStatus.Text = L.Format("Loan.SchedulesGenerated", replaced);
+                return;
+            }
+
             if (MonetaDialog.Show(this, L.Format("Loan.ConfirmGenerateSchedules", plans.Count, preview),
                     L.Get("Loan.IntegrationTitle"), DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes)
                 return;
@@ -239,7 +264,9 @@ public partial class LoanWindow : Window
     private static bool TryParseDecimal(string text, out decimal value)
     {
         var trimmed = text.Trim().Replace("%", "").Trim();
-        return decimal.TryParse(trimmed, NumberStyles.Number, L.FormatCulture, out value) ||
-               decimal.TryParse(trimmed, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+        // Never allow thousands grouping on rate inputs so "3.5" in de-DE can NEVER become "35"!
+        const NumberStyles style = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign;
+        return decimal.TryParse(trimmed, style, L.FormatCulture, out value) ||
+               decimal.TryParse(trimmed, style, CultureInfo.InvariantCulture, out value);
     }
 }

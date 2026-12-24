@@ -8698,4 +8698,27 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>il riordino delle regole</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Operazione pianificata senza categoria rilevata per «{0}» ({1}): nessuna deduzione inventata, entrambi i flussi restano separati.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Queste scadenze del prestito sono già presenti identiche nello scadenzario (nessun duplicato creato).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>{0} scadenza/e esistente/i per questo prestito differiscono dai parametri attuali. Ritirare le scadenze future esistenti (lo storico già contabilizzato resta intatto) e crearne {1} nuova/e?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Nota: lo scadenzario di Moneta memorizza importi ricorrenti fissi basati sulla prima rata; per ammortamento variabile, regolare l’importo alla conferma di ogni occorrenza.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Variazione netta dei saldi valutati al tasso di fine periodo (diversa dal flusso netto contabile entrate − uscite in caso di trasferimenti esterni al perimetro).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Confronto incompleto in modalità solo cache: quotazioni mancanti ({0}). Fare clic sotto per recuperare i tassi necessari.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Recupera tassi mancanti</value>
+  </data>
 </root>

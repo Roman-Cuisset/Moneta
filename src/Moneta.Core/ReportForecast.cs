@@ -4,7 +4,8 @@ public enum ForecastValuation { Native, Estimated, Missing, Transfer, Draft }
 
 public sealed record ForecastRow(DateOnly Date, string Label, Guid AccountId, string Account, decimal Native, string Currency,
     bool IsIncome, bool IsFee, ForecastValuation Status, decimal? Value = null, DateOnly? Effective = null,
-    RateProvider? Provider = null, string? Detail = null, decimal? TransferCredit = null, string? TransferCurrency = null, HistoricalQuotation? Quote = null);
+    RateProvider? Provider = null, string? Detail = null, decimal? TransferCredit = null, string? TransferCurrency = null,
+    HistoricalQuotation? Quote = null, Guid? PlanId = null, string? Category = null, string? Subcategory = null);
 
 public sealed record ForecastMonth(DateOnly Month, Currency Currency, decimal Income, decimal Expense, int Missing, bool IncludesEstimates);
 
@@ -43,7 +44,8 @@ public sealed class ReportForecast(HistoricalValuation valuation)
                 var account = accounts[terms.AccountId];
                 var native = ExactMoney.FromMinorUnits(draft.Terms.AmountMinor, account.Currency);
                 result.Add(new(item.Date, draft.Terms.Label, account.Id, account.Name, native, account.Currency.Code,
-                    terms.Kind == ScheduleKind.Income, false, ForecastValuation.Draft, Detail: L.Get("ReportForecast.DraftPendingSave")));
+                    terms.Kind == ScheduleKind.Income, false, ForecastValuation.Draft, Detail: L.Get("ReportForecast.DraftPendingSave"),
+                    PlanId: item.PlanId, Category: draft.Terms.Category, Subcategory: draft.Terms.Subcategory));
                 continue;
             }
             if (terms.Kind == ScheduleKind.Transfer)
@@ -59,13 +61,13 @@ public sealed class ReportForecast(HistoricalValuation valuation)
                         : source.Currency.Code == target.Currency.Code ? native : (decimal?)null;
                     result.Add(new(item.Date, terms.Label, source.Id, $"{source.Name} → {target.Name}", native, source.Currency.Code,
                         false, false, ForecastValuation.Transfer, Detail: L.Get("ReportForecast.InternalTransferExcluded"),
-                        TransferCredit: credit, TransferCurrency: target.Currency.Code));
+                        TransferCredit: credit, TransferCurrency: target.Currency.Code, PlanId: item.PlanId));
                 }
                 if (terms.FeeAccountId is { } fee && selection.Contains(fee))
-                    Add(item.Date, L.Format("ReportForecast.FeeSuffix", terms.Label), fee, terms.FeeMinor, false, true);
+                    Add(item.Date, L.Format("ReportForecast.FeeSuffix", terms.Label), fee, terms.FeeMinor, false, true, item.PlanId, terms.Category, terms.Subcategory);
             }
             else if (selection.Contains(terms.AccountId)) Add(item.Date, terms.Label, terms.AccountId, terms.AmountMinor,
-                terms.Kind == ScheduleKind.Income, false);
+                terms.Kind == ScheduleKind.Income, false, item.PlanId, terms.Category, terms.Subcategory);
             if (result.Count > MaximumRows)
                 throw new ArgumentException(L.Get("ReportForecast.MoreThan50000ForecastLinesReduceThe"));
         }
@@ -89,14 +91,15 @@ public sealed class ReportForecast(HistoricalValuation valuation)
             terms.FeeAccountId is { } fee && selection.Contains(fee)) && !accounts[terms.AccountId].IsArchived &&
             !(terms.DestinationId is { } to && accounts[to].IsArchived) && !(terms.FeeAccountId is { } feeId && accounts[feeId].IsArchived);
 
-        void Add(DateOnly date, string label, Guid id, long minor, bool income, bool fee)
+        void Add(DateOnly date, string label, Guid id, long minor, bool income, bool fee, Guid planId, string? category, string? subcategory)
         {
             var account = accounts[id];
             var native = ExactMoney.FromMinorUnits(minor, account.Currency);
             var sameCurrency = account.Currency.Code == criteria.Target.Code;
             result.Add(new(date, label, id, account.Name, native, account.Currency.Code, income, fee,
                 sameCurrency ? ForecastValuation.Native : ForecastValuation.Missing, sameCurrency ? native : null,
-                Detail: sameCurrency ? null : L.Get("ReportForecast.MulticurrencyEstimateDisabled")));
+                Detail: sameCurrency ? null : L.Get("ReportForecast.MulticurrencyEstimateDisabled"),
+                PlanId: planId, Category: category, Subcategory: subcategory));
         }
     }
 

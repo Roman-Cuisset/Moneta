@@ -4,6 +4,14 @@ public enum BudgetKind { Expense = 0, IncomeTarget = 1 }
 
 public enum BudgetPeriodKind { Monthly = 0, Annual = 1, Custom = 2 }
 
+/// <summary>
+/// Controls how positive inflows recorded under an expense budget's categories are treated.
+/// Because transactions do not carry a dedicated refund flag, <see cref="GrossExpenseOnly"/>
+/// is the safe default matching <see cref="ReportContent.Budget"/>: ordinary income is never
+/// silently reclassified as a refund.
+/// </summary>
+public enum BudgetCreditMode { GrossExpenseOnly = 0, TreatSameCategoryCreditsAsRefunds = 1 }
+
 public enum BudgetAlertLevel
 {
     None,
@@ -42,6 +50,7 @@ public sealed record BudgetEvaluation(
         ? RateConverter.Difference(NetActual, Planned)
         : 0m;
     public bool IsComplete => MissingCount == 0;
+    public decimal SameCategoryCredits { get; init; }
 }
 
 public sealed record BudgetMonthlyCell(
@@ -158,14 +167,18 @@ public static class BudgetAllocation
 
     /// <summary>
     /// Evaluates a budget plan against a <see cref="ReportContent"/> covering its period and accounts.
-    /// Refunds (credits in an expense budget's categories) reduce net expense transparently.
+    /// By default (<see cref="BudgetCreditMode.GrossExpenseOnly"/>), credits sharing an expense
+    /// category are surfaced separately in <see cref="BudgetEvaluation.SameCategoryCredits"/> and
+    /// never silently subtracted as refunds. Pass <see cref="BudgetCreditMode.TreatSameCategoryCreditsAsRefunds"/>
+    /// only when all credits in the scope are explicitly known to be refunds.
     /// Consumption percentage is never artificially capped at 100%.
     /// </summary>
     public static BudgetEvaluation Evaluate(
         BudgetPlan plan,
         ReportContent report,
         DateOnly asOf,
-        IReadOnlyDictionary<Guid, IReadOnlyList<Guid>>? overlaps = null)
+        IReadOnlyDictionary<Guid, IReadOnlyList<Guid>>? overlaps = null,
+        BudgetCreditMode creditMode = BudgetCreditMode.GrossExpenseOnly)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(report);
@@ -218,11 +231,21 @@ public static class BudgetAllocation
         decimal grossActual;
         decimal refundAmount;
         decimal netActual;
+        decimal sameCategoryCredits = 0m;
         if (plan.Kind == BudgetKind.Expense)
         {
             grossActual = sumExpense;
-            refundAmount = sumIncome;
-            netActual = RateConverter.Difference(sumExpense, sumIncome);
+            sameCategoryCredits = sumIncome;
+            if (creditMode == BudgetCreditMode.TreatSameCategoryCreditsAsRefunds)
+            {
+                refundAmount = sumIncome;
+                netActual = RateConverter.Difference(sumExpense, sumIncome);
+            }
+            else
+            {
+                refundAmount = 0m;
+                netActual = sumExpense;
+            }
         }
         else
         {
@@ -246,10 +269,14 @@ public static class BudgetAllocation
         return new(
             plan, currency, planned, grossActual, refundAmount, netActual,
             remaining, variance, percent, timePct, missing, hasPastDates,
-            alert, triggered, quoteDates.ToArray(), quoteProviders.ToArray(), usesFallback, overlapping);
+            alert, triggered, quoteDates.ToArray(), quoteProviders.ToArray(), usesFallback, overlapping)
+        {
+            SameCategoryCredits = sameCategoryCredits
+        };
     }
 
-    public static AnnualBudgetRow EvaluateAnnual(BudgetPlan plan, ReportContent report, DateOnly asOf)
+    public static AnnualBudgetRow EvaluateAnnual(BudgetPlan plan, ReportContent report, DateOnly asOf,
+        BudgetCreditMode creditMode = BudgetCreditMode.GrossExpenseOnly)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(report);
@@ -289,7 +316,9 @@ public static class BudgetAllocation
             }
             var sInc = RateConverter.SumRounded(inc, currency);
             var sExp = RateConverter.SumRounded(exp, currency);
-            var actual = plan.Kind == BudgetKind.Expense ? RateConverter.Difference(sExp, sInc) : sInc;
+            var actual = plan.Kind == BudgetKind.Expense
+                ? (creditMode == BudgetCreditMode.TreatSameCategoryCreditsAsRefunds ? RateConverter.Difference(sExp, sInc) : sExp)
+                : sInc;
 
             decimal? rem = missing == 0 && !isFuture ? RateConverter.Difference(planned, actual) : null;
             decimal? varc = missing == 0 && !isFuture ? RateConverter.Difference(actual, planned) : null;

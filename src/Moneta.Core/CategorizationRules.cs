@@ -111,13 +111,19 @@ public sealed record RuleBatchItem(
 /// </summary>
 public static class RuleEngine
 {
+    /// <summary>
+    /// Matches enabled rules deterministically against <paramref name="candidate"/>.
+    /// Defaults to <see cref="CultureInfo.InvariantCulture"/> so switching the UI display language
+    /// never silently changes the outcome of saved rules (including Turkish dotted/dotless I).
+    /// Pass an explicit <paramref name="culture"/> only when culture-specific matching is intended.
+    /// </summary>
     public static RuleMatchResult? Match(
         IReadOnlyList<CategoryRule> rules,
         RuleCandidate candidate,
         CultureInfo? culture = null)
     {
         if (rules.Count == 0) return null;
-        var compareInfo = (culture ?? L.Culture).CompareInfo;
+        var compareInfo = (culture ?? CultureInfo.InvariantCulture).CompareInfo;
         var ordered = rules
             .Where(r => r.Enabled)
             .OrderBy(r => r.Priority)

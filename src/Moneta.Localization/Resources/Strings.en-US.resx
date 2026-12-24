@@ -8697,4 +8697,27 @@ Cost: - {0} on {1}</value>
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>reordering rules</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Uncategorized scheduled item detected for “{0}” ({1}): no deduction invented, both flows remain shown separately.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>These loan schedules already exist identically in the scheduler (no duplicate created).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>{0} existing schedule(s) for this loan differ from current parameters. Retire the existing future schedules (already-posted history remains intact) and create {1} new schedule(s)?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Note: Moneta’s scheduler stores fixed recurring amounts based on the first installment; for variable amortization, adjust the amount when posting each occurrence.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Net change in balances valued at the end-of-period rate (differs from accounting net income − expenses when transfers cross scope boundaries).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Comparison incomplete in cache-only mode: missing quotes ({0}). Click below to fetch the required rates.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Fetch missing rates</value>
+  </data>
 </root>

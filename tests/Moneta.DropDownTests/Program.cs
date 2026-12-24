@@ -27,6 +27,21 @@ internal static partial class Program
             Mission39Matrix.GenerateCoverageMatrix(repoRoot);
             return 0;
         }
+        if (args is ["--mission41-auto", var m41Auto])
+        {
+            Mission41Matrix.RunAutocompleteBenchmark(m41Auto);
+            return 0;
+        }
+        if (args is ["--mission41-scale", var m41Scale])
+        {
+            Mission41Matrix.RunScaleBenchmarks(m41Scale);
+            return 0;
+        }
+        if (args is ["--mission41-visual", var m41Visual])
+        {
+            Mission41Matrix.RunVisualMatrix(m41Visual);
+            return 0;
+        }
         var dictionaries = app.Resources.MergedDictionaries;
         ResourceDictionary Theme(string name) => new()
         {

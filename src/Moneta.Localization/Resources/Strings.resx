@@ -8697,4 +8697,27 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>la réorganisation des règles</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Échéance sans catégorie détectée pour « {0} » ({1}) : aucune déduction inventée, les deux flux restent affichés séparément.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Ces échéances d’emprunt sont déjà présentes à l’identique dans l’échéancier (aucun doublon créé).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>{0} échéance(s) existante(s) pour cet emprunt diffèrent des paramètres actuels. Retirer les échéances futures existantes (l’historique déjà comptabilisé reste intact) et créer {1} nouvelle(s) échéance(s) ?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Note : l’échéancier Moneta stocke des montants récurrents fixes basés sur la première échéance ; pour un amortissement variable, ajustez le montant lors de la validation de chaque occurrence.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Variation nette des soldes valorisés au taux de fin de période (différente du flux net comptable revenus − dépenses en cas de virements externes au périmètre ou d’écarts de périmètre).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Comparaison incomplète en mode cache seul : cotations manquantes ({0}). Cliquez ci-dessous pour compléter les cours nécessaires.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Compléter les cours manquants</value>
+  </data>
 </root>

@@ -8698,4 +8698,27 @@ Ambos os movimentos e as taxas associadas serão removidos em conjunto. Os regis
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>a reordenação de regras</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Operação agendada sem categoria detetada para «{0}» ({1}): nenhuma dedução inventada, ambos os fluxos são mostrados separadamente.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Estas prestações do empréstimo já existem de forma idêntica no agendamento (nenhum duplicado criado).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>{0} agendamento(s) existente(s) para este empréstimo diferem dos parâmetros atuais. Retirar os agendamentos futuros existentes (o histórico já contabilizado permanece intacto) e criar {1} novo(s)?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Nota: o agendamento do Moneta guarda montantes recorrentes fixos com base na primeira prestação; para amortização variável, ajuste o montante ao validar cada ocorrência.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Variação líquida dos saldos valorizados à taxa de fim de período (difere do fluxo líquido contabilístico receitas − despesas quando existem transferências externas ao âmbito).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Comparação incompleta no modo apenas cache: cotações em falta ({0}). Clique abaixo para obter as taxas necessárias.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Obter taxas em falta</value>
+  </data>
 </root>

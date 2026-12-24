@@ -60,7 +60,6 @@ public sealed class Mission40BudgetTests
         var criteria = new ReportCriteria(new(2026, 3, 1), new(2026, 3, 31), [acc], false, null, Eur, RateProvider.Nbrb, new(2026, 3, 16));
         var subject = new ReportSubject(acc, "Courant", cat, "Achats", sub, "Vêtements");
 
-        // Expense 150, refund 25 => net consumed 125 against 100 budget => 125% (uncapped!)
         var flows = new[]
         {
             new ReportLine(subject, new(HistoricalUse.Flow, new(2026, 3, 5), -150m, "EUR", Guid.NewGuid(), 1, HistoricalFlowKind.Expense), -150m, null, null, null),
@@ -68,10 +67,25 @@ public sealed class Mission40BudgetTests
         };
         var report = new ReportContent(ReportContent.CurrentVersion, criteria, [], flows, []);
         var plan = new BudgetPlan(Guid.NewGuid(), "Mode", new(2026, 3, 1), "EUR", 10000, [acc], [cat]);
-        var eval = BudgetAllocation.Evaluate(plan, report, new(2026, 3, 16));
+
+        // Default mode (GrossExpenseOnly): credits in same category are surfaced separately,
+        // NEVER silently subtracted as refunds.
+        var defaultEval = BudgetAllocation.Evaluate(plan, report, new(2026, 3, 16));
+        Assert.AreEqual(150m, defaultEval.GrossActual);
+        Assert.AreEqual(0m, defaultEval.RefundAmount);
+        Assert.AreEqual(25m, defaultEval.SameCategoryCredits);
+        Assert.AreEqual(150m, defaultEval.NetActual);
+        Assert.AreEqual(-50m, defaultEval.Remaining);
+        Assert.AreEqual(150.0m, defaultEval.Percent);
+        Assert.IsTrue(defaultEval.IsOverrun);
+        Assert.AreEqual(BudgetAlertLevel.Exceeded, defaultEval.AlertLevel);
+
+        // Explicit refund mode: expense 150, refund 25 => net consumed 125 against 100 budget => 125% (uncapped!)
+        var eval = BudgetAllocation.Evaluate(plan, report, new(2026, 3, 16), creditMode: BudgetCreditMode.TreatSameCategoryCreditsAsRefunds);
 
         Assert.AreEqual(150m, eval.GrossActual);
         Assert.AreEqual(25m, eval.RefundAmount);
+        Assert.AreEqual(25m, eval.SameCategoryCredits);
         Assert.AreEqual(125m, eval.NetActual);
         Assert.AreEqual(-25m, eval.Remaining);
         Assert.AreEqual(125.0m, eval.Percent);
@@ -85,9 +99,9 @@ public sealed class Mission40BudgetTests
         Assert.IsNull(zeroEval.Percent);
         Assert.AreEqual(BudgetAlertLevel.ZeroTarget, zeroEval.AlertLevel);
 
-        // Approaching threshold at 80% with custom threshold 75%
-        var biggerPlan = plan with { PlannedMinor = 15625 }; // 125 / 156.25 = 80%
-        var appr = BudgetAllocation.Evaluate(biggerPlan, report, new(2026, 3, 16));
+        // Approaching threshold at 80% with custom threshold 75% (explicit refund mode: 125 / 156.25 = 80%)
+        var biggerPlan = plan with { PlannedMinor = 15625 };
+        var appr = BudgetAllocation.Evaluate(biggerPlan, report, new(2026, 3, 16), creditMode: BudgetCreditMode.TreatSameCategoryCreditsAsRefunds);
         Assert.AreEqual(BudgetAlertLevel.Approaching, appr.AlertLevel);
         Assert.AreEqual(75m, appr.TriggeredThreshold);
     }

@@ -115,8 +115,9 @@ public partial class ScenarioWindow : Window
     {
         if (string.IsNullOrWhiteSpace(text)) return 0m;
         var s = text.Trim().Replace("%", "").Trim();
-        return decimal.TryParse(s, NumberStyles.Number | NumberStyles.AllowLeadingSign, L.FormatCulture, out var v) ? v
-            : decimal.TryParse(s, NumberStyles.Number | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var v2) ? v2
+        const NumberStyles style = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign;
+        return decimal.TryParse(s, style, L.FormatCulture, out var v) ? v
+            : decimal.TryParse(s, style, CultureInfo.InvariantCulture, out var v2) ? v2
             : 0m;
     }
 }

@@ -8698,4 +8698,27 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>змену парадку правілаў</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Выяўлена запланаваная аперацыя без катэгорыі для «{0}» ({1}): вылік не выконваецца, абодва патокі паказаны асобна.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Гэтыя плацяжы па крэдыце ўжо ёсць у раскладзе без змен (дублікаты не створаны).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>Існуючыя плацяжы па гэтым крэдыце ({0}) адрозніваюцца ад бягучых параметраў. Зняць будучыя плацяжы (праведзеная гісторыя захаваецца) і стварыць {1} новых?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Заўвага: расклад Moneta захоўвае фіксаваныя сумы на аснове першага плацяжу; пры зменным пагашэнні карэктуйце суму пры правядзенні кожнай аперацыі.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Чыстае змяненне рэштаў, ацэненых па курсе на канец перыяду (адрозніваецца ад бухгалтарскага сальда даходаў і выдаткаў пры пераводах за межы выбаркі).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Параўнанне няпоўнае ў рэжыме толькі кэш: адсутнічаюць каціроўкі ({0}). Націсніце ніжэй, каб загрузіць патрэбныя курсы.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Загрузіць адсутныя курсы</value>
+  </data>
 </root>

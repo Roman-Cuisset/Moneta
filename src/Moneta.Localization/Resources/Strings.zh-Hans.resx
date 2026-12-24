@@ -8698,4 +8698,27 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>调整规则顺序</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>检测到“{0}”({1}) 存在未分类的计划交易：未虚构扣减，两笔流量分开显示。</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>计划交易中已存在相同的贷款日程（未创建重复项）。</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>此贷款现有的 {0} 条计划与当前参数不同。是否停用现有未来计划（已入账历史保持不变）并创建 {1} 条新计划？
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>注意：Moneta 计划交易按首期金额存储固定周期金额；对于变额摊还，请在每期入账时手动调整金额。</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>按期末汇率估值的余额净变动（若存在跨范围转账，则不同于会计口径的收入减支出净流量）。</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>仅缓存模式下比较不完整：缺少汇率（{0}）。点击下方按钮获取所需汇率。</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>获取缺失汇率</value>
+  </data>
 </root>

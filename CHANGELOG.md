@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.6.0 Alpha
+
+Internationalisation complète dans **15 langues** hors ligne (2 877 clés par langue, 43 155 chaînes) avec formats régionaux dissociés, **32 sources officielles de change** couvrant les 154 devises ISO 4217 (152 multi-sources, 11 714 paires théoriquement convertibles intra-fournisseur sur 11 781) et garde-fous `CurrencyHistory` sur les dates officielles d’introduction. Nouveau tableau de bord financier, 6 graphiques WPF natifs, patrimoine historique multidevise, décomposition des effets de change, duplication rapide BankPerfect au simple clic, budgets mensuels/annuels/personnalisés avancés (avec distinction dépense brute / crédits / remboursements opt-in), prévisions combinées sans déduction inventée, simulateur de scénarios isolé, calculateur d’emprunts/amortissement/remboursement anticipé (avec détection anti-doublon et parsing décimal corrigé pour les locales à virgule) et moteur local de règles de catégorisation automatique indépendant de la langue d’interface. Schéma financier SQLite **11** (migration additive `v10-to-v11` sur copie avec sauvegarde vérifiée et conservation de l’original) et préférences locales **7**. [Notes de version](docs/releases/0.6.0.md)
+
 ## 0.5.0 Alpha
 
 Catalogue de 154 devises avec sélection locale, six sources officielles de change paramétrables par paire, imports CSV, QIF et OFX/QFX, exports CSV, XLSX, QIF, OFX et PDF, aperçu et impression. La saisie propose une autocomplétion et accepte de sélectionner plusieurs fois de suite une même référence. Le schéma financier SQLite 10 ajoute les coordonnées bancaires structurées. [Notes de version](docs/releases/0.5.0.md)

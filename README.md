@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.5.0/Moneta-0.5.0-win-x64.exe"><strong>Download Moneta 0.5.0 Alpha for Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.6.0/Moneta-0.6.0-win-x64.exe"><strong>Download Moneta 0.6.0 Alpha for Windows</strong></a><br>
   <sub>Windows 11 x64 · standalone installer · .NET runtime included · no SDK required</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.5.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.6.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Latest public version" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
   <img alt="Platform: Windows 11 x64" src="https://img.shields.io/badge/platform-Windows%2011%20x64-0b1f3a?style=flat-square">
@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Official website</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">All releases</a> ·
-  <a href="docs/releases/0.5.0.md">What’s new</a> ·
+  <a href="docs/releases/0.6.0.md">What’s new</a> ·
   <a href="docs/ALPHA_GUIDE.md">Alpha guide</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
@@ -35,6 +35,18 @@
 Moneta brings your accounts, operations, currencies, budgets, and backups together in one desktop application. Your financial documents remain local files that you choose and control — no online account is required.
 
 The downloads badge counts GitHub release assets across all versions, including technical assets. One person may download several assets.
+
+## New in 0.6.0 Alpha
+
+- **15 offline languages & independent regional formats.** French, English, Russian, German, Spanish, Italian, Portuguese, Polish, Belarusian, Ukrainian, Dutch, Czech, Simplified Chinese, Japanese, and Turkish (2,877 keys per language, 43,155 strings). Interface language is separate from number/date formatting, native currencies, and FX providers.
+- **154 currencies & 32 official FX sources.** 152 multi-source currencies, 11,714 theoretically convertible single-provider pairs out of 11,781, and `CurrencyHistory` guards on official introduction dates (`ZWG`, `XCG`, `SLE`, `VES`, `MRU`, `STN`, `BYN`…).
+- **Financial dashboard & advanced reports.** Net worth, assets, liabilities, income, expenses, savings rate, monthly averages, FX decomposition, 6 native WPF chart modes, payee/method groupings, and explicit completion of missing cache-only comparison rates.
+- **BankPerfect quick duplication.** Single-clicking an ordinary transaction prefills all seven quick-entry fields without modifying the original.
+- **Advanced budgets, forecasts & scenarios.** Monthly, annual (exact Jan–Dec split), and custom budgets, income targets, configurable alerts, explicit gross vs credit/refund handling, combined forecasts without unverified deductions, and isolated what-if scenario simulation.
+- **Loan simulator (`Ctrl+L`) & local categorization rules.** Constant payment, constant principal, and zero-interest amortization, early repayments, duplicate-safe schedule generation, and a 100% local language-independent rule engine integrated into quick entry, detailed entry, bank import, and atomic batch apply.
+- **Schema 11 migration.** Opening a 0.5.0 (schema 10) file creates a migrated copy and a verified pre-migration backup while keeping the original file untouched.
+
+[Release notes](docs/releases/0.6.0.md) · [Planning, loans & rules](docs/PLANNING_LOANS_RULES.md) · [Financial analytics](docs/FINANCIAL_ANALYTICS.md)
 
 ## New in 0.5.0 Alpha
 

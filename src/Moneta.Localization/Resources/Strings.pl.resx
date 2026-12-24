@@ -8698,4 +8698,27 @@ Obie operacje i powiązane opłaty zostaną usunięte razem. Zapisane już ślad
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>zmianę kolejności reguł</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Wykryto zaplanowaną operację bez kategorii dla „{0}” ({1}): brak odliczenia, oba przepływy są pokazane osobno.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Te terminy kredytu już istnieją identycznie w harmonogramie (nie utworzono duplikatu).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>Istniejące terminy kredytu ({0}) różnią się od bieżących parametrów. Wycofać istniejące przyszłe terminy (zaksięgowana historia pozostaje nienaruszona) i utworzyć {1} nowych?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Uwaga: harmonogram Moneta zapisuje stałe kwoty cykliczne na podstawie pierwszej raty; przy zmiennej amortyzacji należy dostosować kwotę podczas księgowania każdej raty.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Zmiana netto sald wycenionych według kursu z końca okresu (różni się od księgowego wyniku przychody − wydatki przy przelewach poza zakresem).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Porównanie niepełne w trybie tylko pamięć podręczna: brakuje notowań ({0}). Kliknij poniżej, aby pobrać wymagane kursy.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Pobierz brakujące kursy</value>
+  </data>
 </root>

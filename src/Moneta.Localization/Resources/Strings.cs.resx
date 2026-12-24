@@ -8698,4 +8698,27 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>změnu pořadí pravidel</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Zjištěna plánovaná transakce bez kategorie pro „{0}“ ({1}): žádný odpočet nebyl vymyšlen, oba toky jsou zobrazeny zvlášť.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Tyto splátky úvěru již v plánovači existují beze změny (nebyl vytvořen duplikát).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>Stávající plány tohoto úvěru ({0}) se liší od aktuálních parametrů. Ukončit stávající budoucí plány (již zaúčtovaná historie zůstane nedotčena) a vytvořit {1} nových?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Poznámka: plánovač Moneta ukládá pevné opakující se částky podle první splátky; u proměnlivého umořování upravte částku při zaúčtování každé splátky.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Čistá změna zůstatků oceněných kurzem ke konci období (liší se od účetního salda příjmy − výdaje při převodech mimo rozsah).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Porovnání je v režimu pouze mezipaměť neúplné: chybějící kurzy ({0}). Kliknutím níže načtete potřebné kurzy.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Načíst chybějící kurzy</value>
+  </data>
 </root>

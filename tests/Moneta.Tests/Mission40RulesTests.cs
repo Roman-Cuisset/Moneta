@@ -47,11 +47,31 @@ public sealed class Mission40RulesTests
         var disabled = rule with { Enabled = false };
         Assert.IsNull(RuleEngine.Match([disabled], new(acc.Id, "EUR", TransactionDirection.Debit, 500, "CAFÉ", "", "")));
 
-        // Turkish dotted I handling
+        // Priority order and Turkish culture explicit matching vs invariant default stability across UI language changes
         var trRule = new CategoryRule(Guid.NewGuid(), "TR", 0, true,
             new RuleConditions(LabelOperator: RuleTextOperator.StartsWith, LabelValue: "istanbul", CaseSensitive: false, IgnoreAccents: false),
             food.Id);
         Assert.IsNotNull(RuleEngine.Match([trRule], new(acc.Id, "EUR", TransactionDirection.Debit, 100, "", "İstanbul Market", ""), CultureInfo.GetCultureInfo("tr-TR")));
+
+        // Default matching uses InvariantCulture so changing L.Culture (e.g. fr-FR -> tr-TR) never silently alters results
+        var invRule = new CategoryRule(Guid.NewGuid(), "INV", 0, true,
+            new RuleConditions(LabelOperator: RuleTextOperator.Contains, LabelValue: "internet", CaseSensitive: false, IgnoreAccents: true),
+            food.Id);
+        var prevCulture = L.Culture;
+        try
+        {
+            L.SetLanguage("fr-FR");
+            var frMatch = RuleEngine.Match([invRule], new(acc.Id, "EUR", TransactionDirection.Debit, 100, "", "INTERNET BOX", ""));
+            L.SetLanguage("tr");
+            var trMatch = RuleEngine.Match([invRule], new(acc.Id, "EUR", TransactionDirection.Debit, 100, "", "INTERNET BOX", ""));
+            Assert.IsNotNull(frMatch);
+            Assert.IsNotNull(trMatch);
+            Assert.AreEqual(frMatch.Rule.Id, trMatch.Rule.Id);
+        }
+        finally
+        {
+            L.SetLanguage(prevCulture.Name);
+        }
     }
 
     [TestMethod]
@@ -151,6 +171,8 @@ public sealed class Mission40RulesTests
         var preview = BankImportPlanner.Preview(statement, [new BankImportDestination("A1", acc.Id)], [acc], [], null, default, doc);
         Assert.AreEqual(2, preview.Rows.Count);
         Assert.AreEqual(ImportDuplicate.New, preview.Rows[0].State);
+        Assert.AreEqual("Alimentation", preview.Rows[0].Source.Draft!.CategoryName, "Rule must fill empty category on imported rows.");
+        Assert.AreEqual("Tech", preview.Rows[1].Source.Draft!.CategoryName, "Explicit category on imported rows must never be overwritten.");
     }
 
     [TestMethod]

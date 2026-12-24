@@ -199,7 +199,7 @@ public partial class RulesWindow : Window
         var transferIds = visible.Where(r => r.TransferId.HasValue).Select(r => r.Transaction.Id).ToHashSet();
         var splitIds = visible.Where(r => r.IsSplit).Select(r => r.Transaction.Id).ToHashSet();
         var preview = RuleEngine.PreviewBatch(_model.CategoryRules, visible.Select(r => r.Transaction).ToArray(),
-            doc, transferIds, splitIds, overwriteExistingCategory: false, L.Culture);
+            doc, transferIds, splitIds, overwriteExistingCategory: false, System.Globalization.CultureInfo.InvariantCulture);
         var proposed = preview.Count(p => p.Proposed is not null);
         var skipped = preview.Count - proposed;
         BatchSummaryText.Text = L.Format("Rules.BatchPreviewSummary", proposed, skipped);

@@ -22,7 +22,8 @@ Ce document décrit les formules financières, conventions d’arrondi, politiqu
 - **Mensuel constant (`ConstantMonthly`) :** enveloppe annuelle $A = 12 \times M$ (`checked`).
 - **Copie d’une année vers une autre (`CopyToYear`) :** crée de nouveaux UUID indépendants sans altérer les données historiques.
 - **Remboursements et pourcentages :**
-  - Pour un budget de dépenses, les entrées positives (`Income`) imputées à une catégorie du périmètre sont comptées comme remboursements et déduites du net consommé (`NetActual = GrossExpense − RefundAmount`).
+  - Par défaut (`BudgetCreditMode.GrossExpenseOnly`, aligné sur `ReportContent.Budget`), les crédits enregistrés dans une catégorie associée à un budget de dépenses sont exposés séparément dans `SameCategoryCredits` et **ne sont jamais déduits silencieusement** comme des remboursements (`RefundAmount = 0`).
+  - L’option explicite `BudgetCreditMode.TreatSameCategoryCreditsAsRefunds` permet de déduire ces crédits uniquement lorsque l’utilisateur sait que le périmètre ne contient que des remboursements (`NetActual = GrossExpense − RefundAmount`).
   - Le pourcentage de consommation (`RateConverter.Percentage`) **n’est jamais plafonné à 100 %** en affichage numérique (seule la barre visuelle WPF est bornée à `[0, 100]`).
   - Un budget de montant nul retourne un pourcentage `null` et le statut `ZeroTarget`.
 - **Seuils d’alerte configurables :** valeurs par défaut `75 %`, `90 %`, `100 %` (modifiables et désactivables par budget). Niveaux : `Future`, `OnTrack`, `Approaching`, `Reached`, `Exceeded`, `IncomeShortfall`, `InsufficientData`, `ZeroTarget`.
@@ -36,7 +37,7 @@ Ce document décrit les formules financières, conventions d’arrondi, politiqu
 - **Sources de projection :**
   - `ScheduledOnly` : échéances enregistrées uniquement (hors virements internes et brouillons non enregistrés).
   - `BudgetAssumptions` : enveloppes budgétaires uniquement.
-  - `Combined` : échéances + résidu budgétaire (`max(0, budget − échéances déjà couvertes)` sur la clé `(année, mois, devise)`) avec avertissement explicite de chevauchement pour éviter tout double comptage.
+  - `Combined` : échéances + résidu budgétaire calculé **uniquement** lorsqu’une échéance peut être associée de manière fiable (même année, mois, devise, sens, compte **et** catégorie/sous-catégorie). Une échéance sans catégorie n’est jamais déduite artificiellement : les deux flux restent affichés séparément avec avertissement explicite (`Forecast.CombinedOverlapUncertain`). Une échéance d’une autre catégorie (ex. loyer vs budget alimentaire) ne réduit jamais un budget indépendant. Les budgets recouvrants ne peuvent pas revendiquer deux fois la même échéance. Les périodes partielles `Custom` sont proratisées au nombre exact de jours chevauchants.
 - **Prévisions multidevises (aucune cotation officielle future inventée) :**
   - `NativeOnly` : devises natives uniquement ; le solde consolidé vaut `null` si une devise diffère de la devise cible.
   - `LatestOfficialHypothesis` : dernier taux officiel disponible appliqué comme **hypothèse constante** (avec date et mention explicite non officielle).
@@ -68,6 +69,8 @@ Ce document décrit les formules financières, conventions d’arrondi, politiqu
   - Si la pénalité n’est pas renseignée (`null`), **elle n’est jamais supposée nulle** et un avertissement explicite est affiché.
 - **Intégration à l’échéancier (`LoanIntegration.BuildSchedulePlans`) :**
   - Toujours explicite, prévisualisée et confirmée par l’utilisateur (compatible `Ctrl+Z`, `Ctrl+Y`, `Ctrl+S`).
+  - Détection anti-doublon (`FindExistingSchedules`, `SchedulesMatch`) via marqueur `LoanId:` et correspondance de compte/libellé/type : une régénération sans modification ne crée aucun doublon ; une modification des paramètres propose explicitement le remplacement des seules échéances futures actives (l’historique déjà comptabilisé reste intact).
+  - Limitation connue : l’échéancier Moneta stocke des montants récurrents fixes basés sur la première échéance ; pour un amortissement variable, ajustez le montant lors de la validation de chaque occurrence.
   - Le remboursement du **capital** est modélisé en **virement interne** (`ScheduleKind.Transfer`) entre compte de paiement et compte de dette (neutre dans les dépenses consolidées).
   - Les **intérêts**, **frais** et **assurances** sont modélisés en **dépenses** (`ScheduleKind.Expense`).
 
@@ -76,7 +79,7 @@ Ce document décrit les formules financières, conventions d’arrondi, politiqu
 ## 4. Catégorisation automatique (`RuleEngine`)
 
 - **100 % local et déterministe :** aucune IA distante, aucune transmission de données, aucune expression régulière non bornée (protection contre le ReDoS).
-- **Conditions :** tiers, libellé, mode de paiement (`Contains`, `Equals`, `StartsWith`, `EndsWith`), comptes, devises, sens (`Any`/`Debit`/`Credit`), montant exact ou intervalle min/max, casse et accents configurables via `L.Culture.CompareInfo` (support turc `İ`/`i`, diacritiques slaves/polonais/tchèques, cyrillique, CJK).
+- **Conditions :** tiers, libellé, mode de paiement (`Contains`, `Equals`, `StartsWith`, `EndsWith`), comptes, devises, sens (`Any`/`Debit`/`Credit`), montant exact ou intervalle min/max, casse et accents configurables. Par défaut, la comparaison emploie **`CultureInfo.InvariantCulture.CompareInfo`** afin qu’un changement de langue d’interface (ex. `fr-FR` ↔ `tr`) ne modifie jamais silencieusement le résultat d’une règle enregistrée. Une surcharge explicite accepte une culture spécifique lorsque cela est volontairement demandé.
 - **Politique de priorité et conflits :**
   - Les règles actives sont triées par `Priority` croissante puis `Id`.
   - **La première règle correspondante l’emporte**. Les autres règles correspondantes en conflit sont signalées dans `ConflictingRuleIds`.

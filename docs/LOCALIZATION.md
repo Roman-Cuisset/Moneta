@@ -73,8 +73,8 @@ Dans **Outils → Options → Langue** (accessible même sans dossier financier 
 ### Fichiers principaux
 
 - `src/Moneta.Localization/L.cs` — point d’entrée central (`SupportedLanguages`, `SupportedRegionalFormats`, `Culture`, `FormatCulture`, `DatePatternFor`, `SetLanguage`, `SetRegionalFormat`, `SetLocale`, `DetectSystemLanguage`, `Get`, `Format`, `PluralCategory`, `FormatPlural`, `Diagnostic`, `ValidateAllResources`).
-- `src/Moneta.Localization/Resources/Strings.resx` — catalogue neutre de référence (français, **2 870 clés** après ajout des 48 clés de mission 39 et des 195 clés de mission 40).
-- `src/Moneta.Localization/Resources/Strings.<code-bcp47>.resx` — 14 catalogues satellites (`en-US`, `ru`, `de`, `es`, `it`, `pt`, `pl`, `be`, `uk`, `nl`, `cs`, `zh-Hans`, `ja`, `tr`), chacun contenant l’intégralité des **2 870 clés** en Unicode normalisé NFC (**43 050 chaînes** au total).
+- `src/Moneta.Localization/Resources/Strings.resx` — catalogue neutre de référence (français, **2 877 clés** après ajout des 48 clés de mission 39, 195 clés de mission 40 et 7 clés de mission 41).
+- `src/Moneta.Localization/Resources/Strings.<code-bcp47>.resx` — 14 catalogues satellites (`en-US`, `ru`, `de`, `es`, `it`, `pt`, `pl`, `be`, `uk`, `nl`, `cs`, `zh-Hans`, `ja`, `tr`), chacun contenant l’intégralité des **2 877 clés** en Unicode normalisé NFC (**43 155 chaînes** au total).
 - `src/Moneta.Core/Currencies/currency-names.tsv` — noms des 154 devises ISO 4217 dans les 15 langues (source Unicode CLDR 48, chargé paresseusement par langue dans `CurrencyCatalog`).
 - `src/Moneta.App/LocalizedTextExtension.cs` & `LocalizedLanguageExtension.cs` — liaison dynamique XAML (`{loc:LocalizedText Key}` et `Language="{loc:LocalizedLanguage}"`). `Window.Language` reste lié à `L.CultureName` (et non au format régional) afin que WPF applique correctement la sélection de glyphes CJK entre `zh-Hans` et `ja`.
 

@@ -8698,4 +8698,27 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>ルールの並べ替え</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>「{0}」（{1}）に未分類の予定取引が見つかりました。控除は推定せず、両方を別々に表示します。</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>このローンの予定取引はすでに同一内容で登録されています（重複は作成されませんでした）。</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>このローンの既存予定取引（{0}件）が現在の条件と異なります。既存の将来予定を終了し（計上済み履歴は保持されます）、{1}件の新規予定を作成しますか？
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>注：Moneta の予定取引は初回返済額に基づく固定額を保存します。変動返済の場合は各回の計上時に金額を調整してください。</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>期末レートで評価した残高の純増減（範囲外の振替がある場合、会計上の収入−支出の純フローとは異なります）。</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>キャッシュのみモードでは比較が不完全です：不足しているレート（{0}）。下をクリックして必要なレートを取得してください。</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>不足レートを取得</value>
+  </data>
 </root>

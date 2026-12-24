@@ -17,6 +17,15 @@ public partial class TransactionWindow : Window
     private readonly Guid _documentId;
     private readonly CheckNumberingPreference? _checkPreference;
     private string? _autoCheckText;
+    private string? _autoRuleCategory;
+    private string? _autoRuleSubcategory;
+    private string? _autoRulePayee;
+    private string? _autoRuleMethod;
+    private bool _manualCategory;
+    private bool _manualSubcategory;
+    private bool _manualPayee;
+    private bool _manualMethod;
+    private bool _applyingRule;
     private bool _submitting;
 
     internal bool CollectOnly { get; init; }
@@ -66,11 +75,103 @@ public partial class TransactionWindow : Window
         new EntryCategories(EntryCategory, EntrySubcategory)
             .Reset(model.Categories, editing?.Category.Name ?? string.Empty, editing?.Category.Subcategory ?? string.Empty);
         EntryPaymentMode.EntryTextChanged += PaymentMode_TextChanged;
+        if (_editingId is null && !_model.IsDemo && _model.CategoryRules.Count > 0)
+        {
+            EntryPayee.EntryTextChanged += RuleInput_Changed;
+            EntryPaymentMode.EntryTextChanged += RuleInput_Changed;
+            EntryLabel.TextChanged += RuleInput_Changed;
+            EntryAmount.TextChanged += RuleInput_Changed;
+            EntryDirection.SelectionChanged += RuleInput_Changed;
+            EntryCategory.EntryTextChanged += ManualCategory_Changed;
+            EntrySubcategory.EntryTextChanged += ManualSubcategory_Changed;
+            EntryPayee.EntryTextChanged += ManualPayee_Changed;
+            EntryPaymentMode.EntryTextChanged += ManualMethod_Changed;
+        }
         Loaded += (_, _) =>
         {
             EntryDate.Focus();
             EntryDate.SelectAll();
         };
+    }
+
+    private void ManualCategory_Changed(object? sender, EventArgs e)
+    {
+        if (!_applyingRule && EntryCategory.Text != _autoRuleCategory) _manualCategory = true;
+    }
+
+    private void ManualSubcategory_Changed(object? sender, EventArgs e)
+    {
+        if (!_applyingRule && EntrySubcategory.Text != _autoRuleSubcategory) _manualSubcategory = true;
+    }
+
+    private void ManualPayee_Changed(object? sender, EventArgs e)
+    {
+        if (!_applyingRule && EntryPayee.Text != _autoRulePayee) _manualPayee = true;
+    }
+
+    private void ManualMethod_Changed(object? sender, EventArgs e)
+    {
+        if (!_applyingRule && EntryPaymentMode.Text != _autoRuleMethod) _manualMethod = true;
+    }
+
+    private void RuleInput_Changed(object? sender, EventArgs e)
+    {
+        if (_applyingRule || _editingId is not null || _model.IsDemo || _model.CategoryRules.Count == 0)
+            return;
+
+        long amountMinor = 0;
+        if (!string.IsNullOrWhiteSpace(EntryAmount.Text))
+        {
+            try { amountMinor = ExactMoney.ToMinorUnits(MoneyInput.ParseLocalized(EntryAmount.Text, _currency), _currency); }
+            catch (Exception error) when (error is ArgumentException or OverflowException) { amountMinor = 0; }
+        }
+
+        var direction = EntryDirection.SelectedIndex == 1 ? TransactionDirection.Credit : TransactionDirection.Debit;
+        var candidate = new RuleCandidate(
+            _accountId,
+            _currency.Code,
+            direction,
+            amountMinor,
+            EntryPayee.Text,
+            EntryLabel.Text,
+            EntryPaymentMode.Text);
+
+        var match = _model.MatchRule(candidate);
+        if (match is null) return;
+
+        var doc = _model.CaptureDocument();
+        _applyingRule = true;
+        try
+        {
+            if (!_manualCategory && (string.IsNullOrWhiteSpace(EntryCategory.Text) || EntryCategory.Text == _autoRuleCategory) &&
+                match.CategoryId is { } catId && doc.Categories.FirstOrDefault(c => c.Id == catId) is { } cat)
+            {
+                _autoRuleCategory = cat.Name;
+                EntryCategory.Text = cat.Name;
+                if (!_manualSubcategory && (string.IsNullOrWhiteSpace(EntrySubcategory.Text) || EntrySubcategory.Text == _autoRuleSubcategory))
+                {
+                    var subName = match.SubcategoryId is { } subId ? doc.Categories.FirstOrDefault(c => c.Id == subId)?.Name : null;
+                    _autoRuleSubcategory = subName;
+                    EntrySubcategory.Text = subName ?? string.Empty;
+                }
+            }
+            if (!_manualPayee && (string.IsNullOrWhiteSpace(EntryPayee.Text) || EntryPayee.Text == _autoRulePayee) &&
+                match.PayeeId is { } pId && doc.Payees.FirstOrDefault(p => p.Id == pId) is { } payee)
+            {
+                _autoRulePayee = payee.Name;
+                EntryPayee.Text = payee.Name;
+            }
+            if (!_manualMethod && (string.IsNullOrWhiteSpace(EntryPaymentMode.Text) || EntryPaymentMode.Text == _autoRuleMethod) &&
+                match.PaymentMethodId is { } mId && doc.PaymentMethods.FirstOrDefault(m => m.Id == mId) is { } method)
+            {
+                _autoRuleMethod = method.Name;
+                EntryPaymentMode.Text = method.Name;
+            }
+        }
+        finally
+        {
+            _applyingRule = false;
+        }
     }
 
     private void PaymentMode_TextChanged(object? sender, EventArgs e)

@@ -116,7 +116,7 @@ public sealed partial class MainViewModel
     }
 
     public RuleMatchResult? MatchRule(RuleCandidate candidate) =>
-        RuleEngine.Match(CategoryRules, candidate, L.Culture);
+        RuleEngine.Match(CategoryRules, candidate, System.Globalization.CultureInfo.InvariantCulture);
 
     public void PutLoan(LoanTerms loan)
     {
@@ -159,5 +159,26 @@ public sealed partial class MainViewModel
         CompleteDraft(before, "UndoRedo.AddLoanSchedules", plans.Count);
         NotifySchedules();
         return plans.Count;
+    }
+
+    /// <summary>
+    /// Atomically retires replaced active future loan schedules (preserving all posted
+    /// history and decisions) and stages the updated loan schedule plans in a single
+    /// Undo/Redo-compatible draft.
+    /// </summary>
+    public int ReplaceLoanSchedulePlans(IReadOnlyList<Guid> retirePlanIds, IReadOnlyList<SchedulePlan> newPlans)
+    {
+        if (retirePlanIds.Count == 0 && newPlans.Count == 0) return 0;
+        var retireSet = retirePlanIds.ToHashSet();
+        var document = CaptureDocument();
+        var before = DraftHistoryStart();
+        var updated = Schedules
+            .Select(p => retireSet.Contains(p.Id) ? p with { Retired = true } : p)
+            .Concat(newPlans)
+            .ToArray();
+        _document = document with { Schedules = updated };
+        CompleteDraft(before, "UndoRedo.AddLoanSchedules", newPlans.Count);
+        NotifySchedules();
+        return newPlans.Count;
     }
 }

@@ -8698,4 +8698,27 @@ Ambos movimientos y las comisiones asociadas se eliminarán juntos. Se conservar
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>la reordenación de reglas</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>Operación programada sin categoría detectada para «{0}» ({1}): no se deduce nada, ambos flujos se muestran por separado.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Estas cuotas del préstamo ya existen de forma idéntica en las programadas (no se creó ningún duplicado).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>{0} operación(es) programada(s) existente(s) para este préstamo difieren de los parámetros actuales. ¿Retirar las futuras existentes (el historial ya contabilizado permanece intacto) y crear {1} nueva(s)?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Nota: el programador de Moneta almacena importes recurrentes fijos basados en la primera cuota; para amortización variable, ajuste el importe al contabilizar cada ocurrencia.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Variación neta de los saldos valorados al tipo de fin de período (difiere del flujo neto contable ingresos − gastos cuando hay transferencias fuera del ámbito).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Comparación incompleta en modo solo caché: faltan cotizaciones ({0}). Haga clic abajo para obtener los tipos necesarios.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Obtener tipos faltantes</value>
+  </data>
 </root>

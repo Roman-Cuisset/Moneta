@@ -303,10 +303,16 @@ public partial class ReportsWindow : Window
             Status.Text = L.Get("ReportCalendar.ChooseAccounts");
             return;
         }
-        await GenerateReport(criteria, Access, null, token);
+        await GenerateReport(criteria, Access, null, token, fetchComparison: Access == HistoricalRateAccess.FetchMissing);
     });
 
-    private async Task GenerateReport(ReportCriteria criteria, HistoricalRateAccess access, Guid? predecessor, CancellationToken token)
+    private async void DashFetchComparison_Click(object sender, RoutedEventArgs e) => await Run(L.Get("ReportsWindow.ReportGeneration"), async token =>
+    {
+        var criteria = ReadCriteria();
+        await GenerateReport(criteria, HistoricalRateAccess.FetchMissing, null, token, fetchComparison: true);
+    });
+
+    private async Task GenerateReport(ReportCriteria criteria, HistoricalRateAccess access, Guid? predecessor, CancellationToken token, bool fetchComparison = false)
     {
         var snapshot = Saved;
         var path = _workspace.FilePath!;
@@ -335,20 +341,22 @@ public partial class ReportsWindow : Window
                     .ConfigureAwait(false);
             }
 
-            // Optional period comparison (cached rates only to avoid doubling network requests unless user refreshes).
+            // Optional period comparison (cached rates only by default to avoid doubling network requests;
+            // only fetches missing quotes when the user explicitly requests online completion).
             ReportContent? comparisonReport = null;
             NetWorthSeries? comparisonNetWorth = null;
             if (comparisonRange is not null && comparisonRange.Start <= observed)
             {
+                var compAccess = fetchComparison ? HistoricalRateAccess.FetchMissing : HistoricalRateAccess.CacheOnly;
                 var compCriteria = criteria with { From = comparisonRange.Start, Through = comparisonRange.End, ObservedThrough = observed };
                 var compSource = MonetaFile.ReadReport(path, snapshot, compCriteria, cancellationToken: token);
-                comparisonReport = await _engine.GenerateAsync(compCriteria, compSource, HistoricalRateAccess.CacheOnly, token).ConfigureAwait(false);
+                comparisonReport = await _engine.GenerateAsync(compCriteria, compSource, compAccess, token).ConfigureAwait(false);
                 var compDates = NetWorthSeries.BuildSnapshotDates(comparisonRange.Start, comparisonRange.End, observed);
                 if (compDates.Length > 0)
                 {
                     var compHistory = MonetaFile.ReadNetWorthHistory(path, snapshot, criteria.Accounts, criteria.IncludeArchived, compDates, token);
                     comparisonNetWorth = await _netWorthEngine.ComputeAsync(compHistory, criteria.Target, criteria.Provider,
-                        report.Criteria.RatePairs, HistoricalRateAccess.CacheOnly, token).ConfigureAwait(false);
+                        report.Criteria.RatePairs, compAccess, token).ConfigureAwait(false);
                 }
             }
 
@@ -491,12 +499,32 @@ public partial class ReportsWindow : Window
                 $"{L.Get("Reports.FlowEffect")}: {Money(dec.FlowEffect, target)}",
                 $"{L.Get("Reports.FxEffect")}: {Money(dec.FxEffect, target)}",
                 $"{L.Get("Reports.TotalChange")}: {Money(dec.TotalChange, target)}",
-                $"{L.Get("Reports.RoundingResidual")}: {Money(dec.RoundingResidual, target)}");
+                $"{L.Get("Reports.RoundingResidual")}: {Money(dec.RoundingResidual, target)}",
+                L.Get("Reports.FlowEffectNote"));
         }
         else
         {
             DashFxText.Text = frozen ? L.Get("ReportsWindow.TheProofFreezesTheFlowsAndBalancesThe") : L.Get("Reports.FxDecompositionUnavailable");
         }
+
+        // Surface explicit CacheOnly missing rates for the comparison period (currencies + dates) with an explicit fetch action.
+        var compMissing = !frozen && value.ComparisonNetWorth is { HasMissingPoints: true };
+        var compFlowMissing = !frozen && value.Comparison is { } cmp && !cmp.Totals().Complete;
+        if (compMissing || compFlowMissing)
+        {
+            var missingCodes = new SortedSet<string>(StringComparer.Ordinal);
+            if (value.ComparisonNetWorth is { } cnw)
+                foreach (var c in cnw.MissingCurrencies) missingCodes.Add(c);
+            if (value.Comparison is { } cmp2)
+                foreach (var f in cmp2.Flows.Where(r => !r.Converted.HasValue)) missingCodes.Add(f.Input.SourceCode);
+            var dateSpan = value.Comparison is { } cr
+                ? $"{cr.Criteria.From.ToString("d", DisplayCulture)} – {cr.Criteria.Through.ToString("d", DisplayCulture)}"
+                : string.Empty;
+            DashFxText.Text += Environment.NewLine + L.Format("Reports.ComparisonCacheMissing",
+                $"{string.Join(", ", missingCodes)} · {dateSpan}");
+        }
+        if (DashFetchComparisonBtn is not null)
+            DashFetchComparisonBtn.Visibility = (compMissing || compFlowMissing) ? Visibility.Visible : Visibility.Collapsed;
 
         // Assets by currency grid.
         DashCurrencyGrid.ItemsSource = (value.NetWorth?.LatestCurrencyBreakdown ?? [])

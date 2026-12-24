@@ -8698,4 +8698,27 @@ Her iki hareket ve ilgili ücretler birlikte kaldırılacaktır. Önceden kayded
   <data name="UndoRedo.ReorderRules" xml:space="preserve">
     <value>kuralları sıralama</value>
   </data>
+  <data name="Forecast.CombinedOverlapUncertain" xml:space="preserve">
+    <value>“{0}” ({1}) için kategorisiz planlı işlem algılandı: kesinti uydurulmadı, her iki akış ayrı gösterilir.</value>
+  </data>
+  <data name="Loan.SchedulesAlreadyUpToDate" xml:space="preserve">
+    <value>Bu kredi planları zamanlayıcıda zaten aynı şekilde mevcut (kopya oluşturulmadı).</value>
+  </data>
+  <data name="Loan.ConfirmReplaceSchedules" xml:space="preserve">
+    <value>Bu kredi için mevcut {0} plan güncel parametrelerden farklı. Mevcut gelecek planları sonlandırıp (kaydedilmiş geçmiş korunur) {1} yeni plan oluşturulsun mu?
+
+{2}</value>
+  </data>
+  <data name="Loan.FirstInstallmentEstimateNote" xml:space="preserve">
+    <value>Not: Moneta zamanlayıcısı ilk taksite dayalı sabit tekrarlanan tutarları saklar; değişken amortisman için her kaydı onaylarken tutarı güncelleyin.</value>
+  </data>
+  <data name="Reports.FlowEffectNote" xml:space="preserve">
+    <value>Dönem sonu kuruyla değerlenen bakiyelerdeki net değişim (kapsam dışı transferler olduğunda muhasebe gelir − gider net akışından farklıdır).</value>
+  </data>
+  <data name="Reports.ComparisonCacheMissing" xml:space="preserve">
+    <value>Yalnızca önbellek modunda karşılaştırma eksik: eksik kurlar ({0}). Gerekli kurları almak için aşağıya tıklayın.</value>
+  </data>
+  <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
+    <value>Eksik kurları al</value>
+  </data>
 </root>

@@ -153,12 +153,12 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
         {
             sections.Add(new(L.Get("Reports.FxDecomposition", culture),
                 [L.Get("Reports.FlowEffect", culture), L.Get("Reports.FxEffect", culture),
-                 L.Get("Reports.TotalChange", culture), L.Get("Reports.RoundingResidual", culture)],
-                [1, 1, 1, 1],
-                [new[] { amount(dec.FlowEffect), amount(dec.FxEffect), amount(dec.TotalChange), amount(dec.RoundingResidual) }])
+                 L.Get("Reports.TotalChange", culture), L.Get("Reports.RoundingResidual", culture), L.Get("Export.Column.Notes", culture)],
+                [1, 1, 1, 1, 2],
+                [new[] { amount(dec.FlowEffect), amount(dec.FxEffect), amount(dec.TotalChange), amount(dec.RoundingResidual), L.Get("Reports.FlowEffectNote", culture) }])
             {
                 TypedRows = [new ExportCell[] { new(dec.FlowEffect, target.DecimalPlaces), new(dec.FxEffect, target.DecimalPlaces),
-                    new(dec.TotalChange, target.DecimalPlaces), new(dec.RoundingResidual, target.DecimalPlaces) }]
+                    new(dec.TotalChange, target.DecimalPlaces), new(dec.RoundingResidual, target.DecimalPlaces), new(L.Get("Reports.FlowEffectNote", culture)) }]
             });
         }
 

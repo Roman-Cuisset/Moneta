@@ -244,10 +244,10 @@ public static class LoanCalculator
             : terms.AnnualRate / terms.PeriodsPerYear;
 
         var afterRows = new List<LoanScheduleRow>(paidRows);
-        var totalInterest = paidRows.Sum(r => r.Interest);
-        var totalInsurance = paidRows.Sum(r => r.Insurance);
+        var totalInterest = RateConverter.SumRounded(paidRows.Select(r => r.Interest), currency);
+        var totalInsurance = RateConverter.SumRounded(paidRows.Select(r => r.Insurance), currency);
         var totalFees = RateConverter.SumRounded([fees, penalty], currency);
-        var totalPaid = RateConverter.SumRounded([paidRows.Sum(r => r.TotalPayment), applied, penalty], currency);
+        var totalPaid = RateConverter.SumRounded(paidRows.Select(r => r.TotalPayment).Concat([applied, penalty]), currency);
 
         if (newBalance > 0m)
         {
@@ -345,6 +345,52 @@ public static class LoanCalculator
 
 public static class LoanIntegration
 {
+    private static string LoanNoteMarker(Guid loanId) => $"LoanId:{loanId:D}";
+
+    /// <summary>
+    /// Finds active (non-retired) schedule plans previously generated for <paramref name="terms"/>
+    /// (matched either by explicit <c>LoanId:</c> provenance marker or by legacy account/label/kind match).
+    /// Retired plans and posted decision history are never included.
+    /// </summary>
+    public static IReadOnlyList<SchedulePlan> FindExistingSchedules(
+        LoanTerms terms,
+        IReadOnlyList<SchedulePlan> existingPlans)
+    {
+        ArgumentNullException.ThrowIfNull(terms);
+        ArgumentNullException.ThrowIfNull(existingPlans);
+        var marker = LoanNoteMarker(terms.Id);
+        var expectedLabels = new HashSet<string>(StringComparer.Ordinal)
+        {
+            L.Format("Loan.SchedulePrincipalLabel", terms.Name),
+            L.Format("Loan.ScheduleInterestLabel", terms.Name),
+            L.Format("Loan.ScheduleInsuranceLabel", terms.Name),
+            L.Format("Loan.ScheduleFeesLabel", terms.Name)
+        };
+        return existingPlans
+            .Where(p => !p.Retired && !p.IsTemplate &&
+                ((!string.IsNullOrEmpty(p.Terms.Notes) && p.Terms.Notes.Contains(marker, StringComparison.Ordinal)) ||
+                 (terms.PaymentAccountId is { } payId && p.Terms.AccountId == payId &&
+                  (p.Terms.Kind == ScheduleKind.Transfer ? p.Terms.DestinationId == terms.DebtAccountId : true) &&
+                  expectedLabels.Contains(p.Terms.Label))))
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Returns true when <paramref name="existing"/> already covers every proposed plan with
+    /// identical kind, accounts, amounts, recurrence rule, anchor, and end date.
+    /// </summary>
+    public static bool SchedulesMatch(
+        IReadOnlyList<SchedulePlan> existing,
+        IReadOnlyList<SchedulePlan> proposed)
+    {
+        if (existing.Count != proposed.Count) return false;
+        static (ScheduleKind, Guid, Guid?, long, long?, ScheduleRule, DateOnly, DateOnly?, string) Key(SchedulePlan p) =>
+            (p.Terms.Kind, p.Terms.AccountId, p.Terms.DestinationId, p.Terms.AmountMinor, p.Terms.DestinationMinor,
+             p.Rule, p.Anchor, p.End, p.Terms.Label);
+        return existing.Select(Key).OrderBy(k => k.Item1).ThenBy(k => k.Item9, StringComparer.Ordinal)
+            .SequenceEqual(proposed.Select(Key).OrderBy(k => k.Item1).ThenBy(k => k.Item9, StringComparer.Ordinal));
+    }
+
     /// <summary>
     /// Builds previewable <see cref="SchedulePlan"/> definitions for a loan linked to a
     /// payment account and a debt account. Principal repayments are modeled as internal
@@ -370,6 +416,7 @@ public static class LoanIntegration
         if (summary.Rows.Count == 0) return [];
 
         var first = summary.Rows[0];
+        var marker = LoanNoteMarker(terms.Id);
         var rule = terms.Frequency switch
         {
             LoanFrequency.Quarterly => new ScheduleRule(ScheduleUnit.Month, 3),
@@ -387,6 +434,7 @@ public static class LoanIntegration
                 paymentAccount.Id,
                 principalMinor,
                 L.Format("Loan.SchedulePrincipalLabel", terms.Name),
+                Notes: marker,
                 DestinationId: debtAccount.Id,
                 DestinationMinor: principalMinor);
             plans.Add(new SchedulePlan(Guid.NewGuid(), transferTerms, rule, first.Date, summary.EstimatedEndDate));
@@ -400,6 +448,7 @@ public static class LoanIntegration
                 paymentAccount.Id,
                 interestMinor,
                 L.Format("Loan.ScheduleInterestLabel", terms.Name),
+                Notes: marker,
                 Category: interestCategory);
             plans.Add(new SchedulePlan(Guid.NewGuid(), interestTerms, rule, first.Date, summary.EstimatedEndDate));
         }
@@ -412,6 +461,7 @@ public static class LoanIntegration
                 paymentAccount.Id,
                 insuranceMinor,
                 L.Format("Loan.ScheduleInsuranceLabel", terms.Name),
+                Notes: marker,
                 Category: insuranceCategory);
             plans.Add(new SchedulePlan(Guid.NewGuid(), insTerms, rule, first.Date, summary.EstimatedEndDate));
         }
@@ -424,6 +474,7 @@ public static class LoanIntegration
                 paymentAccount.Id,
                 feesMinor,
                 L.Format("Loan.ScheduleFeesLabel", terms.Name),
+                Notes: marker,
                 Category: feesCategory);
             plans.Add(new SchedulePlan(Guid.NewGuid(), feeTerms, rule, first.Date, first.Date));
         }
