@@ -73,8 +73,8 @@ Dans **Outils → Options → Langue** (accessible même sans dossier financier 
 ### Fichiers principaux
 
 - `src/Moneta.Localization/L.cs` — point d’entrée central (`SupportedLanguages`, `SupportedRegionalFormats`, `Culture`, `FormatCulture`, `DatePatternFor`, `SetLanguage`, `SetRegionalFormat`, `SetLocale`, `DetectSystemLanguage`, `Get`, `Format`, `PluralCategory`, `FormatPlural`, `Diagnostic`, `ValidateAllResources`).
-- `src/Moneta.Localization/Resources/Strings.resx` — catalogue neutre de référence (français, **2 627 clés**).
-- `src/Moneta.Localization/Resources/Strings.<code-bcp47>.resx` — 14 catalogues satellites (`en-US`, `ru`, `de`, `es`, `it`, `pt`, `pl`, `be`, `uk`, `nl`, `cs`, `zh-Hans`, `ja`, `tr`), chacun contenant l’intégralité des **2 627 clés** en Unicode normalisé NFC.
+- `src/Moneta.Localization/Resources/Strings.resx` — catalogue neutre de référence (français, **2 675 clés** après ajout des 48 clés de mission 39).
+- `src/Moneta.Localization/Resources/Strings.<code-bcp47>.resx` — 14 catalogues satellites (`en-US`, `ru`, `de`, `es`, `it`, `pt`, `pl`, `be`, `uk`, `nl`, `cs`, `zh-Hans`, `ja`, `tr`), chacun contenant l’intégralité des **2 675 clés** en Unicode normalisé NFC.
 - `src/Moneta.Core/Currencies/currency-names.tsv` — noms des 154 devises ISO 4217 dans les 15 langues (source Unicode CLDR 48, chargé paresseusement par langue dans `CurrencyCatalog`).
 - `src/Moneta.App/LocalizedTextExtension.cs` & `LocalizedLanguageExtension.cs` — liaison dynamique XAML (`{loc:LocalizedText Key}` et `Language="{loc:LocalizedLanguage}"`). `Window.Language` reste lié à `L.CultureName` (et non au format régional) afin que WPF applique correctement la sélection de glyphes CJK entre `zh-Hans` et `ja`.
 
@@ -191,7 +191,7 @@ Toute nouvelle chaîne ajoutée au code C# ou XAML doit être inscrite **immédi
 ### Contrôles automatisés
 
 `L.ValidateAllResources()`, `L.FindUnusedKeys(...)` ainsi que les suites `LocalizationTests` et `Mission38LocalizationTests` vérifient systématiquement pour les 15 langues :
-- Présence de 100 % des **2 627 clés** de `Strings.resx`, absence de chaînes vides et absence de clés orphelines ;
+- Présence de 100 % des **2 675 clés** de `Strings.resx`, absence de chaînes vides et absence de clés orphelines ;
 - Syntaxe des accolades et correspondance exacte des indices de paramètres `{0}`, `{1}`, etc. ;
 - Absence de séquences d’échappement littérales (`\n`, `\r`, `\t`) absentes de la référence ;
 - Normalisation Unicode NFC ;

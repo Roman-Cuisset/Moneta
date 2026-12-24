@@ -8,9 +8,19 @@
 
 ## 1. Coverage Summary (Before vs. After Mission 38)
 
-Machine-readable matrices are maintained alongside this document:
+Machine-readable matrices are maintained alongside this document (updated in **Mission 39** to strictly distinguish archive start dates, official ISO 4217 introduction dates, theoretical bounds, and actually verified quotation dates):
 - [currency-coverage-matrix.csv](currency-coverage-matrix.csv)
 - [currency-coverage-matrix.json](currency-coverage-matrix.json)
+
+### Coverage matrix date semantics (Mission 39 correction)
+
+Earlier Mission 38 matrices reported a single `earliest_history` column derived from the provider archive start date (e.g., `2002-01-02` for `ZWG` via `NBPB`, `1999-01-01` for `XCG` via `INFOREURO`). That was a documentary defect; Mission 39 separates four distinct fields across all 154 currencies:
+- **`provider_archive_start`**: earliest date exposed by the provider's archive endpoint.
+- **`currency_introduced_date`**: verified official ISO 4217 introduction date for 38 modern/redenominated/successor currencies (e.g., `ZWG`: `2024-06-25`, SIX Amendment 177; `XCG`: `2025-03-31`, CBCS / SIX Amendment 176; empty when pre-1991 or unverified).
+- **`earliest_theoretical_history`**: `max(provider_archive_start, currency_introduced_date)` — **NOT** a verified quotation date.
+- **`earliest_verified_quote`**: oldest quotation date actually parsed and verified by Moneta from saved official fixtures or live checks (e.g., `ZWG`: `2026-12-16` from `NBPB.json`; `XCG`: `2026-11-30` from `CNBM.txt`).
+
+`CurrencyHistory`, `RateRules.Validate`, and `HistoricalValuation` also enforce at runtime that no provider may return a quote preceding a currency's official introduction date and no pre-introduction valuation triggers unnecessary network calls.
 
 | Metric | Moneta 0.5.0 (6 providers) | After Mission 38 (32 providers) |
 |---|---:|---:|
