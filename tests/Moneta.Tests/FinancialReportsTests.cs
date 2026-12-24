@@ -316,7 +316,7 @@ public sealed partial class FinancialReportsTests
         {
             using var command = sql.CreateCommand();
             command.CommandText = """
-                DROP TABLE Allocations; DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
+                DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations; DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
                 ALTER TABLE Accounts DROP COLUMN bank_coordinates;
                 UPDATE Document SET schema_version=7,min_reader=7,min_writer=7,creator_version='Moneta-7';
                 UPDATE MigrationHistory SET version=7,migration_id='create-v7',definition='native-accounts-v7';

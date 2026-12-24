@@ -321,8 +321,8 @@ public sealed class LedgerExportTests
             command.ExecuteNonQuery();
         }
         var oldBytes = File.ReadAllBytes(source);
-        using var migrated = MonetaBackup.Migrate(source, PathFor("v10.moneta"));
-        Assert.AreEqual(10, migrated.Snapshot.SchemaVersion);
+        using var migrated = MonetaBackup.Migrate(source, PathFor("v11.moneta"));
+        Assert.AreEqual(MonetaFile.CurrentSchemaVersion, migrated.Snapshot.SchemaVersion);
         Assert.AreEqual("000043", migrated.Snapshot.Accounts.Single().BankReference);
         Assert.IsNull(migrated.Snapshot.Accounts.Single().Coordinates);
         CollectionAssert.AreEqual(oldBytes, File.ReadAllBytes(source));

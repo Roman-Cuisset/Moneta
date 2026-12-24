@@ -113,6 +113,6 @@ Tous les calculs intermédiaires sont effectués en fractions rationnelles exact
 
 ## 7. Limites connues
 
-- Les budgets annuels multi-catégories, prévisions avancées, amortissements d’emprunts et règles de catégorisation automatique restent réservés à la **mission 40**.
+- Les budgets avancés, prévisions multi-horizons, scénarios isolés, amortissements d’emprunts et règles de catégorisation automatique ont été livrés en **mission 40** et sont documentés dans [PLANNING_LOANS_RULES.md](PLANNING_LOANS_RULES.md). Le tableau de bord intègre des bandeaux compacts de synthèse budgétaire et des emprunts.
 - Les comparaisons automatiques utilisent uniquement les cours déjà présents en cache (`CacheOnly`) afin d’éviter de doubler les requêtes réseau.
 - Le tableau de bord ne dispose pas encore d’enregistrement de vues/graphiques personnalisés.

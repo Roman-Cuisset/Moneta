@@ -191,7 +191,7 @@ public sealed class Mission34Tests
             sql.Open();
             using var command = sql.CreateCommand();
             command.CommandText = """
-                DROP TABLE Allocations;
+                DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations;
                 ALTER TABLE Accounts DROP COLUMN bank_coordinates;
                 UPDATE Document SET schema_version=8,min_reader=8,min_writer=8,creator_version='Moneta-8';
                 UPDATE MigrationHistory SET version=8,migration_id='create-v8',definition='native-accounts-v8';
