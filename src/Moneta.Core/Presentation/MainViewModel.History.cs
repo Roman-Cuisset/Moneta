@@ -98,7 +98,9 @@ public sealed partial class MainViewModel
             !current.Categories.SequenceEqual(saved.Categories) || !current.Payees.SequenceEqual(saved.Payees) ||
             !current.PaymentMethods.SequenceEqual(saved.PaymentMethods) ||
             !current.Schedules.SequenceEqual(saved.Schedules) || !current.ScheduleHistory.SequenceEqual(saved.ScheduleHistory) ||
-            !current.Allocations.SequenceEqual(saved.Allocations) || !current.Budgets.SequenceEqual(saved.Budgets) || !current.FrozenReports.SequenceEqual(saved.FrozenReports);
+            !current.Allocations.SequenceEqual(saved.Allocations) || !current.Budgets.SequenceEqual(saved.Budgets) ||
+            !current.CategoryRules.SequenceEqual(saved.CategoryRules) || !current.Loans.SequenceEqual(saved.Loans) ||
+            !current.FrozenReports.SequenceEqual(saved.FrozenReports);
         if (IsDirty == dirty) return;
         IsDirty = dirty;
         PropertyChanged?.Invoke(this, DirtyChanged);
@@ -228,6 +230,8 @@ public sealed partial class MainViewModel
                 PropertyChanged?.Invoke(this, new(property));
         if (entry.Metadata.Schedules is not null || entry.Metadata.Decisions is not null) NotifySchedules();
         if (entry.Metadata.Budgets is not null) PropertyChanged?.Invoke(this, new(nameof(Budgets)));
+        if (entry.Metadata.Rules is not null) PropertyChanged?.Invoke(this, new(nameof(CategoryRules)));
+        if (entry.Metadata.Loans is not null) PropertyChanged?.Invoke(this, new(nameof(Loans)));
         NotifyReconciliationChanged();
     }
 
@@ -289,15 +293,18 @@ public sealed partial class MainViewModel
 
     private sealed record DraftMetadataChange(DraftListChange<LedgerCategory>? Categories, DraftListChange<LedgerPayee>? Payees,
         DraftListChange<PaymentMethod>? Methods, DraftListChange<SchedulePlan>? Schedules,
-        DraftListChange<ScheduleDecision>? Decisions, DraftListChange<BudgetPlan>? Budgets, DraftListChange<Allocation>? Allocations)
+        DraftListChange<ScheduleDecision>? Decisions, DraftListChange<BudgetPlan>? Budgets, DraftListChange<Allocation>? Allocations,
+        DraftListChange<CategoryRule>? Rules, DraftListChange<LoanTerms>? Loans)
     {
         internal bool ChangesCatalog => Categories is not null || Payees is not null || Methods is not null;
-        internal bool IsEmpty => !ChangesCatalog && Schedules is null && Decisions is null && Budgets is null && Allocations is null;
+        internal bool IsEmpty => !ChangesCatalog && Schedules is null && Decisions is null && Budgets is null && Allocations is null && Rules is null && Loans is null;
         internal long Bytes => (Allocations?.Estimate(_ => 112) ?? 0) + (Categories?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) +
             (Payees?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) + (Methods?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) +
             (Schedules?.Estimate(item => 256 + TermsBytes(item.Terms)) ?? 0) +
             (Decisions?.Estimate(item => 320 + TermsBytes(item.Terms) + TextBytes(item.RateSource)) ?? 0) +
-            (Budgets?.Estimate(item => 256 + TextBytes(item.Name) + 16L * (item.Accounts.Count + (long)item.Categories.Count)) ?? 0);
+            (Budgets?.Estimate(item => 256 + TextBytes(item.Name) + 16L * (item.Accounts.Count + (long)item.Categories.Count)) ?? 0) +
+            (Rules?.Estimate(item => 256 + TextBytes(item.Name, item.Conditions.PayeeValue, item.Conditions.LabelValue, item.Conditions.MethodValue)) ?? 0) +
+            (Loans?.Estimate(item => 256 + TextBytes(item.Name, item.Notes)) ?? 0);
 
         private static long TermsBytes(ScheduleTerms terms) =>
             TextBytes(terms.Label, terms.Notes, terms.Payee, terms.Category, terms.Subcategory, terms.Method);
@@ -309,7 +316,9 @@ public sealed partial class MainViewModel
             DraftListChange<SchedulePlan>.Compare(before.Schedules, after.Schedules),
             DraftListChange<ScheduleDecision>.Compare(before.ScheduleHistory, after.ScheduleHistory),
             DraftListChange<BudgetPlan>.Compare(before.Budgets, after.Budgets),
-            DraftListChange<Allocation>.Compare(before.Allocations, after.Allocations));
+            DraftListChange<Allocation>.Compare(before.Allocations, after.Allocations),
+            DraftListChange<CategoryRule>.Compare(before.CategoryRules, after.CategoryRules),
+            DraftListChange<LoanTerms>.Compare(before.Loans, after.Loans));
 
         internal FinancialDocument Apply(FinancialDocument source, bool undo) => source with
         {
@@ -319,7 +328,9 @@ public sealed partial class MainViewModel
             Schedules = Schedules?.Apply(source.Schedules, undo) ?? source.Schedules,
             ScheduleHistory = Decisions?.Apply(source.ScheduleHistory, undo) ?? source.ScheduleHistory,
             Allocations = Allocations?.Apply(source.Allocations, undo) ?? source.Allocations,
-            Budgets = Budgets?.Apply(source.Budgets, undo) ?? source.Budgets
+            Budgets = Budgets?.Apply(source.Budgets, undo) ?? source.Budgets,
+            CategoryRules = Rules?.Apply(source.CategoryRules, undo) ?? source.CategoryRules,
+            Loans = Loans?.Apply(source.Loans, undo) ?? source.Loans
         };
     }
 }

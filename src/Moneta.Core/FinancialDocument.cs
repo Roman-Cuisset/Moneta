@@ -8,7 +8,7 @@ public sealed record FinancialDocument(
     IReadOnlyList<Currency> Currencies,
     IReadOnlyList<Account> Accounts)
 {
-    public int SchemaVersion { get; init; } = 10;
+    public int SchemaVersion { get; init; } = 11;
     public IReadOnlyList<Guid> RemovedCategories { get; internal init; } = [];
     public IReadOnlyList<Guid> RemovedPayees { get; internal init; } = [];
     public IReadOnlyList<Guid> RemovedMethods { get; internal init; } = [];
@@ -16,6 +16,8 @@ public sealed record FinancialDocument(
     public IReadOnlyList<SchedulePlan> Schedules { get; init; } = Array.Empty<SchedulePlan>();
     public IReadOnlyList<ScheduleDecision> ScheduleHistory { get; init; } = Array.Empty<ScheduleDecision>();
     public IReadOnlyList<BudgetPlan> Budgets { get; init; } = Array.Empty<BudgetPlan>();
+    public IReadOnlyList<CategoryRule> CategoryRules { get; init; } = Array.Empty<CategoryRule>();
+    public IReadOnlyList<LoanTerms> Loans { get; init; } = Array.Empty<LoanTerms>();
     public IReadOnlyList<FrozenReport> FrozenReports { get; init; } = Array.Empty<FrozenReport>();
     public IReadOnlyDictionary<Guid, int>? FrozenAccountUses { get; init; }
     public Guid? SelectedAccountId { get; init; }

@@ -197,4 +197,106 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
         var period = $"{report.Criteria.From.ToString(L.DatePatternFor(fmt), fmt)} – {report.Criteria.Through.ToString(L.DatePatternFor(fmt), fmt)} · {target.Code}";
         return new(name, period, culture, sections) { FormatCulture = fmt };
     }
+
+    public static PrintableContent BudgetAnnual(int year, IReadOnlyList<AnnualBudgetRow> rows, CultureInfo culture, CultureInfo? formatCulture = null)
+    {
+        var fmt = formatCulture ?? culture;
+        var monthHeaders = Enumerable.Range(1, 12).Select(m => fmt.DateTimeFormat.GetAbbreviatedMonthName(m)).ToArray();
+        var headings = new[] { L.Get("Common.Budget", culture) }
+            .Concat(monthHeaders)
+            .Concat([L.Get("ReportCalendar.Total", culture), L.Get("ReportsWindow.KnownAchievement", culture), L.Get("ReportsWindow.Stay", culture), L.Get("ReportsWindow.Use", culture)])
+            .ToArray();
+        var widths = new[] { 2.0 }.Concat(Enumerable.Repeat(0.72, 12)).Concat([1.0, 1.0, 1.0, 0.8]).ToArray();
+        var tableRows = rows.Select(row =>
+        {
+            var cur = row.Currency;
+            var cells = new List<string>(17) { row.Plan.Name };
+            foreach (var cell in row.Months)
+                cells.Add(cell.Planned.ToString("F" + cur.DecimalPlaces, fmt));
+            cells.Add(row.TotalPlanned.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code);
+            cells.Add(row.TotalActual.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code);
+            cells.Add(row.TotalRemaining is { } rem ? rem.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code : L.Get("Export.Unavailable", culture));
+            cells.Add(row.TotalPercent is { } pct ? pct.ToString("N1", fmt) + " %" : "—");
+            return cells.ToArray();
+        }).ToArray();
+        return new(L.Get("Budget.AnnualTitle", culture), year.ToString(fmt), culture,
+            [new(L.Get("Budget.AnnualTitle", culture), headings, widths, tableRows)]) { FormatCulture = fmt };
+    }
+
+    public static PrintableContent Forecast(CashFlowProjectionResult projection, ScenarioComparison? comparison,
+        CultureInfo culture, CultureInfo? formatCulture = null)
+    {
+        var fmt = formatCulture ?? culture;
+        var cur = projection.Target;
+        var sections = new List<PrintableSection>
+        {
+            new(L.Get("Forecast.ProjectionSummary", culture),
+                [L.Get("Common.Date", culture), L.Get("Forecast.ConsolidatedBalance", culture), L.Get("Forecast.Events", culture)],
+                [1.0, 1.3, 3.0],
+                projection.Points.Select(p => new[]
+                {
+                    p.Date.ToString(L.DatePatternFor(fmt), fmt),
+                    p.ConsolidatedBalance is { } b ? b.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code : L.Get("Export.Unavailable", culture),
+                    p.EventsSummary
+                }))
+        };
+        if (comparison is not null)
+        {
+            sections.Add(new(L.Get("Scenario.ComparisonTitle", culture),
+                [L.Get("Scenario.Metric", culture), L.Get("Scenario.Baseline", culture), L.Get("Scenario.Modified", culture), L.Get("Scenario.Delta", culture)],
+                [1.6, 1.2, 1.2, 1.2],
+                new[]
+                {
+                    new[]
+                    {
+                        L.Get("Forecast.FinalBalance", culture),
+                        comparison.Baseline.FinalBalance is { } bf ? bf.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code : L.Get("Export.Unavailable", culture),
+                        comparison.Modified.FinalBalance is { } mf ? mf.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code : L.Get("Export.Unavailable", culture),
+                        comparison.FinalBalanceDelta is { } df ? df.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code : L.Get("Export.Unavailable", culture)
+                    },
+                    new[]
+                    {
+                        L.Get("Forecast.MinimumBalance", culture),
+                        comparison.Baseline.MinimumBalance is { } bm ? bm.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code : L.Get("Export.Unavailable", culture),
+                        comparison.Modified.MinimumBalance is { } mm ? mm.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code : L.Get("Export.Unavailable", culture),
+                        comparison.MinimumBalanceDelta is { } dm ? dm.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code : L.Get("Export.Unavailable", culture)
+                    }
+                }));
+        }
+        return new(L.Get("ReportsWindow.Projections", culture),
+            $"{projection.StartDate.ToString(L.DatePatternFor(fmt), fmt)} – {projection.EndDate.ToString(L.DatePatternFor(fmt), fmt)} · {projection.FxAssumptionNote}",
+            culture, sections) { FormatCulture = fmt };
+    }
+
+    public static PrintableContent LoanSchedule(LoanTerms terms, LoanScheduleSummary summary,
+        EarlyRepaymentComparison? early, CultureInfo culture, CultureInfo? formatCulture = null)
+    {
+        var fmt = formatCulture ?? culture;
+        var cur = summary.Currency;
+        string Amt(decimal v) => v.ToString("F" + cur.DecimalPlaces, fmt) + " " + cur.Code;
+        var sections = new List<PrintableSection>
+        {
+            new(L.Get("Loan.SummaryTitle", culture),
+                [L.Get("Loan.InitialPrincipal", culture), L.Get("Loan.TotalInterest", culture), L.Get("Loan.TotalFees", culture), L.Get("Loan.TotalInsurance", culture), L.Get("Loan.TotalCost", culture), L.Get("Loan.TotalPaid", culture)],
+                [1, 1, 1, 1, 1, 1],
+                [new[] { Amt(summary.InitialPrincipal), Amt(summary.TotalInterest), Amt(summary.TotalFees), Amt(summary.TotalInsurance), Amt(summary.TotalCost), Amt(summary.TotalPaid) }]),
+            new(L.Get("Loan.AmortizationTable", culture),
+                ["#", L.Get("Common.Date", culture), L.Get("Loan.Payment", culture), L.Get("Loan.Principal", culture), L.Get("Loan.Interest", culture), L.Get("Loan.Insurance", culture), L.Get("Loan.Fees", culture), L.Get("Loan.Remaining", culture)],
+                [0.45, 0.95, 1.0, 1.0, 0.95, 0.9, 0.8, 1.05],
+                summary.Rows.Select(r => new[]
+                {
+                    r.Number.ToString(fmt),
+                    r.Date.ToString(L.DatePatternFor(fmt), fmt),
+                    Amt(r.TotalPayment), Amt(r.Principal), Amt(r.Interest), Amt(r.Insurance), Amt(r.Fees), Amt(r.RemainingPrincipal)
+                }))
+        };
+        if (early is not null)
+        {
+            sections.Add(new(L.Get("Loan.EarlyRepaymentTitle", culture),
+                [L.Get("Loan.TotalInterest", culture), L.Get("Loan.TotalCost", culture), L.Get("Loan.InterestSaved", culture)],
+                [1.2, 1.2, 1.2],
+                [new[] { Amt(early.After.TotalInterest), Amt(early.After.TotalCost), Amt(early.InterestSaved) }]));
+        }
+        return new(terms.Name, $"{summary.ConventionsNote} · {summary.NominalAnnualRate * 100m:N3} %", culture, sections) { FormatCulture = fmt };
+    }
 }

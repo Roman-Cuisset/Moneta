@@ -5,16 +5,53 @@ namespace Moneta.Core;
 public sealed record BudgetPlan(Guid Id, string Name, DateOnly Month, string CurrencyCode, long PlannedMinor,
     IReadOnlyList<Guid> Accounts, IReadOnlyList<Guid> Categories)
 {
-    public DateOnly End => Month.AddDays(DateTime.DaysInMonth(Month.Year, Month.Month) - 1);
+    public BudgetKind Kind { get; init; } = BudgetKind.Expense;
+    public BudgetPeriodKind PeriodKind { get; init; } = BudgetPeriodKind.Monthly;
+    public DateOnly? EndDate { get; init; }
+    public IReadOnlyList<long>? MonthlyAllocationsMinor { get; init; }
+    public IReadOnlyList<decimal>? AlertThresholds { get; init; }
+    public bool AlertsEnabled { get; init; } = true;
+
+    public DateOnly End => PeriodKind switch
+    {
+        BudgetPeriodKind.Annual => new DateOnly(Month.Year, 12, 31),
+        BudgetPeriodKind.Custom => EndDate ?? Month.AddDays(DateTime.DaysInMonth(Month.Year, Month.Month) - 1),
+        _ => Month.AddDays(DateTime.DaysInMonth(Month.Year, Month.Month) - 1)
+    };
+
+    public bool HasExtendedDefinition =>
+        Kind != BudgetKind.Expense || PeriodKind != BudgetPeriodKind.Monthly || EndDate is not null ||
+        MonthlyAllocationsMinor is not null || AlertThresholds is not null || !AlertsEnabled;
+
+    public IReadOnlyList<decimal> EffectiveThresholds => AlertThresholds is { Count: > 0 } ? AlertThresholds : DefaultThresholds;
+    public static readonly IReadOnlyList<decimal> DefaultThresholds = [75m, 90m, 100m];
 
     public void Validate(FinancialDocument document)
     {
         if (Id == Guid.Empty || string.IsNullOrWhiteSpace(Name) || Name.Length > 120 || Name.Contains('\0') ||
-            Month == default || Month.Day != 1 || PlannedMinor < 0 ||
+            Month == default || !Enum.IsDefined(Kind) || !Enum.IsDefined(PeriodKind) || PlannedMinor < 0 ||
             !document.Currencies.Any(item => item.Code == CurrencyCode) || Accounts.Count == 0 || Categories.Count == 0 ||
             Accounts.Distinct().Count() != Accounts.Count || Categories.Distinct().Count() != Categories.Count ||
             Accounts.Except(document.Accounts.Select(item => item.Id)).Any() ||
             Categories.Except(document.Categories.Select(item => item.Id)).Any())
+            throw new ArgumentException(L.Get("FinancialReports.CheckTheNameMonthCurrencyAccountsAndCategories"));
+        if (PeriodKind == BudgetPeriodKind.Monthly && Month.Day != 1)
+            throw new ArgumentException(L.Get("FinancialReports.CheckTheNameMonthCurrencyAccountsAndCategories"));
+        if (PeriodKind == BudgetPeriodKind.Annual && (Month.Month != 1 || Month.Day != 1))
+            throw new ArgumentException(L.Get("FinancialReports.CheckTheNameMonthCurrencyAccountsAndCategories"));
+        if (PeriodKind == BudgetPeriodKind.Custom && (EndDate is not { } end || end < Month || (end.Year - Month.Year) * 12 + end.Month - Month.Month >= ReportCriteria.MaximumMonths))
+            throw new ArgumentException(L.Get("FinancialReports.CheckTheNameMonthCurrencyAccountsAndCategories"));
+        if (MonthlyAllocationsMinor is { } allocs)
+        {
+            if (PeriodKind != BudgetPeriodKind.Annual || allocs.Count != 12 || allocs.Any(v => v < 0))
+                throw new ArgumentException(L.Get("FinancialReports.CheckTheNameMonthCurrencyAccountsAndCategories"));
+            long sum = 0;
+            try { foreach (var v in allocs) sum = checked(sum + v); }
+            catch (OverflowException) { throw new ArgumentException(L.Get("FinancialReports.CheckTheNameMonthCurrencyAccountsAndCategories")); }
+            if (sum != PlannedMinor)
+                throw new ArgumentException(L.Get("FinancialReports.CheckTheNameMonthCurrencyAccountsAndCategories"));
+        }
+        if (AlertThresholds is { } thresholds && (thresholds.Count > 10 || thresholds.Any(t => t <= 0m || t > 10_000m) || thresholds.Distinct().Count() != thresholds.Count))
             throw new ArgumentException(L.Get("FinancialReports.CheckTheNameMonthCurrencyAccountsAndCategories"));
     }
 }

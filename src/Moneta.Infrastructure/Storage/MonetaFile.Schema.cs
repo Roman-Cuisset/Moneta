@@ -65,7 +65,8 @@ public sealed partial class MonetaFile
         if (version is < 1 or > CurrentSchemaVersion) throw Error(DocumentError.UnsupportedVersion, L.Get("MonetaFile.UnknownDiagram"));
         return string.Join(";\n", DocumentSql, CurrenciesSql, AccountsSql(version), HistorySql) + ";" +
             (version >= 4 ? LedgerSchemaSql4 : version == 3 ? LedgerSchemaSql : "") + (version >= 5 ? TransferSchemaSql : "") +
-            (version >= 7 ? SchedulingSql : "") + (version >= 8 ? AnalysisSql : "") + (version >= 9 ? AllocationSql + ";" : "");
+            (version >= 7 ? SchedulingSql : "") + (version >= 8 ? AnalysisSql : "") + (version >= 9 ? AllocationSql + ";" : "") +
+            (version >= 11 ? PlanningSql : "");
     }
 
     internal static FinancialDocument ReadValidated(SqliteConnection connection, bool allowVersion1 = false)
@@ -117,7 +118,8 @@ public sealed partial class MonetaFile
                 (reader.GetString(7) != "Moneta-6" && !(version >= 7 && reader.GetString(7) == "Moneta-7") &&
                  !(version >= 8 && reader.GetString(7) == "Moneta-8") &&
                  !(version >= 9 && reader.GetString(7) == "Moneta-9") &&
-                 !(version >= 10 && reader.GetString(7) == "Moneta-10")))
+                 !(version >= 10 && reader.GetString(7) == "Moneta-10") &&
+                 !(version >= 11 && reader.GetString(7) == "Moneta-11")))
                 throw Error(DocumentError.InvalidFormat, L.Get("MonetaFile.IncoherentMonetaMetadata"));
             id = ReadGuid(reader.GetString(2));
             name = reader.GetString(3);
@@ -183,6 +185,7 @@ public sealed partial class MonetaFile
         if (version >= 7) document = ReadSchedule(connection, document, transaction);
         if (version >= 8) document = ReadAnalysis(connection, document, transaction);
         if (version >= 9) document = ReadAllocations(connection, document, transaction);
+        if (version >= 11) document = ReadPlanning(connection, document, transaction);
         if (version < CurrentSchemaVersion && !allowVersion1) throw Error(DocumentError.MigrationRequired, L.Get("MonetaFile.ThisFileMustBeMigratedToANew"));
         return Freeze(document);
     }
@@ -235,6 +238,7 @@ public sealed partial class MonetaFile
             expected.Add("Allocations", AllocationSql);
             indexes.Add("sqlite_autoindex_Allocations_1", "Allocations");
         }
+        if (version >= 11) AddPlanningSchema(expected, indexes);
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name;";
@@ -287,6 +291,7 @@ public sealed partial class MonetaFile
             if (snapshot.SchemaVersion != CurrentSchemaVersion && !(allowLegacy && snapshot.SchemaVersion is >= 1 and < CurrentSchemaVersion)) throw new ArgumentException(L.Get("MonetaFile.InvalidSnapshotVersion"));
             if (snapshot.SchemaVersion >= 7) ValidateSchedule(snapshot);
             if (snapshot.SchemaVersion >= 8) ValidateAnalysis(snapshot);
+            if (snapshot.SchemaVersion >= 11) ValidatePlanning(snapshot);
             if (snapshot.Id == Guid.Empty) throw new ArgumentException(L.Get("MonetaFile.EmptyDocumentId"));
             ValidateText(snapshot.Name, true);
             ValidateTimes(snapshot.CreatedUtc, snapshot.ModifiedUtc);
@@ -436,6 +441,12 @@ public sealed partial class MonetaFile
                 throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
             _ = ReadTimestamp(reader.GetString(4));
         }
+        if (first <= 10 && version >= 11)
+        {
+            if (!reader.Read() || reader.GetInt64(0) != 11 || reader.GetInt64(1) != 10 || reader.GetString(2) != "v10-to-v11" || reader.GetString(3) != "planning-rules-loans-v11")
+                throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
+            _ = ReadTimestamp(reader.GetString(4));
+        }
         if (reader.Read()) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
     }
 
@@ -573,7 +584,7 @@ public sealed partial class MonetaFile
             PRAGMA user_version=10;
             """, transaction);
         InsertHistory(connection, transaction, 10, 9, "v9-to-v10", "bank-coordinates-v10");
-        VerifySnapshot(original with { SchemaVersion = 10 }, ReadWithinTransaction(connection, false, transaction));
+        VerifySnapshot(original with { SchemaVersion = 10 }, ReadWithinTransaction(connection, true, transaction));
         transaction.Commit();
     }
 }

@@ -8,7 +8,7 @@ namespace Moneta.Infrastructure.Storage;
 /// <summary>A local, exclusively opened Moneta document. Financial changes are committed only by Save.</summary>
 public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline
 {
-    public const int CurrentSchemaVersion = 10;
+    public const int CurrentSchemaVersion = 11;
     public const int ApplicationId = 0x4D4E5441;
     private const int TimeoutSeconds = 3;
     private readonly FileStream ownership;
@@ -80,6 +80,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
                 WriteTransferChanges(connection, transfers, transaction);
                 WriteSchedule(connection, transaction, snapshot, null, changes, transfers);
                 WriteAnalysis(connection, transaction, snapshot, null);
+                WritePlanning(connection, transaction, snapshot, null);
                 WriteAllocations(connection, transaction, snapshot, null, changes);
                 if (provenance is not null) WriteBankPerfectProvenance(connection, transaction, provenance);
                 InsertHistory(connection, transaction, CurrentSchemaVersion, 0, $"create-v{CurrentSchemaVersion}",
@@ -200,6 +201,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             WriteTransferChanges(Connection, transfers, transaction);
             WriteSchedule(Connection, transaction, snapshot, persisted, changes, transfers);
             WriteAnalysis(Connection, transaction, snapshot, persisted);
+            WritePlanning(Connection, transaction, snapshot, persisted);
             WriteAllocations(Connection, transaction, snapshot, persisted, changes);
             // Rows absent from the new catalogue still have their shifted ordinals.
             // Foreign keys reject any residual use, including historical tombstones.
@@ -251,6 +253,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         expected.Schedules.OrderBy(value => value.Id).SequenceEqual(actual.Schedules.OrderBy(value => value.Id)) &&
         expected.ScheduleHistory.OrderBy(value => (value.PlanId, value.Number, value.Step))
             .SequenceEqual(actual.ScheduleHistory.OrderBy(value => (value.PlanId, value.Number, value.Step))) && SameAnalysis(expected, actual) &&
+        SamePlanning(expected, actual) &&
         expected.Allocations.OrderBy(x => x.TransactionId).SequenceEqual(actual.Allocations.OrderBy(x => x.TransactionId));
 
     private static void VerifySnapshot(FinancialDocument expected, FinancialDocument actual)
@@ -352,8 +355,13 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         ScheduleHistory = Array.AsReadOnly(snapshot.ScheduleHistory.ToArray()),
         Budgets = Array.AsReadOnly(snapshot.Budgets.Select(item => item with
         {
-            Accounts = Array.AsReadOnly(item.Accounts.Order().ToArray()), Categories = Array.AsReadOnly(item.Categories.Order().ToArray())
+            Accounts = Array.AsReadOnly(item.Accounts.Order().ToArray()),
+            Categories = Array.AsReadOnly(item.Categories.Order().ToArray()),
+            MonthlyAllocationsMinor = item.MonthlyAllocationsMinor is { } m ? Array.AsReadOnly(m.ToArray()) : null,
+            AlertThresholds = item.AlertThresholds is { } t ? Array.AsReadOnly(t.ToArray()) : null
         }).ToArray()),
+        CategoryRules = Array.AsReadOnly(snapshot.CategoryRules.ToArray()),
+        Loans = Array.AsReadOnly(snapshot.Loans.ToArray()),
         FrozenReports = Array.AsReadOnly(snapshot.FrozenReports.ToArray()),
         AccountPointedBalances = snapshot.AccountPointedBalances is null ? null :
             new System.Collections.ObjectModel.ReadOnlyDictionary<Guid, decimal>(snapshot.AccountPointedBalances.ToDictionary(pair => pair.Key, pair => pair.Value))

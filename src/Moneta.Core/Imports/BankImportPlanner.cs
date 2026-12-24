@@ -37,6 +37,15 @@ public static class BankImportPlanner
                         try
                         {
                             CheckDraft(draft, row.Splits, account.Currency);
+                            if (document is { CategoryRules.Count: > 0 } && row.Splits is null)
+                            {
+                                var ruleMatch = RuleEngine.Match(document.CategoryRules, new RuleCandidate(
+                                    account.Id, account.Currency.Code, draft.Direction,
+                                    ExactMoney.ToMinorUnits(draft.Amount, account.Currency),
+                                    draft.PayeeName, draft.Label, draft.PaymentMode));
+                                if (ruleMatch is not null)
+                                    draft = RuleEngine.ApplyToDraft(draft, ruleMatch, document);
+                            }
                             id = Identity(statement, row, account.Id);
                             state = ImportDuplicate.New;
                         }

@@ -208,7 +208,8 @@ public static class MonetaBackup
         if (original.SchemaVersion <= 6) MonetaFile.UpgradeV6(connection);
         if (original.SchemaVersion <= 7) MonetaFile.UpgradeV7(connection);
         if (original.SchemaVersion <= 8) MonetaFile.UpgradeV8(connection);
-        MonetaFile.UpgradeV9(connection);
+        if (original.SchemaVersion <= 9) MonetaFile.UpgradeV9(connection);
+        MonetaFile.UpgradeV10(connection);
         var upgraded = MonetaFile.ReadValidated(connection);
         // Compare historical ledgers through their original canonical projection;
         // newer digests additionally certify reconciliation history and transfer links.
@@ -420,7 +421,11 @@ public static class MonetaBackup
             if (snapshot.SchemaVersion >= 8)
             {
                 writer.WritePropertyName("budgets");
-                JsonSerializer.Serialize(writer, snapshot.Budgets.OrderBy(value => value.Id));
+                if (snapshot.SchemaVersion < 11)
+                    JsonSerializer.Serialize(writer, snapshot.Budgets.OrderBy(value => value.Id)
+                        .Select(b => new { b.Id, b.Name, b.Month, b.CurrencyCode, b.PlannedMinor, b.Accounts, b.Categories, b.End }));
+                else
+                    JsonSerializer.Serialize(writer, snapshot.Budgets.OrderBy(value => value.Id));
                 writer.WritePropertyName("frozenReports");
                 JsonSerializer.Serialize(writer, snapshot.FrozenReports.OrderBy(value => value.Id));
             }
@@ -428,6 +433,13 @@ public static class MonetaBackup
             {
                 writer.WritePropertyName("allocations");
                 JsonSerializer.Serialize(writer, snapshot.Allocations.OrderBy(value => value.TransactionId));
+            }
+            if (snapshot.SchemaVersion >= 11)
+            {
+                writer.WritePropertyName("categoryRules");
+                JsonSerializer.Serialize(writer, snapshot.CategoryRules.OrderBy(value => value.Id));
+                writer.WritePropertyName("loans");
+                JsonSerializer.Serialize(writer, snapshot.Loans.OrderBy(value => value.Id));
             }
             writer.WriteEndObject();
         }

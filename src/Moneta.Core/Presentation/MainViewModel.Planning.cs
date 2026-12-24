@@ -1,0 +1,163 @@
+using System.ComponentModel;
+
+namespace Moneta.Core.Presentation;
+
+public sealed partial class MainViewModel
+{
+    public IReadOnlyList<CategoryRule> CategoryRules => _document?.CategoryRules ?? [];
+    public IReadOnlyList<LoanTerms> Loans => _document?.Loans ?? [];
+
+    public int CopyBudgetsToYear(int sourceYear, int targetYear)
+    {
+        var document = CaptureDocument();
+        var sources = Budgets.Where(b => b.Month.Year == sourceYear).ToArray();
+        if (sources.Length == 0) return 0;
+        var copies = sources.Select(b => BudgetAllocation.CopyToYear(b, targetYear)).ToArray();
+        foreach (var copy in copies) copy.Validate(document);
+        var before = DraftHistoryStart();
+        _document = document with { Budgets = [.. Budgets, .. copies] };
+        SynchronizePresentationCurrencies();
+        CompleteDraft(before, "UndoRedo.AddBudget", copies.Length);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Budgets)));
+        return copies.Length;
+    }
+
+    public void PutCategoryRule(CategoryRule rule)
+    {
+        var document = CaptureDocument();
+        var now = DateTimeOffset.UtcNow;
+        var previous = CategoryRules.FirstOrDefault(r => r.Id == rule.Id);
+        rule = rule with
+        {
+            CreatedUtc = previous?.CreatedUtc ?? (rule.CreatedUtc == default ? now : rule.CreatedUtc),
+            ModifiedUtc = now
+        };
+        rule.Validate(document);
+        var before = DraftHistoryStart();
+        var updated = CategoryRules
+            .Where(r => r.Id != rule.Id)
+            .Append(rule)
+            .OrderBy(r => r.Priority)
+            .ThenBy(r => r.Id)
+            .ToArray();
+        _document = document with { CategoryRules = updated };
+        CompleteDraft(before, previous is null ? "UndoRedo.AddRule" : "UndoRedo.EditRule");
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CategoryRules)));
+    }
+
+    public void RemoveCategoryRule(Guid id)
+    {
+        var document = CaptureDocument();
+        if (!CategoryRules.Any(r => r.Id == id))
+            throw new ArgumentException(L.Get("Rules.NotFound"), nameof(id));
+        var before = DraftHistoryStart();
+        _document = document with { CategoryRules = CategoryRules.Where(r => r.Id != id).ToArray() };
+        CompleteDraft(before, "UndoRedo.DeleteRule");
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CategoryRules)));
+    }
+
+    public void ReorderCategoryRules(IReadOnlyList<Guid> orderedIds)
+    {
+        var document = CaptureDocument();
+        var byId = CategoryRules.ToDictionary(r => r.Id);
+        if (orderedIds.Count != byId.Count || orderedIds.Any(id => !byId.ContainsKey(id)))
+            throw new ArgumentException(L.Get("Rules.NotFound"));
+        var now = DateTimeOffset.UtcNow;
+        var updated = orderedIds.Select((id, index) => byId[id] with { Priority = index, ModifiedUtc = now }).ToArray();
+        var before = DraftHistoryStart();
+        _document = document with { CategoryRules = updated };
+        CompleteDraft(before, "UndoRedo.ReorderRules");
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CategoryRules)));
+    }
+
+    /// <summary>
+    /// Atomically applies validated rule batch edits to the draft ledger.
+    /// Compatible with Undo/Redo (Ctrl+Z / Ctrl+Y) and Save (Ctrl+S).
+    /// </summary>
+    public int ApplyRuleBatch(IReadOnlyList<RuleBatchItem> items)
+    {
+        var toApply = items.Where(i => i.Proposed is not null).ToArray();
+        if (toApply.Length == 0) return 0;
+        var document = CaptureDocument();
+        var before = DraftHistoryStart();
+        var now = DateTimeOffset.UtcNow;
+        var affectedAccounts = new HashSet<Guid>();
+
+        foreach (var item in toApply)
+        {
+            var original = item.Original;
+            var proposed = item.Proposed! with { ModifiedUtc = now };
+            var expectedRevision = _pending.TryGetValue(original.Id, out var existing)
+                ? existing.ExpectedRevision
+                : original.Revision;
+            _pending[original.Id] = new TransactionChange(proposed, expectedRevision);
+            affectedAccounts.Add(original.AccountId);
+        }
+
+        // Rebuild visible account page if affected
+        if (_selectedAccount is not null && affectedAccounts.Contains(_selectedAccount.Account.Id))
+        {
+            var page = ReadPage(_selectedAccount.Account, _pageOffset, _pending.Values.ToArray(), _selectedRow?.Transaction.Id);
+            ApplyPage(page, BuildRows(page, _pendingTransfers, document), _selectedRow?.Transaction.Id);
+            _selectedAccount.UpdateBalance(page.AccountBalance);
+        }
+        foreach (var id in affectedAccounts)
+        {
+            if (_ledgers.TryGetValue(id, out var entry) && id != _selectedAccount?.Account.Id)
+            {
+                var p = ReadPage(entry.Summary.Account, 0, _pending.Values.ToArray(), null);
+                entry.Summary.UpdateBalance(p.AccountBalance);
+            }
+        }
+
+        CompleteDraft(before, "UndoRedo.ApplyRules", toApply.Length);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingChanges)));
+        return toApply.Length;
+    }
+
+    public RuleMatchResult? MatchRule(RuleCandidate candidate) =>
+        RuleEngine.Match(CategoryRules, candidate, L.Culture);
+
+    public void PutLoan(LoanTerms loan)
+    {
+        var document = CaptureDocument();
+        if (!document.Currencies.Any(c => c.Code == loan.CurrencyCode) &&
+            CurrencyChoicesForNewUse().FirstOrDefault(c => c.Code == loan.CurrencyCode) is { } currency)
+            document = document with { Currencies = [.. document.Currencies, currency] };
+        var now = DateTimeOffset.UtcNow;
+        var previous = Loans.FirstOrDefault(l => l.Id == loan.Id);
+        loan = loan with
+        {
+            CreatedUtc = previous?.CreatedUtc ?? (loan.CreatedUtc == default ? now : loan.CreatedUtc),
+            ModifiedUtc = now
+        };
+        loan.Validate(document);
+        var before = DraftHistoryStart();
+        _document = document with { Loans = [.. Loans.Where(l => l.Id != loan.Id), loan] };
+        SynchronizePresentationCurrencies();
+        CompleteDraft(before, previous is null ? "UndoRedo.AddLoan" : "UndoRedo.EditLoan");
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Loans)));
+    }
+
+    public void RemoveLoan(Guid id)
+    {
+        var document = CaptureDocument();
+        if (!Loans.Any(l => l.Id == id))
+            throw new ArgumentException(L.Get("Loan.NotFound"), nameof(id));
+        var before = DraftHistoryStart();
+        _document = document with { Loans = Loans.Where(l => l.Id != id).ToArray() };
+        CompleteDraft(before, "UndoRedo.DeleteLoan");
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Loans)));
+    }
+
+    public int AddLoanSchedulePlans(IReadOnlyList<SchedulePlan> plans)
+    {
+        if (plans.Count == 0) return 0;
+        var document = CaptureDocument();
+        var before = DraftHistoryStart();
+        _document = document with { Schedules = [.. Schedules, .. plans] };
+        CompleteDraft(before, "UndoRedo.AddLoanSchedules", plans.Count);
+        NotifySchedules();
+        return plans.Count;
+    }
+}

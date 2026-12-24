@@ -158,8 +158,12 @@ public sealed partial class MonetaFile
     }
 
     private static bool SameBudget(BudgetPlan left, BudgetPlan right) =>
-        left with { Accounts = right.Accounts, Categories = right.Categories } == right &&
-        left.Accounts.Order().SequenceEqual(right.Accounts.Order()) && left.Categories.Order().SequenceEqual(right.Categories.Order());
+        left with { Accounts = right.Accounts, Categories = right.Categories, MonthlyAllocationsMinor = right.MonthlyAllocationsMinor, AlertThresholds = right.AlertThresholds } == right &&
+        left.Accounts.Order().SequenceEqual(right.Accounts.Order()) && left.Categories.Order().SequenceEqual(right.Categories.Order()) &&
+        (left.MonthlyAllocationsMinor is null && right.MonthlyAllocationsMinor is null ||
+         left.MonthlyAllocationsMinor is not null && right.MonthlyAllocationsMinor is not null && left.MonthlyAllocationsMinor.SequenceEqual(right.MonthlyAllocationsMinor)) &&
+        (left.AlertThresholds is null && right.AlertThresholds is null ||
+         left.AlertThresholds is not null && right.AlertThresholds is not null && left.AlertThresholds.SequenceEqual(right.AlertThresholds));
 
     private static bool SameAnalysis(FinancialDocument left, FinancialDocument right) =>
         left.Budgets.Count == right.Budgets.Count && left.Budgets.OrderBy(item => item.Id).Zip(right.Budgets.OrderBy(item => item.Id), SameBudget).All(equal => equal) &&

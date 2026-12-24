@@ -1,0 +1,433 @@
+namespace Moneta.Core;
+
+public enum LoanFrequency { Monthly = 0, Quarterly = 1, SemiAnnual = 2, Annual = 3 }
+
+public enum LoanAmortizationKind { ConstantPayment = 0, ConstantPrincipal = 1, ZeroInterest = 2 }
+
+public enum EarlyRepaymentMode { ReduceTerm = 0, ReducePayment = 1 }
+
+public sealed record LoanTerms(
+    Guid Id,
+    string Name,
+    string CurrencyCode,
+    long PrincipalMinor,
+    decimal AnnualRate,
+    int TermMonths,
+    DateOnly StartDate,
+    LoanFrequency Frequency,
+    LoanAmortizationKind Kind,
+    long? FixedPaymentMinor = null,
+    long FeesMinor = 0,
+    long InsurancePerPeriodMinor = 0,
+    Guid? DebtAccountId = null,
+    Guid? PaymentAccountId = null,
+    string? Notes = null,
+    DateTimeOffset CreatedUtc = default,
+    DateTimeOffset ModifiedUtc = default)
+{
+    public int MonthsPerPeriod => Frequency switch
+    {
+        LoanFrequency.Quarterly => 3,
+        LoanFrequency.SemiAnnual => 6,
+        LoanFrequency.Annual => 12,
+        _ => 1
+    };
+
+    public int PeriodsPerYear => 12 / MonthsPerPeriod;
+
+    public int PeriodCount => Math.Max(1, (int)Math.Ceiling(TermMonths / (decimal)MonthsPerPeriod));
+
+    public void Validate()
+    {
+        if (Id == Guid.Empty || string.IsNullOrWhiteSpace(Name) || Name.Length > 120 || Name.Contains('\0'))
+            throw new ArgumentException(L.Get("Loan.InvalidName"));
+        if (!RateRules.IsCurrencyCode(CurrencyCode))
+            throw new ArgumentException(L.Get("Loan.InvalidCurrency"));
+        if (PrincipalMinor <= 0)
+            throw new ArgumentException(L.Get("Loan.InvalidPrincipal"));
+        if (AnnualRate < 0m || AnnualRate > 1m)
+            throw new ArgumentException(L.Get("Loan.InvalidRate"));
+        if (TermMonths is < 1 or > 600)
+            throw new ArgumentException(L.Get("Loan.InvalidTerm"));
+        if (StartDate == default)
+            throw new ArgumentException(L.Get("Loan.InvalidStartDate"));
+        if (!Enum.IsDefined(Frequency) || !Enum.IsDefined(Kind))
+            throw new ArgumentException(L.Get("Loan.InvalidMode"));
+        if (FixedPaymentMinor is < 0 || FeesMinor < 0 || InsurancePerPeriodMinor < 0)
+            throw new ArgumentException(L.Get("Loan.InvalidFees"));
+        if (DebtAccountId is { } d && PaymentAccountId is { } p && d == p)
+            throw new ArgumentException(L.Get("Loan.SameAccountError"));
+    }
+
+    public void Validate(FinancialDocument document)
+    {
+        Validate();
+        if (!document.Currencies.Any(c => c.Code == CurrencyCode))
+            throw new ArgumentException(L.Get("Loan.InvalidCurrency"));
+        if (DebtAccountId is { } debt && !document.Accounts.Any(a => a.Id == debt))
+            throw new ArgumentException(L.Get("Loan.AccountNotFound"));
+        if (PaymentAccountId is { } pay && !document.Accounts.Any(a => a.Id == pay))
+            throw new ArgumentException(L.Get("Loan.AccountNotFound"));
+    }
+}
+
+public sealed record LoanScheduleRow(
+    int Number,
+    DateOnly Date,
+    decimal TotalPayment,
+    decimal Principal,
+    decimal Interest,
+    decimal Insurance,
+    decimal Fees,
+    decimal RemainingPrincipal);
+
+public sealed record LoanScheduleSummary(
+    Currency Currency,
+    decimal InitialPrincipal,
+    decimal TotalInterest,
+    decimal TotalFees,
+    decimal TotalInsurance,
+    decimal TotalCost,
+    decimal TotalPaid,
+    DateOnly EstimatedEndDate,
+    decimal NominalAnnualRate,
+    decimal PeriodicRate,
+    decimal EffectiveAnnualRate,
+    IReadOnlyList<LoanScheduleRow> Rows,
+    string ConventionsNote);
+
+public sealed record EarlyRepaymentSpec(
+    int AfterInstallment,
+    decimal Amount,
+    EarlyRepaymentMode Mode,
+    decimal? PenaltyAmount = null);
+
+public sealed record EarlyRepaymentComparison(
+    LoanScheduleSummary Before,
+    LoanScheduleSummary After,
+    decimal InterestSaved,
+    decimal RemainingCostDelta,
+    decimal PenaltyIncluded,
+    bool PenaltyUnknownWarning);
+
+public static class LoanCalculator
+{
+    public static LoanScheduleSummary Compute(LoanTerms terms, Currency currency)
+    {
+        ArgumentNullException.ThrowIfNull(terms);
+        ArgumentNullException.ThrowIfNull(currency);
+        terms.Validate();
+
+        var principal = ExactMoney.FromMinorUnits(terms.PrincipalMinor, currency);
+        var fees = ExactMoney.FromMinorUnits(terms.FeesMinor, currency);
+        var insurance = ExactMoney.FromMinorUnits(terms.InsurancePerPeriodMinor, currency);
+        var periods = terms.PeriodCount;
+        var effectiveKind = terms.AnnualRate == 0m ? LoanAmortizationKind.ZeroInterest : terms.Kind;
+        var periodicRate = effectiveKind == LoanAmortizationKind.ZeroInterest
+            ? 0m
+            : terms.AnnualRate / terms.PeriodsPerYear;
+
+        // Theoretical effective annual rate (EAR = (1 + r)^m - 1). NOT regulatory TAEG/APR.
+        var effectiveAnnualRate = periodicRate == 0m
+            ? 0m
+            : DecimalPow(1m + periodicRate, terms.PeriodsPerYear) - 1m;
+
+        var constantPayment = effectiveKind switch
+        {
+            LoanAmortizationKind.ZeroInterest => Math.Round(principal / periods, currency.DecimalPlaces, MidpointRounding.ToEven),
+            LoanAmortizationKind.ConstantPayment => terms.FixedPaymentMinor is { } fixedMinor && fixedMinor > 0
+                ? ExactMoney.FromMinorUnits(fixedMinor, currency)
+                : ComputeAnnuity(principal, periodicRate, periods, currency),
+            _ => 0m
+        };
+
+        var constantPrincipal = effectiveKind == LoanAmortizationKind.ConstantPrincipal
+            ? Math.Round(principal / periods, currency.DecimalPlaces, MidpointRounding.ToEven)
+            : 0m;
+
+        var rows = new List<LoanScheduleRow>(periods);
+        var remaining = principal;
+        var totalInterest = 0m;
+        var totalInsurance = 0m;
+        var totalFees = 0m;
+        var totalPaid = 0m;
+
+        for (var i = 1; i <= periods && remaining > 0m; i++)
+        {
+            var date = AdvanceDate(terms.StartDate, i * terms.MonthsPerPeriod);
+            var isLast = i == periods;
+            var periodFees = i == 1 ? fees : 0m;
+            var interest = effectiveKind == LoanAmortizationKind.ZeroInterest
+                ? 0m
+                : Math.Round(remaining * periodicRate, currency.DecimalPlaces, MidpointRounding.ToEven);
+
+            decimal principalPart;
+            if (isLast)
+            {
+                principalPart = remaining;
+            }
+            else if (effectiveKind == LoanAmortizationKind.ConstantPrincipal)
+            {
+                principalPart = Math.Min(remaining, constantPrincipal);
+            }
+            else
+            {
+                var targetPrincipal = constantPayment - interest;
+                if (targetPrincipal < 0m) targetPrincipal = 0m;
+                principalPart = Math.Min(remaining, targetPrincipal);
+            }
+
+            // Guarantee no negative principal and exact zero at final installment.
+            if (principalPart < 0m) principalPart = 0m;
+            remaining = RateConverter.Difference(remaining, principalPart);
+            if (isLast && remaining != 0m)
+            {
+                principalPart = RateConverter.SumRounded([principalPart, remaining], currency);
+                remaining = 0m;
+            }
+
+            var totalRow = RateConverter.SumRounded([principalPart, interest, insurance, periodFees], currency);
+            rows.Add(new(i, date, totalRow, principalPart, interest, insurance, periodFees, remaining));
+
+            totalInterest = RateConverter.SumRounded([totalInterest, interest], currency);
+            totalInsurance = RateConverter.SumRounded([totalInsurance, insurance], currency);
+            totalFees = RateConverter.SumRounded([totalFees, periodFees], currency);
+            totalPaid = RateConverter.SumRounded([totalPaid, totalRow], currency);
+        }
+
+        // If a fixed payment was too small to amortize within TermMonths, append an explicit balloon final adjustment.
+        if (remaining > 0m)
+        {
+            var n = rows.Count + 1;
+            var date = AdvanceDate(terms.StartDate, n * terms.MonthsPerPeriod);
+            var interest = effectiveKind == LoanAmortizationKind.ZeroInterest
+                ? 0m
+                : Math.Round(remaining * periodicRate, currency.DecimalPlaces, MidpointRounding.ToEven);
+            var totalRow = RateConverter.SumRounded([remaining, interest, insurance], currency);
+            rows.Add(new(n, date, totalRow, remaining, interest, insurance, 0m, 0m));
+            totalInterest = RateConverter.SumRounded([totalInterest, interest], currency);
+            totalInsurance = RateConverter.SumRounded([totalInsurance, insurance], currency);
+            totalPaid = RateConverter.SumRounded([totalPaid, totalRow], currency);
+        }
+
+        var totalCost = RateConverter.SumRounded([totalInterest, totalFees, totalInsurance], currency);
+        var endDate = rows.Count > 0 ? rows[^1].Date : terms.StartDate;
+
+        return new(
+            currency, principal, totalInterest, totalFees, totalInsurance, totalCost, totalPaid,
+            endDate, terms.AnnualRate, periodicRate, effectiveAnnualRate, rows.AsReadOnly(),
+            L.Get("Loan.ConventionsNote"));
+    }
+
+    public static EarlyRepaymentComparison CompareEarlyRepayment(
+        LoanTerms terms, Currency currency, EarlyRepaymentSpec spec)
+    {
+        ArgumentNullException.ThrowIfNull(terms);
+        ArgumentNullException.ThrowIfNull(currency);
+        ArgumentNullException.ThrowIfNull(spec);
+        var before = Compute(terms, currency);
+
+        var penaltyUnknown = !spec.PenaltyAmount.HasValue;
+        var penalty = spec.PenaltyAmount ?? 0m;
+        if (penalty < 0m) throw new ArgumentException(L.Get("Loan.InvalidFees"));
+        if (spec.Amount <= 0m) throw new ArgumentException(L.Get("Loan.InvalidEarlyAmount"));
+
+        var idx = Math.Clamp(spec.AfterInstallment, 0, before.Rows.Count);
+        var paidRows = before.Rows.Take(idx).ToList();
+        var balanceAfter = idx == 0 ? before.InitialPrincipal : before.Rows[idx - 1].RemainingPrincipal;
+        var applied = Math.Min(balanceAfter, spec.Amount);
+        var newBalance = RateConverter.Difference(balanceAfter, applied);
+        var fees = ExactMoney.FromMinorUnits(terms.FeesMinor, currency);
+        var insurance = ExactMoney.FromMinorUnits(terms.InsurancePerPeriodMinor, currency);
+        var periodicRate = terms.AnnualRate == 0m || terms.Kind == LoanAmortizationKind.ZeroInterest
+            ? 0m
+            : terms.AnnualRate / terms.PeriodsPerYear;
+
+        var afterRows = new List<LoanScheduleRow>(paidRows);
+        var totalInterest = paidRows.Sum(r => r.Interest);
+        var totalInsurance = paidRows.Sum(r => r.Insurance);
+        var totalFees = RateConverter.SumRounded([fees, penalty], currency);
+        var totalPaid = RateConverter.SumRounded([paidRows.Sum(r => r.TotalPayment), applied, penalty], currency);
+
+        if (newBalance > 0m)
+        {
+            var remainingPeriods = Math.Max(1, before.Rows.Count - idx);
+            var effectiveKind = terms.AnnualRate == 0m ? LoanAmortizationKind.ZeroInterest : terms.Kind;
+            var origPayment = before.Rows.Count > idx ? before.Rows[idx].Principal + before.Rows[idx].Interest : 0m;
+            var newPayment = spec.Mode == EarlyRepaymentMode.ReduceTerm && origPayment > 0m
+                ? origPayment
+                : effectiveKind == LoanAmortizationKind.ZeroInterest
+                    ? Math.Round(newBalance / remainingPeriods, currency.DecimalPlaces, MidpointRounding.ToEven)
+                    : ComputeAnnuity(newBalance, periodicRate, remainingPeriods, currency);
+            var newConstantPrincipal = Math.Round(newBalance / remainingPeriods, currency.DecimalPlaces, MidpointRounding.ToEven);
+
+            var rem = newBalance;
+            for (var k = 1; rem > 0m && k <= 600; k++)
+            {
+                var number = idx + k;
+                var date = AdvanceDate(terms.StartDate, number * terms.MonthsPerPeriod);
+                var interest = periodicRate == 0m ? 0m : Math.Round(rem * periodicRate, currency.DecimalPlaces, MidpointRounding.ToEven);
+                var isLast = spec.Mode == EarlyRepaymentMode.ReducePayment && k == remainingPeriods;
+
+                decimal principalPart;
+                if (isLast)
+                {
+                    principalPart = rem;
+                }
+                else if (effectiveKind == LoanAmortizationKind.ConstantPrincipal)
+                {
+                    principalPart = Math.Min(rem, newConstantPrincipal);
+                }
+                else
+                {
+                    var targetP = newPayment - interest;
+                    if (targetP <= 0m) targetP = rem;
+                    principalPart = Math.Min(rem, targetP);
+                }
+                rem = RateConverter.Difference(rem, principalPart);
+                if (rem <= 0.0001m * (currency.DecimalPlaces == 0 ? 1m : 1m / (decimal)Math.Pow(10, currency.DecimalPlaces)))
+                {
+                    principalPart = RateConverter.SumRounded([principalPart, rem], currency);
+                    rem = 0m;
+                }
+                var rowTotal = RateConverter.SumRounded([principalPart, interest, insurance], currency);
+                afterRows.Add(new(number, date, rowTotal, principalPart, interest, insurance, 0m, rem));
+                totalInterest = RateConverter.SumRounded([totalInterest, interest], currency);
+                totalInsurance = RateConverter.SumRounded([totalInsurance, insurance], currency);
+                totalPaid = RateConverter.SumRounded([totalPaid, rowTotal], currency);
+            }
+        }
+
+        var totalCost = RateConverter.SumRounded([totalInterest, totalFees, totalInsurance], currency);
+        var endDate = afterRows.Count > 0 ? afterRows[^1].Date : terms.StartDate;
+        var after = new LoanScheduleSummary(
+            currency, before.InitialPrincipal, totalInterest, totalFees, totalInsurance, totalCost, totalPaid,
+            endDate, terms.AnnualRate, periodicRate, before.EffectiveAnnualRate, afterRows.AsReadOnly(),
+            before.ConventionsNote);
+
+        var interestSaved = RateConverter.Difference(before.TotalInterest, after.TotalInterest);
+        var costDelta = RateConverter.Difference(after.TotalCost, before.TotalCost);
+        return new(before, after, interestSaved, costDelta, penalty, penaltyUnknown);
+    }
+
+    private static decimal ComputeAnnuity(decimal principal, decimal periodicRate, int periods, Currency currency)
+    {
+        if (periodicRate == 0m)
+            return Math.Round(principal / periods, currency.DecimalPlaces, MidpointRounding.ToEven);
+        var factor = DecimalPow(1m + periodicRate, periods);
+        var denominator = 1m - 1m / factor;
+        if (denominator <= 0m)
+            return Math.Round(principal / periods, currency.DecimalPlaces, MidpointRounding.ToEven);
+        return Math.Round(principal * periodicRate / denominator, currency.DecimalPlaces, MidpointRounding.ToEven);
+    }
+
+    private static decimal DecimalPow(decimal value, int exponent)
+    {
+        var result = 1m;
+        for (var i = 0; i < exponent; i++)
+            result *= value;
+        return result;
+    }
+
+    /// <summary>
+    /// Advances a date by <paramref name="months"/> while clamping to end-of-month
+    /// when the original anchor day does not exist in the target month.
+    /// </summary>
+    public static DateOnly AdvanceDate(DateOnly anchor, int months)
+    {
+        var total = (anchor.Year - 1) * 12 + (anchor.Month - 1) + months;
+        var year = Math.Clamp(total / 12 + 1, 1, 9999);
+        var month = total % 12 + 1;
+        var day = Math.Min(anchor.Day, DateTime.DaysInMonth(year, month));
+        return new DateOnly(year, month, day);
+    }
+}
+
+public static class LoanIntegration
+{
+    /// <summary>
+    /// Builds previewable <see cref="SchedulePlan"/> definitions for a loan linked to a
+    /// payment account and a debt account. Principal repayments are modeled as internal
+    /// transfers (neutral in consolidated expense flows), while interest, fees, and insurance
+    /// are modeled as expenses in their respective categories.
+    /// Never writes directly to the document without explicit user confirmation.
+    /// </summary>
+    public static IReadOnlyList<SchedulePlan> BuildSchedulePlans(
+        LoanTerms terms,
+        LoanScheduleSummary summary,
+        Account paymentAccount,
+        Account debtAccount,
+        string? interestCategory = null,
+        string? insuranceCategory = null,
+        string? feesCategory = null)
+    {
+        ArgumentNullException.ThrowIfNull(terms);
+        ArgumentNullException.ThrowIfNull(summary);
+        ArgumentNullException.ThrowIfNull(paymentAccount);
+        ArgumentNullException.ThrowIfNull(debtAccount);
+        if (paymentAccount.Currency.Code != debtAccount.Currency.Code)
+            throw new ArgumentException(L.Get("Loan.CurrencyMismatchError"));
+        if (summary.Rows.Count == 0) return [];
+
+        var first = summary.Rows[0];
+        var rule = terms.Frequency switch
+        {
+            LoanFrequency.Quarterly => new ScheduleRule(ScheduleUnit.Month, 3),
+            LoanFrequency.SemiAnnual => new ScheduleRule(ScheduleUnit.Month, 6),
+            LoanFrequency.Annual => new ScheduleRule(ScheduleUnit.Year, 1),
+            _ => new ScheduleRule(ScheduleUnit.Month, 1)
+        };
+        var plans = new List<SchedulePlan>();
+
+        var principalMinor = ExactMoney.ToMinorUnits(first.Principal, paymentAccount.Currency);
+        if (principalMinor > 0)
+        {
+            var transferTerms = new ScheduleTerms(
+                ScheduleKind.Transfer,
+                paymentAccount.Id,
+                principalMinor,
+                L.Format("Loan.SchedulePrincipalLabel", terms.Name),
+                DestinationId: debtAccount.Id,
+                DestinationMinor: principalMinor);
+            plans.Add(new SchedulePlan(Guid.NewGuid(), transferTerms, rule, first.Date, summary.EstimatedEndDate));
+        }
+
+        var interestMinor = ExactMoney.ToMinorUnits(first.Interest, paymentAccount.Currency);
+        if (interestMinor > 0)
+        {
+            var interestTerms = new ScheduleTerms(
+                ScheduleKind.Expense,
+                paymentAccount.Id,
+                interestMinor,
+                L.Format("Loan.ScheduleInterestLabel", terms.Name),
+                Category: interestCategory);
+            plans.Add(new SchedulePlan(Guid.NewGuid(), interestTerms, rule, first.Date, summary.EstimatedEndDate));
+        }
+
+        var insuranceMinor = ExactMoney.ToMinorUnits(first.Insurance, paymentAccount.Currency);
+        if (insuranceMinor > 0)
+        {
+            var insTerms = new ScheduleTerms(
+                ScheduleKind.Expense,
+                paymentAccount.Id,
+                insuranceMinor,
+                L.Format("Loan.ScheduleInsuranceLabel", terms.Name),
+                Category: insuranceCategory);
+            plans.Add(new SchedulePlan(Guid.NewGuid(), insTerms, rule, first.Date, summary.EstimatedEndDate));
+        }
+
+        var feesMinor = ExactMoney.ToMinorUnits(first.Fees, paymentAccount.Currency);
+        if (feesMinor > 0)
+        {
+            var feeTerms = new ScheduleTerms(
+                ScheduleKind.Expense,
+                paymentAccount.Id,
+                feesMinor,
+                L.Format("Loan.ScheduleFeesLabel", terms.Name),
+                Category: feesCategory);
+            plans.Add(new SchedulePlan(Guid.NewGuid(), feeTerms, rule, first.Date, first.Date));
+        }
+
+        return plans.AsReadOnly();
+    }
+}
