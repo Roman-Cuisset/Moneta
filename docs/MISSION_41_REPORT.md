@@ -112,3 +112,65 @@ Dossier synthétique créé avec les vraies bibliothèques `0.5.0` (3 comptes `E
 - [Notes de version 0.6.0](releases/0.6.0.md)
 - [Site officiel](https://moneta-site.pages.dev/)
 - [Transmission 0.7.0](VERSION_0_7_0_HANDOFF.md)
+
+## 12. Complément de mission 41 (clôture définitive — 24 décembre 2026)
+
+L’historique des sections 1 à 11 ci-dessus est conservé intégralement. Ce complément documente les vérifications complémentaires exécutées **sans modifier le code applicatif, sans reconstruire les binaires et sans modifier la release publique `v0.6.0`**.
+
+### 12.1. Qualification réelle Windows Sandbox (`0.5.0 → 0.6.0` en ligne)
+
+- **Exécutée dans Windows Sandbox (`10.0.26100.0`)** avec les vrais installateurs publics vérifiés :
+  - `0.5.0` : `080678443badb219ff8984273e8ec829c6452464496a9e27aa4e58d4f5f6f5c4`.
+  - `0.6.0` (téléchargé anonymement depuis GitHub) : `93b8e58b48bc0b46f2b92ea109b3a56806bcf83873e072c0fdf91a6f92cecb72`.
+- **Résultats observés :**
+  - Installation réelle de `0.5.0`, configuration de préférences reconnaissables (`SchemaVersion: 6`, `Theme: Light`, `Language: en-US`, `RefreshRatesAtStartup: false`, `RateSource: NBRB`), ouverture/fermeture du dossier synthétique schéma 10 : **PASS**.
+  - Client `0.5.0` (`UpdateClient`) face à l’index public GitHub `v0.6.0` : détection de `0.6.0`, vérification du catalogue signé ECDSA P-256, téléchargement HTTPS réel de `69 221 563` octets (101 étapes de progression), contrôle SHA-256 et rejet des versions identiques, brouillons et catalogues tronqués : **PASS** *(une tentative initiale `CheckAsync` a expiré à 15 s pendant la chauffe NAT de Sandbox puis a réussi à la reprise)*.
+  - Assistant embarqué `0.5.0` (`Moneta.UpdateHost.exe`) : installation de `0.6.0` et redémarrage automatique : **PASS**.
+  - Préférences migrées `SchemaVersion: 6 → 7` et conservées intégralement (`Light`, `en-US`, `RefreshRatesAtStartup: false`, `RateSource: NBRB`) : **PASS**.
+  - SHA-256 du dossier `v10` original après mise à niveau : `7f959e7ddf3401186caf82759d8a3fc29b26d568c72ffe8788d23499cb6c22b7` (**identique bit à bit**).
+
+### 12.2. Qualification réelle Windows Sandbox (installation propre, migration UI, désinstallation)
+
+- **Installation propre depuis l’installateur public `0.6.0`** : `FileVersion=0.6.0.0`, `ProductVersion=0.6.0+2c7a15d36473e4b371249be1f50c0d680cfea74a`, raccourci Démarrer `Moneta.lnk`, association `.moneta`, clé de désinstallation : **PASS**.
+- **Premier lancement et version affichée** : `Moneta — Aucun dossier ouvert`, boîte À propos `Alpha 0.6.0` : **PASS**.
+- **Migration UI `v10 → v11` sur copie** : dialogue `Moneta — migration sur copie` puis boîte native `Copie migrée — choisissez un nouveau fichier`, ouverture de `Dossier migré.moneta` avec lignes visibles, manifeste `.avant-migration.moneta.manifest.json` présent : **PASS**.
+- **SHA-256 du dossier `v10` original avant/après** : `7f959e7ddf3401186caf82759d8a3fc29b26d568c72ffe8788d23499cb6c22b7` (**identique bit à bit**).
+- **Réouverture/fermeture du dossier migré `v11`** : **PASS**.
+- **Désinstallation propre `0.6.0`** : suppression de `Moneta.App.exe`, conservation intacte de `v10` (SHA-256 identique) et de `v11` : **PASS**.
+
+### 12.3. Vérification quantitative des échéances d’emprunt
+
+Comparaison sur un emprunt synthétique de `100 000 EUR`, taux annuel `3,5 %`, `120` mois, frais `500 EUR`, assurance `25 EUR/mois` :
+
+- **Tableau d’amortissement (`LoanCalculator.Compute`) — EXACT :**
+  - Échéances constantes : `ΣCap = 100 000,00 EUR`, `ΣInt = 18 662,99 EUR`, `Total = 122 162,99 EUR`, solde final `0,00 EUR` (capital `697,19 → 985,77`, intérêts `291,67 → 2,88`).
+  - Amortissement constant : `ΣCap = 100 000,00 EUR`, `ΣInt = 17 645,90 EUR`, `Total = 121 145,90 EUR`, solde final `0,00 EUR`.
+  - Remboursement anticipé (`20 000 EUR` après #24, pénalité `300 EUR`) :
+    - `ReduceTerm` : 95 échéances, intérêts économisés `5 507,51 EUR`, ΔCoût `-5 832,51 EUR`, solde final `0,00 EUR`.
+    - `ReducePayment` : 120 échéances, intérêts économisés `2 959,47 EUR`, ΔCoût `-2 659,47 EUR`, solde final `0,00 EUR`.
+- **Échéances récurrentes fixes générées (`LoanIntegration.BuildSchedulePlans`) :**
+  - Reprennent les montants de la **première échéance** répétés `n` fois. En cas de validation aveugle sans ajustement :
+    - Échéances constantes : `ΣCap = 83 662,80 EUR` (`-16 337,20 EUR`), `ΣInt = 35 000,40 EUR` (`+16 337,41 EUR`).
+    - Amortissement constant : `ΣCap = 99 999,60 EUR` (`-0,40 EUR`), `ΣInt = 35 000,40 EUR` (`+17 354,50 EUR`).
+  - **Protection existante :** `Loan.FirstInstallmentEstimateNote` est affiché avant confirmation ; aucune écriture n’est créée sans accord explicite.
+  - **Limitation mineure identifiée (pour `0.6.1`/`0.7.0`) :** la formulation « pour un amortissement variable » devrait préciser que la ventilation capital/intérêts varie **aussi** sur un prêt à échéances constantes (`ConstantPayment`).
+
+### 12.4. Anomalie mineure de traduction relevée (non bloquante)
+
+- Dans `src/Moneta.Localization/Resources/Strings.en-US.resx` (`MainWindow.MonetaCanOpenAMigratedAndVerifiedCopy`, ligne 3628), coquille préexistante : `L的original is retained.` au lieu de `The original is retained.` (à corriger lors d’une prochaine révision, sans republier `0.6.0`).
+
+### 12.5. Sites web (`moneta-site` et `roman-cuisset`)
+
+- **`moneta-site`** ([commit `3be31a6`](https://github.com/Roman-Cuisset/moneta-site/commit/3be31a6), après `92aa0f9`) :
+  - Galerie actualisée avec 5 captures authentiques `0.6.0` (données synthétiques, aucune donnée personnelle) : `providers` (32/32 sources), `loan` (clair), `budget` (sombre), `scenario` (clair), `rules` (clair), en plus du registre clair/sombre, rapports et import de relevé.
+  - `astro check` (0 erreur), `astro build` (13 pages), `node --test` (4/4 pass).
+  - **Playwright (`private/mission-37/browser-check.py`) :** **60/60 contrôles PASS en local ET 60/60 PASS en ligne** sur `https://moneta-site.pages.dev` (`320`, `390`, `768`, `1366`, `1920` px, FR/EN, contrastes, clavier, menu mobile, persistance thème/langue, zéro erreur runtime). Toutes les nouvelles images répondent en HTTP 200.
+- **`roman-cuisset`** ([commit `f16d834`](https://github.com/Roman-Cuisset/roman-cuisset/commit/f16d834)) :
+  - Fiche **Moneta uniquement** mise à jour dans les **9 langues** (`fr`, `en`, `ru`, `de`, `es`, `it`, `pt`, `zh`, `ja`) et `catalog.ts` (`0.6.0`, 24 décembre 2026, 15 langues, 154 devises, 32 sources officielles, couverture théorique 11 714/11 781, tableau de bord, rapports, budgets, prévisions, emprunts, règles, migration schéma 10→11). `MicCamWatch` et `OctetLedger` inchangés.
+  - `astro check` (0 erreur), `astro build` (74 pages).
+  - `check-nine-live.mjs` : **63 pages, 9 erreurs 404 localisées, `robots.txt`, `sitemap.xml` vérifiés en direct** sur `https://roman-cuisset.pages.dev/` ; les 9 fiches Moneta affichent `0.6.0`, `32`, `15`, `11` et le lien `v0.6.0`.
+
+### 12.6. Invariance des artefacts publics et limitations restantes
+
+- **Release publique `v0.6.0`, tag, installateur, catalogue signé et SHA-256 : strictement inchangés.** Aucune republication ni version `0.6.1` créée.
+- **Restent non exécutés :** Windows 10 physique, multi-DPI matériel (100–200 %), multi-écrans physiques, Windows Snap, lecteur d’écran Windows, imprimante physique, relecture par locuteurs natifs des 13 langues ajoutées, signature Authenticode Windows.
