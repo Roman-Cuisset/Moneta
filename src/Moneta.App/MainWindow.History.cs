@@ -52,7 +52,10 @@ public partial class MainWindow
                 MonetaDialog.Show(this, L.Get("UndoRedo.QuickInput"), title, kind: DialogKind.Warning);
                 return;
             }
-            if (!(undo ? model.UndoDraft() : model.RedoDraft())) return;
+            bool applied;
+            using (QuickTransaction.SuppressPrefill())
+                applied = undo ? model.UndoDraft() : model.RedoDraft();
+            if (!applied) return;
             QuickTransaction.RefreshSuggestions();
             RefreshScheduleReminder();
             if (model.SelectedRow is { } selected) TransactionsGrid.ScrollIntoView(selected);

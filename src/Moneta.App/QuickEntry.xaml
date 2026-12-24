@@ -18,7 +18,7 @@
     <StackPanel>
         <ScrollViewer x:Name="EntryViewport" SizeChanged="EntryViewport_SizeChanged" Focusable="False"
                       HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-        <Grid Width="{Binding ActualWidth, ElementName=EntryViewport}" MinWidth="674" KeyboardNavigation.TabNavigation="Continue">
+        <Grid Width="{Binding ActualWidth, ElementName=EntryViewport}" MinWidth="706" KeyboardNavigation.TabNavigation="Continue">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1.15*" MinWidth="128" />
                 <ColumnDefinition Width="0.85*" MinWidth="57" />
@@ -27,6 +27,7 @@
                 <ColumnDefinition Width="1.2*" MinWidth="91" />
                 <ColumnDefinition Width="0.85*" MinWidth="78" />
                 <ColumnDefinition Width="1.1*" MinWidth="88" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Grid.Resources>
@@ -116,6 +117,15 @@
                         </TextBlock.Style>
                     </TextBlock>
                 </StackPanel>
+            </Button>
+            <Button x:Name="ClearButton" Grid.Column="8" Style="{StaticResource IconActionButton}" VerticalAlignment="Bottom"
+                    Margin="4,0,0,2" Click="Clear_Click"
+                    AutomationProperties.AutomationId="QuickClear"
+                    AutomationProperties.Name="{loc:LocalizedText QuickEntry.ClearEntry}"
+                    ToolTip="{loc:LocalizedText QuickEntry.ClearEntry}">
+                <Path Data="M 2,2 L 10,10 M 10,2 L 2,10" Width="12" Height="12" Stretch="Uniform"
+                      StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
             </Button>
         </Grid>
         </ScrollViewer>

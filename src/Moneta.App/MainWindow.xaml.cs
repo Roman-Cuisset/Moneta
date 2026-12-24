@@ -200,7 +200,8 @@ public partial class MainWindow : Window
         Cursor = Cursors.Wait;
         try
         {
-            await Task.Run(action);
+            using (QuickTransaction.SuppressPrefill())
+                await Task.Run(action);
             return true;
         }
         catch (Exception error) when (error is DocumentException or IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
@@ -377,7 +378,10 @@ public partial class MainWindow : Window
     private void NewTransaction_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         if (CanEditLedger && _workspace.Model is { } model)
-            new TransactionWindow(model) { Owner = this }.ShowDialog();
+        {
+            using (QuickTransaction.SuppressPrefill())
+                new TransactionWindow(model) { Owner = this }.ShowDialog();
+        }
         QuickTransaction.RefreshSuggestions();
         CommandManager.InvalidateRequerySuggested();
     }
@@ -386,8 +390,11 @@ public partial class MainWindow : Window
         if (CanEditLedger && _workspace.Model is { } model &&
             SingleSelectedRow is { Transaction.Status: not ReconciliationStatus.Reconciled } row)
         {
-            if (row.TransferId is { } id) OpenTransfer(id);
-            else new TransactionWindow(model, row.Transaction) { Owner = this }.ShowDialog();
+            using (QuickTransaction.SuppressPrefill())
+            {
+                if (row.TransferId is { } id) OpenTransfer(id);
+                else new TransactionWindow(model, row.Transaction) { Owner = this }.ShowDialog();
+            }
             QuickTransaction.RefreshSuggestions();
         }
         CommandManager.InvalidateRequerySuggested();
@@ -416,7 +423,10 @@ public partial class MainWindow : Window
         if (_busy || _workspace.Model is not { } model) return;
         try
         {
-            if (next) model.NextPage(); else model.PreviousPage();
+            using (QuickTransaction.SuppressPrefill())
+            {
+                if (next) model.NextPage(); else model.PreviousPage();
+            }
             if (TransactionsGrid.Items.Count > 0) TransactionsGrid.ScrollIntoView(TransactionsGrid.Items[0]);
         }
         catch (Exception error) when (error is DocumentException or InvalidOperationException or OverflowException)
@@ -443,11 +453,27 @@ public partial class MainWindow : Window
             if (TransactionsGrid.SelectedItems.Count == 1 &&
                 TransactionsGrid.CurrentItem is LedgerRow current && model.Rows.Contains(current) &&
                 TransactionsGrid.SelectedItems.Contains(current))
+            {
                 model.SelectedRow = current;
-            else if (TransactionsGrid.SelectedItem is LedgerRow row && model.Rows.Contains(row))
+                QuickTransaction.PrefillFromRow(current);
+            }
+            else if (TransactionsGrid.SelectedItems.Count == 1 &&
+                     TransactionsGrid.SelectedItem is LedgerRow row && model.Rows.Contains(row))
+            {
                 model.SelectedRow = row;
+                QuickTransaction.PrefillFromRow(row);
+            }
+            else if (TransactionsGrid.SelectedItems.Count > 1)
+            {
+                if (TransactionsGrid.SelectedItem is LedgerRow anchor && model.Rows.Contains(anchor))
+                    model.SelectedRow = anchor;
+                QuickTransaction.PrefillFromRow(null);
+            }
             else if (model.SelectedRow is { } removed && e.RemovedItems.Contains(removed))
+            {
                 model.SelectedRow = null;
+                QuickTransaction.PrefillFromRow(null);
+            }
             // ItemsSource replacement removes old row objects. It must not clear the newly anchored selection.
         }
         DetailsText?.ScrollToHome();

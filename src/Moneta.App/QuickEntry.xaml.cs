@@ -17,13 +17,22 @@ public partial class QuickEntry : UserControl
     public bool IsCompact => (bool)GetValue(IsCompactProperty);
 
     private sealed record Buffer(TransactionEntry Fields, TransactionEntry Baseline, CultureInfo Culture);
+    private sealed class PrefillGuard(QuickEntry owner) : IDisposable
+    {
+        public void Dispose() => owner._suppressPrefillCount = Math.Max(0, owner._suppressPrefillCount - 1);
+    }
+
     private readonly Dictionary<Guid, Buffer> _buffers = new();
     private MainViewModel? _model;
     private Account? _account;
     private readonly EntryCategories _categories;
     private TransactionEntry _baseline = BlankEntry();
+    private TransactionEntry? _prefilledSnapshot;
+    private Guid? _prefilledFrom;
+    private string _noticeMessage = string.Empty;
     private CultureInfo _inputCulture = L.FormatCulture;
     private bool _staging;
+    private int _suppressPrefillCount;
 
     public QuickEntry()
     {
@@ -32,11 +41,23 @@ public partial class QuickEntry : UserControl
     }
 
     private void EntryViewport_SizeChanged(object sender, SizeChangedEventArgs e) =>
-        SetValue(IsCompactPropertyKey, e.NewSize.Width < 850);
+        SetValue(IsCompactPropertyKey, e.NewSize.Width < 880);
 
-    internal bool HasUnvalidatedInput => _buffers.Count > 0 || _account is not null && ReadFields() != _baseline;
+    private bool HasCurrentDraft() => _prefilledSnapshot is { } snap ? ReadFields() != snap : ReadFields() != _baseline;
 
-    internal bool HasUnvalidatedInputFor(Guid id) => _buffers.ContainsKey(id) || _account?.Id == id && ReadFields() != _baseline;
+    internal bool HasUnvalidatedInput => _buffers.Count > 0 || _account is not null && HasCurrentDraft();
+
+    internal bool HasUnvalidatedInputFor(Guid id) => _buffers.ContainsKey(id) || _account?.Id == id && HasCurrentDraft();
+
+    internal bool IsPrefilled => _prefilledFrom.HasValue;
+
+    internal Guid? PrefilledSourceId => _prefilledFrom;
+
+    internal IDisposable SuppressPrefill()
+    {
+        _suppressPrefillCount++;
+        return new PrefillGuard(this);
+    }
 
     internal void SetDocument(MainViewModel? model)
     {
@@ -44,6 +65,9 @@ public partial class QuickEntry : UserControl
         _model = model;
         _account = null;
         _buffers.Clear();
+        _prefilledFrom = null;
+        _prefilledSnapshot = null;
+        _noticeMessage = string.Empty;
         if (model is not null) PropertyChangedEventManager.AddHandler(model, ModelChanged, string.Empty);
         if (model is not { IsDemo: false, SelectedAccount: not null }) SetFields(_baseline = BlankEntry());
         RefreshContext();
@@ -53,8 +77,18 @@ public partial class QuickEntry : UserControl
     {
         if (_account is not null)
         {
-            EntryDate.Text = TranslateDate(EntryDate.Text, _inputCulture);
-            _baseline = _baseline with { Date = TranslateDate(_baseline.Date, _inputCulture) };
+            var previous = _inputCulture;
+            var translatedDate = TranslateDate(EntryDate.Text, previous);
+            var translatedAmount = TranslateAmount(EntryAmount.Text, previous, _account.Currency);
+            EntryDate.Text = translatedDate;
+            EntryAmount.Text = translatedAmount;
+            _baseline = _baseline with { Date = TranslateDate(_baseline.Date, previous) };
+            if (_prefilledSnapshot is { } snap)
+                _prefilledSnapshot = snap with
+                {
+                    Date = TranslateDate(snap.Date, previous),
+                    Amount = TranslateAmount(snap.Amount, previous, _account.Currency)
+                };
         }
         _inputCulture = L.FormatCulture;
         ErrorText.Text = string.Empty;
@@ -63,7 +97,83 @@ public partial class QuickEntry : UserControl
 
     internal void RefreshSuggestions()
     {
-        if (_account is not null) SetFields(ReadFields(), keepSelection: true);
+        if (_account is null) return;
+        var current = ReadFields();
+        var wasUntouchedPrefill = _prefilledSnapshot is { } snap && current == snap;
+        SetFields(current, keepSelection: true);
+        if (wasUntouchedPrefill) _prefilledSnapshot = ReadFields();
+    }
+
+    /// <summary>
+    /// BankPerfect-style single-click prefill into the quick-entry bar.
+    /// Never writes financial data, never copies identifiers/links/reconciliation states,
+    /// and never overwrites a user-edited draft in progress.
+    /// </summary>
+    internal void PrefillFromRow(LedgerRow? row)
+    {
+        if (_suppressPrefillCount > 0 || _staging || !IsEnabled || _model is not { IsDemo: false } || _account is null)
+            return;
+
+        if (row is null)
+        {
+            if (_prefilledFrom.HasValue && !HasCurrentDraft())
+                ResetToBlank();
+            return;
+        }
+
+        if (row.Transaction.AccountId != _account.Id || row.Transaction.IsDeleted)
+            return;
+
+        if (HasCurrentDraft())
+        {
+            SetNotice(L.Get("QuickEntry.ProtectedDraft"));
+            return;
+        }
+
+        if (row.TransferId.HasValue || row.IsSplit)
+        {
+            ResetToBlank();
+            SetNotice(L.Get("QuickEntry.ComplexNotPrefilled"));
+            return;
+        }
+
+        var tx = row.Transaction;
+        _inputCulture = L.FormatCulture;
+        var entry = new TransactionEntry(
+            tx.Date.ToString(L.DatePattern, _inputCulture),
+            tx.Direction == TransactionDirection.Debit ? 0 : 1,
+            tx.Amount.ToString($"F{_account.Currency.DecimalPlaces}", _inputCulture),
+            string.Empty,
+            tx.PaymentMode ?? string.Empty,
+            tx.Payee.Name,
+            tx.Category.Name,
+            tx.Category.Subcategory ?? string.Empty);
+
+        _baseline = BlankEntry();
+        SetFields(entry, keepSelection: false);
+        _prefilledFrom = tx.Id;
+        _prefilledSnapshot = ReadFields();
+
+        var missingRef = false;
+        if (!string.IsNullOrEmpty(tx.Category.Subcategory) && !EntrySubcategory.IsEnabled)
+            missingRef = true;
+        SetNotice(missingRef ? L.Get("QuickEntry.PrefilledWithMissingSubcategory") : string.Empty);
+    }
+
+    internal void ResetToBlank()
+    {
+        _prefilledFrom = null;
+        _prefilledSnapshot = null;
+        _inputCulture = L.FormatCulture;
+        _baseline = BlankEntry();
+        SetFields(_baseline, keepSelection: false);
+        SetNotice(string.Empty);
+    }
+
+    private void SetNotice(string message)
+    {
+        _noticeMessage = message;
+        RefreshLabels();
     }
 
     private void ModelChanged(object? sender, PropertyChangedEventArgs e)
@@ -84,16 +194,23 @@ public partial class QuickEntry : UserControl
             return;
         }
 
-        if (_account is not null && ReadFields() is { } fields && fields != _baseline)
-            _buffers[_account.Id] = new(fields, _baseline, _inputCulture);
+        if (_account is not null && HasCurrentDraft())
+            _buffers[_account.Id] = new(ReadFields(), _baseline, _inputCulture);
         _account = selected;
         _inputCulture = L.FormatCulture;
         _baseline = BlankEntry();
+        _prefilledFrom = null;
+        _prefilledSnapshot = null;
+        _noticeMessage = string.Empty;
         var next = _baseline;
         if (selected is not null && _buffers.Remove(selected.Id, out var buffer))
         {
             _baseline = buffer.Baseline with { Date = TranslateDate(buffer.Baseline.Date, buffer.Culture) };
-            next = buffer.Fields with { Date = TranslateDate(buffer.Fields.Date, buffer.Culture) };
+            next = buffer.Fields with
+            {
+                Date = TranslateDate(buffer.Fields.Date, buffer.Culture),
+                Amount = TranslateAmount(buffer.Fields.Amount, buffer.Culture, selected.Currency)
+            };
         }
         SetFields(next);
         RefreshLabels();
@@ -102,8 +219,11 @@ public partial class QuickEntry : UserControl
     private void RefreshLabels()
     {
         AmountCaption.Text = _account is null ? L.Get("QuickEntry.Amount") : L.Format("QuickEntry.NativeAmount", _account.Currency.Code);
-        Notice.Visibility = _buffers.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        Notice.Text = _buffers.Count > 0 ? L.Format("QuickEntry.OtherAccounts", _buffers.Count) : string.Empty;
+        var parts = new List<string>(2);
+        if (_buffers.Count > 0) parts.Add(L.Format("QuickEntry.OtherAccounts", _buffers.Count));
+        if (_noticeMessage.Length > 0) parts.Add(_noticeMessage);
+        Notice.Visibility = parts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Notice.Text = string.Join(" · ", parts);
     }
 
     private static TransactionEntry BlankEntry() => new(DateOnly.FromDateTime(DateTime.Today).ToString(L.DatePattern, L.FormatCulture),
@@ -112,6 +232,17 @@ public partial class QuickEntry : UserControl
     private static string TranslateDate(string text, CultureInfo previous) =>
         previous.Name != L.FormatCulture.Name && DateOnly.TryParseExact(text.Trim(), TransactionEntry.DatePattern(previous),
             previous, DateTimeStyles.None, out var date) ? date.ToString(L.DatePattern, L.FormatCulture) : text;
+
+    private static string TranslateAmount(string text, CultureInfo previous, Currency currency)
+    {
+        if (previous.Name == L.FormatCulture.Name || string.IsNullOrWhiteSpace(text)) return text;
+        var oldSeparator = previous.NumberFormat.NumberDecimalSeparator;
+        var newSeparator = L.FormatCulture.NumberFormat.NumberDecimalSeparator;
+        if (oldSeparator == newSeparator) return text;
+        return decimal.TryParse(text.Trim(), NumberStyles.AllowDecimalPoint, previous, out var amount)
+            ? amount.ToString($"F{currency.DecimalPlaces}", L.FormatCulture)
+            : text;
+    }
 
     private TransactionEntry ReadFields() => new(EntryDate.Text, EntryDirection.SelectedIndex, EntryAmount.Text,
         "", EntryMode.Text, EntryPayee.Text, EntryCategory.Text, EntrySubcategory.Text);
@@ -139,6 +270,16 @@ public partial class QuickEntry : UserControl
         calculator.ShowDialog();
     }
 
+    private void Clear_Click(object sender, RoutedEventArgs e)
+    {
+        if (!IsEnabled) return;
+        if (HasCurrentDraft() && MonetaDialog.Show(Window.GetWindow(this), L.Get("QuickEntry.DiscardEntry"),
+                L.Get("QuickEntry.Name"), DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes)
+            return;
+        ResetToBlank();
+        EntryDate.Focus();
+    }
+
     private void Entry_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (Keyboard.Modifiers != ModifierKeys.None || e.Key is not (Key.Enter or Key.Escape) ||
@@ -148,9 +289,16 @@ public partial class QuickEntry : UserControl
         e.Handled = true;
         if (e.IsRepeat) return;
         if (e.Key == Key.Enter) Stage();
-        else if (ReadFields() != _baseline && MonetaDialog.Show(Window.GetWindow(this), L.Get("QuickEntry.DiscardEntry"),
-                     L.Get("QuickEntry.Name"), DialogButtons.YesNo, DialogKind.Question) == DialogChoice.Yes)
-            SetFields(_baseline);
+        else if (HasCurrentDraft())
+        {
+            if (MonetaDialog.Show(Window.GetWindow(this), L.Get("QuickEntry.DiscardEntry"),
+                    L.Get("QuickEntry.Name"), DialogButtons.YesNo, DialogKind.Question) == DialogChoice.Yes)
+                ResetToBlank();
+        }
+        else if (_prefilledFrom.HasValue || _noticeMessage.Length > 0)
+        {
+            ResetToBlank();
+        }
     }
 
     private void Stage_Click(object sender, RoutedEventArgs e) => Stage();
@@ -159,7 +307,8 @@ public partial class QuickEntry : UserControl
     {
         if (_staging || !IsEnabled || _model is null || _account is null || _model.SelectedAccountId != _account.Id) return;
         var fields = ReadFields();
-        if (fields == _baseline) return;
+        // Allow voluntary identical duplication when prefilled from an existing ledger row.
+        if (_prefilledFrom is null && fields == _baseline) return;
         _staging = true;
         try
         {
@@ -168,9 +317,14 @@ public partial class QuickEntry : UserControl
             if (preference is { Enabled: true } check && fields.Notes.Length == 0 &&
                 CheckNumberingSettings.MatchesMethod(fields.PaymentMode, check.PaymentMethod))
                 draft = draft with { Notes = CheckNumbering.Format(_model.NextCheckNumber(_account.Id, check.StartNumber)) };
-            _model.AddTransaction(draft);
+            using (SuppressPrefill())
+                _model.AddTransaction(draft);
+            _prefilledFrom = null;
+            _prefilledSnapshot = null;
+            _noticeMessage = string.Empty;
             _baseline = BlankEntry() with { Date = fields.Date, Direction = fields.Direction };
             SetFields(_baseline);
+            RefreshLabels();
             EntryMode.Focus();
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or DocumentException or OverflowException)

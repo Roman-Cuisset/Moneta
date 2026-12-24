@@ -65,7 +65,8 @@ public partial class MainWindow
         if (_busy || _workspace.Model is not { IsDemo: false } model || TransferRow(e.Parameter) is not { TransferId: { } id } row) return;
         try
         {
-            model.NavigateToTransferCounterpart(id, row.Transaction.Id);
+            using (QuickTransaction.SuppressPrefill())
+                model.NavigateToTransferCounterpart(id, row.Transaction.Id);
             if (model.SelectedRow is { } selected) TransactionsGrid.ScrollIntoView(selected);
             TransactionsGrid.Focus();
         }
