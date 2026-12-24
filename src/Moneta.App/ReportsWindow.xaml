@@ -180,6 +180,21 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource SurfaceCard}" Padding="10">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:LocalizedText Budget.DashboardTitle}" Style="{StaticResource SectionHeading}" Margin="0,0,0,4" />
+                                    <TextBlock x:Name="DashBudgetSummary" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource SurfaceCard}" Padding="10">
+                                <StackPanel>
+                                    <TextBlock Text="{loc:LocalizedText Loan.DashboardTitle}" Style="{StaticResource SectionHeading}" Margin="0,0,0,4" />
+                                    <TextBlock x:Name="DashLoanSummary" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -267,8 +282,22 @@
             </DockPanel></TabItem>
             <TabItem Header="{loc:LocalizedText ReportsWindow.Projections}"><DockPanel Margin="8">
                 <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,7">
+                    <ComboBox x:Name="ForecastHorizonBox" Width="135" Margin="0,0,6,0" SelectedIndex="1" AutomationProperties.Name="{loc:LocalizedText Forecast.Horizon}">
+                        <ComboBoxItem Content="{loc:LocalizedText Forecast.Horizon30}" />
+                        <ComboBoxItem Content="{loc:LocalizedText Forecast.Horizon90}" />
+                        <ComboBoxItem Content="{loc:LocalizedText Forecast.Horizon6M}" />
+                        <ComboBoxItem Content="{loc:LocalizedText Forecast.Horizon12M}" />
+                        <ComboBoxItem Content="{loc:LocalizedText Common.Custom}" />
+                    </ComboBox>
+                    <ComboBox x:Name="ForecastSourceBox" Width="165" Margin="0,0,6,0" SelectedIndex="0" AutomationProperties.Name="{loc:LocalizedText Forecast.SourceMode}">
+                        <ComboBoxItem Content="{loc:LocalizedText Forecast.SourceScheduled}" />
+                        <ComboBoxItem Content="{loc:LocalizedText Forecast.SourceBudgets}" />
+                        <ComboBoxItem Content="{loc:LocalizedText Forecast.SourceCombined}" />
+                    </ComboBox>
                     <CheckBox x:Name="Estimate" Content="{loc:LocalizedText ReportsWindow.EstimateTheCurrencyAmountsOfTheReportAt}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <Button x:Name="Project" Content="{loc:LocalizedText ReportsWindow.CalculateTheForecast}" Click="Project_Click" />
+                    <Button x:Name="Project" Content="{loc:LocalizedText ReportsWindow.CalculateTheForecast}" Style="{StaticResource PrimaryButton}" Click="Project_Click" Margin="0,0,6,0" />
+                    <Button x:Name="OpenScenariosBtn" Content="{loc:LocalizedText Scenario.OpenButton}" Click="OpenScenarios_Click" Margin="0,0,6,0" />
+                    <Button Content="{loc:LocalizedText Export.PrintPreview}" Click="ExportForecast_Click" />
                 </WrapPanel>
                 <TextBlock x:Name="ForecastSummary" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,7" />
                 <DataGrid x:Name="ForecastMonths" DockPanel.Dock="Bottom" Height="116" Margin="0,8,0,0" Style="{StaticResource ReportGrid}" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.MonthlyForecastByCurrency}">
@@ -290,15 +319,22 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel></TabItem>
-            <TabItem Header="{loc:LocalizedText Common.Budgets}"><DockPanel Margin="8">
+            <TabItem x:Name="BudgetsTab" Header="{loc:LocalizedText Common.Budgets}"><DockPanel Margin="8">
                 <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <ComboBox x:Name="BudgetViewModeBox" Width="118" Margin="0,0,6,0" SelectedIndex="0" SelectionChanged="BudgetViewMode_Changed" AutomationProperties.Name="{loc:LocalizedText Budget.ViewMode}">
+                        <ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Month}" />
+                        <ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Year}" />
+                    </ComboBox>
                     <Label Content="{loc:LocalizedText ReportsWindow.MonthMmYyyy}" Target="{Binding ElementName=BudgetMonth}" /><TextBox x:Name="BudgetMonth" Width="85" MaxLength="7" Margin="0,0,5,0" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.BudgetMonths}" />
                     <Button Content="{StaticResource PreviousChevron}" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.BudgetForThePreviousMonth}" Click="PreviousBudget_Click" Margin="0,0,4,0" /><Button Content="{StaticResource NextChevron}" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.BudgetForTheFollowingMonth}" Click="NextBudget_Click" Margin="0,0,7,0" />
-                    <Button x:Name="BudgetCalculate" Content="{loc:LocalizedText ReportsWindow.CalculatingTheAchievement}" Click="Budgets_Click" Margin="0,0,5,0" /><Button x:Name="NewBudget" Content="{loc:LocalizedText ReportsWindow.New}" Click="EditBudget_Click" Margin="0,0,5,0" />
+                    <Button x:Name="BudgetCalculate" Content="{loc:LocalizedText ReportsWindow.CalculatingTheAchievement}" Style="{StaticResource PrimaryButton}" Click="Budgets_Click" Margin="0,0,5,0" /><Button x:Name="NewBudget" Content="{loc:LocalizedText ReportsWindow.New}" Click="EditBudget_Click" Margin="0,0,5,0" />
                     <Button x:Name="EditBudget" Content="{loc:LocalizedText ReportsWindow.Edit}" Click="EditBudget_Click" Margin="0,0,5,0" /><Button x:Name="DuplicateBudget" Content="{loc:LocalizedText ReportsWindow.Duplicate}" Click="EditBudget_Click" Margin="0,0,5,0" />
+                    <Button x:Name="CopyYearBudget" Content="{loc:LocalizedText Budget.CopyYear}" Click="CopyYearBudget_Click" Margin="0,0,5,0" />
+                    <Button x:Name="ExportBudgetBtn" Content="{loc:LocalizedText Export.PrintPreview}" Click="ExportBudget_Click" Margin="0,0,5,0" />
                     <Button x:Name="DeleteBudget" Content="{loc:LocalizedText ReportsWindow.Delete}" Style="{StaticResource DangerButton}" Click="DeleteBudget_Click" />
                 </WrapPanel>
                 <TextBlock x:Name="BudgetSummary" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,7" />
+                <DataGrid x:Name="AnnualBudgetGrid" Visibility="Collapsed" Style="{StaticResource ReportGrid}" FrozenColumnCount="1" AutomationProperties.Name="{loc:LocalizedText Budget.AnnualTitle}" />
                 <DataGrid x:Name="BudgetGrid" Style="{StaticResource ReportGrid}" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.MonthlyAndRealizedBudgets}" SelectionChanged="BudgetSelection_Changed">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="{loc:LocalizedText Common.Budget}" Binding="{Binding Plan.Name}" Width="*" />

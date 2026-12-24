@@ -8111,4 +8111,591 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   <data name="Reports.TotalChange" xml:space="preserve">
     <value>Celková změna</value>
   </data>
+  <data name="Budget.AlertThresholds" xml:space="preserve">
+    <value>Prahy upozornění (%)</value>
+  </data>
+  <data name="Budget.AlertsEnabled" xml:space="preserve">
+    <value>Povolit upozornění</value>
+  </data>
+  <data name="Budget.AllocationSum" xml:space="preserve">
+    <value>Rozdělená částka: {0} {1}</value>
+  </data>
+  <data name="Budget.AnnualCalculated" xml:space="preserve">
+    <value>Vypočteno ročních rozpočtů: {0} ({1}).</value>
+  </data>
+  <data name="Budget.AnnualTitle" xml:space="preserve">
+    <value>Roční rozpočet</value>
+  </data>
+  <data name="Budget.ConstantMonthly" xml:space="preserve">
+    <value>Konstantní měsíční × 12</value>
+  </data>
+  <data name="Budget.CopyYear" xml:space="preserve">
+    <value>Kopírovat rok…</value>
+  </data>
+  <data name="Budget.CopyYearConfirm" xml:space="preserve">
+    <value>Zkopírovat všechny rozpočty z {0} do {1} beze změny historie?</value>
+  </data>
+  <data name="Budget.CopyYearDone" xml:space="preserve">
+    <value>Zkopírováno rozpočtů do {1}: {0} (koncept, Ctrl+S pro uložení).</value>
+  </data>
+  <data name="Budget.DashboardLine" xml:space="preserve">
+    <value>Rozpočty: {0} · překryvy: {1}. Podrobnosti na kartě Rozpočty.</value>
+  </data>
+  <data name="Budget.DashboardTitle" xml:space="preserve">
+    <value>Souhrn rozpočtů</value>
+  </data>
+  <data name="Budget.EndDate" xml:space="preserve">
+    <value>Datum konce</value>
+  </data>
+  <data name="Budget.InvalidAllocation" xml:space="preserve">
+    <value>Neplatné měsíční rozdělení.</value>
+  </data>
+  <data name="Budget.InvalidThreshold" xml:space="preserve">
+    <value>Neplatný práh upozornění.</value>
+  </data>
+  <data name="Budget.Kind" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Budget.KindExpense" xml:space="preserve">
+    <value>Rozpočet výdajů</value>
+  </data>
+  <data name="Budget.KindIncome" xml:space="preserve">
+    <value>Cíl příjmů</value>
+  </data>
+  <data name="Budget.NoneConfigured" xml:space="preserve">
+    <value>Žádný rozpočet není nastaven.</value>
+  </data>
+  <data name="Budget.SplitAnnual" xml:space="preserve">
+    <value>Rozdělit roční ÷ 12</value>
+  </data>
+  <data name="Budget.StartDate" xml:space="preserve">
+    <value>Datum začátku</value>
+  </data>
+  <data name="Budget.ViewMode" xml:space="preserve">
+    <value>Zobrazení rozpočtu</value>
+  </data>
+  <data name="Forecast.BudgetOverlapWarning" xml:space="preserve">
+    <value>Některé rozpočty se překrývají; zkontrolujte dvojí započtení.</value>
+  </data>
+  <data name="Forecast.CombinedOverlapAdjusted" xml:space="preserve">
+    <value>Rozpočet „{0}“ ({1}) upraven, aby nedošlo k dvojímu započtení.</value>
+  </data>
+  <data name="Forecast.ConsolidatedBalance" xml:space="preserve">
+    <value>Konsolidovaný zůstatek</value>
+  </data>
+  <data name="Forecast.DeficitAlert" xml:space="preserve">
+    <value>Předpokládaný schodek od {0}</value>
+  </data>
+  <data name="Forecast.Events" xml:space="preserve">
+    <value>Události</value>
+  </data>
+  <data name="Forecast.FinalBalance" xml:space="preserve">
+    <value>Konečný zůstatek</value>
+  </data>
+  <data name="Forecast.FirstDeficit" xml:space="preserve">
+    <value>První schodek</value>
+  </data>
+  <data name="Forecast.FxHypothesisNote" xml:space="preserve">
+    <value>Konstantní kurzová hypotéza (neoficiální projekce).</value>
+  </data>
+  <data name="Forecast.FxLatestOfficialNote" xml:space="preserve">
+    <value>Poslední oficiální kurz z {0} použit jako konstantní hypotéza.</value>
+  </data>
+  <data name="Forecast.FxManualNote" xml:space="preserve">
+    <value>Ručně zadaný hypotetický kurz (neoficiální).</value>
+  </data>
+  <data name="Forecast.FxNativeNote" xml:space="preserve">
+    <value>Pouze nativní měny (bez předpokládaného budoucího kurzu).</value>
+  </data>
+  <data name="Forecast.Horizon" xml:space="preserve">
+    <value>Horizont</value>
+  </data>
+  <data name="Forecast.Horizon12M" xml:space="preserve">
+    <value>12 měsíců</value>
+  </data>
+  <data name="Forecast.Horizon30" xml:space="preserve">
+    <value>30 dní</value>
+  </data>
+  <data name="Forecast.Horizon6M" xml:space="preserve">
+    <value>6 měsíců</value>
+  </data>
+  <data name="Forecast.Horizon90" xml:space="preserve">
+    <value>90 dní</value>
+  </data>
+  <data name="Forecast.MinimumBalance" xml:space="preserve">
+    <value>Minimální zůstatek</value>
+  </data>
+  <data name="Forecast.NoDeficit" xml:space="preserve">
+    <value>Žádný předpokládaný schodek</value>
+  </data>
+  <data name="Forecast.ProjectionSummary" xml:space="preserve">
+    <value>Projekce cash flow</value>
+  </data>
+  <data name="Forecast.SourceBudgets" xml:space="preserve">
+    <value>Rozpočtové předpoklady</value>
+  </data>
+  <data name="Forecast.SourceCombined" xml:space="preserve">
+    <value>Kombinovaný (bez duplicit)</value>
+  </data>
+  <data name="Forecast.SourceMode" xml:space="preserve">
+    <value>Zdroj projekce</value>
+  </data>
+  <data name="Forecast.SourceScheduled" xml:space="preserve">
+    <value>Plánované položky</value>
+  </data>
+  <data name="Forecast.StartingBalance" xml:space="preserve">
+    <value>Počáteční zůstatek</value>
+  </data>
+  <data name="Loan.AccountNotFound" xml:space="preserve">
+    <value>Úvěrový účet nenalezen.</value>
+  </data>
+  <data name="Loan.AfterInstallment" xml:space="preserve">
+    <value>Po splátce č.</value>
+  </data>
+  <data name="Loan.AmortizationMode" xml:space="preserve">
+    <value>Typ splácení</value>
+  </data>
+  <data name="Loan.AmortizationTable" xml:space="preserve">
+    <value>Splátkový kalendář</value>
+  </data>
+  <data name="Loan.AnnualRatePercent" xml:space="preserve">
+    <value>Roční úrok (%)</value>
+  </data>
+  <data name="Loan.Compute" xml:space="preserve">
+    <value>Vypočítat</value>
+  </data>
+  <data name="Loan.ConfirmGenerateSchedules" xml:space="preserve">
+    <value>Vytvořit {0} plánovanou/é položku/y v konceptu?
+
+{1}</value>
+  </data>
+  <data name="Loan.ConventionsNote" xml:space="preserve">
+    <value>Teoretický výpočet pro informaci (není bankovní nabídkou ani zákonnou RPSN). Data omezena koncem měsíce, zůstatek přesně nula.</value>
+  </data>
+  <data name="Loan.CurrencyMismatchError" xml:space="preserve">
+    <value>Platební a úvěrový účet musí mít stejnou měnu.</value>
+  </data>
+  <data name="Loan.DashboardLine" xml:space="preserve">
+    <value>Uložené úvěry: {0} · Počáteční jistina: {1}</value>
+  </data>
+  <data name="Loan.DashboardTitle" xml:space="preserve">
+    <value>Souhrn úvěrů</value>
+  </data>
+  <data name="Loan.DebtAccount" xml:space="preserve">
+    <value>Úvěrový účet (volit.)</value>
+  </data>
+  <data name="Loan.DefaultName" xml:space="preserve">
+    <value>Nový úvěr</value>
+  </data>
+  <data name="Loan.DeleteConfirm" xml:space="preserve">
+    <value>Smazat úvěr „{0}“?</value>
+  </data>
+  <data name="Loan.EarlyAmount" xml:space="preserve">
+    <value>Mimořádná splátka</value>
+  </data>
+  <data name="Loan.EarlyMode" xml:space="preserve">
+    <value>Účinek</value>
+  </data>
+  <data name="Loan.EarlyRepaymentTitle" xml:space="preserve">
+    <value>Předčasné splacení</value>
+  </data>
+  <data name="Loan.EarlySummary" xml:space="preserve">
+    <value>Úroky před: {0} · Po: {1} · Úspora: {2} · Nový konec: {3}</value>
+  </data>
+  <data name="Loan.EstimatedEnd" xml:space="preserve">
+    <value>Odhadovaný konec</value>
+  </data>
+  <data name="Loan.Fees" xml:space="preserve">
+    <value>Počáteční poplatky</value>
+  </data>
+  <data name="Loan.FreqAnnual" xml:space="preserve">
+    <value>Ročně</value>
+  </data>
+  <data name="Loan.FreqMonthly" xml:space="preserve">
+    <value>Měsíčně</value>
+  </data>
+  <data name="Loan.FreqQuarterly" xml:space="preserve">
+    <value>Čtvrtletně</value>
+  </data>
+  <data name="Loan.FreqSemiAnnual" xml:space="preserve">
+    <value>Pololetně</value>
+  </data>
+  <data name="Loan.Frequency" xml:space="preserve">
+    <value>Frekvence</value>
+  </data>
+  <data name="Loan.GenerateSchedules" xml:space="preserve">
+    <value>Vytvořit plánované položky…</value>
+  </data>
+  <data name="Loan.InitialPrincipal" xml:space="preserve">
+    <value>Počáteční jistina</value>
+  </data>
+  <data name="Loan.Insurance" xml:space="preserve">
+    <value>Pojištění / splátka</value>
+  </data>
+  <data name="Loan.IntegrationHelp" xml:space="preserve">
+    <value>Splátka jistiny je interní převod. Úroky, poplatky a pojištění jsou výdaje.</value>
+  </data>
+  <data name="Loan.IntegrationTitle" xml:space="preserve">
+    <value>Integrace do plánu</value>
+  </data>
+  <data name="Loan.Interest" xml:space="preserve">
+    <value>Úroky</value>
+  </data>
+  <data name="Loan.InterestSaved" xml:space="preserve">
+    <value>Ušetřené úroky</value>
+  </data>
+  <data name="Loan.InvalidCurrency" xml:space="preserve">
+    <value>Neplatná měna.</value>
+  </data>
+  <data name="Loan.InvalidEarlyAmount" xml:space="preserve">
+    <value>Částka musí být kladná.</value>
+  </data>
+  <data name="Loan.InvalidFees" xml:space="preserve">
+    <value>Poplatky nesmí být záporné.</value>
+  </data>
+  <data name="Loan.InvalidMode" xml:space="preserve">
+    <value>Neplatný režim.</value>
+  </data>
+  <data name="Loan.InvalidName" xml:space="preserve">
+    <value>Název vyžadován (1–120 znaků).</value>
+  </data>
+  <data name="Loan.InvalidPrincipal" xml:space="preserve">
+    <value>Jistina musí být kladná.</value>
+  </data>
+  <data name="Loan.InvalidRate" xml:space="preserve">
+    <value>Neplatná sazba (0–100 %).</value>
+  </data>
+  <data name="Loan.InvalidStartDate" xml:space="preserve">
+    <value>Neplatné datum začátku.</value>
+  </data>
+  <data name="Loan.InvalidTerm" xml:space="preserve">
+    <value>Neplatná doba (1–600 měsíců).</value>
+  </data>
+  <data name="Loan.LinkAccountsFirst" xml:space="preserve">
+    <value>Nejprve propojte platební a úvěrový účet.</value>
+  </data>
+  <data name="Loan.ModeConstantPayment" xml:space="preserve">
+    <value>Anuitní splátka</value>
+  </data>
+  <data name="Loan.ModeConstantPrincipal" xml:space="preserve">
+    <value>Konstantní jistina</value>
+  </data>
+  <data name="Loan.ModeZeroInterest" xml:space="preserve">
+    <value>Bezúročný (0 %)</value>
+  </data>
+  <data name="Loan.NoneConfigured" xml:space="preserve">
+    <value>Žádné uložené úvěry.</value>
+  </data>
+  <data name="Loan.NotFound" xml:space="preserve">
+    <value>Úvěr nenalezen.</value>
+  </data>
+  <data name="Loan.Payment" xml:space="preserve">
+    <value>Splátka</value>
+  </data>
+  <data name="Loan.PaymentAccount" xml:space="preserve">
+    <value>Platební účet (volit.)</value>
+  </data>
+  <data name="Loan.PenaltyOptional" xml:space="preserve">
+    <value>Pokuta (volit.)</value>
+  </data>
+  <data name="Loan.PenaltyUnknownWarning" xml:space="preserve">
+    <value>Upozornění: pokuta nezadána — nepředpokládá se nulová.</value>
+  </data>
+  <data name="Loan.Principal" xml:space="preserve">
+    <value>Jistina</value>
+  </data>
+  <data name="Loan.RatesBreakdown" xml:space="preserve">
+    <value>Nominální sazba: {0} % · Periodická: {1} % · Teoretická efektivní roční: {2} %</value>
+  </data>
+  <data name="Loan.ReducePayment" xml:space="preserve">
+    <value>Snížit splátku</value>
+  </data>
+  <data name="Loan.ReduceTerm" xml:space="preserve">
+    <value>Zkrátit dobu</value>
+  </data>
+  <data name="Loan.Remaining" xml:space="preserve">
+    <value>Zbývající jistina</value>
+  </data>
+  <data name="Loan.SameAccountError" xml:space="preserve">
+    <value>Účty se musí lišit.</value>
+  </data>
+  <data name="Loan.SavedDraftNotice" xml:space="preserve">
+    <value>Úvěr uložen v konceptu (Ctrl+S pro uložení).</value>
+  </data>
+  <data name="Loan.SavedLoans" xml:space="preserve">
+    <value>Uložené úvěry</value>
+  </data>
+  <data name="Loan.ScheduleFeesLabel" xml:space="preserve">
+    <value>{0} — Poplatky</value>
+  </data>
+  <data name="Loan.ScheduleInsuranceLabel" xml:space="preserve">
+    <value>{0} — Pojištění</value>
+  </data>
+  <data name="Loan.ScheduleInterestLabel" xml:space="preserve">
+    <value>{0} — Úroky</value>
+  </data>
+  <data name="Loan.SchedulePrincipalLabel" xml:space="preserve">
+    <value>{0} — Jistina</value>
+  </data>
+  <data name="Loan.SchedulesGenerated" xml:space="preserve">
+    <value>Přidáno položek do plánu: {0} (Ctrl+S).</value>
+  </data>
+  <data name="Loan.SimulateEarly" xml:space="preserve">
+    <value>Simulovat</value>
+  </data>
+  <data name="Loan.SummaryTitle" xml:space="preserve">
+    <value>Souhrn úvěru</value>
+  </data>
+  <data name="Loan.TabTerms" xml:space="preserve">
+    <value>Podmínky a souhrn</value>
+  </data>
+  <data name="Loan.TermMonths" xml:space="preserve">
+    <value>Doba (měsíce)</value>
+  </data>
+  <data name="Loan.TotalCost" xml:space="preserve">
+    <value>Celkové náklady</value>
+  </data>
+  <data name="Loan.TotalFees" xml:space="preserve">
+    <value>Celkem poplatky</value>
+  </data>
+  <data name="Loan.TotalInsurance" xml:space="preserve">
+    <value>Celkem pojištění</value>
+  </data>
+  <data name="Loan.TotalInterest" xml:space="preserve">
+    <value>Celkem úroky</value>
+  </data>
+  <data name="Loan.TotalPaid" xml:space="preserve">
+    <value>Celkem zaplaceno</value>
+  </data>
+  <data name="Loan.WindowHeading" xml:space="preserve">
+    <value>Úvěrová kalkulačka a splátky</value>
+  </data>
+  <data name="Loan.WindowTitle" xml:space="preserve">
+    <value>Úvěrový simulátor — Moneta</value>
+  </data>
+  <data name="Rules.ActionsHeading" xml:space="preserve">
+    <value>Automatické akce (nepřepisují ruční volbu)</value>
+  </data>
+  <data name="Rules.BatchApplied" xml:space="preserve">
+    <value>Aktualizováno operací v konceptu: {0} (Ctrl+Z / Ctrl+S).</value>
+  </data>
+  <data name="Rules.BatchConfirm" xml:space="preserve">
+    <value>Použít pravidla na {0} operací? ({1} přeskočeno/chráněno)</value>
+  </data>
+  <data name="Rules.BatchPreviewSummary" xml:space="preserve">
+    <value>Náhled: {0} změn, {1} přeskočeno nebo chráněno.</value>
+  </data>
+  <data name="Rules.CaseSensitive" xml:space="preserve">
+    <value>Rozlišovat velikost písmen</value>
+  </data>
+  <data name="Rules.CategoryNotFound" xml:space="preserve">
+    <value>Kategorie nenalezena.</value>
+  </data>
+  <data name="Rules.ConditionsHeading" xml:space="preserve">
+    <value>Podmínky (všechny musí odpovídat)</value>
+  </data>
+  <data name="Rules.DeleteConfirm" xml:space="preserve">
+    <value>Smazat pravidlo „{0}“?</value>
+  </data>
+  <data name="Rules.DirAny" xml:space="preserve">
+    <value>Jakýkoli</value>
+  </data>
+  <data name="Rules.DirCredit" xml:space="preserve">
+    <value>Pouze příjem</value>
+  </data>
+  <data name="Rules.DirDebit" xml:space="preserve">
+    <value>Pouze výdaj</value>
+  </data>
+  <data name="Rules.Direction" xml:space="preserve">
+    <value>Směr</value>
+  </data>
+  <data name="Rules.Disabled" xml:space="preserve">
+    <value>Vyp.</value>
+  </data>
+  <data name="Rules.EmptyAction" xml:space="preserve">
+    <value>Zvolte alespoň jednu akci.</value>
+  </data>
+  <data name="Rules.EmptyConditions" xml:space="preserve">
+    <value>Určete alespoň jednu podmínku.</value>
+  </data>
+  <data name="Rules.Enabled" xml:space="preserve">
+    <value>Aktivní</value>
+  </data>
+  <data name="Rules.IgnoreAccents" xml:space="preserve">
+    <value>Ignorovat diakritiku</value>
+  </data>
+  <data name="Rules.InvalidAmount" xml:space="preserve">
+    <value>Neplatná částka.</value>
+  </data>
+  <data name="Rules.InvalidName" xml:space="preserve">
+    <value>Název vyžadován (1–120 znaků).</value>
+  </data>
+  <data name="Rules.InvalidOperator" xml:space="preserve">
+    <value>Neplatný operátor.</value>
+  </data>
+  <data name="Rules.InvalidPriority" xml:space="preserve">
+    <value>Neplatná priorita.</value>
+  </data>
+  <data name="Rules.InvalidRange" xml:space="preserve">
+    <value>Minimum přesahuje maximum.</value>
+  </data>
+  <data name="Rules.ListTitle" xml:space="preserve">
+    <value>Pravidla dle priority</value>
+  </data>
+  <data name="Rules.LocalNotice" xml:space="preserve">
+    <value>100% lokálně a deterministicky — bez odesílání dat. Vyhrává první odpovídající pravidlo.</value>
+  </data>
+  <data name="Rules.MaxAmount" xml:space="preserve">
+    <value>Max. částka</value>
+  </data>
+  <data name="Rules.Menu" xml:space="preserve">
+    <value>Pravidla kategorizace…</value>
+  </data>
+  <data name="Rules.MethodNotFound" xml:space="preserve">
+    <value>Způsob nenalezen.</value>
+  </data>
+  <data name="Rules.MinAmount" xml:space="preserve">
+    <value>Min. částka</value>
+  </data>
+  <data name="Rules.MoveDown" xml:space="preserve">
+    <value>Posunout dolů</value>
+  </data>
+  <data name="Rules.MoveUp" xml:space="preserve">
+    <value>Posunout nahoru</value>
+  </data>
+  <data name="Rules.NotFound" xml:space="preserve">
+    <value>Pravidlo nenalezeno.</value>
+  </data>
+  <data name="Rules.OpContains" xml:space="preserve">
+    <value>Obsahuje</value>
+  </data>
+  <data name="Rules.OpEndsWith" xml:space="preserve">
+    <value>Končí na</value>
+  </data>
+  <data name="Rules.OpEquals" xml:space="preserve">
+    <value>Rovná se</value>
+  </data>
+  <data name="Rules.OpStartsWith" xml:space="preserve">
+    <value>Začíná na</value>
+  </data>
+  <data name="Rules.OptionalMethod" xml:space="preserve">
+    <value>Způsob (volit.)</value>
+  </data>
+  <data name="Rules.OptionalPayee" xml:space="preserve">
+    <value>Protistrana (volit.)</value>
+  </data>
+  <data name="Rules.PayeeNotFound" xml:space="preserve">
+    <value>Protistrana nenalezena.</value>
+  </data>
+  <data name="Rules.PreviewApply" xml:space="preserve">
+    <value>Náhled a použít…</value>
+  </data>
+  <data name="Rules.SaveRule" xml:space="preserve">
+    <value>Uložit pravidlo</value>
+  </data>
+  <data name="Rules.SavedDraft" xml:space="preserve">
+    <value>Pravidlo uloženo v konceptu (Ctrl+S).</value>
+  </data>
+  <data name="Rules.SelectAccountFirst" xml:space="preserve">
+    <value>Vyberte aktivní účet.</value>
+  </data>
+  <data name="Rules.SkipAlreadySet" xml:space="preserve">
+    <value>Již nastaveno</value>
+  </data>
+  <data name="Rules.SkipDeleted" xml:space="preserve">
+    <value>Smazána</value>
+  </data>
+  <data name="Rules.SkipNoMatch" xml:space="preserve">
+    <value>Bez shody</value>
+  </data>
+  <data name="Rules.SkipReconciled" xml:space="preserve">
+    <value>Chráněna (R)</value>
+  </data>
+  <data name="Rules.SkipSplit" xml:space="preserve">
+    <value>Rozdělena</value>
+  </data>
+  <data name="Rules.SkipTransfer" xml:space="preserve">
+    <value>Převod</value>
+  </data>
+  <data name="Rules.SubcategoryNotFound" xml:space="preserve">
+    <value>Podkategorie nenalezena.</value>
+  </data>
+  <data name="Rules.ValueTooLong" xml:space="preserve">
+    <value>Hodnota je příliš dlouhá.</value>
+  </data>
+  <data name="Rules.WindowHeading" xml:space="preserve">
+    <value>Pravidla automatické kategorizace</value>
+  </data>
+  <data name="Rules.WindowTitle" xml:space="preserve">
+    <value>Pravidla — Moneta</value>
+  </data>
+  <data name="Scenario.AddOneOff" xml:space="preserve">
+    <value>Přidat jednorázový</value>
+  </data>
+  <data name="Scenario.Baseline" xml:space="preserve">
+    <value>Výchozí</value>
+  </data>
+  <data name="Scenario.ComparisonTitle" xml:space="preserve">
+    <value>Porovnání scénářů</value>
+  </data>
+  <data name="Scenario.Delta" xml:space="preserve">
+    <value>Rozdíl</value>
+  </data>
+  <data name="Scenario.ExpenseDelta" xml:space="preserve">
+    <value>Změna výdajů (%)</value>
+  </data>
+  <data name="Scenario.IncomeDelta" xml:space="preserve">
+    <value>Změna příjmů (%)</value>
+  </data>
+  <data name="Scenario.IsolatedNotice" xml:space="preserve">
+    <value>Zcela izolovaná simulace — žádné skutečné operace nejsou měněny.</value>
+  </data>
+  <data name="Scenario.Metric" xml:space="preserve">
+    <value>Ukazatel</value>
+  </data>
+  <data name="Scenario.Modified" xml:space="preserve">
+    <value>Simulovaný</value>
+  </data>
+  <data name="Scenario.OneOffDefault" xml:space="preserve">
+    <value>Mimořádný výdaj</value>
+  </data>
+  <data name="Scenario.OpenButton" xml:space="preserve">
+    <value>Scénáře…</value>
+  </data>
+  <data name="Scenario.RunSimulation" xml:space="preserve">
+    <value>Spustit</value>
+  </data>
+  <data name="Scenario.WindowHeading" xml:space="preserve">
+    <value>Simulace finančních scénářů</value>
+  </data>
+  <data name="Scenario.WindowTitle" xml:space="preserve">
+    <value>Scénáře — Moneta</value>
+  </data>
+  <data name="UndoRedo.AddLoan" xml:space="preserve">
+    <value>vytvoření úvěru</value>
+  </data>
+  <data name="UndoRedo.AddLoanSchedules" xml:space="preserve">
+    <value>vygenerování {0} splátek úvěru</value>
+  </data>
+  <data name="UndoRedo.AddRule" xml:space="preserve">
+    <value>vytvoření pravidla</value>
+  </data>
+  <data name="UndoRedo.ApplyRules" xml:space="preserve">
+    <value>použití pravidel na {0} operací</value>
+  </data>
+  <data name="UndoRedo.DeleteLoan" xml:space="preserve">
+    <value>smazání úvěru</value>
+  </data>
+  <data name="UndoRedo.DeleteRule" xml:space="preserve">
+    <value>smazání pravidla</value>
+  </data>
+  <data name="UndoRedo.EditLoan" xml:space="preserve">
+    <value>úpravu úvěru</value>
+  </data>
+  <data name="UndoRedo.EditRule" xml:space="preserve">
+    <value>úpravu pravidla</value>
+  </data>
+  <data name="UndoRedo.ReorderRules" xml:space="preserve">
+    <value>změnu pořadí pravidel</value>
+  </data>
 </root>

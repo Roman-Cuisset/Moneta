@@ -8111,4 +8111,591 @@ Ambos movimientos y las comisiones asociadas se eliminarán juntos. Se conservar
   <data name="Reports.TotalChange" xml:space="preserve">
     <value>Variación total</value>
   </data>
+  <data name="Budget.AlertThresholds" xml:space="preserve">
+    <value>Umbrales de alerta (%)</value>
+  </data>
+  <data name="Budget.AlertsEnabled" xml:space="preserve">
+    <value>Activar alertas</value>
+  </data>
+  <data name="Budget.AllocationSum" xml:space="preserve">
+    <value>Suma asignada: {0} {1}</value>
+  </data>
+  <data name="Budget.AnnualCalculated" xml:space="preserve">
+    <value>{0} presupuesto(s) anual(es) calculado(s) para {1}.</value>
+  </data>
+  <data name="Budget.AnnualTitle" xml:space="preserve">
+    <value>Presupuesto anual</value>
+  </data>
+  <data name="Budget.ConstantMonthly" xml:space="preserve">
+    <value>Mensual constante × 12</value>
+  </data>
+  <data name="Budget.CopyYear" xml:space="preserve">
+    <value>Copiar año…</value>
+  </data>
+  <data name="Budget.CopyYearConfirm" xml:space="preserve">
+    <value>¿Copiar todos los presupuestos de {0} a {1} sin modificar el historial?</value>
+  </data>
+  <data name="Budget.CopyYearDone" xml:space="preserve">
+    <value>{0} presupuesto(s) copiado(s) a {1} (borrador, Ctrl+S para guardar).</value>
+  </data>
+  <data name="Budget.DashboardLine" xml:space="preserve">
+    <value>{0} presupuesto(s) · {1} solapamiento(s). Abra la pestaña Presupuestos para detalles.</value>
+  </data>
+  <data name="Budget.DashboardTitle" xml:space="preserve">
+    <value>Resumen presupuestario</value>
+  </data>
+  <data name="Budget.EndDate" xml:space="preserve">
+    <value>Fecha de fin</value>
+  </data>
+  <data name="Budget.InvalidAllocation" xml:space="preserve">
+    <value>Distribución mensual no válida.</value>
+  </data>
+  <data name="Budget.InvalidThreshold" xml:space="preserve">
+    <value>Umbral de alerta no válido.</value>
+  </data>
+  <data name="Budget.Kind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Budget.KindExpense" xml:space="preserve">
+    <value>Presupuesto de gastos</value>
+  </data>
+  <data name="Budget.KindIncome" xml:space="preserve">
+    <value>Objetivo de ingresos</value>
+  </data>
+  <data name="Budget.NoneConfigured" xml:space="preserve">
+    <value>Sin presupuestos definidos.</value>
+  </data>
+  <data name="Budget.SplitAnnual" xml:space="preserve">
+    <value>Repartir anual ÷ 12</value>
+  </data>
+  <data name="Budget.StartDate" xml:space="preserve">
+    <value>Fecha de inicio</value>
+  </data>
+  <data name="Budget.ViewMode" xml:space="preserve">
+    <value>Vista de presupuesto</value>
+  </data>
+  <data name="Forecast.BudgetOverlapWarning" xml:space="preserve">
+    <value>Algunos presupuestos se solapan; compruebe que no haya doble conteo.</value>
+  </data>
+  <data name="Forecast.CombinedOverlapAdjusted" xml:space="preserve">
+    <value>Presupuesto «{0}» ({1}) ajustado para evitar doble conteo con vencimientos.</value>
+  </data>
+  <data name="Forecast.ConsolidatedBalance" xml:space="preserve">
+    <value>Saldo consolidado</value>
+  </data>
+  <data name="Forecast.DeficitAlert" xml:space="preserve">
+    <value>Déficit previsto desde el {0}</value>
+  </data>
+  <data name="Forecast.Events" xml:space="preserve">
+    <value>Eventos</value>
+  </data>
+  <data name="Forecast.FinalBalance" xml:space="preserve">
+    <value>Saldo final</value>
+  </data>
+  <data name="Forecast.FirstDeficit" xml:space="preserve">
+    <value>Primer déficit</value>
+  </data>
+  <data name="Forecast.FxHypothesisNote" xml:space="preserve">
+    <value>Hipótesis de cambio constante (proyección no oficial).</value>
+  </data>
+  <data name="Forecast.FxLatestOfficialNote" xml:space="preserve">
+    <value>Último tipo oficial del {0} usado como hipótesis constante.</value>
+  </data>
+  <data name="Forecast.FxManualNote" xml:space="preserve">
+    <value>Tipo hipotético introducido manualmente (no oficial).</value>
+  </data>
+  <data name="Forecast.FxNativeNote" xml:space="preserve">
+    <value>Solo divisas nativas (sin tipo de cambio futuro supuesto).</value>
+  </data>
+  <data name="Forecast.Horizon" xml:space="preserve">
+    <value>Horizonte</value>
+  </data>
+  <data name="Forecast.Horizon12M" xml:space="preserve">
+    <value>12 meses</value>
+  </data>
+  <data name="Forecast.Horizon30" xml:space="preserve">
+    <value>30 días</value>
+  </data>
+  <data name="Forecast.Horizon6M" xml:space="preserve">
+    <value>6 meses</value>
+  </data>
+  <data name="Forecast.Horizon90" xml:space="preserve">
+    <value>90 días</value>
+  </data>
+  <data name="Forecast.MinimumBalance" xml:space="preserve">
+    <value>Saldo mínimo</value>
+  </data>
+  <data name="Forecast.NoDeficit" xml:space="preserve">
+    <value>Sin déficit previsto</value>
+  </data>
+  <data name="Forecast.ProjectionSummary" xml:space="preserve">
+    <value>Proyección de tesorería</value>
+  </data>
+  <data name="Forecast.SourceBudgets" xml:space="preserve">
+    <value>Hipótesis presupuestarias</value>
+  </data>
+  <data name="Forecast.SourceCombined" xml:space="preserve">
+    <value>Combinado (sin doble)</value>
+  </data>
+  <data name="Forecast.SourceMode" xml:space="preserve">
+    <value>Fuente de proyección</value>
+  </data>
+  <data name="Forecast.SourceScheduled" xml:space="preserve">
+    <value>Operaciones programadas</value>
+  </data>
+  <data name="Forecast.StartingBalance" xml:space="preserve">
+    <value>Saldo inicial</value>
+  </data>
+  <data name="Loan.AccountNotFound" xml:space="preserve">
+    <value>Cuenta de préstamo no encontrada.</value>
+  </data>
+  <data name="Loan.AfterInstallment" xml:space="preserve">
+    <value>Tras la cuota n.º</value>
+  </data>
+  <data name="Loan.AmortizationMode" xml:space="preserve">
+    <value>Modo de amortización</value>
+  </data>
+  <data name="Loan.AmortizationTable" xml:space="preserve">
+    <value>Tabla de amortización</value>
+  </data>
+  <data name="Loan.AnnualRatePercent" xml:space="preserve">
+    <value>Tipo anual (%)</value>
+  </data>
+  <data name="Loan.Compute" xml:space="preserve">
+    <value>Calcular</value>
+  </data>
+  <data name="Loan.ConfirmGenerateSchedules" xml:space="preserve">
+    <value>¿Crear {0} programación(es) en el borrador?
+
+{1}</value>
+  </data>
+  <data name="Loan.ConventionsNote" xml:space="preserve">
+    <value>Cálculo teórico orientativo (no es oferta bancaria ni TAE reglamentaria). Fechas ajustadas a fin de mes, saldo final exactamente cero.</value>
+  </data>
+  <data name="Loan.CurrencyMismatchError" xml:space="preserve">
+    <value>Las cuentas de pago y de deuda deben tener la misma divisa.</value>
+  </data>
+  <data name="Loan.DashboardLine" xml:space="preserve">
+    <value>{0} préstamo(s) guardado(s) · Capital inicial: {1}</value>
+  </data>
+  <data name="Loan.DashboardTitle" xml:space="preserve">
+    <value>Resumen de préstamos</value>
+  </data>
+  <data name="Loan.DebtAccount" xml:space="preserve">
+    <value>Cuenta de deuda (opc.)</value>
+  </data>
+  <data name="Loan.DefaultName" xml:space="preserve">
+    <value>Nuevo préstamo</value>
+  </data>
+  <data name="Loan.DeleteConfirm" xml:space="preserve">
+    <value>¿Eliminar el préstamo «{0}»?</value>
+  </data>
+  <data name="Loan.EarlyAmount" xml:space="preserve">
+    <value>Importe anticipado</value>
+  </data>
+  <data name="Loan.EarlyMode" xml:space="preserve">
+    <value>Efecto</value>
+  </data>
+  <data name="Loan.EarlyRepaymentTitle" xml:space="preserve">
+    <value>Amortización anticipada</value>
+  </data>
+  <data name="Loan.EarlySummary" xml:space="preserve">
+    <value>Intereses antes: {0} · Después: {1} · Ahorro: {2} · Nuevo fin: {3}</value>
+  </data>
+  <data name="Loan.EstimatedEnd" xml:space="preserve">
+    <value>Fin estimado</value>
+  </data>
+  <data name="Loan.Fees" xml:space="preserve">
+    <value>Comisiones iniciales</value>
+  </data>
+  <data name="Loan.FreqAnnual" xml:space="preserve">
+    <value>Anual</value>
+  </data>
+  <data name="Loan.FreqMonthly" xml:space="preserve">
+    <value>Mensual</value>
+  </data>
+  <data name="Loan.FreqQuarterly" xml:space="preserve">
+    <value>Trimestral</value>
+  </data>
+  <data name="Loan.FreqSemiAnnual" xml:space="preserve">
+    <value>Semestral</value>
+  </data>
+  <data name="Loan.Frequency" xml:space="preserve">
+    <value>Frecuencia</value>
+  </data>
+  <data name="Loan.GenerateSchedules" xml:space="preserve">
+    <value>Generar vencimientos…</value>
+  </data>
+  <data name="Loan.InitialPrincipal" xml:space="preserve">
+    <value>Capital inicial</value>
+  </data>
+  <data name="Loan.Insurance" xml:space="preserve">
+    <value>Seguro / cuota</value>
+  </data>
+  <data name="Loan.IntegrationHelp" xml:space="preserve">
+    <value>La amortización de capital se crea como transferencia interna. Intereses, comisiones y seguro como gastos.</value>
+  </data>
+  <data name="Loan.IntegrationTitle" xml:space="preserve">
+    <value>Integración con vencimientos</value>
+  </data>
+  <data name="Loan.Interest" xml:space="preserve">
+    <value>Intereses</value>
+  </data>
+  <data name="Loan.InterestSaved" xml:space="preserve">
+    <value>Intereses ahorrados</value>
+  </data>
+  <data name="Loan.InvalidCurrency" xml:space="preserve">
+    <value>Divisa no válida.</value>
+  </data>
+  <data name="Loan.InvalidEarlyAmount" xml:space="preserve">
+    <value>El importe debe ser positivo.</value>
+  </data>
+  <data name="Loan.InvalidFees" xml:space="preserve">
+    <value>Las comisiones no pueden ser negativas.</value>
+  </data>
+  <data name="Loan.InvalidMode" xml:space="preserve">
+    <value>Modo no válido.</value>
+  </data>
+  <data name="Loan.InvalidName" xml:space="preserve">
+    <value>Nombre requerido (1–120 caracteres).</value>
+  </data>
+  <data name="Loan.InvalidPrincipal" xml:space="preserve">
+    <value>El capital debe ser positivo.</value>
+  </data>
+  <data name="Loan.InvalidRate" xml:space="preserve">
+    <value>Tipo anual no válido (0 % a 100 %).</value>
+  </data>
+  <data name="Loan.InvalidStartDate" xml:space="preserve">
+    <value>Fecha de inicio no válida.</value>
+  </data>
+  <data name="Loan.InvalidTerm" xml:space="preserve">
+    <value>Plazo no válido (1–600 meses).</value>
+  </data>
+  <data name="Loan.LinkAccountsFirst" xml:space="preserve">
+    <value>Vincule primero una cuenta de pago y otra de deuda.</value>
+  </data>
+  <data name="Loan.ModeConstantPayment" xml:space="preserve">
+    <value>Cuota constante</value>
+  </data>
+  <data name="Loan.ModeConstantPrincipal" xml:space="preserve">
+    <value>Amortización constante</value>
+  </data>
+  <data name="Loan.ModeZeroInterest" xml:space="preserve">
+    <value>Interés cero (0 %)</value>
+  </data>
+  <data name="Loan.NoneConfigured" xml:space="preserve">
+    <value>Sin préstamos guardados.</value>
+  </data>
+  <data name="Loan.NotFound" xml:space="preserve">
+    <value>Préstamo no encontrado.</value>
+  </data>
+  <data name="Loan.Payment" xml:space="preserve">
+    <value>Cuota</value>
+  </data>
+  <data name="Loan.PaymentAccount" xml:space="preserve">
+    <value>Cuenta de pago (opc.)</value>
+  </data>
+  <data name="Loan.PenaltyOptional" xml:space="preserve">
+    <value>Penalización (opc.)</value>
+  </data>
+  <data name="Loan.PenaltyUnknownWarning" xml:space="preserve">
+    <value>Aviso: penalización no indicada — no se supone cero.</value>
+  </data>
+  <data name="Loan.Principal" xml:space="preserve">
+    <value>Capital</value>
+  </data>
+  <data name="Loan.RatesBreakdown" xml:space="preserve">
+    <value>Tipo nominal: {0} % · Periódico: {1} % · Efectivo anual teórico: {2} %</value>
+  </data>
+  <data name="Loan.ReducePayment" xml:space="preserve">
+    <value>Reducir cuota</value>
+  </data>
+  <data name="Loan.ReduceTerm" xml:space="preserve">
+    <value>Reducir plazo</value>
+  </data>
+  <data name="Loan.Remaining" xml:space="preserve">
+    <value>Capital pendiente</value>
+  </data>
+  <data name="Loan.SameAccountError" xml:space="preserve">
+    <value>Las cuentas deben ser distintas.</value>
+  </data>
+  <data name="Loan.SavedDraftNotice" xml:space="preserve">
+    <value>Préstamo guardado en borrador (Ctrl+S para guardar).</value>
+  </data>
+  <data name="Loan.SavedLoans" xml:space="preserve">
+    <value>Préstamos guardados</value>
+  </data>
+  <data name="Loan.ScheduleFeesLabel" xml:space="preserve">
+    <value>{0} — Comisiones</value>
+  </data>
+  <data name="Loan.ScheduleInsuranceLabel" xml:space="preserve">
+    <value>{0} — Seguro</value>
+  </data>
+  <data name="Loan.ScheduleInterestLabel" xml:space="preserve">
+    <value>{0} — Intereses</value>
+  </data>
+  <data name="Loan.SchedulePrincipalLabel" xml:space="preserve">
+    <value>{0} — Capital</value>
+  </data>
+  <data name="Loan.SchedulesGenerated" xml:space="preserve">
+    <value>{0} programación(es) añadida(s) al borrador (Ctrl+S).</value>
+  </data>
+  <data name="Loan.SimulateEarly" xml:space="preserve">
+    <value>Simular</value>
+  </data>
+  <data name="Loan.SummaryTitle" xml:space="preserve">
+    <value>Resumen del préstamo</value>
+  </data>
+  <data name="Loan.TabTerms" xml:space="preserve">
+    <value>Condiciones y resumen</value>
+  </data>
+  <data name="Loan.TermMonths" xml:space="preserve">
+    <value>Plazo (meses)</value>
+  </data>
+  <data name="Loan.TotalCost" xml:space="preserve">
+    <value>Coste total</value>
+  </data>
+  <data name="Loan.TotalFees" xml:space="preserve">
+    <value>Total comisiones</value>
+  </data>
+  <data name="Loan.TotalInsurance" xml:space="preserve">
+    <value>Total seguro</value>
+  </data>
+  <data name="Loan.TotalInterest" xml:space="preserve">
+    <value>Total intereses</value>
+  </data>
+  <data name="Loan.TotalPaid" xml:space="preserve">
+    <value>Total pagado</value>
+  </data>
+  <data name="Loan.WindowHeading" xml:space="preserve">
+    <value>Calculadora de préstamos y amortización</value>
+  </data>
+  <data name="Loan.WindowTitle" xml:space="preserve">
+    <value>Simulador de crédito — Moneta</value>
+  </data>
+  <data name="Rules.ActionsHeading" xml:space="preserve">
+    <value>Acciones automáticas (no sobrescribe elecciones manuales)</value>
+  </data>
+  <data name="Rules.BatchApplied" xml:space="preserve">
+    <value>{0} operación(es) actualizada(s) en borrador (Ctrl+Z / Ctrl+S).</value>
+  </data>
+  <data name="Rules.BatchConfirm" xml:space="preserve">
+    <value>¿Aplicar reglas a {0} operación(es)? ({1} omitida(s)/protegida(s))</value>
+  </data>
+  <data name="Rules.BatchPreviewSummary" xml:space="preserve">
+    <value>Vista previa: {0} cambios, {1} omitidas o protegidas.</value>
+  </data>
+  <data name="Rules.CaseSensitive" xml:space="preserve">
+    <value>Distinguir mayúsculas</value>
+  </data>
+  <data name="Rules.CategoryNotFound" xml:space="preserve">
+    <value>Categoría no encontrada.</value>
+  </data>
+  <data name="Rules.ConditionsHeading" xml:space="preserve">
+    <value>Condiciones (todas deben coincidir)</value>
+  </data>
+  <data name="Rules.DeleteConfirm" xml:space="preserve">
+    <value>¿Eliminar la regla «{0}»?</value>
+  </data>
+  <data name="Rules.DirAny" xml:space="preserve">
+    <value>Cualquiera</value>
+  </data>
+  <data name="Rules.DirCredit" xml:space="preserve">
+    <value>Solo abono</value>
+  </data>
+  <data name="Rules.DirDebit" xml:space="preserve">
+    <value>Solo cargo</value>
+  </data>
+  <data name="Rules.Direction" xml:space="preserve">
+    <value>Sentido</value>
+  </data>
+  <data name="Rules.Disabled" xml:space="preserve">
+    <value>Inactiva</value>
+  </data>
+  <data name="Rules.EmptyAction" xml:space="preserve">
+    <value>Elija al menos una acción.</value>
+  </data>
+  <data name="Rules.EmptyConditions" xml:space="preserve">
+    <value>Defina al menos una condición.</value>
+  </data>
+  <data name="Rules.Enabled" xml:space="preserve">
+    <value>Activa</value>
+  </data>
+  <data name="Rules.IgnoreAccents" xml:space="preserve">
+    <value>Ignorar acentos</value>
+  </data>
+  <data name="Rules.InvalidAmount" xml:space="preserve">
+    <value>Importe no válido.</value>
+  </data>
+  <data name="Rules.InvalidName" xml:space="preserve">
+    <value>Nombre requerido (1–120 caracteres).</value>
+  </data>
+  <data name="Rules.InvalidOperator" xml:space="preserve">
+    <value>Operador no válido.</value>
+  </data>
+  <data name="Rules.InvalidPriority" xml:space="preserve">
+    <value>Prioridad no válida.</value>
+  </data>
+  <data name="Rules.InvalidRange" xml:space="preserve">
+    <value>El mínimo supera al máximo.</value>
+  </data>
+  <data name="Rules.ListTitle" xml:space="preserve">
+    <value>Reglas por prioridad</value>
+  </data>
+  <data name="Rules.LocalNotice" xml:space="preserve">
+    <value>100 % local y determinista — sin envío de datos. Gana la primera regla coincidente.</value>
+  </data>
+  <data name="Rules.MaxAmount" xml:space="preserve">
+    <value>Importe máx.</value>
+  </data>
+  <data name="Rules.Menu" xml:space="preserve">
+    <value>Reglas de categorización…</value>
+  </data>
+  <data name="Rules.MethodNotFound" xml:space="preserve">
+    <value>Método no encontrado.</value>
+  </data>
+  <data name="Rules.MinAmount" xml:space="preserve">
+    <value>Importe mín.</value>
+  </data>
+  <data name="Rules.MoveDown" xml:space="preserve">
+    <value>Bajar prioridad</value>
+  </data>
+  <data name="Rules.MoveUp" xml:space="preserve">
+    <value>Subir prioridad</value>
+  </data>
+  <data name="Rules.NotFound" xml:space="preserve">
+    <value>Regla no encontrada.</value>
+  </data>
+  <data name="Rules.OpContains" xml:space="preserve">
+    <value>Contiene</value>
+  </data>
+  <data name="Rules.OpEndsWith" xml:space="preserve">
+    <value>Termina con</value>
+  </data>
+  <data name="Rules.OpEquals" xml:space="preserve">
+    <value>Igual a</value>
+  </data>
+  <data name="Rules.OpStartsWith" xml:space="preserve">
+    <value>Empieza por</value>
+  </data>
+  <data name="Rules.OptionalMethod" xml:space="preserve">
+    <value>Método (opc.)</value>
+  </data>
+  <data name="Rules.OptionalPayee" xml:space="preserve">
+    <value>Tercero (opc.)</value>
+  </data>
+  <data name="Rules.PayeeNotFound" xml:space="preserve">
+    <value>Tercero no encontrado.</value>
+  </data>
+  <data name="Rules.PreviewApply" xml:space="preserve">
+    <value>Previsualizar y aplicar…</value>
+  </data>
+  <data name="Rules.SaveRule" xml:space="preserve">
+    <value>Guardar regla</value>
+  </data>
+  <data name="Rules.SavedDraft" xml:space="preserve">
+    <value>Regla guardada en borrador (Ctrl+S).</value>
+  </data>
+  <data name="Rules.SelectAccountFirst" xml:space="preserve">
+    <value>Seleccione una cuenta activa.</value>
+  </data>
+  <data name="Rules.SkipAlreadySet" xml:space="preserve">
+    <value>Ya definido</value>
+  </data>
+  <data name="Rules.SkipDeleted" xml:space="preserve">
+    <value>Eliminada</value>
+  </data>
+  <data name="Rules.SkipNoMatch" xml:space="preserve">
+    <value>Sin coincidencia</value>
+  </data>
+  <data name="Rules.SkipReconciled" xml:space="preserve">
+    <value>Protegida (R)</value>
+  </data>
+  <data name="Rules.SkipSplit" xml:space="preserve">
+    <value>Dividida</value>
+  </data>
+  <data name="Rules.SkipTransfer" xml:space="preserve">
+    <value>Transferencia</value>
+  </data>
+  <data name="Rules.SubcategoryNotFound" xml:space="preserve">
+    <value>Subcategoría no encontrada.</value>
+  </data>
+  <data name="Rules.ValueTooLong" xml:space="preserve">
+    <value>Valor demasiado largo.</value>
+  </data>
+  <data name="Rules.WindowHeading" xml:space="preserve">
+    <value>Reglas de categorización automática</value>
+  </data>
+  <data name="Rules.WindowTitle" xml:space="preserve">
+    <value>Reglas automáticas — Moneta</value>
+  </data>
+  <data name="Scenario.AddOneOff" xml:space="preserve">
+    <value>Añadir puntual</value>
+  </data>
+  <data name="Scenario.Baseline" xml:space="preserve">
+    <value>Base</value>
+  </data>
+  <data name="Scenario.ComparisonTitle" xml:space="preserve">
+    <value>Comparación de escenarios</value>
+  </data>
+  <data name="Scenario.Delta" xml:space="preserve">
+    <value>Diferencia</value>
+  </data>
+  <data name="Scenario.ExpenseDelta" xml:space="preserve">
+    <value>Variación gastos (%)</value>
+  </data>
+  <data name="Scenario.IncomeDelta" xml:space="preserve">
+    <value>Variación ingresos (%)</value>
+  </data>
+  <data name="Scenario.IsolatedNotice" xml:space="preserve">
+    <value>Simulación aislada — no se crea ni modifica ninguna operación real.</value>
+  </data>
+  <data name="Scenario.Metric" xml:space="preserve">
+    <value>Indicador</value>
+  </data>
+  <data name="Scenario.Modified" xml:space="preserve">
+    <value>Simulado</value>
+  </data>
+  <data name="Scenario.OneOffDefault" xml:space="preserve">
+    <value>Gasto excepcional</value>
+  </data>
+  <data name="Scenario.OpenButton" xml:space="preserve">
+    <value>Escenarios…</value>
+  </data>
+  <data name="Scenario.RunSimulation" xml:space="preserve">
+    <value>Simular</value>
+  </data>
+  <data name="Scenario.WindowHeading" xml:space="preserve">
+    <value>Simulación de escenarios financieros</value>
+  </data>
+  <data name="Scenario.WindowTitle" xml:space="preserve">
+    <value>Escenarios — Moneta</value>
+  </data>
+  <data name="UndoRedo.AddLoan" xml:space="preserve">
+    <value>la creación de un préstamo</value>
+  </data>
+  <data name="UndoRedo.AddLoanSchedules" xml:space="preserve">
+    <value>la generación de {0} vencimientos de préstamo</value>
+  </data>
+  <data name="UndoRedo.AddRule" xml:space="preserve">
+    <value>la creación de una regla</value>
+  </data>
+  <data name="UndoRedo.ApplyRules" xml:space="preserve">
+    <value>la aplicación de reglas a {0} operaciones</value>
+  </data>
+  <data name="UndoRedo.DeleteLoan" xml:space="preserve">
+    <value>la eliminación de un préstamo</value>
+  </data>
+  <data name="UndoRedo.DeleteRule" xml:space="preserve">
+    <value>la eliminación de una regla</value>
+  </data>
+  <data name="UndoRedo.EditLoan" xml:space="preserve">
+    <value>la modificación de un préstamo</value>
+  </data>
+  <data name="UndoRedo.EditRule" xml:space="preserve">
+    <value>la modificación de una regla</value>
+  </data>
+  <data name="UndoRedo.ReorderRules" xml:space="preserve">
+    <value>la reordenación de reglas</value>
+  </data>
 </root>

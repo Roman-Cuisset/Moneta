@@ -313,6 +313,18 @@ public partial class QuickEntry : UserControl
         try
         {
             var draft = fields.CreateQuickDraft(_account.Currency, _inputCulture);
+            // Apply automatic categorization rules only on fresh entries (never overwrite a manual
+            // choice or a category intentionally prefilled from a BankPerfect single-click row).
+            if (_prefilledFrom is null && !_model.IsDemo && _model.CategoryRules.Count > 0)
+            {
+                var doc = _model.CaptureDocument();
+                var match = _model.MatchRule(new RuleCandidate(
+                    _account.Id, _account.Currency.Code, draft.Direction,
+                    ExactMoney.ToMinorUnits(draft.Amount, _account.Currency),
+                    draft.PayeeName, draft.Label, draft.PaymentMode));
+                if (match is not null)
+                    draft = RuleEngine.ApplyToDraft(draft, match, doc);
+            }
             var preference = _model.IsDemo ? null : CheckNumberingSettings.Get(_model.DocumentId, _account.Id);
             if (preference is { Enabled: true } check && fields.Notes.Length == 0 &&
                 CheckNumberingSettings.MatchesMethod(fields.PaymentMode, check.PaymentMethod))

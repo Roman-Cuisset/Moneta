@@ -8111,4 +8111,591 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
   <data name="Reports.TotalChange" xml:space="preserve">
     <value>Агульнае змяненне</value>
   </data>
+  <data name="Budget.AlertThresholds" xml:space="preserve">
+    <value>Парогі апавяшчэнняў (%)</value>
+  </data>
+  <data name="Budget.AlertsEnabled" xml:space="preserve">
+    <value>Уключыць апавяшчэнні</value>
+  </data>
+  <data name="Budget.AllocationSum" xml:space="preserve">
+    <value>Размеркавана: {0} {1}</value>
+  </data>
+  <data name="Budget.AnnualCalculated" xml:space="preserve">
+    <value>Разлічана гадавых бюджэтаў: {0} ({1}).</value>
+  </data>
+  <data name="Budget.AnnualTitle" xml:space="preserve">
+    <value>Гадавы бюджэт</value>
+  </data>
+  <data name="Budget.ConstantMonthly" xml:space="preserve">
+    <value>Пастаянная сума × 12</value>
+  </data>
+  <data name="Budget.CopyYear" xml:space="preserve">
+    <value>Капіяваць год…</value>
+  </data>
+  <data name="Budget.CopyYearConfirm" xml:space="preserve">
+    <value>Скапіяваць усе бюджэты з {0} у {1} без змены гісторыі?</value>
+  </data>
+  <data name="Budget.CopyYearDone" xml:space="preserve">
+    <value>Скапіявана бюджэтаў у {1}: {0} (чарнавік, Ctrl+S для захавання).</value>
+  </data>
+  <data name="Budget.DashboardLine" xml:space="preserve">
+    <value>Бюджэтаў: {0} · перасячэнняў: {1}. Падрабязнасці ва ўкладцы Бюджэты.</value>
+  </data>
+  <data name="Budget.DashboardTitle" xml:space="preserve">
+    <value>Зводка бюджэтаў</value>
+  </data>
+  <data name="Budget.EndDate" xml:space="preserve">
+    <value>Дата заканчэння</value>
+  </data>
+  <data name="Budget.InvalidAllocation" xml:space="preserve">
+    <value>Няправільнае размеркаванне па месяцах.</value>
+  </data>
+  <data name="Budget.InvalidThreshold" xml:space="preserve">
+    <value>Няправільны парог апавяшчэння.</value>
+  </data>
+  <data name="Budget.Kind" xml:space="preserve">
+    <value>Тып</value>
+  </data>
+  <data name="Budget.KindExpense" xml:space="preserve">
+    <value>Бюджэт выдаткаў</value>
+  </data>
+  <data name="Budget.KindIncome" xml:space="preserve">
+    <value>Мэта па даходах</value>
+  </data>
+  <data name="Budget.NoneConfigured" xml:space="preserve">
+    <value>Бюджэты не зададзены.</value>
+  </data>
+  <data name="Budget.SplitAnnual" xml:space="preserve">
+    <value>Падзяліць гадавы ÷ 12</value>
+  </data>
+  <data name="Budget.StartDate" xml:space="preserve">
+    <value>Дата пачатку</value>
+  </data>
+  <data name="Budget.ViewMode" xml:space="preserve">
+    <value>Выгляд бюджэту</value>
+  </data>
+  <data name="Forecast.BudgetOverlapWarning" xml:space="preserve">
+    <value>Некаторыя бюджэты перасякаюцца; праверце адсутнасць двайнога ўліку.</value>
+  </data>
+  <data name="Forecast.CombinedOverlapAdjusted" xml:space="preserve">
+    <value>Бюджэт «{0}» ({1}) скарэктаваны для пазбягання двайнога ўліку.</value>
+  </data>
+  <data name="Forecast.ConsolidatedBalance" xml:space="preserve">
+    <value>Зводны баланс</value>
+  </data>
+  <data name="Forecast.DeficitAlert" xml:space="preserve">
+    <value>Прагназуемы дэфіцыт з {0}</value>
+  </data>
+  <data name="Forecast.Events" xml:space="preserve">
+    <value>Падзеі</value>
+  </data>
+  <data name="Forecast.FinalBalance" xml:space="preserve">
+    <value>Канчатковы баланс</value>
+  </data>
+  <data name="Forecast.FirstDeficit" xml:space="preserve">
+    <value>Першы дэфіцыт</value>
+  </data>
+  <data name="Forecast.FxHypothesisNote" xml:space="preserve">
+    <value>Пастаянны гіпатэтычны курс (неафіцыйны прагноз).</value>
+  </data>
+  <data name="Forecast.FxLatestOfficialNote" xml:space="preserve">
+    <value>Апошні афіцыйны курс ад {0} выкарыстаны як пастаянная гіпотэза.</value>
+  </data>
+  <data name="Forecast.FxManualNote" xml:space="preserve">
+    <value>Гіпатэтычны курс уведзены ўручную (неафіцыйны).</value>
+  </data>
+  <data name="Forecast.FxNativeNote" xml:space="preserve">
+    <value>Толькі зыходныя валюты (будучы курс не мяркуецца).</value>
+  </data>
+  <data name="Forecast.Horizon" xml:space="preserve">
+    <value>Гарызонт</value>
+  </data>
+  <data name="Forecast.Horizon12M" xml:space="preserve">
+    <value>12 месяцаў</value>
+  </data>
+  <data name="Forecast.Horizon30" xml:space="preserve">
+    <value>30 дзён</value>
+  </data>
+  <data name="Forecast.Horizon6M" xml:space="preserve">
+    <value>6 месяцаў</value>
+  </data>
+  <data name="Forecast.Horizon90" xml:space="preserve">
+    <value>90 дзён</value>
+  </data>
+  <data name="Forecast.MinimumBalance" xml:space="preserve">
+    <value>Мінімальны баланс</value>
+  </data>
+  <data name="Forecast.NoDeficit" xml:space="preserve">
+    <value>Дэфіцыт не чакаецца</value>
+  </data>
+  <data name="Forecast.ProjectionSummary" xml:space="preserve">
+    <value>Прагноз грашовых патокаў</value>
+  </data>
+  <data name="Forecast.SourceBudgets" xml:space="preserve">
+    <value>Бюджэтныя гіпотэзы</value>
+  </data>
+  <data name="Forecast.SourceCombined" xml:space="preserve">
+    <value>Камбінаваны</value>
+  </data>
+  <data name="Forecast.SourceMode" xml:space="preserve">
+    <value>Крыніца прагнозу</value>
+  </data>
+  <data name="Forecast.SourceScheduled" xml:space="preserve">
+    <value>Па раскладзе</value>
+  </data>
+  <data name="Forecast.StartingBalance" xml:space="preserve">
+    <value>Пачатковы баланс</value>
+  </data>
+  <data name="Loan.AccountNotFound" xml:space="preserve">
+    <value>Рахунак крэдыту не знойдзены.</value>
+  </data>
+  <data name="Loan.AfterInstallment" xml:space="preserve">
+    <value>Пасля плацяжу №</value>
+  </data>
+  <data name="Loan.AmortizationMode" xml:space="preserve">
+    <value>Тып пагашэння</value>
+  </data>
+  <data name="Loan.AmortizationTable" xml:space="preserve">
+    <value>Графік пагашэння</value>
+  </data>
+  <data name="Loan.AnnualRatePercent" xml:space="preserve">
+    <value>Гадавая стаўка (%)</value>
+  </data>
+  <data name="Loan.Compute" xml:space="preserve">
+    <value>Разлічыць</value>
+  </data>
+  <data name="Loan.ConfirmGenerateSchedules" xml:space="preserve">
+    <value>Стварыць {0} запіс(аў) у чарнавіку раскладу?
+
+{1}</value>
+  </data>
+  <data name="Loan.ConventionsNote" xml:space="preserve">
+    <value>Тэарэтычны разлік для даведкі (не з’яўляецца банкаўскай прапановай). Даты абмежаваныя канцом месяца, рэшта роўная нулю.</value>
+  </data>
+  <data name="Loan.CurrencyMismatchError" xml:space="preserve">
+    <value>Рахунак аплаты і доўгу павінны мець адну валюту.</value>
+  </data>
+  <data name="Loan.DashboardLine" xml:space="preserve">
+    <value>Захавана крэдытаў: {0} · Асноўны доўг: {1}</value>
+  </data>
+  <data name="Loan.DashboardTitle" xml:space="preserve">
+    <value>Зводка крэдытаў</value>
+  </data>
+  <data name="Loan.DebtAccount" xml:space="preserve">
+    <value>Рахунак доўгу (апц.)</value>
+  </data>
+  <data name="Loan.DefaultName" xml:space="preserve">
+    <value>Новы крэдыт</value>
+  </data>
+  <data name="Loan.DeleteConfirm" xml:space="preserve">
+    <value>Выдаліць крэдыт «{0}»?</value>
+  </data>
+  <data name="Loan.EarlyAmount" xml:space="preserve">
+    <value>Сума датэрміновага пагашэння</value>
+  </data>
+  <data name="Loan.EarlyMode" xml:space="preserve">
+    <value>Эфект</value>
+  </data>
+  <data name="Loan.EarlyRepaymentTitle" xml:space="preserve">
+    <value>Датэрміновае пагашэнне</value>
+  </data>
+  <data name="Loan.EarlySummary" xml:space="preserve">
+    <value>Працэнты да: {0} · Пасля: {1} · Эканомія: {2} · Новае заканчэнне: {3}</value>
+  </data>
+  <data name="Loan.EstimatedEnd" xml:space="preserve">
+    <value>Заканчэнне</value>
+  </data>
+  <data name="Loan.Fees" xml:space="preserve">
+    <value>Пачатковыя камісіі</value>
+  </data>
+  <data name="Loan.FreqAnnual" xml:space="preserve">
+    <value>Штогадова</value>
+  </data>
+  <data name="Loan.FreqMonthly" xml:space="preserve">
+    <value>Штомесяц</value>
+  </data>
+  <data name="Loan.FreqQuarterly" xml:space="preserve">
+    <value>Штоквартальна</value>
+  </data>
+  <data name="Loan.FreqSemiAnnual" xml:space="preserve">
+    <value>Раз у паўгода</value>
+  </data>
+  <data name="Loan.Frequency" xml:space="preserve">
+    <value>Перыядычнасць</value>
+  </data>
+  <data name="Loan.GenerateSchedules" xml:space="preserve">
+    <value>Стварыць запісы раскладу…</value>
+  </data>
+  <data name="Loan.InitialPrincipal" xml:space="preserve">
+    <value>Пачатковая сума</value>
+  </data>
+  <data name="Loan.Insurance" xml:space="preserve">
+    <value>Страхоўка / плацёж</value>
+  </data>
+  <data name="Loan.IntegrationHelp" xml:space="preserve">
+    <value>Пагашэнне асноўнага доўгу — унутраны перавод. Працэнты, камісіі і страхоўка — выдаткі.</value>
+  </data>
+  <data name="Loan.IntegrationTitle" xml:space="preserve">
+    <value>Інтэграцыя ў расклад</value>
+  </data>
+  <data name="Loan.Interest" xml:space="preserve">
+    <value>Працэнты</value>
+  </data>
+  <data name="Loan.InterestSaved" xml:space="preserve">
+    <value>Эканомія працэнтаў</value>
+  </data>
+  <data name="Loan.InvalidCurrency" xml:space="preserve">
+    <value>Няправільная валюта.</value>
+  </data>
+  <data name="Loan.InvalidEarlyAmount" xml:space="preserve">
+    <value>Сума павінна быць дадатнай.</value>
+  </data>
+  <data name="Loan.InvalidFees" xml:space="preserve">
+    <value>Камісіі не могуць быць адмоўнымі.</value>
+  </data>
+  <data name="Loan.InvalidMode" xml:space="preserve">
+    <value>Няправільны тып.</value>
+  </data>
+  <data name="Loan.InvalidName" xml:space="preserve">
+    <value>Патрабуецца назва (1–120 сімвалаў).</value>
+  </data>
+  <data name="Loan.InvalidPrincipal" xml:space="preserve">
+    <value>Сума павінна быць дадатнай.</value>
+  </data>
+  <data name="Loan.InvalidRate" xml:space="preserve">
+    <value>Няправільная стаўка (0–100 %).</value>
+  </data>
+  <data name="Loan.InvalidStartDate" xml:space="preserve">
+    <value>Няправільная дата пачатку.</value>
+  </data>
+  <data name="Loan.InvalidTerm" xml:space="preserve">
+    <value>Няправільны тэрмін (1–600 мес.).</value>
+  </data>
+  <data name="Loan.LinkAccountsFirst" xml:space="preserve">
+    <value>Спачатку абярыце рахунак аплаты і рахунак доўгу.</value>
+  </data>
+  <data name="Loan.ModeConstantPayment" xml:space="preserve">
+    <value>Ануітэтны</value>
+  </data>
+  <data name="Loan.ModeConstantPrincipal" xml:space="preserve">
+    <value>Дыферэнцыраваны</value>
+  </data>
+  <data name="Loan.ModeZeroInterest" xml:space="preserve">
+    <value>Без працэнтаў (0 %)</value>
+  </data>
+  <data name="Loan.NoneConfigured" xml:space="preserve">
+    <value>Крэдыты не захаваныя.</value>
+  </data>
+  <data name="Loan.NotFound" xml:space="preserve">
+    <value>Крэдыт не знойдзены.</value>
+  </data>
+  <data name="Loan.Payment" xml:space="preserve">
+    <value>Плацёж</value>
+  </data>
+  <data name="Loan.PaymentAccount" xml:space="preserve">
+    <value>Рахунак аплаты (апц.)</value>
+  </data>
+  <data name="Loan.PenaltyOptional" xml:space="preserve">
+    <value>Штраф (апц.)</value>
+  </data>
+  <data name="Loan.PenaltyUnknownWarning" xml:space="preserve">
+    <value>Увага: штраф не пазначаны — не лічыцца нулявым.</value>
+  </data>
+  <data name="Loan.Principal" xml:space="preserve">
+    <value>Асноўны доўг</value>
+  </data>
+  <data name="Loan.RatesBreakdown" xml:space="preserve">
+    <value>Намінальная стаўка: {0} % · За перыяд: {1} % · Эфектыўная гадавая (тэарэт.): {2} %</value>
+  </data>
+  <data name="Loan.ReducePayment" xml:space="preserve">
+    <value>Паменшыць плацёж</value>
+  </data>
+  <data name="Loan.ReduceTerm" xml:space="preserve">
+    <value>Скараціць тэрмін</value>
+  </data>
+  <data name="Loan.Remaining" xml:space="preserve">
+    <value>Астатак доўгу</value>
+  </data>
+  <data name="Loan.SameAccountError" xml:space="preserve">
+    <value>Рахункі павінны адрознівацца.</value>
+  </data>
+  <data name="Loan.SavedDraftNotice" xml:space="preserve">
+    <value>Крэдыт захаваны ў чарнавіку (Ctrl+S для запісу).</value>
+  </data>
+  <data name="Loan.SavedLoans" xml:space="preserve">
+    <value>Захаваныя крэдыты</value>
+  </data>
+  <data name="Loan.ScheduleFeesLabel" xml:space="preserve">
+    <value>{0} — Камісіі</value>
+  </data>
+  <data name="Loan.ScheduleInsuranceLabel" xml:space="preserve">
+    <value>{0} — Страхоўка</value>
+  </data>
+  <data name="Loan.ScheduleInterestLabel" xml:space="preserve">
+    <value>{0} — Працэнты</value>
+  </data>
+  <data name="Loan.SchedulePrincipalLabel" xml:space="preserve">
+    <value>{0} — Асноўны доўг</value>
+  </data>
+  <data name="Loan.SchedulesGenerated" xml:space="preserve">
+    <value>Дададзена запісаў у расклад: {0} (Ctrl+S).</value>
+  </data>
+  <data name="Loan.SimulateEarly" xml:space="preserve">
+    <value>Змадэляваць</value>
+  </data>
+  <data name="Loan.SummaryTitle" xml:space="preserve">
+    <value>Зводка па крэдыце</value>
+  </data>
+  <data name="Loan.TabTerms" xml:space="preserve">
+    <value>Параметры і зводка</value>
+  </data>
+  <data name="Loan.TermMonths" xml:space="preserve">
+    <value>Тэрмін (мес.)</value>
+  </data>
+  <data name="Loan.TotalCost" xml:space="preserve">
+    <value>Агульная пераплата</value>
+  </data>
+  <data name="Loan.TotalFees" xml:space="preserve">
+    <value>Усяго камісій</value>
+  </data>
+  <data name="Loan.TotalInsurance" xml:space="preserve">
+    <value>Усяго страхоўкі</value>
+  </data>
+  <data name="Loan.TotalInterest" xml:space="preserve">
+    <value>Усяго працэнтаў</value>
+  </data>
+  <data name="Loan.TotalPaid" xml:space="preserve">
+    <value>Усяго выплачана</value>
+  </data>
+  <data name="Loan.WindowHeading" xml:space="preserve">
+    <value>Калькулятар крэдытаў і пагашэння</value>
+  </data>
+  <data name="Loan.WindowTitle" xml:space="preserve">
+    <value>Крэдытны калькулятар — Moneta</value>
+  </data>
+  <data name="Rules.ActionsHeading" xml:space="preserve">
+    <value>Аўтаматычныя дзеянні (не перазапісваюць ручны выбар)</value>
+  </data>
+  <data name="Rules.BatchApplied" xml:space="preserve">
+    <value>Абноўлена аперацый у чарнавіку: {0} (Ctrl+Z / Ctrl+S).</value>
+  </data>
+  <data name="Rules.BatchConfirm" xml:space="preserve">
+    <value>Прымяніць правілы да {0} аперацый? ({1} прапушчана/абаронена)</value>
+  </data>
+  <data name="Rules.BatchPreviewSummary" xml:space="preserve">
+    <value>Прагляд: {0} змен, {1} прапушчана або абаронена.</value>
+  </data>
+  <data name="Rules.CaseSensitive" xml:space="preserve">
+    <value>Улічваць рэгістр</value>
+  </data>
+  <data name="Rules.CategoryNotFound" xml:space="preserve">
+    <value>Катэгорыя не знойдзена.</value>
+  </data>
+  <data name="Rules.ConditionsHeading" xml:space="preserve">
+    <value>Умовы (усе павінны супасці)</value>
+  </data>
+  <data name="Rules.DeleteConfirm" xml:space="preserve">
+    <value>Выдаліць правіла «{0}»?</value>
+  </data>
+  <data name="Rules.DirAny" xml:space="preserve">
+    <value>Любое</value>
+  </data>
+  <data name="Rules.DirCredit" xml:space="preserve">
+    <value>Толькі даход</value>
+  </data>
+  <data name="Rules.DirDebit" xml:space="preserve">
+    <value>Толькі выдатак</value>
+  </data>
+  <data name="Rules.Direction" xml:space="preserve">
+    <value>Кірунак</value>
+  </data>
+  <data name="Rules.Disabled" xml:space="preserve">
+    <value>Адкл.</value>
+  </data>
+  <data name="Rules.EmptyAction" xml:space="preserve">
+    <value>Абярыце хаця б адно дзеянне.</value>
+  </data>
+  <data name="Rules.EmptyConditions" xml:space="preserve">
+    <value>Задайце хаця б адну ўмову.</value>
+  </data>
+  <data name="Rules.Enabled" xml:space="preserve">
+    <value>Актыўна</value>
+  </data>
+  <data name="Rules.IgnoreAccents" xml:space="preserve">
+    <value>Ігнараваць дыякрытыку</value>
+  </data>
+  <data name="Rules.InvalidAmount" xml:space="preserve">
+    <value>Няправільная сума.</value>
+  </data>
+  <data name="Rules.InvalidName" xml:space="preserve">
+    <value>Патрабуецца назва (1–120 сімвалаў).</value>
+  </data>
+  <data name="Rules.InvalidOperator" xml:space="preserve">
+    <value>Няправільны аператар.</value>
+  </data>
+  <data name="Rules.InvalidPriority" xml:space="preserve">
+    <value>Няправільны прыярытэт.</value>
+  </data>
+  <data name="Rules.InvalidRange" xml:space="preserve">
+    <value>Мінімум большы за максімум.</value>
+  </data>
+  <data name="Rules.ListTitle" xml:space="preserve">
+    <value>Правілы па прыярытэце</value>
+  </data>
+  <data name="Rules.LocalNotice" xml:space="preserve">
+    <value>100 % лакальна і дэтэрмінавана — без адпраўкі даных. Перамагае першае правіла.</value>
+  </data>
+  <data name="Rules.MaxAmount" xml:space="preserve">
+    <value>Макс. сума</value>
+  </data>
+  <data name="Rules.Menu" xml:space="preserve">
+    <value>Правілы катэгарызацыі…</value>
+  </data>
+  <data name="Rules.MethodNotFound" xml:space="preserve">
+    <value>Спосаб не знойдзены.</value>
+  </data>
+  <data name="Rules.MinAmount" xml:space="preserve">
+    <value>Мін. сума</value>
+  </data>
+  <data name="Rules.MoveDown" xml:space="preserve">
+    <value>Панізіць прыярытэт</value>
+  </data>
+  <data name="Rules.MoveUp" xml:space="preserve">
+    <value>Павысіць прыярытэт</value>
+  </data>
+  <data name="Rules.NotFound" xml:space="preserve">
+    <value>Правіла не знойдзена.</value>
+  </data>
+  <data name="Rules.OpContains" xml:space="preserve">
+    <value>Змяшчае</value>
+  </data>
+  <data name="Rules.OpEndsWith" xml:space="preserve">
+    <value>Заканчваецца на</value>
+  </data>
+  <data name="Rules.OpEquals" xml:space="preserve">
+    <value>Роўна</value>
+  </data>
+  <data name="Rules.OpStartsWith" xml:space="preserve">
+    <value>Пачынаецца з</value>
+  </data>
+  <data name="Rules.OptionalMethod" xml:space="preserve">
+    <value>Спосаб (апц.)</value>
+  </data>
+  <data name="Rules.OptionalPayee" xml:space="preserve">
+    <value>Кантрагент (апц.)</value>
+  </data>
+  <data name="Rules.PayeeNotFound" xml:space="preserve">
+    <value>Кантрагент не знойдзены.</value>
+  </data>
+  <data name="Rules.PreviewApply" xml:space="preserve">
+    <value>Прагляд і прымяненне…</value>
+  </data>
+  <data name="Rules.SaveRule" xml:space="preserve">
+    <value>Захаваць правіла</value>
+  </data>
+  <data name="Rules.SavedDraft" xml:space="preserve">
+    <value>Правіла захавана ў чарнавіку (Ctrl+S).</value>
+  </data>
+  <data name="Rules.SelectAccountFirst" xml:space="preserve">
+    <value>Абярыце актыўны рахунак.</value>
+  </data>
+  <data name="Rules.SkipAlreadySet" xml:space="preserve">
+    <value>Ужо зададзена</value>
+  </data>
+  <data name="Rules.SkipDeleted" xml:space="preserve">
+    <value>Выдалена</value>
+  </data>
+  <data name="Rules.SkipNoMatch" xml:space="preserve">
+    <value>Няма супадзення</value>
+  </data>
+  <data name="Rules.SkipReconciled" xml:space="preserve">
+    <value>Абаронена (R)</value>
+  </data>
+  <data name="Rules.SkipSplit" xml:space="preserve">
+    <value>Падзелена</value>
+  </data>
+  <data name="Rules.SkipTransfer" xml:space="preserve">
+    <value>Перавод</value>
+  </data>
+  <data name="Rules.SubcategoryNotFound" xml:space="preserve">
+    <value>Падкатэгорыя не знойдзена.</value>
+  </data>
+  <data name="Rules.ValueTooLong" xml:space="preserve">
+    <value>Значэнне занадта доўгае.</value>
+  </data>
+  <data name="Rules.WindowHeading" xml:space="preserve">
+    <value>Правілы аўтакатэгарызацыі</value>
+  </data>
+  <data name="Rules.WindowTitle" xml:space="preserve">
+    <value>Аўтаправілы — Moneta</value>
+  </data>
+  <data name="Scenario.AddOneOff" xml:space="preserve">
+    <value>Дадаць разавую</value>
+  </data>
+  <data name="Scenario.Baseline" xml:space="preserve">
+    <value>Базавы</value>
+  </data>
+  <data name="Scenario.ComparisonTitle" xml:space="preserve">
+    <value>Параўнанне сцэнарыяў</value>
+  </data>
+  <data name="Scenario.Delta" xml:space="preserve">
+    <value>Розніца</value>
+  </data>
+  <data name="Scenario.ExpenseDelta" xml:space="preserve">
+    <value>Змена выдаткаў (%)</value>
+  </data>
+  <data name="Scenario.IncomeDelta" xml:space="preserve">
+    <value>Змена даходаў (%)</value>
+  </data>
+  <data name="Scenario.IsolatedNotice" xml:space="preserve">
+    <value>Ізаляванае мадэляванне — рэальныя аперацыі не змяняюцца.</value>
+  </data>
+  <data name="Scenario.Metric" xml:space="preserve">
+    <value>Паказчык</value>
+  </data>
+  <data name="Scenario.Modified" xml:space="preserve">
+    <value>Сцэнарый</value>
+  </data>
+  <data name="Scenario.OneOffDefault" xml:space="preserve">
+    <value>Разавы выдатак</value>
+  </data>
+  <data name="Scenario.OpenButton" xml:space="preserve">
+    <value>Сцэнарыі…</value>
+  </data>
+  <data name="Scenario.RunSimulation" xml:space="preserve">
+    <value>Запусціць</value>
+  </data>
+  <data name="Scenario.WindowHeading" xml:space="preserve">
+    <value>Мадэляванне фінансавых сцэнарыяў</value>
+  </data>
+  <data name="Scenario.WindowTitle" xml:space="preserve">
+    <value>Сцэнарыі — Moneta</value>
+  </data>
+  <data name="UndoRedo.AddLoan" xml:space="preserve">
+    <value>стварэнне крэдыту</value>
+  </data>
+  <data name="UndoRedo.AddLoanSchedules" xml:space="preserve">
+    <value>стварэнне {0} запісаў па крэдыце</value>
+  </data>
+  <data name="UndoRedo.AddRule" xml:space="preserve">
+    <value>стварэнне правіла</value>
+  </data>
+  <data name="UndoRedo.ApplyRules" xml:space="preserve">
+    <value>прымяненне правілаў да {0} аперацый</value>
+  </data>
+  <data name="UndoRedo.DeleteLoan" xml:space="preserve">
+    <value>выдаленне крэдыту</value>
+  </data>
+  <data name="UndoRedo.DeleteRule" xml:space="preserve">
+    <value>выдаленне правіла</value>
+  </data>
+  <data name="UndoRedo.EditLoan" xml:space="preserve">
+    <value>змяненне крэдыту</value>
+  </data>
+  <data name="UndoRedo.EditRule" xml:space="preserve">
+    <value>змяненне правіла</value>
+  </data>
+  <data name="UndoRedo.ReorderRules" xml:space="preserve">
+    <value>змену парадку правілаў</value>
+  </data>
 </root>

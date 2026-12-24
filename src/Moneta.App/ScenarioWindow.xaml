@@ -1,0 +1,67 @@
+<Window xmlns:loc="clr-namespace:Moneta.App" x:Class="Moneta.App.ScenarioWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{loc:LocalizedText Scenario.WindowTitle}" Width="980" Height="640" MinWidth="720" MinHeight="480"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Style="{StaticResource MonetaDialogWindow}"
+        AutomationProperties.AutomationId="ScenarioSimulatorWindow" Language="{loc:LocalizedLanguage}">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,8">
+            <TextBlock Text="{loc:LocalizedText Scenario.WindowHeading}" Style="{StaticResource WindowHeading}" />
+            <TextBlock Text="{loc:LocalizedText Scenario.IsolatedNotice}" Style="{StaticResource BodyMuted}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource SurfaceCard}" Padding="10" Margin="0,0,0,8">
+            <WrapPanel>
+                <StackPanel Width="145" Margin="0,0,10,4">
+                    <Label Content="{loc:LocalizedText Scenario.IncomeDelta}" Target="{Binding ElementName=IncomeDeltaBox}" />
+                    <TextBox x:Name="IncomeDeltaBox" Text="0" />
+                </StackPanel>
+                <StackPanel Width="145" Margin="0,0,10,4">
+                    <Label Content="{loc:LocalizedText Scenario.ExpenseDelta}" Target="{Binding ElementName=ExpenseDeltaBox}" />
+                    <TextBox x:Name="ExpenseDeltaBox" Text="0" />
+                </StackPanel>
+                <StackPanel Width="130" Margin="0,0,10,4">
+                    <Label Content="{loc:LocalizedText Common.Date}" Target="{Binding ElementName=OneOffDate}" />
+                    <TextBox x:Name="OneOffDate" />
+                </StackPanel>
+                <StackPanel Width="180" Margin="0,0,10,4">
+                    <Label Content="{loc:LocalizedText Common.Description}" Target="{Binding ElementName=OneOffLabel}" />
+                    <TextBox x:Name="OneOffLabel" />
+                </StackPanel>
+                <StackPanel Width="115" Margin="0,0,10,4">
+                    <Label Content="{loc:LocalizedText QuickEntry.Amount}" Target="{Binding ElementName=OneOffAmount}" />
+                    <TextBox x:Name="OneOffAmount" />
+                </StackPanel>
+                <Button Content="{loc:LocalizedText Scenario.AddOneOff}" VerticalAlignment="Bottom" Margin="0,0,8,4" Click="AddOneOff_Click" />
+                <Button Content="{loc:LocalizedText Scenario.RunSimulation}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom" Margin="0,0,0,4" Click="Run_Click" />
+            </WrapPanel>
+        </Border>
+        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,0,8">
+            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Scenario.Baseline}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="BaseFinalText" Style="{StaticResource MetricValue}" FontSize="17" Text="—" /></StackPanel></Border>
+            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Scenario.Modified}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="ModFinalText" Style="{StaticResource MetricValue}" FontSize="17" Text="—" /></StackPanel></Border>
+            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Scenario.Delta}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DeltaFinalText" Style="{StaticResource MetricValue}" FontSize="17" Text="—" /></StackPanel></Border>
+            <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="{loc:LocalizedText Forecast.FirstDeficit}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DeficitStatusText" Style="{StaticResource MetricValue}" FontSize="17" Text="—" /></StackPanel></Border>
+        </UniformGrid>
+        <DataGrid x:Name="ComparisonGrid" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{loc:LocalizedText Common.Date}" Binding="{Binding DateText}" Width="105" />
+                <DataGridTextColumn Header="{loc:LocalizedText Scenario.Baseline}" Binding="{Binding BaseBalance}" Width="140" />
+                <DataGridTextColumn Header="{loc:LocalizedText Scenario.Modified}" Binding="{Binding ModBalance}" Width="140" />
+                <DataGridTextColumn Header="{loc:LocalizedText Forecast.Events}" Binding="{Binding Events}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <DockPanel Grid.Row="4" Margin="0,8,0,0">
+            <WrapPanel DockPanel.Dock="Right">
+                <Button Content="{loc:LocalizedText Export.PrintPreview}" Click="Export_Click" Margin="0,0,8,0" />
+                <Button Content="{loc:LocalizedText ReportsWindow.ReturnToRegister}" IsCancel="True" />
+            </WrapPanel>
+            <TextBlock x:Name="ScenarioStatus" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </DockPanel>
+    </Grid>
+</Window>

@@ -45,6 +45,10 @@
         <CommandBinding Command="{x:Static local:WindowCommands.HistoricalBalance}" Executed="HistoricalFx_Executed" CanExecute="HistoricalFx_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.Reports}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.Budgets}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.AnnualBudget}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.PayeeReports}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.LoanSimulator}" Executed="LoanSimulator_Executed" CanExecute="LoanSimulator_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.CategorizationRules}" Executed="Rules_Executed" CanExecute="Rules_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.AccountTotal}" Executed="AccountTotal_Executed" CanExecute="AccountTotal_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.CategoryReports}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.TogglePointing}" Executed="TogglePointing_Executed" CanExecute="Pointing_CanExecute" />
@@ -368,15 +372,16 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.HistoricalCurrencyConverter}" Command="{x:Static local:WindowCommands.HistoricalConverter}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ConvertBalanceAsOfDate}" Command="{x:Static local:WindowCommands.HistoricalBalance}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.MonthlyBudget}" Command="{x:Static local:WindowCommands.Budgets}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.AnnualBudget}" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.AnnualBudget}" Command="{x:Static local:WindowCommands.AnnualBudget}" AutomationProperties.AutomationId="AnnualBudgetCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.Charts}" Command="{x:Static local:WindowCommands.Reports}" CommandParameter="3" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.TotalsByCategories}" Command="{x:Static local:WindowCommands.CategoryReports}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.TotalsByPayee}" InputGestureText="Ctrl+Alt+T" Style="{StaticResource UnavailableMenuItem}" /><Separator />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.TotalsByPayee}" Command="{x:Static local:WindowCommands.PayeeReports}" InputGestureText="Ctrl+Alt+T" AutomationProperties.AutomationId="PayeeReportsCommand" /><Separator />
+                        <MenuItem Header="{loc:LocalizedText Rules.Menu}" Command="{x:Static local:WindowCommands.CategorizationRules}" AutomationProperties.AutomationId="CategorizationRulesCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.AutomaticFieldCalculation}" Style="{StaticResource UnavailableMenuItem}" ToolTip="{loc:LocalizedText MainWindow.FormerCtrlFBankperfectConflictDocumentedWithSearch}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.Notes}" Command="{x:Static local:WindowCommands.Notes}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajN}" AutomationProperties.AutomationId="NotesCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.CurrencyConversionsAccessKey}" InputGestureText="Ctrl+D" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ReversingCurrencies}" Style="{StaticResource UnavailableMenuItem}" /><Separator />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.CreditSimulator}" InputGestureText="Ctrl+L" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.CreditSimulator}" Command="{x:Static local:WindowCommands.LoanSimulator}" InputGestureText="Ctrl+L" AutomationProperties.AutomationId="LoanSimulatorCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.Calculator}" Command="{x:Static local:WindowCommands.Calculator}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajC}" AutomationProperties.AutomationId="CalculatorCommand" />
                         <MenuItem Header="{loc:LocalizedText CheckNumbering.Menu}" Command="{x:Static local:WindowCommands.CheckNumbering}" AutomationProperties.AutomationId="CheckNumberingCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.DigitalConversions}" Style="{StaticResource UnavailableMenuItem}" />

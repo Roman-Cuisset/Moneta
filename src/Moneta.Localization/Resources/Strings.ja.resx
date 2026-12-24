@@ -8111,4 +8111,591 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   <data name="Reports.TotalChange" xml:space="preserve">
     <value>総変動額</value>
   </data>
+  <data name="Budget.AlertThresholds" xml:space="preserve">
+    <value>警告しきい値 (%)</value>
+  </data>
+  <data name="Budget.AlertsEnabled" xml:space="preserve">
+    <value>警告を有効にする</value>
+  </data>
+  <data name="Budget.AllocationSum" xml:space="preserve">
+    <value>配分合計: {0} {1}</value>
+  </data>
+  <data name="Budget.AnnualCalculated" xml:space="preserve">
+    <value>{1} 年の年間予算を {0} 件計算しました。</value>
+  </data>
+  <data name="Budget.AnnualTitle" xml:space="preserve">
+    <value>年間予算</value>
+  </data>
+  <data name="Budget.ConstantMonthly" xml:space="preserve">
+    <value>毎月固定 × 12</value>
+  </data>
+  <data name="Budget.CopyYear" xml:space="preserve">
+    <value>年をコピー…</value>
+  </data>
+  <data name="Budget.CopyYearConfirm" xml:space="preserve">
+    <value>履歴データを変更せずに {0} 年の予算を {1} 年へコピーしますか？</value>
+  </data>
+  <data name="Budget.CopyYearDone" xml:space="preserve">
+    <value>{0} 件の予算を {1} 年へコピーしました（下書き、Ctrl+S で保存）。</value>
+  </data>
+  <data name="Budget.DashboardLine" xml:space="preserve">
+    <value>予算 {0} 件 · 重複 {1} 件。詳細は予算タブで確認できます。</value>
+  </data>
+  <data name="Budget.DashboardTitle" xml:space="preserve">
+    <value>予算サマリー</value>
+  </data>
+  <data name="Budget.EndDate" xml:space="preserve">
+    <value>終了日</value>
+  </data>
+  <data name="Budget.InvalidAllocation" xml:space="preserve">
+    <value>月次配分が無効です。</value>
+  </data>
+  <data name="Budget.InvalidThreshold" xml:space="preserve">
+    <value>警告しきい値が無効です。</value>
+  </data>
+  <data name="Budget.Kind" xml:space="preserve">
+    <value>種別</value>
+  </data>
+  <data name="Budget.KindExpense" xml:space="preserve">
+    <value>支出予算</value>
+  </data>
+  <data name="Budget.KindIncome" xml:space="preserve">
+    <value>収入目標</value>
+  </data>
+  <data name="Budget.NoneConfigured" xml:space="preserve">
+    <value>予算は未設定です。</value>
+  </data>
+  <data name="Budget.SplitAnnual" xml:space="preserve">
+    <value>年間額を12分割</value>
+  </data>
+  <data name="Budget.StartDate" xml:space="preserve">
+    <value>開始日</value>
+  </data>
+  <data name="Budget.ViewMode" xml:space="preserve">
+    <value>予算表示</value>
+  </data>
+  <data name="Forecast.BudgetOverlapWarning" xml:space="preserve">
+    <value>一部の予算が重複しています。二重計上がないか確認してください。</value>
+  </data>
+  <data name="Forecast.CombinedOverlapAdjusted" xml:space="preserve">
+    <value>予算「{0}」({1}) は定期取引との二重計上を避けるため調整されました。</value>
+  </data>
+  <data name="Forecast.ConsolidatedBalance" xml:space="preserve">
+    <value>合算残高</value>
+  </data>
+  <data name="Forecast.DeficitAlert" xml:space="preserve">
+    <value>{0} より資金不足の見込み</value>
+  </data>
+  <data name="Forecast.Events" xml:space="preserve">
+    <value>イベント</value>
+  </data>
+  <data name="Forecast.FinalBalance" xml:space="preserve">
+    <value>最終残高</value>
+  </data>
+  <data name="Forecast.FirstDeficit" xml:space="preserve">
+    <value>初回赤字日</value>
+  </data>
+  <data name="Forecast.FxHypothesisNote" xml:space="preserve">
+    <value>固定為替レート仮定（非公式予測）。</value>
+  </data>
+  <data name="Forecast.FxLatestOfficialNote" xml:space="preserve">
+    <value>{0} の最新公式レートを固定仮定として使用（将来の公式レートではありません）。</value>
+  </data>
+  <data name="Forecast.FxManualNote" xml:space="preserve">
+    <value>手動入力の仮定レート（非公式）。</value>
+  </data>
+  <data name="Forecast.FxNativeNote" xml:space="preserve">
+    <value>元通貨のみ（将来の為替レートは仮定しません）。</value>
+  </data>
+  <data name="Forecast.Horizon" xml:space="preserve">
+    <value>予測期間</value>
+  </data>
+  <data name="Forecast.Horizon12M" xml:space="preserve">
+    <value>12 か月</value>
+  </data>
+  <data name="Forecast.Horizon30" xml:space="preserve">
+    <value>30 日</value>
+  </data>
+  <data name="Forecast.Horizon6M" xml:space="preserve">
+    <value>6 か月</value>
+  </data>
+  <data name="Forecast.Horizon90" xml:space="preserve">
+    <value>90 日</value>
+  </data>
+  <data name="Forecast.MinimumBalance" xml:space="preserve">
+    <value>最低残高</value>
+  </data>
+  <data name="Forecast.NoDeficit" xml:space="preserve">
+    <value>赤字の見込みなし</value>
+  </data>
+  <data name="Forecast.ProjectionSummary" xml:space="preserve">
+    <value>キャッシュフロー予測</value>
+  </data>
+  <data name="Forecast.SourceBudgets" xml:space="preserve">
+    <value>予算仮定</value>
+  </data>
+  <data name="Forecast.SourceCombined" xml:space="preserve">
+    <value>統合（重複なし）</value>
+  </data>
+  <data name="Forecast.SourceMode" xml:space="preserve">
+    <value>予測ソース</value>
+  </data>
+  <data name="Forecast.SourceScheduled" xml:space="preserve">
+    <value>予定取引</value>
+  </data>
+  <data name="Forecast.StartingBalance" xml:space="preserve">
+    <value>開始残高</value>
+  </data>
+  <data name="Loan.AccountNotFound" xml:space="preserve">
+    <value>ローン口座が見つかりません。</value>
+  </data>
+  <data name="Loan.AfterInstallment" xml:space="preserve">
+    <value>回数以降</value>
+  </data>
+  <data name="Loan.AmortizationMode" xml:space="preserve">
+    <value>返済方式</value>
+  </data>
+  <data name="Loan.AmortizationTable" xml:space="preserve">
+    <value>返済予定表</value>
+  </data>
+  <data name="Loan.AnnualRatePercent" xml:space="preserve">
+    <value>年利率 (%)</value>
+  </data>
+  <data name="Loan.Compute" xml:space="preserve">
+    <value>計算</value>
+  </data>
+  <data name="Loan.ConfirmGenerateSchedules" xml:space="preserve">
+    <value>予定取引の下書きに {0} 件作成しますか？
+
+{1}</value>
+  </data>
+  <data name="Loan.ConventionsNote" xml:space="preserve">
+    <value>理論試算（銀行の正式提示や法定年率ではありません）。月末調整済み、最終残高は厳密にゼロです。</value>
+  </data>
+  <data name="Loan.CurrencyMismatchError" xml:space="preserve">
+    <value>支払口座と負債口座は同じ通貨である必要があります。</value>
+  </data>
+  <data name="Loan.DashboardLine" xml:space="preserve">
+    <value>保存済みローン {0} 件 · 当初元本: {1}</value>
+  </data>
+  <data name="Loan.DashboardTitle" xml:space="preserve">
+    <value>ローンサマリー</value>
+  </data>
+  <data name="Loan.DebtAccount" xml:space="preserve">
+    <value>負債口座（任意）</value>
+  </data>
+  <data name="Loan.DefaultName" xml:space="preserve">
+    <value>新規ローン</value>
+  </data>
+  <data name="Loan.DeleteConfirm" xml:space="preserve">
+    <value>ローン「{0}」を削除しますか？</value>
+  </data>
+  <data name="Loan.EarlyAmount" xml:space="preserve">
+    <value>繰上返済額</value>
+  </data>
+  <data name="Loan.EarlyMode" xml:space="preserve">
+    <value>効果</value>
+  </data>
+  <data name="Loan.EarlyRepaymentTitle" xml:space="preserve">
+    <value>繰上返済</value>
+  </data>
+  <data name="Loan.EarlySummary" xml:space="preserve">
+    <value>変更前利息: {0} · 変更後: {1} · 節約利息: {2} · 新終了予定日: {3}</value>
+  </data>
+  <data name="Loan.EstimatedEnd" xml:space="preserve">
+    <value>終了予定</value>
+  </data>
+  <data name="Loan.Fees" xml:space="preserve">
+    <value>初期手数料</value>
+  </data>
+  <data name="Loan.FreqAnnual" xml:space="preserve">
+    <value>年次</value>
+  </data>
+  <data name="Loan.FreqMonthly" xml:space="preserve">
+    <value>月次</value>
+  </data>
+  <data name="Loan.FreqQuarterly" xml:space="preserve">
+    <value>四半期</value>
+  </data>
+  <data name="Loan.FreqSemiAnnual" xml:space="preserve">
+    <value>半年</value>
+  </data>
+  <data name="Loan.Frequency" xml:space="preserve">
+    <value>頻度</value>
+  </data>
+  <data name="Loan.GenerateSchedules" xml:space="preserve">
+    <value>予定取引を生成…</value>
+  </data>
+  <data name="Loan.InitialPrincipal" xml:space="preserve">
+    <value>当初元本</value>
+  </data>
+  <data name="Loan.Insurance" xml:space="preserve">
+    <value>保険料 / 回</value>
+  </data>
+  <data name="Loan.IntegrationHelp" xml:space="preserve">
+    <value>元本返済は内部振替として作成され、利息・手数料・保険料は支出として作成されます。</value>
+  </data>
+  <data name="Loan.IntegrationTitle" xml:space="preserve">
+    <value>予定取引との連携</value>
+  </data>
+  <data name="Loan.Interest" xml:space="preserve">
+    <value>利息</value>
+  </data>
+  <data name="Loan.InterestSaved" xml:space="preserve">
+    <value>節約利息</value>
+  </data>
+  <data name="Loan.InvalidCurrency" xml:space="preserve">
+    <value>無効な通貨です。</value>
+  </data>
+  <data name="Loan.InvalidEarlyAmount" xml:space="preserve">
+    <value>金額は正の値である必要があります。</value>
+  </data>
+  <data name="Loan.InvalidFees" xml:space="preserve">
+    <value>手数料と違約金は負の値にできません。</value>
+  </data>
+  <data name="Loan.InvalidMode" xml:space="preserve">
+    <value>無効な方式です。</value>
+  </data>
+  <data name="Loan.InvalidName" xml:space="preserve">
+    <value>ローン名が必要です（1–120文字）。</value>
+  </data>
+  <data name="Loan.InvalidPrincipal" xml:space="preserve">
+    <value>元本は正の値である必要があります。</value>
+  </data>
+  <data name="Loan.InvalidRate" xml:space="preserve">
+    <value>年利率が無効です（0〜100%）。</value>
+  </data>
+  <data name="Loan.InvalidStartDate" xml:space="preserve">
+    <value>開始日が無効です。</value>
+  </data>
+  <data name="Loan.InvalidTerm" xml:space="preserve">
+    <value>期間が無効です（1–600 か月）。</value>
+  </data>
+  <data name="Loan.LinkAccountsFirst" xml:space="preserve">
+    <value>先に支払口座と負債口座を指定してください。</value>
+  </data>
+  <data name="Loan.ModeConstantPayment" xml:space="preserve">
+    <value>元利均等</value>
+  </data>
+  <data name="Loan.ModeConstantPrincipal" xml:space="preserve">
+    <value>元金均等</value>
+  </data>
+  <data name="Loan.ModeZeroInterest" xml:space="preserve">
+    <value>無利息 (0%)</value>
+  </data>
+  <data name="Loan.NoneConfigured" xml:space="preserve">
+    <value>保存されたローンはありません。</value>
+  </data>
+  <data name="Loan.NotFound" xml:space="preserve">
+    <value>ローンが見つかりません。</value>
+  </data>
+  <data name="Loan.Payment" xml:space="preserve">
+    <value>返済額</value>
+  </data>
+  <data name="Loan.PaymentAccount" xml:space="preserve">
+    <value>支払口座（任意）</value>
+  </data>
+  <data name="Loan.PenaltyOptional" xml:space="preserve">
+    <value>違約金（任意）</value>
+  </data>
+  <data name="Loan.PenaltyUnknownWarning" xml:space="preserve">
+    <value>注意: 違約金が未入力です（ゼロとは仮定されません）。</value>
+  </data>
+  <data name="Loan.Principal" xml:space="preserve">
+    <value>元本</value>
+  </data>
+  <data name="Loan.RatesBreakdown" xml:space="preserve">
+    <value>名目年利率: {0}% · 期間利率: {1}% · 理論実効年利率（手数料等除く）: {2}%</value>
+  </data>
+  <data name="Loan.ReducePayment" xml:space="preserve">
+    <value>返済額を減らす</value>
+  </data>
+  <data name="Loan.ReduceTerm" xml:space="preserve">
+    <value>期間を短縮</value>
+  </data>
+  <data name="Loan.Remaining" xml:space="preserve">
+    <value>残元本</value>
+  </data>
+  <data name="Loan.SameAccountError" xml:space="preserve">
+    <value>支払口座と負債口座は別である必要があります。</value>
+  </data>
+  <data name="Loan.SavedDraftNotice" xml:space="preserve">
+    <value>ローンを下書き保存しました（Ctrl+S で保存）。</value>
+  </data>
+  <data name="Loan.SavedLoans" xml:space="preserve">
+    <value>保存済みローン</value>
+  </data>
+  <data name="Loan.ScheduleFeesLabel" xml:space="preserve">
+    <value>{0} — 手数料</value>
+  </data>
+  <data name="Loan.ScheduleInsuranceLabel" xml:space="preserve">
+    <value>{0} — 保険</value>
+  </data>
+  <data name="Loan.ScheduleInterestLabel" xml:space="preserve">
+    <value>{0} — 利息</value>
+  </data>
+  <data name="Loan.SchedulePrincipalLabel" xml:space="preserve">
+    <value>{0} — 元本</value>
+  </data>
+  <data name="Loan.SchedulesGenerated" xml:space="preserve">
+    <value>{0} 件の予定取引を下書きに追加しました（Ctrl+S で保存）。</value>
+  </data>
+  <data name="Loan.SimulateEarly" xml:space="preserve">
+    <value>シミュレーション</value>
+  </data>
+  <data name="Loan.SummaryTitle" xml:space="preserve">
+    <value>ローン概要</value>
+  </data>
+  <data name="Loan.TabTerms" xml:space="preserve">
+    <value>条件と概要</value>
+  </data>
+  <data name="Loan.TermMonths" xml:space="preserve">
+    <value>期間（月）</value>
+  </data>
+  <data name="Loan.TotalCost" xml:space="preserve">
+    <value>総費用</value>
+  </data>
+  <data name="Loan.TotalFees" xml:space="preserve">
+    <value>手数料合計</value>
+  </data>
+  <data name="Loan.TotalInsurance" xml:space="preserve">
+    <value>保険料合計</value>
+  </data>
+  <data name="Loan.TotalInterest" xml:space="preserve">
+    <value>利息合計</value>
+  </data>
+  <data name="Loan.TotalPaid" xml:space="preserve">
+    <value>返済総額</value>
+  </data>
+  <data name="Loan.WindowHeading" xml:space="preserve">
+    <value>ローン計算機・返済計画</value>
+  </data>
+  <data name="Loan.WindowTitle" xml:space="preserve">
+    <value>ローンシミュレーター — Moneta</value>
+  </data>
+  <data name="Rules.ActionsHeading" xml:space="preserve">
+    <value>自動処理（手動選択は上書きしません）</value>
+  </data>
+  <data name="Rules.BatchApplied" xml:space="preserve">
+    <value>下書きで {0} 件の取引を更新しました（Ctrl+Z / Ctrl+S）。</value>
+  </data>
+  <data name="Rules.BatchConfirm" xml:space="preserve">
+    <value>{0} 件の取引にルールを適用しますか？（{1} 件はスキップ/保護）</value>
+  </data>
+  <data name="Rules.BatchPreviewSummary" xml:space="preserve">
+    <value>プレビュー: {0} 件更新予定、{1} 件スキップ/保護済み。</value>
+  </data>
+  <data name="Rules.CaseSensitive" xml:space="preserve">
+    <value>大文字小文字を区別</value>
+  </data>
+  <data name="Rules.CategoryNotFound" xml:space="preserve">
+    <value>ルールのカテゴリが見つかりません。</value>
+  </data>
+  <data name="Rules.ConditionsHeading" xml:space="preserve">
+    <value>条件（すべて一致）</value>
+  </data>
+  <data name="Rules.DeleteConfirm" xml:space="preserve">
+    <value>ルール「{0}」を削除しますか？</value>
+  </data>
+  <data name="Rules.DirAny" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Rules.DirCredit" xml:space="preserve">
+    <value>入金のみ</value>
+  </data>
+  <data name="Rules.DirDebit" xml:space="preserve">
+    <value>出金のみ</value>
+  </data>
+  <data name="Rules.Direction" xml:space="preserve">
+    <value>収支区分</value>
+  </data>
+  <data name="Rules.Disabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Rules.EmptyAction" xml:space="preserve">
+    <value>少なくとも1つの処理を選択してください。</value>
+  </data>
+  <data name="Rules.EmptyConditions" xml:space="preserve">
+    <value>少なくとも1つの条件を指定してください。</value>
+  </data>
+  <data name="Rules.Enabled" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="Rules.IgnoreAccents" xml:space="preserve">
+    <value>アクセントを無視</value>
+  </data>
+  <data name="Rules.InvalidAmount" xml:space="preserve">
+    <value>金額が無効です。</value>
+  </data>
+  <data name="Rules.InvalidName" xml:space="preserve">
+    <value>ルール名が必要です（1–120文字）。</value>
+  </data>
+  <data name="Rules.InvalidOperator" xml:space="preserve">
+    <value>演算子が無効です。</value>
+  </data>
+  <data name="Rules.InvalidPriority" xml:space="preserve">
+    <value>優先度が無効です。</value>
+  </data>
+  <data name="Rules.InvalidRange" xml:space="preserve">
+    <value>最小額が最大額を超えています。</value>
+  </data>
+  <data name="Rules.ListTitle" xml:space="preserve">
+    <value>優先度順ルール</value>
+  </data>
+  <data name="Rules.LocalNotice" xml:space="preserve">
+    <value>100% ローカル・決定的（外部送信なし）。最初に一致したルールが適用されます。</value>
+  </data>
+  <data name="Rules.MaxAmount" xml:space="preserve">
+    <value>上限金額</value>
+  </data>
+  <data name="Rules.Menu" xml:space="preserve">
+    <value>自動分類ルール…</value>
+  </data>
+  <data name="Rules.MethodNotFound" xml:space="preserve">
+    <value>支払方法が見つかりません。</value>
+  </data>
+  <data name="Rules.MinAmount" xml:space="preserve">
+    <value>下限金額</value>
+  </data>
+  <data name="Rules.MoveDown" xml:space="preserve">
+    <value>下へ</value>
+  </data>
+  <data name="Rules.MoveUp" xml:space="preserve">
+    <value>上へ</value>
+  </data>
+  <data name="Rules.NotFound" xml:space="preserve">
+    <value>ルールが見つかりません。</value>
+  </data>
+  <data name="Rules.OpContains" xml:space="preserve">
+    <value>含む</value>
+  </data>
+  <data name="Rules.OpEndsWith" xml:space="preserve">
+    <value>で終わる</value>
+  </data>
+  <data name="Rules.OpEquals" xml:space="preserve">
+    <value>等しい</value>
+  </data>
+  <data name="Rules.OpStartsWith" xml:space="preserve">
+    <value>で始まる</value>
+  </data>
+  <data name="Rules.OptionalMethod" xml:space="preserve">
+    <value>支払方法（任意）</value>
+  </data>
+  <data name="Rules.OptionalPayee" xml:space="preserve">
+    <value>支払先（任意）</value>
+  </data>
+  <data name="Rules.PayeeNotFound" xml:space="preserve">
+    <value>支払先が見つかりません。</value>
+  </data>
+  <data name="Rules.PreviewApply" xml:space="preserve">
+    <value>プレビューして適用…</value>
+  </data>
+  <data name="Rules.SaveRule" xml:space="preserve">
+    <value>ルールを保存</value>
+  </data>
+  <data name="Rules.SavedDraft" xml:space="preserve">
+    <value>ルールを下書き保存しました（Ctrl+S）。</value>
+  </data>
+  <data name="Rules.SelectAccountFirst" xml:space="preserve">
+    <value>台帳で有効な口座を選択してください。</value>
+  </data>
+  <data name="Rules.SkipAlreadySet" xml:space="preserve">
+    <value>設定済み</value>
+  </data>
+  <data name="Rules.SkipDeleted" xml:space="preserve">
+    <value>削除済み</value>
+  </data>
+  <data name="Rules.SkipNoMatch" xml:space="preserve">
+    <value>不一致</value>
+  </data>
+  <data name="Rules.SkipReconciled" xml:space="preserve">
+    <value>保護済み (R)</value>
+  </data>
+  <data name="Rules.SkipSplit" xml:space="preserve">
+    <value>分割済み</value>
+  </data>
+  <data name="Rules.SkipTransfer" xml:space="preserve">
+    <value>振替</value>
+  </data>
+  <data name="Rules.SubcategoryNotFound" xml:space="preserve">
+    <value>サブカテゴリが見つかりません。</value>
+  </data>
+  <data name="Rules.ValueTooLong" xml:space="preserve">
+    <value>値が長すぎます。</value>
+  </data>
+  <data name="Rules.WindowHeading" xml:space="preserve">
+    <value>自動分類ルール</value>
+  </data>
+  <data name="Rules.WindowTitle" xml:space="preserve">
+    <value>自動分類ルール — Moneta</value>
+  </data>
+  <data name="Scenario.AddOneOff" xml:space="preserve">
+    <value>一時支出を追加</value>
+  </data>
+  <data name="Scenario.Baseline" xml:space="preserve">
+    <value>基準</value>
+  </data>
+  <data name="Scenario.ComparisonTitle" xml:space="preserve">
+    <value>シナリオ比較</value>
+  </data>
+  <data name="Scenario.Delta" xml:space="preserve">
+    <value>差分</value>
+  </data>
+  <data name="Scenario.ExpenseDelta" xml:space="preserve">
+    <value>支出変化 (%)</value>
+  </data>
+  <data name="Scenario.IncomeDelta" xml:space="preserve">
+    <value>収入変化 (%)</value>
+  </data>
+  <data name="Scenario.IsolatedNotice" xml:space="preserve">
+    <value>完全に分離されたシミュレーション — 実際の取引は作成・変更されません。</value>
+  </data>
+  <data name="Scenario.Metric" xml:space="preserve">
+    <value>指標</value>
+  </data>
+  <data name="Scenario.Modified" xml:space="preserve">
+    <value>シミュレーション</value>
+  </data>
+  <data name="Scenario.OneOffDefault" xml:space="preserve">
+    <value>一時的な支出</value>
+  </data>
+  <data name="Scenario.OpenButton" xml:space="preserve">
+    <value>シナリオ…</value>
+  </data>
+  <data name="Scenario.RunSimulation" xml:space="preserve">
+    <value>実行</value>
+  </data>
+  <data name="Scenario.WindowHeading" xml:space="preserve">
+    <value>財務シナリオシミュレーション</value>
+  </data>
+  <data name="Scenario.WindowTitle" xml:space="preserve">
+    <value>シナリオ — Moneta</value>
+  </data>
+  <data name="UndoRedo.AddLoan" xml:space="preserve">
+    <value>ローンの追加</value>
+  </data>
+  <data name="UndoRedo.AddLoanSchedules" xml:space="preserve">
+    <value>{0} 件のローン予定生成</value>
+  </data>
+  <data name="UndoRedo.AddRule" xml:space="preserve">
+    <value>ルールの追加</value>
+  </data>
+  <data name="UndoRedo.ApplyRules" xml:space="preserve">
+    <value>{0} 件の取引へのルール適用</value>
+  </data>
+  <data name="UndoRedo.DeleteLoan" xml:space="preserve">
+    <value>ローンの削除</value>
+  </data>
+  <data name="UndoRedo.DeleteRule" xml:space="preserve">
+    <value>ルールの削除</value>
+  </data>
+  <data name="UndoRedo.EditLoan" xml:space="preserve">
+    <value>ローンの編集</value>
+  </data>
+  <data name="UndoRedo.EditRule" xml:space="preserve">
+    <value>ルールの編集</value>
+  </data>
+  <data name="UndoRedo.ReorderRules" xml:space="preserve">
+    <value>ルールの並べ替え</value>
+  </data>
 </root>

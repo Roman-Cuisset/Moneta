@@ -1,0 +1,186 @@
+<Window xmlns:loc="clr-namespace:Moneta.App" x:Class="Moneta.App.LoanWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{loc:LocalizedText Loan.WindowTitle}" Width="1060" Height="700" MinWidth="780" MinHeight="520"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Style="{StaticResource MonetaDialogWindow}"
+        AutomationProperties.AutomationId="LoanSimulatorWindow" Language="{loc:LocalizedLanguage}">
+    <Window.Resources>
+        <Style x:Key="LoanGrid" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="CanUserAddRows" Value="False" />
+            <Setter Property="EnableRowVirtualization" Value="True" />
+        </Style>
+        <Style x:Key="NumCell" TargetType="TextBlock">
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+    </Window.Resources>
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Grid.ColumnSpan="3" Text="{loc:LocalizedText Loan.WindowHeading}" Style="{StaticResource WindowHeading}" Margin="0,0,0,8" />
+        <Border Grid.Row="1" Style="{StaticResource SurfaceCard}" Padding="8">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{loc:LocalizedText Loan.SavedLoans}" Style="{StaticResource SectionHeading}" Margin="0,0,0,6" />
+                <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <Button x:Name="NewLoanBtn" Content="{loc:LocalizedText ReportsWindow.New}" Click="NewLoan_Click" Margin="0,0,4,4" />
+                    <Button x:Name="SaveLoanBtn" Content="{loc:LocalizedText Common.Save}" Style="{StaticResource PrimaryButton}" Click="SaveLoan_Click" Margin="0,0,4,4" />
+                    <Button x:Name="DeleteLoanBtn" Content="{loc:LocalizedText ReportsWindow.Delete}" Style="{StaticResource DangerButton}" Click="DeleteLoan_Click" Margin="0,0,0,4" />
+                </WrapPanel>
+                <ListBox x:Name="SavedLoansList" DisplayMemberPath="Name" SelectionChanged="SavedLoan_Selected"
+                         Style="{StaticResource FinancialScopeList}" AutomationProperties.Name="{loc:LocalizedText Loan.SavedLoans}" />
+            </DockPanel>
+        </Border>
+        <TabControl x:Name="LoanTabs" Grid.Row="1" Grid.Column="2">
+            <TabItem Header="{loc:LocalizedText Loan.TabTerms}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <WrapPanel Margin="0,0,0,6">
+                            <StackPanel Margin="0,0,10,6" Width="260">
+                                <Label Content="{loc:LocalizedText Common.NameAccessKey}" Target="{Binding ElementName=LoanName}" />
+                                <TextBox x:Name="LoanName" MaxLength="120" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,6" Width="130">
+                                <Label Content="{loc:LocalizedText Loan.Principal}" Target="{Binding ElementName=LoanPrincipal}" />
+                                <TextBox x:Name="LoanPrincipal" Text="150000" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,6" Width="90">
+                                <Label Content="{loc:LocalizedText BudgetEditorWindow.CurrencyAccessKey}" Target="{Binding ElementName=LoanCurrency}" />
+                                <ComboBox x:Name="LoanCurrency" DisplayMemberPath="Code" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,6" Width="110">
+                                <Label Content="{loc:LocalizedText Loan.AnnualRatePercent}" Target="{Binding ElementName=LoanRate}" />
+                                <TextBox x:Name="LoanRate" Text="3.5" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,0,0,6">
+                            <StackPanel Margin="0,0,10,6" Width="110">
+                                <Label Content="{loc:LocalizedText Loan.TermMonths}" Target="{Binding ElementName=LoanTerm}" />
+                                <TextBox x:Name="LoanTerm" Text="240" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,6" Width="125">
+                                <Label Content="{loc:LocalizedText Budget.StartDate}" Target="{Binding ElementName=LoanStart}" />
+                                <TextBox x:Name="LoanStart" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,6" Width="135">
+                                <Label Content="{loc:LocalizedText Loan.Frequency}" Target="{Binding ElementName=LoanFrequency}" />
+                                <ComboBox x:Name="LoanFrequency">
+                                    <ComboBoxItem Content="{loc:LocalizedText Loan.FreqMonthly}" />
+                                    <ComboBoxItem Content="{loc:LocalizedText Loan.FreqQuarterly}" />
+                                    <ComboBoxItem Content="{loc:LocalizedText Loan.FreqSemiAnnual}" />
+                                    <ComboBoxItem Content="{loc:LocalizedText Loan.FreqAnnual}" />
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,6" Width="190">
+                                <Label Content="{loc:LocalizedText Loan.AmortizationMode}" Target="{Binding ElementName=LoanKind}" />
+                                <ComboBox x:Name="LoanKind">
+                                    <ComboBoxItem Content="{loc:LocalizedText Loan.ModeConstantPayment}" />
+                                    <ComboBoxItem Content="{loc:LocalizedText Loan.ModeConstantPrincipal}" />
+                                    <ComboBoxItem Content="{loc:LocalizedText Loan.ModeZeroInterest}" />
+                                </ComboBox>
+                            </StackPanel>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,10,6" Width="130">
+                                <Label Content="{loc:LocalizedText Loan.Fees}" Target="{Binding ElementName=LoanFees}" />
+                                <TextBox x:Name="LoanFees" Text="0" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,6" Width="145">
+                                <Label Content="{loc:LocalizedText Loan.Insurance}" Target="{Binding ElementName=LoanInsurance}" />
+                                <TextBox x:Name="LoanInsurance" Text="0" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,6" Width="180">
+                                <Label Content="{loc:LocalizedText Loan.PaymentAccount}" Target="{Binding ElementName=PaymentAccountBox}" />
+                                <ComboBox x:Name="PaymentAccountBox" DisplayMemberPath="Label" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,6" Width="180">
+                                <Label Content="{loc:LocalizedText Loan.DebtAccount}" Target="{Binding ElementName=DebtAccountBox}" />
+                                <ComboBox x:Name="DebtAccountBox" DisplayMemberPath="Label" />
+                            </StackPanel>
+                            <Button x:Name="ComputeBtn" Content="{loc:LocalizedText Loan.Compute}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom" Margin="0,0,0,6" Click="Compute_Click" />
+                        </WrapPanel>
+                        <UniformGrid Columns="3" Margin="0,6,0,8">
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,8"><StackPanel><TextBlock Text="{loc:LocalizedText Loan.TotalInterest}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="KpiInterest" Style="{StaticResource MetricValue}" FontSize="17" Text="—" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,8"><StackPanel><TextBlock Text="{loc:LocalizedText Loan.TotalCost}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="KpiTotalCost" Style="{StaticResource MetricValue}" FontSize="17" Text="—" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,0,8"><StackPanel><TextBlock Text="{loc:LocalizedText Loan.TotalPaid}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="KpiTotalPaid" Style="{StaticResource MetricValue}" FontSize="17" Text="—" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Loan.TotalFees}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="KpiFees" Style="{StaticResource MetricValue}" FontSize="17" Text="—" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Loan.TotalInsurance}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="KpiInsurance" Style="{StaticResource MetricValue}" FontSize="17" Text="—" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="{loc:LocalizedText Loan.EstimatedEnd}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="KpiEndDate" Style="{StaticResource MetricValue}" FontSize="17" Text="—" /></StackPanel></Border>
+                        </UniformGrid>
+                        <TextBlock x:Name="RatesSummaryText" TextWrapping="Wrap" Margin="0,4,0,4" />
+                        <TextBlock Text="{loc:LocalizedText Loan.ConventionsNote}" TextWrapping="Wrap" Style="{StaticResource BodyMuted}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{loc:LocalizedText Loan.AmortizationTable}">
+                <DockPanel Margin="8">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <Button Content="{loc:LocalizedText Export.PrintPreview}" Click="ExportLoan_Click" Margin="0,0,6,0" />
+                    </WrapPanel>
+                    <DataGrid x:Name="ScheduleGrid" Style="{StaticResource LoanGrid}" AutomationProperties.Name="{loc:LocalizedText Loan.AmortizationTable}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding Number}" Width="46" />
+                            <DataGridTextColumn Header="{loc:LocalizedText Common.Date}" Binding="{Binding DateText}" Width="96" />
+                            <DataGridTextColumn Header="{loc:LocalizedText Loan.Payment}" Binding="{Binding Payment}" ElementStyle="{StaticResource NumCell}" Width="115" />
+                            <DataGridTextColumn Header="{loc:LocalizedText Loan.Principal}" Binding="{Binding Principal}" ElementStyle="{StaticResource NumCell}" Width="115" />
+                            <DataGridTextColumn Header="{loc:LocalizedText Loan.Interest}" Binding="{Binding Interest}" ElementStyle="{StaticResource NumCell}" Width="105" />
+                            <DataGridTextColumn Header="{loc:LocalizedText Loan.Insurance}" Binding="{Binding Insurance}" ElementStyle="{StaticResource NumCell}" Width="95" />
+                            <DataGridTextColumn Header="{loc:LocalizedText Loan.Fees}" Binding="{Binding Fees}" ElementStyle="{StaticResource NumCell}" Width="85" />
+                            <DataGridTextColumn Header="{loc:LocalizedText Loan.Remaining}" Binding="{Binding Remaining}" ElementStyle="{StaticResource NumCell}" Width="*" MinWidth="115" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="{loc:LocalizedText Loan.EarlyRepaymentTitle}">
+                <StackPanel Margin="10">
+                    <WrapPanel Margin="0,0,0,8">
+                        <StackPanel Margin="0,0,10,6" Width="120">
+                            <Label Content="{loc:LocalizedText Loan.AfterInstallment}" Target="{Binding ElementName=EarlyAfter}" />
+                            <TextBox x:Name="EarlyAfter" Text="24" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,6" Width="140">
+                            <Label Content="{loc:LocalizedText Loan.EarlyAmount}" Target="{Binding ElementName=EarlyAmount}" />
+                            <TextBox x:Name="EarlyAmount" Text="10000" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,6" Width="175">
+                            <Label Content="{loc:LocalizedText Loan.EarlyMode}" Target="{Binding ElementName=EarlyMode}" />
+                            <ComboBox x:Name="EarlyMode">
+                                <ComboBoxItem Content="{loc:LocalizedText Loan.ReduceTerm}" />
+                                <ComboBoxItem Content="{loc:LocalizedText Loan.ReducePayment}" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,6" Width="140">
+                            <Label Content="{loc:LocalizedText Loan.PenaltyOptional}" Target="{Binding ElementName=EarlyPenalty}" />
+                            <TextBox x:Name="EarlyPenalty" />
+                        </StackPanel>
+                        <Button Content="{loc:LocalizedText Loan.SimulateEarly}" VerticalAlignment="Bottom" Margin="0,0,0,6" Click="SimulateEarly_Click" />
+                    </WrapPanel>
+                    <Border Style="{StaticResource SurfaceCard}" Padding="10" Margin="0,0,0,12">
+                        <TextBlock x:Name="EarlyResultText" TextWrapping="Wrap" />
+                    </Border>
+                    <Border Style="{StaticResource SurfaceCard}" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="{loc:LocalizedText Loan.IntegrationTitle}" Style="{StaticResource SectionHeading}" Margin="0,0,0,4" />
+                            <TextBlock Text="{loc:LocalizedText Loan.IntegrationHelp}" TextWrapping="Wrap" Style="{StaticResource BodyMuted}" Margin="0,0,0,8" />
+                            <Button x:Name="GenerateSchedulesBtn" Content="{loc:LocalizedText Loan.GenerateSchedules}" HorizontalAlignment="Left" Click="GenerateSchedules_Click" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+        <DockPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,8,0,0">
+            <Button DockPanel.Dock="Right" Content="{loc:LocalizedText ReportsWindow.ReturnToRegister}" IsCancel="True" />
+            <TextBlock x:Name="LoanStatus" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+    </Grid>
+</Window>

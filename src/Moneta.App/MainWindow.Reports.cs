@@ -26,6 +26,8 @@ public partial class MainWindow
         if (_workspace.SavedSnapshot is null) return;
         var tab = e.Parameter is "Dashboard" ? ReportsWindow.DashboardView
             : e.Parameter is "Calendar" ? ReportsWindow.CalendarView
+            : e.Command == WindowCommands.AnnualBudget ? ReportsWindow.AnnualBudgetView
+            : e.Command == WindowCommands.PayeeReports ? ReportsWindow.PayeeDistributionView
             : e.Command == WindowCommands.Budgets ? 6 : e.Command == WindowCommands.CategoryReports ? 2
             : int.TryParse(e.Parameter as string, CultureInfo.InvariantCulture, out var index) ? index : 0;
         ReportsWindow? window = null;

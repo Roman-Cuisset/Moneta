@@ -8111,4 +8111,591 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   <data name="Reports.TotalChange" xml:space="preserve">
     <value>Totale verandering</value>
   </data>
+  <data name="Budget.AlertThresholds" xml:space="preserve">
+    <value>Waarschuwingsdrempels (%)</value>
+  </data>
+  <data name="Budget.AlertsEnabled" xml:space="preserve">
+    <value>Waarschuwingen inschakelen</value>
+  </data>
+  <data name="Budget.AllocationSum" xml:space="preserve">
+    <value>Verdeelde som: {0} {1}</value>
+  </data>
+  <data name="Budget.AnnualCalculated" xml:space="preserve">
+    <value>{0} jaarbudget(ten) berekend voor {1}.</value>
+  </data>
+  <data name="Budget.AnnualTitle" xml:space="preserve">
+    <value>Jaarbudget</value>
+  </data>
+  <data name="Budget.ConstantMonthly" xml:space="preserve">
+    <value>Vast maandelijks × 12</value>
+  </data>
+  <data name="Budget.CopyYear" xml:space="preserve">
+    <value>Jaar kopiëren…</value>
+  </data>
+  <data name="Budget.CopyYearConfirm" xml:space="preserve">
+    <value>Alle budgetten van {0} naar {1} kopiëren zonder geschiedenis te wijzigen?</value>
+  </data>
+  <data name="Budget.CopyYearDone" xml:space="preserve">
+    <value>{0} budget(ten) gekopieerd naar {1} (concept, Ctrl+S om op te slaan).</value>
+  </data>
+  <data name="Budget.DashboardLine" xml:space="preserve">
+    <value>{0} budget(ten) · {1} overlapping(en). Open het tabblad Budgetten voor details.</value>
+  </data>
+  <data name="Budget.DashboardTitle" xml:space="preserve">
+    <value>Budgetoverzicht</value>
+  </data>
+  <data name="Budget.EndDate" xml:space="preserve">
+    <value>Einddatum</value>
+  </data>
+  <data name="Budget.InvalidAllocation" xml:space="preserve">
+    <value>Ongeldige maandverdeling.</value>
+  </data>
+  <data name="Budget.InvalidThreshold" xml:space="preserve">
+    <value>Ongeldige waarschuwingsdrempel.</value>
+  </data>
+  <data name="Budget.Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Budget.KindExpense" xml:space="preserve">
+    <value>Uitgavenbudget</value>
+  </data>
+  <data name="Budget.KindIncome" xml:space="preserve">
+    <value>Inkomstendoel</value>
+  </data>
+  <data name="Budget.NoneConfigured" xml:space="preserve">
+    <value>Geen budgetten ingesteld.</value>
+  </data>
+  <data name="Budget.SplitAnnual" xml:space="preserve">
+    <value>Jaarbedrag ÷ 12 verdelen</value>
+  </data>
+  <data name="Budget.StartDate" xml:space="preserve">
+    <value>Begindatum</value>
+  </data>
+  <data name="Budget.ViewMode" xml:space="preserve">
+    <value>Budgetweergave</value>
+  </data>
+  <data name="Forecast.BudgetOverlapWarning" xml:space="preserve">
+    <value>Sommige budgetten overlappen; controleer op dubbeltelling.</value>
+  </data>
+  <data name="Forecast.CombinedOverlapAdjusted" xml:space="preserve">
+    <value>Budget ‘{0}’ ({1}) aangepast om dubbeltelling met geplande posten te voorkomen.</value>
+  </data>
+  <data name="Forecast.ConsolidatedBalance" xml:space="preserve">
+    <value>Geconsolideerd saldo</value>
+  </data>
+  <data name="Forecast.DeficitAlert" xml:space="preserve">
+    <value>Verwacht tekort vanaf {0}</value>
+  </data>
+  <data name="Forecast.Events" xml:space="preserve">
+    <value>Gebeurtenissen</value>
+  </data>
+  <data name="Forecast.FinalBalance" xml:space="preserve">
+    <value>Eindsaldo</value>
+  </data>
+  <data name="Forecast.FirstDeficit" xml:space="preserve">
+    <value>Eerste tekort</value>
+  </data>
+  <data name="Forecast.FxHypothesisNote" xml:space="preserve">
+    <value>Constante wisselkoershypothese (niet-officiële prognose).</value>
+  </data>
+  <data name="Forecast.FxLatestOfficialNote" xml:space="preserve">
+    <value>Laatste officiële koers van {0} gebruikt als constante hypothese.</value>
+  </data>
+  <data name="Forecast.FxManualNote" xml:space="preserve">
+    <value>Handmatig ingevoerde hypothetische koers (niet officieel).</value>
+  </data>
+  <data name="Forecast.FxNativeNote" xml:space="preserve">
+    <value>Alleen originele valuta's (geen toekomstige koers verondersteld).</value>
+  </data>
+  <data name="Forecast.Horizon" xml:space="preserve">
+    <value>Horizon</value>
+  </data>
+  <data name="Forecast.Horizon12M" xml:space="preserve">
+    <value>12 maanden</value>
+  </data>
+  <data name="Forecast.Horizon30" xml:space="preserve">
+    <value>30 dagen</value>
+  </data>
+  <data name="Forecast.Horizon6M" xml:space="preserve">
+    <value>6 maanden</value>
+  </data>
+  <data name="Forecast.Horizon90" xml:space="preserve">
+    <value>90 dagen</value>
+  </data>
+  <data name="Forecast.MinimumBalance" xml:space="preserve">
+    <value>Minimumsaldo</value>
+  </data>
+  <data name="Forecast.NoDeficit" xml:space="preserve">
+    <value>Geen tekort verwacht</value>
+  </data>
+  <data name="Forecast.ProjectionSummary" xml:space="preserve">
+    <value>Kasstroomprognose</value>
+  </data>
+  <data name="Forecast.SourceBudgets" xml:space="preserve">
+    <value>Budgetaannames</value>
+  </data>
+  <data name="Forecast.SourceCombined" xml:space="preserve">
+    <value>Gecombineerd (geen dubbel)</value>
+  </data>
+  <data name="Forecast.SourceMode" xml:space="preserve">
+    <value>Prognosebron</value>
+  </data>
+  <data name="Forecast.SourceScheduled" xml:space="preserve">
+    <value>Geplande posten</value>
+  </data>
+  <data name="Forecast.StartingBalance" xml:space="preserve">
+    <value>Beginsaldo</value>
+  </data>
+  <data name="Loan.AccountNotFound" xml:space="preserve">
+    <value>Leningsrekening niet gevonden.</value>
+  </data>
+  <data name="Loan.AfterInstallment" xml:space="preserve">
+    <value>Na termijn nr.</value>
+  </data>
+  <data name="Loan.AmortizationMode" xml:space="preserve">
+    <value>Aflossingswijze</value>
+  </data>
+  <data name="Loan.AmortizationTable" xml:space="preserve">
+    <value>Aflossingsschema</value>
+  </data>
+  <data name="Loan.AnnualRatePercent" xml:space="preserve">
+    <value>Jaarrente (%)</value>
+  </data>
+  <data name="Loan.Compute" xml:space="preserve">
+    <value>Berekenen</value>
+  </data>
+  <data name="Loan.ConfirmGenerateSchedules" xml:space="preserve">
+    <value>{0} geplande boeking(en) in concept aanmaken?
+
+{1}</value>
+  </data>
+  <data name="Loan.ConventionsNote" xml:space="preserve">
+    <value>Theoretische berekening ter indicatie (geen bankaanbod of wettelijk JKP). Einddatum maand afgekapt, restschuld exact nul.</value>
+  </data>
+  <data name="Loan.CurrencyMismatchError" xml:space="preserve">
+    <value>Betaal- en schuldrekening moeten dezelfde valuta hebben.</value>
+  </data>
+  <data name="Loan.DashboardLine" xml:space="preserve">
+    <value>{0} opgeslagen lening(en) · Hoofdsom: {1}</value>
+  </data>
+  <data name="Loan.DashboardTitle" xml:space="preserve">
+    <value>Leningenoverzicht</value>
+  </data>
+  <data name="Loan.DebtAccount" xml:space="preserve">
+    <value>Schuldrekening (opt.)</value>
+  </data>
+  <data name="Loan.DefaultName" xml:space="preserve">
+    <value>Nieuwe lening</value>
+  </data>
+  <data name="Loan.DeleteConfirm" xml:space="preserve">
+    <value>Lening ‘{0}’ verwijderen?</value>
+  </data>
+  <data name="Loan.EarlyAmount" xml:space="preserve">
+    <value>Extra aflossing</value>
+  </data>
+  <data name="Loan.EarlyMode" xml:space="preserve">
+    <value>Effect</value>
+  </data>
+  <data name="Loan.EarlyRepaymentTitle" xml:space="preserve">
+    <value>Vervroegd aflossen</value>
+  </data>
+  <data name="Loan.EarlySummary" xml:space="preserve">
+    <value>Rente vóór: {0} · Na: {1} · Besparing: {2} · Nieuw einde: {3}</value>
+  </data>
+  <data name="Loan.EstimatedEnd" xml:space="preserve">
+    <value>Verwacht einde</value>
+  </data>
+  <data name="Loan.Fees" xml:space="preserve">
+    <value>Startkosten</value>
+  </data>
+  <data name="Loan.FreqAnnual" xml:space="preserve">
+    <value>Jaarlijks</value>
+  </data>
+  <data name="Loan.FreqMonthly" xml:space="preserve">
+    <value>Maandelijks</value>
+  </data>
+  <data name="Loan.FreqQuarterly" xml:space="preserve">
+    <value>Per kwartaal</value>
+  </data>
+  <data name="Loan.FreqSemiAnnual" xml:space="preserve">
+    <value>Halfjaarlijks</value>
+  </data>
+  <data name="Loan.Frequency" xml:space="preserve">
+    <value>Frequentie</value>
+  </data>
+  <data name="Loan.GenerateSchedules" xml:space="preserve">
+    <value>Geplande boekingen aanmaken…</value>
+  </data>
+  <data name="Loan.InitialPrincipal" xml:space="preserve">
+    <value>Hoofdsom</value>
+  </data>
+  <data name="Loan.Insurance" xml:space="preserve">
+    <value>Verzekering / termijn</value>
+  </data>
+  <data name="Loan.IntegrationHelp" xml:space="preserve">
+    <value>Aflossing wordt geboekt als interne overboeking. Rente, kosten en verzekering als uitgaven.</value>
+  </data>
+  <data name="Loan.IntegrationTitle" xml:space="preserve">
+    <value>Integratie met planning</value>
+  </data>
+  <data name="Loan.Interest" xml:space="preserve">
+    <value>Rente</value>
+  </data>
+  <data name="Loan.InterestSaved" xml:space="preserve">
+    <value>Bespaarde rente</value>
+  </data>
+  <data name="Loan.InvalidCurrency" xml:space="preserve">
+    <value>Ongeldige valuta.</value>
+  </data>
+  <data name="Loan.InvalidEarlyAmount" xml:space="preserve">
+    <value>Het bedrag moet positief zijn.</value>
+  </data>
+  <data name="Loan.InvalidFees" xml:space="preserve">
+    <value>Kosten mogen niet negatief zijn.</value>
+  </data>
+  <data name="Loan.InvalidMode" xml:space="preserve">
+    <value>Ongeldige modus.</value>
+  </data>
+  <data name="Loan.InvalidName" xml:space="preserve">
+    <value>Naam vereist (1–120 tekens).</value>
+  </data>
+  <data name="Loan.InvalidPrincipal" xml:space="preserve">
+    <value>Hoofdsom moet positief zijn.</value>
+  </data>
+  <data name="Loan.InvalidRate" xml:space="preserve">
+    <value>Ongeldige rente (0–100 %).</value>
+  </data>
+  <data name="Loan.InvalidStartDate" xml:space="preserve">
+    <value>Ongeldige begindatum.</value>
+  </data>
+  <data name="Loan.InvalidTerm" xml:space="preserve">
+    <value>Ongeldige looptijd (1–600 maanden).</value>
+  </data>
+  <data name="Loan.LinkAccountsFirst" xml:space="preserve">
+    <value>Koppel eerst een betaal- en een schuldrekening.</value>
+  </data>
+  <data name="Loan.ModeConstantPayment" xml:space="preserve">
+    <value>Annuïteit</value>
+  </data>
+  <data name="Loan.ModeConstantPrincipal" xml:space="preserve">
+    <value>Lineair</value>
+  </data>
+  <data name="Loan.ModeZeroInterest" xml:space="preserve">
+    <value>Rentevrij (0 %)</value>
+  </data>
+  <data name="Loan.NoneConfigured" xml:space="preserve">
+    <value>Geen leningen opgeslagen.</value>
+  </data>
+  <data name="Loan.NotFound" xml:space="preserve">
+    <value>Lening niet gevonden.</value>
+  </data>
+  <data name="Loan.Payment" xml:space="preserve">
+    <value>Termijn</value>
+  </data>
+  <data name="Loan.PaymentAccount" xml:space="preserve">
+    <value>Betaalrekening (opt.)</value>
+  </data>
+  <data name="Loan.PenaltyOptional" xml:space="preserve">
+    <value>Boete (opt.)</value>
+  </data>
+  <data name="Loan.PenaltyUnknownWarning" xml:space="preserve">
+    <value>Let op: boete niet opgegeven — niet verondersteld nul te zijn.</value>
+  </data>
+  <data name="Loan.Principal" xml:space="preserve">
+    <value>Hoofdsom</value>
+  </data>
+  <data name="Loan.RatesBreakdown" xml:space="preserve">
+    <value>Nominale rente: {0} % · Periodiek: {1} % · Theoretisch effectief jaarlijks: {2} %</value>
+  </data>
+  <data name="Loan.ReducePayment" xml:space="preserve">
+    <value>Termijn verlagen</value>
+  </data>
+  <data name="Loan.ReduceTerm" xml:space="preserve">
+    <value>Looptijd verkorten</value>
+  </data>
+  <data name="Loan.Remaining" xml:space="preserve">
+    <value>Restschuld</value>
+  </data>
+  <data name="Loan.SameAccountError" xml:space="preserve">
+    <value>Rekeningen moeten verschillend zijn.</value>
+  </data>
+  <data name="Loan.SavedDraftNotice" xml:space="preserve">
+    <value>Lening opgeslagen in concept (Ctrl+S om op te slaan).</value>
+  </data>
+  <data name="Loan.SavedLoans" xml:space="preserve">
+    <value>Opgeslagen leningen</value>
+  </data>
+  <data name="Loan.ScheduleFeesLabel" xml:space="preserve">
+    <value>{0} — Kosten</value>
+  </data>
+  <data name="Loan.ScheduleInsuranceLabel" xml:space="preserve">
+    <value>{0} — Verzekering</value>
+  </data>
+  <data name="Loan.ScheduleInterestLabel" xml:space="preserve">
+    <value>{0} — Rente</value>
+  </data>
+  <data name="Loan.SchedulePrincipalLabel" xml:space="preserve">
+    <value>{0} — Aflossing</value>
+  </data>
+  <data name="Loan.SchedulesGenerated" xml:space="preserve">
+    <value>{0} geplande boeking(en) toegevoegd aan concept (Ctrl+S).</value>
+  </data>
+  <data name="Loan.SimulateEarly" xml:space="preserve">
+    <value>Simuleren</value>
+  </data>
+  <data name="Loan.SummaryTitle" xml:space="preserve">
+    <value>Leningsoverzicht</value>
+  </data>
+  <data name="Loan.TabTerms" xml:space="preserve">
+    <value>Voorwaarden &amp; overzicht</value>
+  </data>
+  <data name="Loan.TermMonths" xml:space="preserve">
+    <value>Looptijd (maanden)</value>
+  </data>
+  <data name="Loan.TotalCost" xml:space="preserve">
+    <value>Totale kosten</value>
+  </data>
+  <data name="Loan.TotalFees" xml:space="preserve">
+    <value>Totale kosten</value>
+  </data>
+  <data name="Loan.TotalInsurance" xml:space="preserve">
+    <value>Totale verzekering</value>
+  </data>
+  <data name="Loan.TotalInterest" xml:space="preserve">
+    <value>Totale rente</value>
+  </data>
+  <data name="Loan.TotalPaid" xml:space="preserve">
+    <value>Totaal betaald</value>
+  </data>
+  <data name="Loan.WindowHeading" xml:space="preserve">
+    <value>Leningcalculator &amp; aflossing</value>
+  </data>
+  <data name="Loan.WindowTitle" xml:space="preserve">
+    <value>Leningsimulator — Moneta</value>
+  </data>
+  <data name="Rules.ActionsHeading" xml:space="preserve">
+    <value>Automatische acties (overschrijft geen handmatige keuzes)</value>
+  </data>
+  <data name="Rules.BatchApplied" xml:space="preserve">
+    <value>{0} boeking(en) bijgewerkt in concept (Ctrl+Z / Ctrl+S).</value>
+  </data>
+  <data name="Rules.BatchConfirm" xml:space="preserve">
+    <value>Regels toepassen op {0} boeking(en)? ({1} overgeslagen/beschermd)</value>
+  </data>
+  <data name="Rules.BatchPreviewSummary" xml:space="preserve">
+    <value>Voorbeeld: {0} wijzigingen, {1} overgeslagen of beschermd.</value>
+  </data>
+  <data name="Rules.CaseSensitive" xml:space="preserve">
+    <value>Hoofdlettergevoelig</value>
+  </data>
+  <data name="Rules.CategoryNotFound" xml:space="preserve">
+    <value>Categorie niet gevonden.</value>
+  </data>
+  <data name="Rules.ConditionsHeading" xml:space="preserve">
+    <value>Voorwaarden (alle moeten overeenkomen)</value>
+  </data>
+  <data name="Rules.DeleteConfirm" xml:space="preserve">
+    <value>Regel ‘{0}’ verwijderen?</value>
+  </data>
+  <data name="Rules.DirAny" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="Rules.DirCredit" xml:space="preserve">
+    <value>Alleen bijschrijving</value>
+  </data>
+  <data name="Rules.DirDebit" xml:space="preserve">
+    <value>Alleen afschrijving</value>
+  </data>
+  <data name="Rules.Direction" xml:space="preserve">
+    <value>Richting</value>
+  </data>
+  <data name="Rules.Disabled" xml:space="preserve">
+    <value>Uit</value>
+  </data>
+  <data name="Rules.EmptyAction" xml:space="preserve">
+    <value>Kies minstens één actie.</value>
+  </data>
+  <data name="Rules.EmptyConditions" xml:space="preserve">
+    <value>Definieer minstens één voorwaarde.</value>
+  </data>
+  <data name="Rules.Enabled" xml:space="preserve">
+    <value>Actief</value>
+  </data>
+  <data name="Rules.IgnoreAccents" xml:space="preserve">
+    <value>Accenten negeren</value>
+  </data>
+  <data name="Rules.InvalidAmount" xml:space="preserve">
+    <value>Ongeldig bedrag.</value>
+  </data>
+  <data name="Rules.InvalidName" xml:space="preserve">
+    <value>Naam vereist (1–120 tekens).</value>
+  </data>
+  <data name="Rules.InvalidOperator" xml:space="preserve">
+    <value>Ongeldige operator.</value>
+  </data>
+  <data name="Rules.InvalidPriority" xml:space="preserve">
+    <value>Ongeldige prioriteit.</value>
+  </data>
+  <data name="Rules.InvalidRange" xml:space="preserve">
+    <value>Minimum is hoger dan maximum.</value>
+  </data>
+  <data name="Rules.ListTitle" xml:space="preserve">
+    <value>Regels op prioriteit</value>
+  </data>
+  <data name="Rules.LocalNotice" xml:space="preserve">
+    <value>100% lokaal en deterministisch — geen gegevensverzending. Eerst passende regel wint.</value>
+  </data>
+  <data name="Rules.MaxAmount" xml:space="preserve">
+    <value>Max. bedrag</value>
+  </data>
+  <data name="Rules.Menu" xml:space="preserve">
+    <value>Categorisatieregels…</value>
+  </data>
+  <data name="Rules.MethodNotFound" xml:space="preserve">
+    <value>Betaalmethode niet gevonden.</value>
+  </data>
+  <data name="Rules.MinAmount" xml:space="preserve">
+    <value>Min. bedrag</value>
+  </data>
+  <data name="Rules.MoveDown" xml:space="preserve">
+    <value>Omlaag</value>
+  </data>
+  <data name="Rules.MoveUp" xml:space="preserve">
+    <value>Omhoog</value>
+  </data>
+  <data name="Rules.NotFound" xml:space="preserve">
+    <value>Regel niet gevonden.</value>
+  </data>
+  <data name="Rules.OpContains" xml:space="preserve">
+    <value>Bevat</value>
+  </data>
+  <data name="Rules.OpEndsWith" xml:space="preserve">
+    <value>Eindigt op</value>
+  </data>
+  <data name="Rules.OpEquals" xml:space="preserve">
+    <value>Gelijk aan</value>
+  </data>
+  <data name="Rules.OpStartsWith" xml:space="preserve">
+    <value>Begint met</value>
+  </data>
+  <data name="Rules.OptionalMethod" xml:space="preserve">
+    <value>Methode (opt.)</value>
+  </data>
+  <data name="Rules.OptionalPayee" xml:space="preserve">
+    <value>Tegenpartij (opt.)</value>
+  </data>
+  <data name="Rules.PayeeNotFound" xml:space="preserve">
+    <value>Tegenpartij niet gevonden.</value>
+  </data>
+  <data name="Rules.PreviewApply" xml:space="preserve">
+    <value>Voorbeeld &amp; toepassen…</value>
+  </data>
+  <data name="Rules.SaveRule" xml:space="preserve">
+    <value>Regel opslaan</value>
+  </data>
+  <data name="Rules.SavedDraft" xml:space="preserve">
+    <value>Regel opgeslagen in concept (Ctrl+S).</value>
+  </data>
+  <data name="Rules.SelectAccountFirst" xml:space="preserve">
+    <value>Selecteer een actieve rekening.</value>
+  </data>
+  <data name="Rules.SkipAlreadySet" xml:space="preserve">
+    <value>Al ingesteld</value>
+  </data>
+  <data name="Rules.SkipDeleted" xml:space="preserve">
+    <value>Verwijderd</value>
+  </data>
+  <data name="Rules.SkipNoMatch" xml:space="preserve">
+    <value>Geen overeenkomst</value>
+  </data>
+  <data name="Rules.SkipReconciled" xml:space="preserve">
+    <value>Beschermd (R)</value>
+  </data>
+  <data name="Rules.SkipSplit" xml:space="preserve">
+    <value>Gesplitst</value>
+  </data>
+  <data name="Rules.SkipTransfer" xml:space="preserve">
+    <value>Overboeking</value>
+  </data>
+  <data name="Rules.SubcategoryNotFound" xml:space="preserve">
+    <value>Subcategorie niet gevonden.</value>
+  </data>
+  <data name="Rules.ValueTooLong" xml:space="preserve">
+    <value>Waarde te lang.</value>
+  </data>
+  <data name="Rules.WindowHeading" xml:space="preserve">
+    <value>Automatische categorisatieregels</value>
+  </data>
+  <data name="Rules.WindowTitle" xml:space="preserve">
+    <value>Regels — Moneta</value>
+  </data>
+  <data name="Scenario.AddOneOff" xml:space="preserve">
+    <value>Eenmalig toevoegen</value>
+  </data>
+  <data name="Scenario.Baseline" xml:space="preserve">
+    <value>Basis</value>
+  </data>
+  <data name="Scenario.ComparisonTitle" xml:space="preserve">
+    <value>Scenariovergelijking</value>
+  </data>
+  <data name="Scenario.Delta" xml:space="preserve">
+    <value>Verschil</value>
+  </data>
+  <data name="Scenario.ExpenseDelta" xml:space="preserve">
+    <value>Uitgavenwijziging (%)</value>
+  </data>
+  <data name="Scenario.IncomeDelta" xml:space="preserve">
+    <value>Inkomstenwijziging (%)</value>
+  </data>
+  <data name="Scenario.IsolatedNotice" xml:space="preserve">
+    <value>Volledig geïsoleerde simulatie — geen echte boekingen gewijzigd.</value>
+  </data>
+  <data name="Scenario.Metric" xml:space="preserve">
+    <value>Indicator</value>
+  </data>
+  <data name="Scenario.Modified" xml:space="preserve">
+    <value>Gesimuleerd</value>
+  </data>
+  <data name="Scenario.OneOffDefault" xml:space="preserve">
+    <value>Eenmalige uitgave</value>
+  </data>
+  <data name="Scenario.OpenButton" xml:space="preserve">
+    <value>Scenario's…</value>
+  </data>
+  <data name="Scenario.RunSimulation" xml:space="preserve">
+    <value>Simuleren</value>
+  </data>
+  <data name="Scenario.WindowHeading" xml:space="preserve">
+    <value>Financiële scenariosimulatie</value>
+  </data>
+  <data name="Scenario.WindowTitle" xml:space="preserve">
+    <value>Scenario's — Moneta</value>
+  </data>
+  <data name="UndoRedo.AddLoan" xml:space="preserve">
+    <value>het aanmaken van een lening</value>
+  </data>
+  <data name="UndoRedo.AddLoanSchedules" xml:space="preserve">
+    <value>het genereren van {0} leningstermijnen</value>
+  </data>
+  <data name="UndoRedo.AddRule" xml:space="preserve">
+    <value>het aanmaken van een regel</value>
+  </data>
+  <data name="UndoRedo.ApplyRules" xml:space="preserve">
+    <value>het toepassen van regels op {0} boekingen</value>
+  </data>
+  <data name="UndoRedo.DeleteLoan" xml:space="preserve">
+    <value>het verwijderen van een lening</value>
+  </data>
+  <data name="UndoRedo.DeleteRule" xml:space="preserve">
+    <value>het verwijderen van een regel</value>
+  </data>
+  <data name="UndoRedo.EditLoan" xml:space="preserve">
+    <value>het bewerken van een lening</value>
+  </data>
+  <data name="UndoRedo.EditRule" xml:space="preserve">
+    <value>het bewerken van een regel</value>
+  </data>
+  <data name="UndoRedo.ReorderRules" xml:space="preserve">
+    <value>het herschikken van regels</value>
+  </data>
 </root>

@@ -14,6 +14,8 @@ public partial class ReportsWindow : Window
 {
     public const int DashboardView = -2;
     public const int CalendarView = -1;
+    public const int AnnualBudgetView = -3;
+    public const int PayeeDistributionView = -4;
     private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly DocumentWorkspace _workspace;
     private readonly MainViewModel _model;
@@ -65,20 +67,25 @@ public partial class ReportsWindow : Window
         Provider.SelectedIndex = provider == RateProvider.Cbr ? 1 : 0;
         var dashboard = tab == DashboardView;
         var calendar = tab == CalendarView;
+        var annualBudget = tab == AnnualBudgetView;
+        var payeeDist = tab == PayeeDistributionView;
         PeriodMonth.ItemsSource = Enumerable.Range(1, 12).Select(L.Culture.DateTimeFormat.GetMonthName).ToArray();
-        Period.SelectedIndex = dashboard ? 3 : calendar ? 2 : 0;
+        Period.SelectedIndex = dashboard ? 3 : (calendar || annualBudget) ? 2 : 0;
         CompareMode.SelectedIndex = dashboard ? 1 : 0;
         SetPeriod(Today);
-        Grouping.SelectedIndex = PlotMode.SelectedIndex = 0;
+        Grouping.SelectedIndex = payeeDist ? (int)ReportGrouping.Payee : 0;
+        PlotMode.SelectedIndex = 0;
         CalendarGrouping.SelectedIndex = CalendarAverage.SelectedIndex = 0;
         PopulateAccounts(selectAll: true);
         BudgetMonth.Text = Today.ToString("MM/yyyy", CultureInfo.InvariantCulture);
+        if (annualBudget) BudgetViewModeBox.SelectedIndex = 1;
         UpdateBudgetRows([]);
         UpdateArchives();
-        Views.SelectedIndex = dashboard ? 0 : calendar ? 1 : Math.Clamp(tab + 2, 2, Views.Items.Count - 1);
-        ScopePanel.IsExpanded = !calendar && !dashboard;
+        Views.SelectedIndex = dashboard ? 0 : calendar ? 1 : annualBudget ? 8 : payeeDist ? 4 : Math.Clamp(tab + 2, 2, Views.Items.Count - 1);
+        ScopePanel.IsExpanded = !calendar && !dashboard && !annualBudget;
         if (calendar) ReportTitle.Text = L.Get("ReportCalendar.Title");
         if (dashboard) ReportTitle.Text = L.Get("Reports.Dashboard");
+        if (annualBudget) ReportTitle.Text = L.Get("Budget.AnnualTitle");
         Status.Text = L.Get("ReportsWindow.ChooseThePerimeterThenGenerateTheReportSaved");
         BuildCalendarColumns(ReportContent.CalendarMonths(ScheduleEditorWindow.ReadDate(StartDate.Text),
             ScheduleEditorWindow.ReadDate(EndDate.Text)));
@@ -500,6 +507,30 @@ public partial class ReportsWindow : Window
                 Converted = item.ConvertedTotal is { } cv ? Money(cv, target) : na,
                 item.AccountCount
             }).ToArray();
+
+        if (DashBudgetSummary is not null)
+        {
+            var budgetCount = _model.Budgets.Count;
+            var overlaps = BudgetOverlap.Detect(_model.Budgets, _model.Categories).Count;
+            DashBudgetSummary.Text = budgetCount == 0
+                ? L.Get("Budget.NoneConfigured")
+                : L.Format("Budget.DashboardLine", budgetCount, overlaps);
+        }
+        if (DashLoanSummary is not null)
+        {
+            var loans = _model.Loans;
+            if (loans.Count == 0) DashLoanSummary.Text = L.Get("Loan.NoneConfigured");
+            else
+            {
+                var cur = loans.GroupBy(l => l.CurrencyCode).Select(g =>
+                {
+                    var c = _model.ResolveCurrency(g.Key);
+                    var sum = g.Sum(l => ExactMoney.FromMinorUnits(l.PrincipalMinor, c));
+                    return $"{sum.ToString("N" + c.DecimalPlaces, DisplayCulture)} {c.Code}";
+                });
+                DashLoanSummary.Text = L.Format("Loan.DashboardLine", loans.Count, string.Join(" · ", cur));
+            }
+        }
     }
 
     private void ShowFlows()
@@ -557,18 +588,76 @@ public partial class ReportsWindow : Window
         if (label is not null) label.Text = (grid.SelectedItem as LineView)?.Evidence ?? L.Get("ReportsWindow.SelectALineToSeeItsOrigin");
     }
 
+    private ForecastDisplay? _lastForecastDisplay;
+    private CashFlowProjectionResult? _lastProjection;
+    private IReadOnlyList<ForecastRow> _lastForecastRows = [];
+    private IReadOnlyList<AnnualBudgetRow> _lastAnnualBudgets = [];
+
     private async void Project_Click(object sender, RoutedEventArgs e) => await Run(L.Get("ReportsWindow.CalculationOfTheForecast"), async token =>
     {
         var criteria = ReadCriteria();
+        var horizon = (ForecastHorizon)Math.Max(0, ForecastHorizonBox.SelectedIndex);
+        var endDate = CashFlowProjectionEngine.HorizonEnd(Today, horizon, criteria.Through);
+        var effectiveCriteria = horizon == ForecastHorizon.Custom ? criteria : criteria with { From = Today, Through = endDate };
         var snapshot = Saved;
         var drafts = DraftPostings();
         var estimate = Estimate.IsChecked == true;
         var access = Access;
-        var rows = await ProjectForecast(snapshot, criteria, estimate, access, drafts, token);
+        var sourceMode = (ForecastSourceMode)Math.Max(0, ForecastSourceBox.SelectedIndex);
+        var fxMode = estimate ? ForecastFxMode.LatestOfficialHypothesis : ForecastFxMode.NativeOnly;
+
+        var rows = await ProjectForecast(snapshot, effectiveCriteria, estimate, access, drafts, token);
         token.ThrowIfCancellationRequested();
+        var startBalances = snapshot.Accounts
+            .Where(a => effectiveCriteria.Accounts.Contains(a.Id))
+            .GroupBy(a => a.Currency.Code, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Sum(a => _model.Accounts.FirstOrDefault(x => x.Account.Id == a.Id)?.Balance ?? a.OpeningBalance), StringComparer.Ordinal);
+        var quoteRates = new Dictionary<string, decimal>(StringComparer.Ordinal);
+        var quoteDates = new Dictionary<string, DateOnly>(StringComparer.Ordinal);
+        if (estimate)
+        {
+            foreach (var r in rows.RawRows.Where(x => x.Value.HasValue && x.Native != 0m && x.Currency != effectiveCriteria.Target.Code))
+            {
+                quoteRates[r.Currency] = Math.Abs(r.Value!.Value / r.Native);
+                if (r.Effective.HasValue) quoteDates[r.Currency] = r.Effective.Value;
+            }
+        }
+        _lastForecastRows = rows.RawRows;
+        _lastProjection = CashFlowProjectionEngine.Project(Today, endDate, effectiveCriteria.Target, startBalances,
+            snapshot.Currencies, rows.RawRows, _model.Budgets, snapshot.Categories, sourceMode, fxMode,
+            quoteRates.Count > 0 ? quoteRates : null, quoteDates.Count > 0 ? quoteDates : null, selectedAccountIds: effectiveCriteria.Accounts);
+        _lastForecastDisplay = rows;
         ShowForecast(rows);
+        if (_lastProjection.FirstDeficitDate is { } deficit)
+            ForecastSummary.Text += " · " + L.Format("Forecast.DeficitAlert", deficit.ToString(L.DatePattern, DisplayCulture));
         Status.Text = L.Get("ReportsWindow.RecalculatedForecastTheDatesAndRecordsRecordedAre");
     });
+
+    private void OpenScenarios_Click(object sender, RoutedEventArgs e)
+    {
+        var criteria = ReadCriteria();
+        var horizon = (ForecastHorizon)Math.Max(0, ForecastHorizonBox.SelectedIndex);
+        var endDate = CashFlowProjectionEngine.HorizonEnd(Today, horizon, criteria.Through);
+        var snapshot = Saved;
+        var startBalances = snapshot.Accounts
+            .Where(a => criteria.Accounts.Contains(a.Id))
+            .GroupBy(a => a.Currency.Code, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Sum(a => _model.Accounts.FirstOrDefault(x => x.Account.Id == a.Id)?.Balance ?? a.OpeningBalance), StringComparer.Ordinal);
+        var sourceMode = (ForecastSourceMode)Math.Max(0, ForecastSourceBox.SelectedIndex);
+        var fxMode = Estimate.IsChecked == true ? ForecastFxMode.LatestOfficialHypothesis : ForecastFxMode.NativeOnly;
+        new ScenarioWindow(Today, endDate, criteria.Target, startBalances, snapshot.Currencies, _lastForecastRows,
+            _model.Budgets, snapshot.Categories, sourceMode, fxMode, null, null) { Owner = this }.ShowDialog();
+    }
+
+    private void ExportForecast_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lastProjection is null)
+        {
+            Status.Text = L.Get("ReportsWindow.CalculationOfTheForecast");
+            return;
+        }
+        new ExportPreviewWindow(PrintableContent.Forecast(_lastProjection, null, L.Culture, L.FormatCulture), exportTable: true) { Owner = this }.ShowDialog();
+    }
 
     private ScheduleDecision[] DraftPostings() => _model.ScheduleHistory.Where(item => item.Outcome == ScheduleOutcome.Posted &&
         !_model.IsScheduleDecisionSaved(item)).ToArray();
@@ -578,7 +667,7 @@ public partial class ReportsWindow : Window
     {
         var rows = await _forecast.GenerateAsync(snapshot, criteria, Today, estimate, access, token, drafts).ConfigureAwait(false);
         var monthly = ReportForecast.Monthly(rows, snapshot.Currencies, criteria.Target, estimate);
-        return new ForecastDisplay(criteria.Target, rows.Select(row => new ForecastView(row, criteria.Target)).ToArray(),
+        return new ForecastDisplay(criteria.Target, rows, rows.Select(row => new ForecastView(row, criteria.Target)).ToArray(),
             monthly.Select(row => new ForecastMonthView(row)).ToArray());
     }, token);
 
@@ -606,13 +695,119 @@ public partial class ReportsWindow : Window
         catch (ArgumentException error) { Status.Text = error.Message; }
     }
 
+    private void BudgetViewMode_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (BudgetGrid is null || AnnualBudgetGrid is null) return;
+        var isAnnual = BudgetViewModeBox.SelectedIndex == 1;
+        BudgetGrid.Visibility = isAnnual ? Visibility.Collapsed : Visibility.Visible;
+        AnnualBudgetGrid.Visibility = isAnnual ? Visibility.Visible : Visibility.Collapsed;
+        if (isAnnual) BuildAnnualBudgetColumns();
+        UpdateBudgetRows([]);
+    }
+
+    private void BuildAnnualBudgetColumns()
+    {
+        AnnualBudgetGrid.Columns.Clear();
+        AnnualBudgetGrid.Columns.Add(new DataGridTextColumn { Header = L.Get("Common.Budget"), Binding = new System.Windows.Data.Binding("Name"), Width = new DataGridLength(170) });
+        for (var m = 1; m <= 12; m++)
+        {
+            var col = new DataGridTextColumn
+            {
+                Header = L.Culture.DateTimeFormat.GetAbbreviatedMonthName(m),
+                Binding = new System.Windows.Data.Binding($"Months[{m - 1}]"),
+                Width = new DataGridLength(72),
+                ElementStyle = (Style)FindResource("NumberCell")
+            };
+            AnnualBudgetGrid.Columns.Add(col);
+        }
+        AnnualBudgetGrid.Columns.Add(new DataGridTextColumn { Header = L.Get("ReportCalendar.Total"), Binding = new System.Windows.Data.Binding("TotalPlanned"), Width = new DataGridLength(96), ElementStyle = (Style)FindResource("NumberCell") });
+        AnnualBudgetGrid.Columns.Add(new DataGridTextColumn { Header = L.Get("ReportsWindow.KnownAchievement"), Binding = new System.Windows.Data.Binding("TotalActual"), Width = new DataGridLength(96), ElementStyle = (Style)FindResource("NumberCell") });
+        AnnualBudgetGrid.Columns.Add(new DataGridTextColumn { Header = L.Get("ReportsWindow.Stay"), Binding = new System.Windows.Data.Binding("TotalRemaining"), Width = new DataGridLength(96), ElementStyle = (Style)FindResource("NumberCell") });
+        AnnualBudgetGrid.Columns.Add(new DataGridTextColumn { Header = L.Get("ReportsWindow.Use"), Binding = new System.Windows.Data.Binding("TotalPercent"), Width = new DataGridLength(80), ElementStyle = (Style)FindResource("NumberCell") });
+    }
+
+    private void CopyYearBudget_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var year = BudgetEditorWindow.ReadMonth(BudgetMonth.Text).Year;
+            var nextYear = year + 1;
+            if (MonetaDialog.Show(this, L.Format("Budget.CopyYearConfirm", year, nextYear), L.Get("Common.Budget"),
+                    DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes) return;
+            var copied = _model.CopyBudgetsToYear(year, nextYear);
+            Status.Text = L.Format("Budget.CopyYearDone", copied, nextYear);
+            UpdateBudgetRows([]);
+        }
+        catch (ArgumentException ex) { Status.Text = ex.Message; }
+    }
+
+    private void ExportBudget_Click(object sender, RoutedEventArgs e)
+    {
+        var year = BudgetEditorWindow.ReadMonth(BudgetMonth.Text).Year;
+        if (_lastAnnualBudgets.Count == 0)
+        {
+            var fallback = _model.Budgets.Where(b => b.Month.Year == year).Select(b =>
+            {
+                var cur = _model.ResolveCurrency(b.CurrencyCode);
+                var empty = new ReportContent(ReportContent.CurrentVersion,
+                    new ReportCriteria(new(year, 1, 1), new(year, 12, 31), b.Accounts, true, null, cur, SelectedProvider, Today), [], [], []);
+                return BudgetAllocation.EvaluateAnnual(b, empty, Today);
+            }).ToArray();
+            _lastAnnualBudgets = fallback;
+        }
+        new ExportPreviewWindow(PrintableContent.BudgetAnnual(year, _lastAnnualBudgets, L.Culture, L.FormatCulture), exportTable: true) { Owner = this }.ShowDialog();
+    }
+
     private async void Budgets_Click(object sender, RoutedEventArgs e) => await Run(L.Get("ReportsWindow.CalculationOfTheBudgetaryAchievement"), async token =>
     {
-        var values = await CalculateBudgets(BudgetEditorWindow.ReadMonth(BudgetMonth.Text), Access, token);
+        var month = BudgetEditorWindow.ReadMonth(BudgetMonth.Text);
+        if (BudgetViewModeBox.SelectedIndex == 1)
+        {
+            var annualRows = await CalculateAnnualBudgets(month.Year, Access, token);
+            token.ThrowIfCancellationRequested();
+            _lastAnnualBudgets = annualRows;
+            AnnualBudgetGrid.ItemsSource = annualRows.Select(r => new
+            {
+                Name = r.Plan.Name,
+                Months = r.Months.Select(c => c.Planned.ToString("N" + r.Currency.DecimalPlaces, DisplayCulture)).ToArray(),
+                TotalPlanned = Money(r.TotalPlanned, r.Currency),
+                TotalActual = Money(r.TotalActual, r.Currency),
+                TotalRemaining = r.TotalRemaining is { } rem ? Money(rem, r.Currency) : L.Get("ReportsWindow.NotAvailable"),
+                TotalPercent = r.TotalPercent is { } pct ? $"{pct:N1} %" : "—"
+            }).ToArray();
+            Status.Text = L.Format("Budget.AnnualCalculated", annualRows.Count, month.Year);
+            return;
+        }
+        var values = await CalculateBudgets(month, Access, token);
         token.ThrowIfCancellationRequested();
         UpdateBudgetRows(values);
         Status.Text = L.Get("ReportsWindow.BudgetsCalculatedBasedOnExpendituresRecordedToDate");
     });
+
+    private Task<IReadOnlyList<AnnualBudgetRow>> CalculateAnnualBudgets(int year, HistoricalRateAccess access, CancellationToken token)
+    {
+        var snapshot = Saved;
+        var path = _workspace.FilePath!;
+        var today = Today;
+        var provider = SelectedProvider;
+        var plans = _model.Budgets.Where(b => b.Month.Year == year && b.Accounts.All(id => snapshot.Accounts.Any(a => a.Id == id))).ToArray();
+        return Task.Run<IReadOnlyList<AnnualBudgetRow>>(async () =>
+        {
+            var result = new List<AnnualBudgetRow>();
+            foreach (var group in plans.GroupBy(p => p.CurrencyCode))
+            {
+                var currency = snapshot.Currencies.Single(c => c.Code == group.Key);
+                var start = new DateOnly(year, 1, 1);
+                var end = new DateOnly(year, 12, 31);
+                var criterion = new ReportCriteria(start, end, group.SelectMany(p => p.Accounts).Distinct().Order().ToArray(), true, null, currency, provider, today);
+                var source = start > today ? new ReportSource([], []) : MonetaFile.ReadReport(path, snapshot, criterion, balances: false, cancellationToken: token);
+                var report = await _engine.GenerateAsync(criterion, source, access, token).ConfigureAwait(false);
+                foreach (var plan in group)
+                    result.Add(BudgetAllocation.EvaluateAnnual(plan, report, today));
+            }
+            return result.AsReadOnly();
+        }, token);
+    }
 
     private Task<IReadOnlyList<BudgetUsage>> CalculateBudgets(DateOnly month, HistoricalRateAccess access, CancellationToken token,
         ReportContent? shared = null)
@@ -676,8 +871,9 @@ public partial class ReportsWindow : Window
             var duplicate = ReferenceEquals(sender, DuplicateBudget);
             var month = original?.Month ?? BudgetEditorWindow.ReadMonth(BudgetMonth.Text);
             if (duplicate) month = month.AddMonths(1);
-            var editor = new BudgetEditorWindow(_model.CaptureDocument(), month, original, duplicate,
-                _model.CurrencyChoicesForNewUse(original is null ? null : _model.ResolveCurrency(original.CurrencyCode))) { Owner = this };
+        var defaultPeriod = BudgetViewModeBox.SelectedIndex == 1 ? BudgetPeriodKind.Annual : BudgetPeriodKind.Monthly;
+        var editor = new BudgetEditorWindow(_model.CaptureDocument(), month, original, duplicate,
+            _model.CurrencyChoicesForNewUse(original is null ? null : _model.ResolveCurrency(original.CurrencyCode)), defaultPeriod) { Owner = this };
             if (editor.ShowDialog() != true || editor.Result is not { } value) return;
             _model.PutBudget(value);
             BudgetMonth.Text = value.Month.ToString("MM/yyyy", CultureInfo.InvariantCulture);
@@ -878,7 +1074,7 @@ public partial class ReportsWindow : Window
             : L.Get("ReportsWindow.AmountsInTheNativeCurrency");
     }
 
-    private sealed record ForecastDisplay(Currency Target, ForecastView[] Lines, ForecastMonthView[] Months);
+    private sealed record ForecastDisplay(Currency Target, IReadOnlyList<ForecastRow> RawRows, ForecastView[] Lines, ForecastMonthView[] Months);
 
     private sealed record BudgetView(BudgetPlan Plan, Currency Currency, BudgetUsage? Usage)
     {
