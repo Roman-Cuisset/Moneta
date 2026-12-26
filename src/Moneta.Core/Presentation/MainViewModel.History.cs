@@ -80,7 +80,10 @@ public sealed partial class MainViewModel
         if (targetAccount is not null)
         {
             var prepared = pages.GetValueOrDefault(targetAccount.Account.Id);
-            SelectAccount(targetAccount, prepared?.Page, prepared?.Rows);
+            if (ReferenceEquals(targetAccount, _selectedAccount) && prepared?.Rows is { } rows)
+                ApplyPage(prepared.Page, rows, selectedTransactionId);
+            else
+                SelectAccount(targetAccount, prepared?.Page, prepared?.Rows);
             if (selectedTransactionId is { } txId)
                 SelectedRow = Rows.FirstOrDefault(r => r.Transaction.Id == txId);
         }
@@ -179,6 +182,7 @@ public sealed partial class MainViewModel
             !FinancialCurrencies().SequenceEqual(saved.Currencies) ||
             !current.Categories.SequenceEqual(saved.Categories) || !current.Payees.SequenceEqual(saved.Payees) ||
             !current.PaymentMethods.SequenceEqual(saved.PaymentMethods) ||
+            !current.ExtraFieldDefinitions.SequenceEqual(saved.ExtraFieldDefinitions) ||
             !current.Schedules.SequenceEqual(saved.Schedules) || !current.ScheduleHistory.SequenceEqual(saved.ScheduleHistory) ||
             !current.Allocations.SequenceEqual(saved.Allocations) || !current.Budgets.SequenceEqual(saved.Budgets) ||
             !current.CategoryRules.SequenceEqual(saved.CategoryRules) || !current.Loans.SequenceEqual(saved.Loans) ||
@@ -308,7 +312,7 @@ public sealed partial class MainViewModel
         if (entry.Transactions.Length != 0) PropertyChanged?.Invoke(this, new(nameof(PendingChanges)));
         if (entry.Transfers.Length != 0) PropertyChanged?.Invoke(this, new(nameof(PendingTransfers)));
         if (entry.Metadata.ChangesCatalog)
-            foreach (var property in new[] { nameof(Categories), nameof(Payees), nameof(PaymentMethods) })
+            foreach (var property in new[] { nameof(Categories), nameof(Payees), nameof(PaymentMethods), nameof(ExtraFieldDefinitions) })
                 PropertyChanged?.Invoke(this, new(property));
         if (entry.Metadata.Schedules is not null || entry.Metadata.Decisions is not null) NotifySchedules();
         if (entry.Metadata.Budgets is not null) PropertyChanged?.Invoke(this, new(nameof(Budgets)));
@@ -366,7 +370,7 @@ public sealed partial class MainViewModel
 
     private static long TransactionBytes(Transaction? value) => value is null ? 0 :
         640 + TextBytes(value.Label, value.Details, value.Payee.Name, value.Category.Name, value.Category.Subcategory,
-            value.PaymentMode, value.Valuation?.Source);
+            value.PaymentMode, value.Valuation?.Source, value.ExtraValues);
 
     private static long TransferBytes(Transfer? value) => value is null ? 0 :
         320 + TextBytes(value.Reference, value.Notes, value.RateSource);
@@ -376,17 +380,18 @@ public sealed partial class MainViewModel
     private sealed record DraftMetadataChange(DraftListChange<LedgerCategory>? Categories, DraftListChange<LedgerPayee>? Payees,
         DraftListChange<PaymentMethod>? Methods, DraftListChange<SchedulePlan>? Schedules,
         DraftListChange<ScheduleDecision>? Decisions, DraftListChange<BudgetPlan>? Budgets, DraftListChange<Allocation>? Allocations,
-        DraftListChange<CategoryRule>? Rules, DraftListChange<LoanTerms>? Loans)
+        DraftListChange<CategoryRule>? Rules, DraftListChange<LoanTerms>? Loans, DraftListChange<ExtraFieldDefinition>? ExtraDefinitions = null)
     {
-        internal bool ChangesCatalog => Categories is not null || Payees is not null || Methods is not null;
+        internal bool ChangesCatalog => Categories is not null || Payees is not null || Methods is not null || ExtraDefinitions is not null;
         internal bool IsEmpty => !ChangesCatalog && Schedules is null && Decisions is null && Budgets is null && Allocations is null && Rules is null && Loans is null;
         internal long Bytes => (Allocations?.Estimate(_ => 112) ?? 0) + (Categories?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) +
             (Payees?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) + (Methods?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) +
-            (Schedules?.Estimate(item => 256 + TermsBytes(item.Terms)) ?? 0) +
+            (Schedules?.Estimate(item => 256 + TermsBytes(item.Terms) + TextBytes(item.TemplateExtraValues)) ?? 0) +
             (Decisions?.Estimate(item => 320 + TermsBytes(item.Terms) + TextBytes(item.RateSource)) ?? 0) +
             (Budgets?.Estimate(item => 256 + TextBytes(item.Name) + 16L * (item.Accounts.Count + (long)item.Categories.Count)) ?? 0) +
             (Rules?.Estimate(item => 256 + TextBytes(item.Name, item.Conditions.PayeeValue, item.Conditions.LabelValue, item.Conditions.MethodValue)) ?? 0) +
-            (Loans?.Estimate(item => 256 + TextBytes(item.Name, item.Notes)) ?? 0);
+            (Loans?.Estimate(item => 256 + TextBytes(item.Name, item.Notes)) ?? 0) +
+            (ExtraDefinitions?.Estimate(item => 128 + TextBytes(item.Name, item.Formula)) ?? 0);
 
         private static long TermsBytes(ScheduleTerms terms) =>
             TextBytes(terms.Label, terms.Notes, terms.Payee, terms.Category, terms.Subcategory, terms.Method);
@@ -400,7 +405,8 @@ public sealed partial class MainViewModel
             DraftListChange<BudgetPlan>.Compare(before.Budgets, after.Budgets),
             DraftListChange<Allocation>.Compare(before.Allocations, after.Allocations),
             DraftListChange<CategoryRule>.Compare(before.CategoryRules, after.CategoryRules),
-            DraftListChange<LoanTerms>.Compare(before.Loans, after.Loans));
+            DraftListChange<LoanTerms>.Compare(before.Loans, after.Loans),
+            DraftListChange<ExtraFieldDefinition>.Compare(before.ExtraFieldDefinitions, after.ExtraFieldDefinitions));
 
         internal FinancialDocument Apply(FinancialDocument source, bool undo) => source with
         {
@@ -412,7 +418,8 @@ public sealed partial class MainViewModel
             Allocations = Allocations?.Apply(source.Allocations, undo) ?? source.Allocations,
             Budgets = Budgets?.Apply(source.Budgets, undo) ?? source.Budgets,
             CategoryRules = Rules?.Apply(source.CategoryRules, undo) ?? source.CategoryRules,
-            Loans = Loans?.Apply(source.Loans, undo) ?? source.Loans
+            Loans = Loans?.Apply(source.Loans, undo) ?? source.Loans,
+            ExtraFieldDefinitions = ExtraDefinitions?.Apply(source.ExtraFieldDefinitions, undo) ?? source.ExtraFieldDefinitions
         };
     }
 }

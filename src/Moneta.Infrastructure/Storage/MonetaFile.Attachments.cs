@@ -38,7 +38,7 @@ public sealed partial class MonetaFile
         using var transaction = connection.BeginTransaction();
         Execute(connection, AttachmentSql + ";UPDATE Document SET schema_version=12,min_reader=12,min_writer=12; PRAGMA user_version=12;", transaction);
         InsertHistory(connection, transaction, 12, 11, "v11-to-v12", "attachments-v12");
-        VerifySnapshot(original with { SchemaVersion = 12 }, ReadWithinTransaction(connection, false, transaction));
+        VerifySnapshot(original with { SchemaVersion = 12 }, ReadWithinTransaction(connection, true, transaction));
         transaction.Commit();
     }
 

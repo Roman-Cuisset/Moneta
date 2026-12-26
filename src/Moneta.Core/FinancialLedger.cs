@@ -8,7 +8,11 @@ public sealed record PaymentMethod(Guid Id, string Name);
 public sealed record TransactionDraft(
     DateOnly Date, decimal Amount, TransactionDirection Direction, string Label,
     string? PayeeName = null, string? CategoryName = null, string? SubcategoryName = null,
-    string? PaymentMode = null, string? Notes = null);
+    string? PaymentMode = null, string? Notes = null)
+{
+    public string? ExtraValues { get; init; }
+    public bool ReplacesExtraValues { get; init; }
+}
 
 // ExpectedRevision is zero only for an insertion; deletion retains the full record as a tombstone.
 public sealed record TransactionChange(Transaction Value, long ExpectedRevision);

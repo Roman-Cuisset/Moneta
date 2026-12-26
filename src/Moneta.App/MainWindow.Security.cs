@@ -388,6 +388,7 @@ public partial class MainWindow
             // Truly wipe UI state, not just an overlay!
             DataContext = null;
             TransactionsGrid.ItemsSource = null;
+            RefreshExtraColumns();
             QuickTransaction.ClearSensitiveState();
             QuickSearch.Clear();
             DetailsText?.Clear();
@@ -515,8 +516,24 @@ public partial class MainWindow
                 var password = dialog.TakePassword();
                 try
                 {
-                    await RunIo(() => _workspace.OpenProtected(path, password), L.Get("Security.Unlocking"));
-                    _lockedFolderLabel = Path.GetFileName(path);
+                    var migration = false;
+                    var opened = await RunIo(() =>
+                    {
+                        try { _workspace.OpenProtected(path, password); }
+                        catch (DocumentException error) when (error.Error == DocumentError.MigrationRequired) { migration = true; }
+                    }, L.Get("Security.Unlocking"));
+                    if (!opened) break;
+                    if (!migration)
+                    {
+                        _lockedFolderLabel = Path.GetFileName(path);
+                        break;
+                    }
+                    if (MonetaDialog.Show(this, L.Get("MainWindow.MonetaCanOpenAMigratedAndVerifiedCopy"), L.Get("MainWindow.MonetaMigrationByCopy"),
+                        DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes) break;
+                    var target = Destination(L.Get("MainWindow.MigratedCopy"), L.Get("MainWindow.FileMigratedMoneta"));
+                    if (target.ShowDialog(this) == true && await RunIo(() => _workspace.OpenMigratedProtectedCopy(path, target.FileName, password),
+                        L.Get("MainWindow.MigrationOnANewCopy")))
+                        _lockedFolderLabel = Path.GetFileName(target.FileName);
                 }
                 finally { PasswordPolicy.ZeroChars(password); }
                 break;

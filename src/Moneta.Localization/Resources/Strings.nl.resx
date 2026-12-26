@@ -9148,4 +9148,79 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   <data name="Security.ModalRestoredNotice" xml:space="preserve">
     <value>Uw geopende formulier is hersteld zonder automatische verzending. Controleer de velden voordat u bevestigt.</value>
   </data>
+  <data name="CategoriesText.Import" xml:space="preserve">
+    <value>Tekstlijst importeren…</value>
+  </data>
+  <data name="CategoriesText.Export" xml:space="preserve">
+    <value>Tekstlijst exporteren…</value>
+  </data>
+  <data name="CategoriesText.InvalidLine" xml:space="preserve">
+    <value>Ongeldige regel {0}. Laat subcategorieën inspringen met een tab.</value>
+  </data>
+  <data name="CategoriesText.Keep" xml:space="preserve">
+    <value>Behouden — {0}</value>
+  </data>
+  <data name="CategoriesText.Add" xml:space="preserve">
+    <value>Toevoegen — {0}</value>
+  </data>
+  <data name="CategoriesText.TooLarge" xml:space="preserve">
+    <value>De categorielijst overschrijdt de maximale grootte.</value>
+  </data>
+  <data name="CategoriesText.Root" xml:space="preserve">
+    <value>Hoofdcategorie</value>
+  </data>
+  <data name="CategoriesText.Promote" xml:space="preserve">
+    <value>‘{0}’ wordt de hoofdcategorie. De overige subcategorieën worden daaronder geplaatst.</value>
+  </data>
+  <data name="ExtraFields.Title" xml:space="preserve">
+    <value>Extra velden</value>
+  </data>
+  <data name="ExtraFields.Definitions" xml:space="preserve">
+    <value>Velddefinities…</value>
+  </data>
+  <data name="ExtraFields.Invalid" xml:space="preserve">
+    <value>Ongeldige definitie of waarde van een extra veld.</value>
+  </data>
+  <data name="ExtraFields.InUse" xml:space="preserve">
+    <value>Dit veld wordt gebruikt in transacties, afstemmingen of sjablonen.</value>
+  </data>
+  <data name="ExtraFields.Text" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="ExtraFields.Number" xml:space="preserve">
+    <value>Getal</value>
+  </data>
+  <data name="ExtraFields.Boolean" xml:space="preserve">
+    <value>Ja/nee</value>
+  </data>
+  <data name="ExtraFields.PayeeRequired" xml:space="preserve">
+    <value>Selecteer of voer een wederpartij in.</value>
+  </data>
+  <data name="ExtraFields.Formula" xml:space="preserve">
+    <value>Expressie</value>
+  </data>
+  <data name="ExtraFields.Reference" xml:space="preserve">
+    <value>De expressie bevat een onbekende of circulaire verwijzing.</value>
+  </data>
+  <data name="ExtraFields.Inexact" xml:space="preserve">
+    <value>Een berekening levert geen exact decimaal resultaat op.</value>
+  </data>
+  <data name="Export.Column.ExtraFields" xml:space="preserve">
+    <value>Extra velden</value>
+  </data>
+  <data name="ExtraFields.Present" xml:space="preserve">
+    <value>Met waarde</value>
+  </data>
+  <data name="ExtraFields.Missing" xml:space="preserve">
+    <value>Ontbreekt</value>
+  </data>
+  <data name="ExtraFields.Equal" xml:space="preserve">
+    <value>Exacte waarde</value>
+  </data>
+  <data name="ExtraFields.Sort" xml:space="preserve">
+    <value>Sorteren op dit veld</value>
+  </data>
+  <data name="CategoriesText.Move" xml:space="preserve">
+    <value>Categorie verplaatsen…</value>
+  </data>
 </root>

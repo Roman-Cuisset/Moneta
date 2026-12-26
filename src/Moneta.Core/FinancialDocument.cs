@@ -8,9 +8,11 @@ public sealed record FinancialDocument(
     IReadOnlyList<Currency> Currencies,
     IReadOnlyList<Account> Accounts)
 {
-    public int SchemaVersion { get; init; } = 12;
+    public int SchemaVersion { get; init; } = 13;
+    public IReadOnlyList<ExtraFieldDefinition> ExtraFieldDefinitions { get; init; } = [];
     public string? AttachmentDigest { get; init; }
     public IReadOnlyList<Guid> RemovedCategories { get; internal init; } = [];
+    public IReadOnlyList<Guid> ReparentedCategories { get; internal init; } = [];
     public IReadOnlyList<Guid> RemovedPayees { get; internal init; } = [];
     public IReadOnlyList<Guid> RemovedMethods { get; internal init; } = [];
     public IReadOnlyList<Allocation> Allocations { get; init; } = [];

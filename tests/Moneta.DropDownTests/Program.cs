@@ -81,6 +81,12 @@ internal static partial class Program
                 dictionaries.RemoveAt(1);
                 continue;
             }
+            if (args is ["--mission46", var m46Destination])
+            {
+                Mission46Matrix.Run(theme, m46Destination);
+                dictionaries.RemoveAt(1);
+                continue;
+            }
             if (args is ["--mission34", var qualificationDestination])
             {
                 Mission34Matrix.Run(theme, qualificationDestination);
@@ -160,7 +166,7 @@ internal static partial class Program
             window.Close();
             dictionaries.RemoveAt(1);
         }
-        if (args is ["--advanced", _] or ["--mission33b", _] or ["--mission34", _] or ["--mission35", _] or ["--mission36", _] or ["--mission36-entry"] or ["--mission38", _]) return 0;
+        if (args is ["--advanced", _] or ["--mission33b", _] or ["--mission34", _] or ["--mission35", _] or ["--mission36", _] or ["--mission36-entry"] or ["--mission38", _] or ["--mission46", _]) return 0;
         Console.WriteLine($"Failed {failures}/{cases}");
         return failures == 0 ? 0 : 1;
     }

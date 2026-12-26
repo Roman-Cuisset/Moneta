@@ -11,8 +11,8 @@ internal sealed class AdvancedWindow : Window
 {
     private readonly StackPanel body = new();
     private readonly TextBlock error = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly Button apply = new() { Content = L.Get("Common.Apply"), IsDefault = true, MinWidth = 100 };
-    private readonly StackPanel actions = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+    private readonly Button apply = new() { Content = L.Get("Common.Apply"), IsDefault = true, MinWidth = 100, VerticalAlignment = VerticalAlignment.Center };
+    private readonly WrapPanel actions = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
 
     internal AdvancedWindow(string title)
     {
@@ -74,23 +74,68 @@ internal sealed class AdvancedWindow : Window
 
     internal void ConfirmRows(IEnumerable<string> lines, Action confirm)
     {
+        Height = 450;
         Field(L.Get("Advanced.Confirm"), new TextBox { Text = string.Join(Environment.NewLine, lines),
-            Height = 300, TextWrapping = TextWrapping.Wrap, IsReadOnly = true, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Height = 265, TextWrapping = TextWrapping.Wrap, IsReadOnly = true, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalContentAlignment = VerticalAlignment.Top });
         Submit(confirm);
     }
 
-    internal void Pick<T>(IEnumerable<T> items, Func<T, string> label, Action<T> select, Action<T>? retire = null)
+    internal void EnterExtraField(ExtraFieldDefinition field, Action<string?> submit)
+    {
+        var entry = new ExtraEntry(body, [field]);
+        Submit(() => submit(entry.Read()));
+    }
+
+    internal void EnterFormula(string initial, IEnumerable<string> symbols, Action<string?> submit)
+    {
+        Field(L.Get("ExtraFields.Title"), new TextBox
+        {
+            Text = string.Join(Environment.NewLine, symbols.Prepend("{amount}  + - * / %  abs(…)")),
+            IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Height = 180,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+        });
+        var formula = new TextBox { Text = initial, MaxLength = FinancialCalculator.MaximumLength };
+        Field(L.Get("ExtraFields.Formula"), formula);
+        Loaded += (_, _) => { formula.Focus(); formula.SelectAll(); };
+        Submit(() => submit(string.IsNullOrWhiteSpace(formula.Text) ? null : formula.Text.Trim()));
+    }
+
+    internal void Pick<T>(IEnumerable<T> items, Func<T, string> label, Action<T> select, Action<T>? retire = null,
+        Action<T>? edit = null, Action? create = null, Func<T, bool>? canEdit = null, Func<T, bool>? canRetire = null)
     {
         var values = items.ToArray();
-        if (values.Length == 0) throw new InvalidOperationException(L.Get("Advanced.Empty"));
+        if (values.Length == 0 && create is null) throw new InvalidOperationException(L.Get("Advanced.Empty"));
         var list = new ListBox { ItemsSource = values.Select(label).ToArray(), SelectedIndex = 0, Height = 250 };
         Field(Title, list);
+        Loaded += (_, _) => list.Focus();
+        apply.IsEnabled = values.Length > 0;
         Submit(() => select(values[list.SelectedIndex]));
-        if (retire == null) return;
-        var remove = new Button { Content = L.Get("Advanced.Retire") };
-        remove.Click += (_, _) => Handle(() => { retire(values[list.SelectedIndex]); DialogResult = true; });
-        actions.Children.Insert(0, remove);
+        if (create is not null) PickAction("ReferencesWindow.New", create);
+        if (edit is not null)
+        {
+            var button = PickAction("MainWindow.Modify", () => edit(values[list.SelectedIndex]));
+            void RefreshEdit() => button.IsEnabled = list.SelectedIndex >= 0 &&
+                (canEdit is null || canEdit(values[list.SelectedIndex]));
+            list.SelectionChanged += (_, _) => RefreshEdit();
+            RefreshEdit();
+        }
+        if (retire is not null)
+        {
+            var button = PickAction("Advanced.Retire", () => retire(values[list.SelectedIndex]));
+            void RefreshRetire() => button.IsEnabled = list.SelectedIndex >= 0 &&
+                (canRetire is null || canRetire(values[list.SelectedIndex]));
+            list.SelectionChanged += (_, _) => RefreshRetire();
+            RefreshRetire();
+        }
+    }
+
+    private Button PickAction(string key, Action action)
+    {
+        var button = new Button { Content = L.Get(key), Margin = new Thickness(4, 0, 0, 0) };
+        button.Click += (_, _) => Handle(() => { action(); DialogResult = true; });
+        actions.Children.Insert(actions.Children.Count - 2, button);
+        return button;
     }
 
     internal void Batch(MainViewModel model, Transaction[] rows, bool replace)

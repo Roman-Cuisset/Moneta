@@ -72,7 +72,9 @@ public sealed partial class MonetaFile
     };
     private static string ReconciliationIndexSql => string.Join(";\n", ReconciliationIndexes.Values.Select(value => value.Sql)) + ";";
     private static string ReconciliationSchemaSql => string.Join(";\n", ReconciliationTables.Values) + ";" + ReconciliationIndexSql;
-    private static string LedgerSchemaSql4 => string.Join(";\n", LedgerTables.Select(pair => pair.Key == "Transactions" ? TransactionsSql4 : pair.Value).Concat(LedgerIndexes.Values.Select(value => value.Sql))) + ";" + ReconciliationSchemaSql;
+    private static string LedgerSchemaSqlFor(int version) => string.Join(";\n", LedgerTables.Select(pair =>
+        pair.Key == "Transactions" ? version >= 13 ? TransactionsSql13 : TransactionsSql4 : pair.Value)
+        .Concat(LedgerIndexes.Values.Select(value => value.Sql))) + ";" + ReconciliationSchemaSql;
 
     internal static void UpgradeV3(SqliteConnection connection)
     {

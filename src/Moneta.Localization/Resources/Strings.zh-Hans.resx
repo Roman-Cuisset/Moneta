@@ -9148,4 +9148,79 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
   <data name="Security.ModalRestoredNotice" xml:space="preserve">
     <value>已恢复打开的表单且未自动提交。请在确认前检查各字段。</value>
   </data>
+  <data name="CategoriesText.Import" xml:space="preserve">
+    <value>导入文本列表…</value>
+  </data>
+  <data name="CategoriesText.Export" xml:space="preserve">
+    <value>导出文本列表…</value>
+  </data>
+  <data name="CategoriesText.InvalidLine" xml:space="preserve">
+    <value>第 {0} 行无效。请使用制表符缩进子类别。</value>
+  </data>
+  <data name="CategoriesText.Keep" xml:space="preserve">
+    <value>保留 — {0}</value>
+  </data>
+  <data name="CategoriesText.Add" xml:space="preserve">
+    <value>添加 — {0}</value>
+  </data>
+  <data name="CategoriesText.TooLarge" xml:space="preserve">
+    <value>类别列表超出大小限制。</value>
+  </data>
+  <data name="CategoriesText.Root" xml:space="preserve">
+    <value>顶级类别</value>
+  </data>
+  <data name="CategoriesText.Promote" xml:space="preserve">
+    <value>“{0}”将成为顶级类别。其他子类别将移至其下。</value>
+  </data>
+  <data name="ExtraFields.Title" xml:space="preserve">
+    <value>附加字段</value>
+  </data>
+  <data name="ExtraFields.Definitions" xml:space="preserve">
+    <value>字段定义…</value>
+  </data>
+  <data name="ExtraFields.Invalid" xml:space="preserve">
+    <value>附加字段的定义或值无效。</value>
+  </data>
+  <data name="ExtraFields.InUse" xml:space="preserve">
+    <value>此字段正在交易、对账或模板中使用。</value>
+  </data>
+  <data name="ExtraFields.Text" xml:space="preserve">
+    <value>文本</value>
+  </data>
+  <data name="ExtraFields.Number" xml:space="preserve">
+    <value>数值</value>
+  </data>
+  <data name="ExtraFields.Boolean" xml:space="preserve">
+    <value>是／否</value>
+  </data>
+  <data name="ExtraFields.PayeeRequired" xml:space="preserve">
+    <value>请选择或输入交易方。</value>
+  </data>
+  <data name="ExtraFields.Formula" xml:space="preserve">
+    <value>表达式</value>
+  </data>
+  <data name="ExtraFields.Reference" xml:space="preserve">
+    <value>表达式包含未知引用或循环引用。</value>
+  </data>
+  <data name="ExtraFields.Inexact" xml:space="preserve">
+    <value>计算结果无法用十进制精确表示。</value>
+  </data>
+  <data name="Export.Column.ExtraFields" xml:space="preserve">
+    <value>附加字段</value>
+  </data>
+  <data name="ExtraFields.Present" xml:space="preserve">
+    <value>有值</value>
+  </data>
+  <data name="ExtraFields.Missing" xml:space="preserve">
+    <value>缺失</value>
+  </data>
+  <data name="ExtraFields.Equal" xml:space="preserve">
+    <value>精确值</value>
+  </data>
+  <data name="ExtraFields.Sort" xml:space="preserve">
+    <value>按此字段排序</value>
+  </data>
+  <data name="CategoriesText.Move" xml:space="preserve">
+    <value>移动类别…</value>
+  </data>
 </root>

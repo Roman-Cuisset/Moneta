@@ -1,5 +1,9 @@
 # Compatibilité BankPerfect
 
+## Corpus natif relu pour la mission 46
+
+La relecture de 21 fichiers synthétiques sous `private/mission10d-bp8/output/Native`, `private/mission10e-bp8/output/Native` et `private/mission10e-bp8/output/Snapshots` a vérifié les empreintes avant et après lecture. Les seules entrées Extra observées étaient `UId` (120), `#sisterAccUid` (67) et `#sisterLineUid` (67). Aucun modèle `whoN` n’était présent dans ces fichiers natifs. Le test synthétique du lecteur couvre le découpage en six champs d’un tel modèle. Le format natif de ses valeurs par défaut et le rattachement d’un montant à une devise restent à qualifier. Moneta conserve déjà les six champs en provenance pour les modèles acceptés par le plan d’import. Les Extra de sens inconnu continuent à bloquer le plan.
+
 ## Référence de compte sœur omise — Mission 19B
 
 Moneta accepte l’absence d’un seul champ `#sisterAccUid` lorsque deux UID de ligne uniques se désignent explicitement et sans concurrent. Le compte sœur encore renseigné doit correspondre au compte réel. Les jambes doivent appartenir à deux comptes distincts, avoir le même jour comptable et le même détail, présenter des montants natifs exactement opposés et porter les modes et libellés historiques concordants. La provenance garde la valeur absente et marque la résolution. Le rapprochement par nom, date et montant reste une piste d’investigation pour les anciens fichiers sans références de ligne. [Description historique des liens V5](https://github.com/fabiochelly/bankperfect/blob/990f5c7f712dab07c7fefc2921cbf60beee7f6b1/docs/inventaire/02-format-fichier-bp.md#L601-L643)

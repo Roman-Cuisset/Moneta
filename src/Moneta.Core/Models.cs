@@ -90,6 +90,8 @@ public sealed record Transaction(
     public bool IsDeleted { get; init; }
     public DateOnly? MarkedOn { get; init; }
     public Guid? ReconciliationId { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ExtraValues { get; init; }
 }
 
 public sealed record DemoPortfolio(

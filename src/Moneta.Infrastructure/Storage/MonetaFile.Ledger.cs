@@ -12,9 +12,11 @@ public sealed partial class MonetaFile
 {
     private const string LegacyTransactionColumns = "transaction_id,account_id,date,label,amount_minor,native_code,direction,status,notes,payee_id,category_id,subcategory_id,payment_method_id,is_deleted,created_utc,modified_utc,revision";
     private const string TransactionColumns = LegacyTransactionColumns + ",marked_on,reconciliation_id";
+    private const string TransactionColumns13 = TransactionColumns + ",extra_values";
 
     private sealed class LedgerLookup(FinancialDocument metadata)
     {
+        public readonly bool HasExtraFields = metadata.SchemaVersion >= 13;
         public readonly Dictionary<Guid, Account> Accounts = metadata.Accounts.ToDictionary(value => value.Id);
         public readonly Dictionary<Guid, LedgerCategory> Categories = metadata.Categories.ToDictionary(value => value.Id);
         public readonly Dictionary<Guid, LedgerPayee> Payees = metadata.Payees.ToDictionary(value => value.Id);
@@ -74,7 +76,8 @@ public sealed partial class MonetaFile
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = $"INSERT INTO {table}({idColumn},name,name_key,ordinal" + (table == "Categories" ? ",parent_id" : "") + ") VALUES($id,$name,$key,$ordinal" +
-            (table == "Categories" ? ",$parent" : "") + $") ON CONFLICT({idColumn}) DO UPDATE SET name=excluded.name,name_key=excluded.name_key,ordinal=excluded.ordinal;";
+            (table == "Categories" ? ",$parent" : "") + $") ON CONFLICT({idColumn}) DO UPDATE SET name=excluded.name,name_key=excluded.name_key,ordinal=excluded.ordinal" +
+            (table == "Categories" ? ",parent_id=excluded.parent_id;" : ";");
         command.Parameters.AddWithValue("$id", id.ToString("D"));
         command.Parameters.AddWithValue("$name", name);
         command.Parameters.AddWithValue("$key", FinancialRules.NameKey(name));
@@ -108,15 +111,21 @@ public sealed partial class MonetaFile
             long count = 0;
             using var command = connection.CreateCommand();
             command.Transaction = transaction;
-            command.CommandText = $"SELECT {(metadata.SchemaVersion >= 4 ? TransactionColumns : LegacyTransactionColumns)} FROM Transactions ORDER BY transaction_id COLLATE BINARY;";
+            var columns = metadata.SchemaVersion >= 13 ? TransactionColumns13 : metadata.SchemaVersion >= 4 ? TransactionColumns : LegacyTransactionColumns;
+            command.CommandText = $"SELECT {columns} FROM Transactions ORDER BY transaction_id COLLATE BINARY;";
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
-                var value = ReadTransaction(reader, lookup);
+                var value = ReadTransaction(reader, lookup, metadata.SchemaVersion >= 13);
                 FinancialRules.ValidateTransaction(value, metadata);
                 HashValue(digest, "transaction");
-                for (var index = 0; index < reader.FieldCount; index++)
+                for (var index = 0; index < Math.Min(reader.FieldCount, 19); index++)
                     HashValue(digest, reader.IsDBNull(index) ? null : Convert.ToString(reader.GetValue(index), CultureInfo.InvariantCulture));
+                if (value.ExtraValues is { } extra)
+                {
+                    HashValue(digest, "extra-values");
+                    HashValue(digest, extra);
+                }
                 if (!value.IsDeleted)
                 {
                     balances[value.AccountId] = checked(balances[value.AccountId] + FinancialRules.SignedAmount(value));
@@ -161,7 +170,7 @@ public sealed partial class MonetaFile
         }
     }
 
-    private static Transaction ReadTransaction(SqliteDataReader reader, LedgerLookup lookup)
+    private static Transaction ReadTransaction(SqliteDataReader reader, LedgerLookup lookup, bool hasExtraValues = false)
     {
         var account = lookup.Accounts[ReadGuid(reader.GetString(1))];
         if (reader.GetString(5) != account.Currency.Code) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.IncoherentTransactionNativeCurrency"));
@@ -181,7 +190,8 @@ public sealed partial class MonetaFile
             IsDeleted = ReadBoolean(reader, 13), CreatedUtc = ReadTimestamp(reader.GetString(14)),
             ModifiedUtc = ReadTimestamp(reader.GetString(15)), Revision = reader.GetInt64(16),
             MarkedOn = reader.FieldCount > 17 && !reader.IsDBNull(17) ? ReadDate(reader.GetString(17)) : null,
-            ReconciliationId = reader.FieldCount > 18 ? OptionalId(18) : null
+            ReconciliationId = reader.FieldCount > 18 ? OptionalId(18) : null,
+            ExtraValues = hasExtraValues && !reader.IsDBNull(19) ? reader.GetString(19) : null
         };
     }
 
@@ -203,10 +213,10 @@ public sealed partial class MonetaFile
     {
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = $"SELECT {TransactionColumns} FROM Transactions WHERE transaction_id=$id;";
+        command.CommandText = $"SELECT {(lookup.HasExtraFields ? TransactionColumns13 : TransactionColumns)} FROM Transactions WHERE transaction_id=$id;";
         command.Parameters.AddWithValue("$id", id.ToString("D"));
         using var reader = command.ExecuteReader();
-        return reader.Read() ? ReadTransaction(reader, lookup) : null;
+        return reader.Read() ? ReadTransaction(reader, lookup, lookup.HasExtraFields) : null;
     }
 
     private static void ApplyChanges(SqliteConnection connection, FinancialDocument metadata, IReadOnlyCollection<TransactionChange> changes, SqliteTransaction transaction, bool creating, FinancialDocument? baseline = null)
@@ -266,9 +276,9 @@ public sealed partial class MonetaFile
     {
         var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = "INSERT INTO Transactions(" + TransactionColumns + ") VALUES($id,$account,$date,$label,$minor,$currency,$direction,$status,$notes,$payee,$category,$subcategory,$method,$deleted,$created,$modified,$revision,$marked,$reconciliation) ON CONFLICT(transaction_id) DO UPDATE SET date=excluded.date,label=excluded.label,amount_minor=excluded.amount_minor,direction=excluded.direction,status=excluded.status,notes=excluded.notes,payee_id=excluded.payee_id,category_id=excluded.category_id,subcategory_id=excluded.subcategory_id,payment_method_id=excluded.payment_method_id,is_deleted=excluded.is_deleted,modified_utc=excluded.modified_utc,revision=excluded.revision,marked_on=excluded.marked_on,reconciliation_id=excluded.reconciliation_id;";
+        command.CommandText = "INSERT INTO Transactions(" + TransactionColumns13 + ") VALUES($id,$account,$date,$label,$minor,$currency,$direction,$status,$notes,$payee,$category,$subcategory,$method,$deleted,$created,$modified,$revision,$marked,$reconciliation,$extra) ON CONFLICT(transaction_id) DO UPDATE SET date=excluded.date,label=excluded.label,amount_minor=excluded.amount_minor,direction=excluded.direction,status=excluded.status,notes=excluded.notes,payee_id=excluded.payee_id,category_id=excluded.category_id,subcategory_id=excluded.subcategory_id,payment_method_id=excluded.payment_method_id,is_deleted=excluded.is_deleted,modified_utc=excluded.modified_utc,revision=excluded.revision,marked_on=excluded.marked_on,reconciliation_id=excluded.reconciliation_id,extra_values=excluded.extra_values;";
         foreach (var name in new[] { "$id", "$account", "$date", "$label", "$currency", "$notes", "$payee", "$category",
-            "$subcategory", "$method", "$created", "$modified", "$marked", "$reconciliation" })
+            "$subcategory", "$method", "$created", "$modified", "$marked", "$reconciliation", "$extra" })
             command.Parameters.Add(name, SqliteType.Text);
         foreach (var name in new[] { "$minor", "$direction", "$status", "$deleted", "$revision" })
             command.Parameters.Add(name, SqliteType.Integer);
@@ -287,6 +297,7 @@ public sealed partial class MonetaFile
         command.Parameters["$modified"].Value = value.ModifiedUtc.ToString("O", CultureInfo.InvariantCulture); command.Parameters["$revision"].Value = value.Revision;
         command.Parameters["$marked"].Value = (object?)value.MarkedOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? DBNull.Value;
         command.Parameters["$reconciliation"].Value = (object?)value.ReconciliationId?.ToString("D") ?? DBNull.Value;
+        command.Parameters["$extra"].Value = (object?)value.ExtraValues ?? DBNull.Value;
         command.ExecuteNonQuery();
     }
 }

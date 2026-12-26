@@ -129,7 +129,7 @@ public sealed partial class MainViewModel
         var before = DraftHistoryStart();
         _document = document;
         CompleteDraft(before, historyAction);
-        foreach (var property in new[] { nameof(Categories), nameof(Payees), nameof(PaymentMethods) })
+        foreach (var property in new[] { nameof(Categories), nameof(Payees), nameof(PaymentMethods), nameof(ExtraFieldDefinitions) })
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
     }
 

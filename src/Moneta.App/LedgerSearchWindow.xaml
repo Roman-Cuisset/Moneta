@@ -47,6 +47,7 @@
                 </WrapPanel>
                 <Expander Name="Advanced" AutomationProperties.Name="{loc:LocalizedText Common.AdvancedFilters}">
                     <Expander.Header><TextBlock Text="{loc:LocalizedText Common.AdvancedFilters}" Foreground="{DynamicResource TextBrush}"/></Expander.Header>
+                    <StackPanel>
                     <WrapPanel Margin="8,3,0,2">
                         <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText LedgerSearchWindow.FromMmDdYyyy}" Target="{Binding ElementName=FromDate}"/><TextBox Name="FromDate" MaxLength="10" TextChanged="Date_Edited"/></StackPanel>
                         <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText LedgerSearchWindow.ToMmDdYyyy}" Target="{Binding ElementName=ThroughDate}"/><TextBox Name="ThroughDate" MaxLength="10" TextChanged="Date_Edited"/></StackPanel>
@@ -60,6 +61,22 @@
                         <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.Subcategory}" Target="{Binding ElementName=Subcategory}"/><ComboBox Name="Subcategory" IsEditable="True" IsTextSearchEnabled="False" DisplayMemberPath="Label"/></StackPanel>
                         <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.PaymentMethod}" Target="{Binding ElementName=Method}"/><ComboBox Name="Method" IsEditable="True" IsTextSearchEnabled="False" DisplayMemberPath="Label"/></StackPanel>
                     </WrapPanel>
+                    <WrapPanel x:Name="ExtraFilters" Margin="8,3,0,2" Visibility="Collapsed">
+                        <StackPanel Style="{StaticResource FilterField}">
+                            <Label Content="{loc:LocalizedText ExtraFields.Title}" Target="{Binding ElementName=ExtraField}" />
+                            <ComboBox x:Name="ExtraField" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}">
+                            <Label Content="{loc:LocalizedText BankImport.Filter}" Target="{Binding ElementName=ExtraMode}" />
+                            <ComboBox x:Name="ExtraMode" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}">
+                            <Label Content="{loc:LocalizedText BankCoordinates.Value}" Target="{Binding ElementName=ExtraValue}" />
+                            <TextBox x:Name="ExtraValue" MaxLength="200" />
+                        </StackPanel>
+                        <CheckBox x:Name="ExtraSort" Content="{loc:LocalizedText ExtraFields.Sort}" VerticalAlignment="Bottom" Margin="0,0,0,9" />
+                    </WrapPanel>
+                    </StackPanel>
                 </Expander>
             </StackPanel>
         </ScrollViewer>

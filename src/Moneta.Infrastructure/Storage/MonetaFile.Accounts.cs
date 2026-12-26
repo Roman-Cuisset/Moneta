@@ -64,7 +64,7 @@ public sealed partial class MonetaFile
         using var command = Connection.CreateCommand();
         var direction = newestFirst ? "DESC" : "ASC";
         command.CommandText = $"""
-            SELECT t.transaction_id,t.label,t.notes,COALESCE(p.name,'')
+            SELECT t.transaction_id,t.label,t.notes,COALESCE(p.name,''),t.extra_values
             FROM Transactions t LEFT JOIN Payees p ON p.payee_id=t.payee_id
             WHERE t.account_id=$id AND t.is_deleted=0
             ORDER BY t.date {direction},t.created_utc {direction},t.transaction_id COLLATE BINARY {direction};
@@ -78,7 +78,8 @@ public sealed partial class MonetaFile
             var id = ReadGuid(reader.GetString(0));
             if (reader.GetString(1).Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 reader.GetString(2).Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                reader.GetString(3).Contains(query, StringComparison.OrdinalIgnoreCase))
+                reader.GetString(3).Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                !reader.IsDBNull(4) && ExtraFields.Decode(reader.GetString(4)).Values.Any(value => value.Contains(query, StringComparison.OrdinalIgnoreCase)))
             {
                 if (after) return id;
                 first ??= id;

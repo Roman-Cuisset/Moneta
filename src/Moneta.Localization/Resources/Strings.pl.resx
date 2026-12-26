@@ -9148,4 +9148,79 @@ Obie operacje i powiązane opłaty zostaną usunięte razem. Zapisane już ślad
   <data name="Security.ModalRestoredNotice" xml:space="preserve">
     <value>Otwarty formularz został przywrócony bez automatycznego zatwierdzenia. Sprawdź pola przed potwierdzeniem.</value>
   </data>
+  <data name="CategoriesText.Import" xml:space="preserve">
+    <value>Importuj listę tekstową…</value>
+  </data>
+  <data name="CategoriesText.Export" xml:space="preserve">
+    <value>Eksportuj listę tekstową…</value>
+  </data>
+  <data name="CategoriesText.InvalidLine" xml:space="preserve">
+    <value>Nieprawidłowy wiersz {0}. Wcięcia podkategorii oznacz tabulatorem.</value>
+  </data>
+  <data name="CategoriesText.Keep" xml:space="preserve">
+    <value>Zachowaj — {0}</value>
+  </data>
+  <data name="CategoriesText.Add" xml:space="preserve">
+    <value>Dodaj — {0}</value>
+  </data>
+  <data name="CategoriesText.TooLarge" xml:space="preserve">
+    <value>Lista kategorii przekracza maksymalny rozmiar.</value>
+  </data>
+  <data name="CategoriesText.Root" xml:space="preserve">
+    <value>Kategoria główna</value>
+  </data>
+  <data name="CategoriesText.Promote" xml:space="preserve">
+    <value>„{0}” stanie się kategorią główną. Pozostałe podkategorie zostaną do niej przypisane.</value>
+  </data>
+  <data name="ExtraFields.Title" xml:space="preserve">
+    <value>Pola dodatkowe</value>
+  </data>
+  <data name="ExtraFields.Definitions" xml:space="preserve">
+    <value>Definicje pól…</value>
+  </data>
+  <data name="ExtraFields.Invalid" xml:space="preserve">
+    <value>Nieprawidłowa definicja lub wartość pola dodatkowego.</value>
+  </data>
+  <data name="ExtraFields.InUse" xml:space="preserve">
+    <value>To pole jest używane w operacjach, uzgodnieniach lub szablonach.</value>
+  </data>
+  <data name="ExtraFields.Text" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="ExtraFields.Number" xml:space="preserve">
+    <value>Liczba</value>
+  </data>
+  <data name="ExtraFields.Boolean" xml:space="preserve">
+    <value>Tak/nie</value>
+  </data>
+  <data name="ExtraFields.PayeeRequired" xml:space="preserve">
+    <value>Wybierz lub wpisz kontrahenta.</value>
+  </data>
+  <data name="ExtraFields.Formula" xml:space="preserve">
+    <value>Wyrażenie</value>
+  </data>
+  <data name="ExtraFields.Reference" xml:space="preserve">
+    <value>Wyrażenie zawiera nieznane lub cykliczne odwołanie.</value>
+  </data>
+  <data name="ExtraFields.Inexact" xml:space="preserve">
+    <value>Obliczenie nie daje dokładnego wyniku dziesiętnego.</value>
+  </data>
+  <data name="Export.Column.ExtraFields" xml:space="preserve">
+    <value>Pola dodatkowe</value>
+  </data>
+  <data name="ExtraFields.Present" xml:space="preserve">
+    <value>Z wartością</value>
+  </data>
+  <data name="ExtraFields.Missing" xml:space="preserve">
+    <value>Brak wartości</value>
+  </data>
+  <data name="ExtraFields.Equal" xml:space="preserve">
+    <value>Dokładna wartość</value>
+  </data>
+  <data name="ExtraFields.Sort" xml:space="preserve">
+    <value>Sortuj według tego pola</value>
+  </data>
+  <data name="CategoriesText.Move" xml:space="preserve">
+    <value>Przenieś kategorię…</value>
+  </data>
 </root>

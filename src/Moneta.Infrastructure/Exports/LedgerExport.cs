@@ -41,7 +41,7 @@ public enum ExportColumn
     RowType, Id, Account, Date, Label, Payee, Category, Subcategory, PaymentMethod, Direction, Amount, Debit,
     Credit, Currency, Reference, Notes, CheckNumber, Reconciliation, ReconciliationDate, TransferId,
     TransferRole, SourceAccount, DestinationAccount, TransferDebitMinor, TransferDebitCurrency,
-    TransferCreditMinor, TransferCreditCurrency, TransferRateDate, TransferRateSource, TransferNotes
+    TransferCreditMinor, TransferCreditCurrency, TransferRateDate, TransferRateSource, TransferNotes, ExtraFields
 }
 public enum CsvEncoding { Utf8, Utf8Bom, Windows1252, Windows1251 }
 public enum ExportDateStyle { Iso, DayFirst, MonthFirst }
@@ -55,7 +55,7 @@ public sealed record ExportOptions
     public bool Headers { get; init; } = true;
     public bool IncludeAllocations { get; init; } = true;
     public IReadOnlyList<ExportColumn> Columns { get; init; } = Enum.GetValues<ExportColumn>()
-        .Where(column => column is not (ExportColumn.Debit or ExportColumn.Credit)).ToArray();
+        .Where(column => column is not (ExportColumn.Debit or ExportColumn.Credit or ExportColumn.ExtraFields)).ToArray();
     public PrintLayout Layout { get; init; } = new();
 
     internal string DateFormat => DateStyle switch
@@ -124,8 +124,17 @@ internal sealed class LedgerTable(ExportLedger ledger)
             ExportColumn.TransferRateDate => new(transfer?.RateDate),
             ExportColumn.TransferRateSource => new(transfer?.RateSource),
             ExportColumn.TransferNotes => new(transfer?.Notes),
+            ExportColumn.ExtraFields => new(child is null ? ExportExtras(entry.ExtraValues) : null),
             _ => throw new ArgumentOutOfRangeException(nameof(column))
         };
+    }
+
+    private string? ExportExtras(string? encoded)
+    {
+        if (encoded is null) return null;
+        var values = ExtraFields.Decode(encoded);
+        return System.Text.Json.JsonSerializer.Serialize(ledger.Document.ExtraFieldDefinitions
+            .Where(item => values.ContainsKey(item.Id)).ToDictionary(item => item.Name, item => values[item.Id], StringComparer.Ordinal));
     }
 
     internal static string Heading(ExportColumn column, CultureInfo culture) => L.Get($"Export.Column.{column}", culture);

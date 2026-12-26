@@ -31,7 +31,7 @@ public sealed partial class MonetaFile
 
             var where = ConfigureSearch(connection, command, criteria with { AccountIds = accountIds.ToArray() });
             command.CommandText = "SELECT " + ExportTransactionColumns + """
-                , x.transfer_id,l.role,x.reference,x.notes,x.exchange_date,x.rate_source,
+                , t.extra_values,x.transfer_id,l.role,x.reference,x.notes,x.exchange_date,x.rate_source,
                   td.transaction_id,td.account_id,td.amount_minor,tc.transaction_id,tc.account_id,tc.amount_minor
                 """ + " " + SearchFrom + """
                  LEFT JOIN TransferLegs dl ON dl.transfer_id=x.transfer_id AND dl.role=0
@@ -47,16 +47,16 @@ public sealed partial class MonetaFile
                     token.ThrowIfCancellationRequested();
                     var id = ReadGuid(reader.GetString(0));
                     if (scope.Operations is { } ids && !ids.Contains(id)) continue;
-                    var row = ReadTransaction(reader, lookup);
+                    var row = ReadTransaction(reader, lookup, hasExtraValues: true);
                     var children = allocations[id].ToArray();
                     if (scope.Categories is { } categories && !MatchesExportCategory(row, children, categories)) continue;
                     if (rows.Count == 1_000_000) throw new ArgumentException(L.Get("Export.TooManyRows"));
-                    var transfer = reader.IsDBNull(19) ? null : new ExportTransfer(ReadGuid(reader.GetString(19)),
-                        (LedgerTransferLeg)reader.GetInt32(20), reader.GetString(21), reader.GetString(22),
-                        ReadGuid(reader.GetString(25)), ReadGuid(reader.GetString(28)),
-                        lookup.Accounts[ReadGuid(reader.GetString(26))], lookup.Accounts[ReadGuid(reader.GetString(29))],
-                        reader.GetInt64(27), reader.GetInt64(30), reader.IsDBNull(23) ? null : ReadDate(reader.GetString(23)),
-                        reader.IsDBNull(24) ? null : reader.GetString(24));
+                    var transfer = reader.IsDBNull(20) ? null : new ExportTransfer(ReadGuid(reader.GetString(20)),
+                        (LedgerTransferLeg)reader.GetInt32(21), reader.GetString(22), reader.GetString(23),
+                        ReadGuid(reader.GetString(26)), ReadGuid(reader.GetString(29)),
+                        lookup.Accounts[ReadGuid(reader.GetString(27))], lookup.Accounts[ReadGuid(reader.GetString(30))],
+                        reader.GetInt64(28), reader.GetInt64(31), reader.IsDBNull(24) ? null : ReadDate(reader.GetString(24)),
+                        reader.IsDBNull(25) ? null : reader.GetString(25));
                     rows.Add(new(row, lookup.Accounts[row.AccountId], children, transfer));
                 }
             if (scope.Operations is { } expected && expected.Count != rows.Count)

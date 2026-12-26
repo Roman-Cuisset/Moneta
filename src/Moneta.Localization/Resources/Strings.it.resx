@@ -9148,4 +9148,79 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
   <data name="Security.ModalRestoredNotice" xml:space="preserve">
     <value>Il modulo aperto è stato ripristinato senza convalida automatica. Controllare i campi prima di confermare.</value>
   </data>
+  <data name="CategoriesText.Import" xml:space="preserve">
+    <value>Importa elenco di testo…</value>
+  </data>
+  <data name="CategoriesText.Export" xml:space="preserve">
+    <value>Esporta elenco di testo…</value>
+  </data>
+  <data name="CategoriesText.InvalidLine" xml:space="preserve">
+    <value>Riga {0} non valida. Rientrare le sottocategorie con una tabulazione.</value>
+  </data>
+  <data name="CategoriesText.Keep" xml:space="preserve">
+    <value>Mantieni — {0}</value>
+  </data>
+  <data name="CategoriesText.Add" xml:space="preserve">
+    <value>Aggiungi — {0}</value>
+  </data>
+  <data name="CategoriesText.TooLarge" xml:space="preserve">
+    <value>L’elenco delle categorie supera la dimensione massima.</value>
+  </data>
+  <data name="CategoriesText.Root" xml:space="preserve">
+    <value>Categoria principale</value>
+  </data>
+  <data name="CategoriesText.Promote" xml:space="preserve">
+    <value>«{0}» diventerà la categoria principale. Le altre sottocategorie saranno spostate al suo interno.</value>
+  </data>
+  <data name="ExtraFields.Title" xml:space="preserve">
+    <value>Campi aggiuntivi</value>
+  </data>
+  <data name="ExtraFields.Definitions" xml:space="preserve">
+    <value>Definizioni dei campi…</value>
+  </data>
+  <data name="ExtraFields.Invalid" xml:space="preserve">
+    <value>Definizione o valore del campo aggiuntivo non valido.</value>
+  </data>
+  <data name="ExtraFields.InUse" xml:space="preserve">
+    <value>Il campo è usato in movimenti, riconciliazioni o modelli.</value>
+  </data>
+  <data name="ExtraFields.Text" xml:space="preserve">
+    <value>Testo</value>
+  </data>
+  <data name="ExtraFields.Number" xml:space="preserve">
+    <value>Numero</value>
+  </data>
+  <data name="ExtraFields.Boolean" xml:space="preserve">
+    <value>Sì/no</value>
+  </data>
+  <data name="ExtraFields.PayeeRequired" xml:space="preserve">
+    <value>Selezionare o immettere una controparte.</value>
+  </data>
+  <data name="ExtraFields.Formula" xml:space="preserve">
+    <value>Espressione</value>
+  </data>
+  <data name="ExtraFields.Reference" xml:space="preserve">
+    <value>L’espressione contiene un riferimento sconosciuto o circolare.</value>
+  </data>
+  <data name="ExtraFields.Inexact" xml:space="preserve">
+    <value>Un calcolo non produce un risultato decimale esatto.</value>
+  </data>
+  <data name="Export.Column.ExtraFields" xml:space="preserve">
+    <value>Campi aggiuntivi</value>
+  </data>
+  <data name="ExtraFields.Present" xml:space="preserve">
+    <value>Con valore</value>
+  </data>
+  <data name="ExtraFields.Missing" xml:space="preserve">
+    <value>Assente</value>
+  </data>
+  <data name="ExtraFields.Equal" xml:space="preserve">
+    <value>Valore esatto</value>
+  </data>
+  <data name="ExtraFields.Sort" xml:space="preserve">
+    <value>Ordina per questo campo</value>
+  </data>
+  <data name="CategoriesText.Move" xml:space="preserve">
+    <value>Sposta categoria…</value>
+  </data>
 </root>

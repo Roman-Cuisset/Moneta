@@ -1,10 +1,35 @@
 using Moneta.Core;
 using Moneta.Core.Presentation;
+using Microsoft.Data.Sqlite;
 
 namespace Moneta.Infrastructure.Storage;
 
 public sealed partial class MonetaFile : IReferenceSource, ICheckNumberSource
 {
+    private void ValidateCategoryParentChanges(FinancialDocument baseline, IReadOnlyDictionary<Guid, LedgerCategory> categories,
+        SqliteTransaction transaction)
+    {
+        foreach (var previous in baseline.Categories)
+        {
+            if (!categories.TryGetValue(previous.Id, out var next) || next.ParentId == previous.ParentId) continue;
+            using var command = Connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = """
+                SELECT EXISTS(SELECT 1 FROM Transactions WHERE category_id=$id OR subcategory_id=$id)
+                    OR EXISTS(SELECT 1 FROM ReconciliationEntries
+                        WHERE json_extract(snapshot_json,'$.CategoryId')=$id OR json_extract(snapshot_json,'$.SubcategoryId')=$id)
+                    OR EXISTS(SELECT 1 FROM ReconciliationHistory
+                        WHERE json_extract(snapshot_json,'$.CategoryId')=$id OR json_extract(snapshot_json,'$.SubcategoryId')=$id)
+                """;
+            command.Parameters.AddWithValue("$id", previous.Id.ToString("D"));
+            if ((long)command.ExecuteScalar()! != 0 ||
+                baseline.Allocations.Any(item => item.CategoryId == previous.Id || item.SubcategoryId == previous.Id) ||
+                baseline.Budgets.Any(item => item.Categories.Contains(previous.Id)) ||
+                baseline.CategoryRules.Any(item => item.CategoryId == previous.Id || item.SubcategoryId == previous.Id))
+                throw Error(DocumentError.InvalidData, L.Get("MonetaFile.RegisteredReferencesCannotBeDeletedOrChangedParent"));
+        }
+    }
+
     public IReadOnlyList<(Guid Id, string Label, string Notes)> CheckTexts(Guid accountId)
     {
         ValidateDraftHistoryReference();
@@ -53,11 +78,11 @@ public sealed partial class MonetaFile : IReferenceSource, ICheckNumberSource
             ReferenceKind.PaymentMethod => "payment_method_id=$id",
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
-        command.CommandText = $"SELECT {TransactionColumns} FROM Transactions WHERE {predicate}";
+        command.CommandText = $"SELECT {TransactionColumns13} FROM Transactions WHERE {predicate}";
         command.Parameters.AddWithValue("$id", id.ToString("D"));
         var result = new List<Transaction>();
         using (var reader = command.ExecuteReader())
-            while (reader.Read()) result.Add(ReadTransaction(reader, ledgerLookup));
+            while (reader.Read()) result.Add(ReadTransaction(reader, ledgerLookup, hasExtraValues: true));
         ValidateDraftHistoryReference();
         return result;
     }

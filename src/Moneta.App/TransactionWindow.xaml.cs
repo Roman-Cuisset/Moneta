@@ -30,6 +30,9 @@ public partial class TransactionWindow : Window, IRecoverableModal
 
     private readonly DocumentWorkspace? _workspace;
     private readonly AttachmentTempManager? _attachmentTemps;
+    private readonly ExtraEntry _extraEntry;
+    private bool _templateMode;
+    private Guid? _templateId;
     internal bool CollectOnly { get; init; }
     internal TransactionDraft? Collected { get; private set; }
 
@@ -59,6 +62,9 @@ public partial class TransactionWindow : Window, IRecoverableModal
         _checkPreference = CheckNumberingSettings.Get(_documentId, _accountId);
 
         InitializeComponent();
+        _extraEntry = new(ExtraInputs, model.ExtraFieldDefinitions);
+        ExtraSection.Visibility = model.ExtraFieldDefinitions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _extraEntry.Load(editing?.ExtraValues);
         Title = editing is null ? L.Get("Common.NewTransaction") : L.Get("TransactionWindow.ChangeTheTransaction");
         Heading.Text = Title;
         TransactionAccount.Text = account.Name;
@@ -100,6 +106,46 @@ public partial class TransactionWindow : Window, IRecoverableModal
         };
     }
 
+    internal void Prefill(TransactionDraft draft, bool includeAmount)
+    {
+        _applyingRule = true;
+        try
+        {
+            EntryDate.Text = draft.Date.ToString(L.DatePattern, DisplayCulture);
+            EntryDirection.SelectedIndex = draft.Direction == TransactionDirection.Credit ? 1 : 0;
+            EntryAmount.Text = includeAmount ? MoneyInput.FormatForEdit(draft.Amount, _currency.DecimalPlaces) : string.Empty;
+            EntryLabel.Text = draft.Label;
+            EntryPayee.Text = draft.PayeeName ?? string.Empty;
+            EntryPaymentMode.Text = draft.PaymentMode ?? string.Empty;
+            EntryCategory.Text = draft.CategoryName ?? string.Empty;
+            EntrySubcategory.Text = draft.SubcategoryName ?? string.Empty;
+            EntryNotes.Text = draft.Notes ?? string.Empty;
+            _extraEntry.Load(draft.ExtraValues);
+            _manualCategory = _manualSubcategory = _manualPayee = _manualMethod = true;
+        }
+        finally { _applyingRule = false; }
+    }
+
+    internal void EditExtraFields()
+    {
+        ExtraSection.IsExpanded = true;
+        Loaded += (_, _) => Dispatcher.InvokeAsync(() =>
+        {
+            if (!IsVisible || !ExtraSection.IsExpanded) return;
+            ExtraInputs.Children.OfType<CheckBox>().FirstOrDefault()?.Focus();
+            var top = ExtraSection.TranslatePoint(new Point(0, 0), EntryScroller).Y;
+            EntryScroller.ScrollToVerticalOffset(EntryScroller.VerticalOffset + top);
+        }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+    }
+
+    internal void ConfigureTemplate(Guid? id)
+    {
+        _templateMode = true;
+        _templateId = id;
+        Title = Heading.Text = L.Get("Advanced.Template");
+        EntryAmount.Clear();
+    }
+
     private void ManualCategory_Changed(object? sender, EventArgs e)
     {
         if (!_applyingRule && EntryCategory.Text != _autoRuleCategory) _manualCategory = true;
@@ -122,7 +168,7 @@ public partial class TransactionWindow : Window, IRecoverableModal
 
     private void RuleInput_Changed(object? sender, EventArgs e)
     {
-        if (_applyingRule || _editingId is not null || _model.IsDemo || _model.CategoryRules.Count == 0)
+        if (_applyingRule || _templateMode || _editingId is not null || _model.IsDemo || _model.CategoryRules.Count == 0)
             return;
 
         long amountMinor = 0;
@@ -182,7 +228,7 @@ public partial class TransactionWindow : Window, IRecoverableModal
 
     private void PaymentMode_TextChanged(object? sender, EventArgs e)
     {
-        if (_checkPreference is not { Enabled: true } preference) return;
+        if (_templateMode || _applyingRule || _checkPreference is not { Enabled: true } preference) return;
         if (!CheckNumberingSettings.MatchesMethod(EntryPaymentMode.Text, preference.PaymentMethod))
         {
             if (_autoCheckText is not null && EntryNotes.Text == _autoCheckText)
@@ -228,15 +274,17 @@ public partial class TransactionWindow : Window, IRecoverableModal
         var staged = false;
         try
         {
-            var draft = new TransactionEntry(EntryDate.Text, EntryDirection.SelectedIndex, EntryAmount.Text,
+            var includeAmount = !_templateMode || !string.IsNullOrWhiteSpace(EntryAmount.Text);
+            var draft = new TransactionEntry(EntryDate.Text, EntryDirection.SelectedIndex, includeAmount ? EntryAmount.Text : "0",
                 EntryLabel.Text, EntryPaymentMode.Text, EntryPayee.Text, EntryCategory.Text, EntrySubcategory.Text,
-                EntryNotes.Text).CreateDraft(_currency, DisplayCulture);
+                EntryNotes.Text).CreateDraft(_currency, DisplayCulture) with { ExtraValues = _extraEntry.Read(), ReplacesExtraValues = true };
             if (_model.SelectedAccountId != _accountId)
                 throw new InvalidOperationException(L.Get("ReconciliationWindow.TheSelectedAccountHasChangedCloseThisWindow"));
-            if (_checkPreference is { Enabled: true } check && CheckNumbering.TryParse(EntryNotes.Text, out var checkNumber) &&
+            if (!_templateMode && _checkPreference is { Enabled: true } check && CheckNumbering.TryParse(EntryNotes.Text, out var checkNumber) &&
                 _model.IsCheckNumberUsed(_accountId, checkNumber, _editingId))
                 throw new ArgumentException(L.Format("CheckNumbering.DuplicateNumber", checkNumber));
-            if (CollectOnly) Collected = draft;
+            if (_templateMode) _model.SavePayeeTemplate(_templateId, draft, includeAmount);
+            else if (CollectOnly) Collected = draft;
             else if (_editingId is { } id)
             {
                 var previous = _model.Rows.FirstOrDefault(row => row.Transaction.Id == id)?.Transaction;
@@ -293,7 +341,7 @@ public partial class TransactionWindow : Window, IRecoverableModal
     public ModalDraftState? CaptureDraftState()
     {
         if (CollectOnly || _submitting) return null;
-        return new ModalDraftState(
+        var state = new ModalDraftState(
             ModalDraftState.TransactionKind,
             _editingId,
             new Dictionary<string, string?>
@@ -308,8 +356,13 @@ public partial class TransactionWindow : Window, IRecoverableModal
                 ["mode"] = EntryPaymentMode.Text,
                 ["payee"] = EntryPayee.Text,
                 ["category"] = EntryCategory.Text,
-                ["subcategory"] = EntrySubcategory.Text
+                ["subcategory"] = EntrySubcategory.Text,
+                ["extraExpanded"] = ExtraSection.IsExpanded ? "1" : null,
+                ["template"] = _templateMode ? "1" : null,
+                ["templateId"] = _templateId?.ToString("D")
             });
+        _extraEntry.Capture(state.Fields);
+        return state;
     }
 
     public void RestoreDraftState(ModalDraftState state)
@@ -319,6 +372,8 @@ public partial class TransactionWindow : Window, IRecoverableModal
         _applyingRule = true;
         try
         {
+            if (f.GetValueOrDefault("template") == "1")
+                ConfigureTemplate(Guid.TryParse(f.GetValueOrDefault("templateId"), out var templateId) ? templateId : null);
             if (f.TryGetValue("date", out var d) && d is not null) EntryDate.Text = d;
             if (f.TryGetValue("direction", out var dir) && int.TryParse(dir, NumberStyles.Integer, CultureInfo.InvariantCulture, out var di) && di is 0 or 1)
                 EntryDirection.SelectedIndex = di;
@@ -329,6 +384,8 @@ public partial class TransactionWindow : Window, IRecoverableModal
             if (f.TryGetValue("payee", out var p) && p is not null) EntryPayee.Text = p;
             if (f.TryGetValue("category", out var c) && c is not null) EntryCategory.Text = c;
             if (f.TryGetValue("subcategory", out var sc) && sc is not null) EntrySubcategory.Text = sc;
+            if (f.ContainsKey("extraExpanded")) _extraEntry.Restore(f);
+            if (f.GetValueOrDefault("extraExpanded") == "1") EditExtraFields();
         }
         finally { _applyingRule = false; }
     }

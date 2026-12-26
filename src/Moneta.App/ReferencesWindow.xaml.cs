@@ -1,10 +1,13 @@
 using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Moneta.Core;
 using Moneta.Core.Presentation;
+using Moneta.Infrastructure.Exports;
+using Microsoft.Win32;
 
 namespace Moneta.App;
 
@@ -12,17 +15,19 @@ public partial class ReferencesWindow : Window
 {
     private sealed record KindChoice(ReferenceKind Kind, bool Subcategories, string Label);
     private sealed record Entry(Guid Id, string Name, string Label, string Usage, Guid? ParentId);
+    private sealed record CategoryDestination(Guid? Id, string Label);
 
     private readonly MainViewModel _model;
     private IReadOnlyList<Entry> _entries = [];
     private ReferenceKind _kind = ReferenceKind.Category;
     private bool _subcategories;
 
-    public ReferencesWindow(MainViewModel model, ReferenceKind initial = ReferenceKind.Category)
+    public ReferencesWindow(MainViewModel model, ReferenceKind initial = ReferenceKind.Category, bool allowTextExport = true)
     {
         ArgumentNullException.ThrowIfNull(model);
         _model = model;
         InitializeComponent();
+        ExportTextButton.Visibility = allowTextExport ? Visibility.Visible : Visibility.Collapsed;
         KindBox.ItemsSource = new[]
         {
             new KindChoice(ReferenceKind.Category, false, L.Get("ReferencesWindow.Categories")),
@@ -45,6 +50,8 @@ public partial class ReferencesWindow : Window
         if (ItemsList is null || KindBox.SelectedItem is not KindChoice choice) return;
         _kind = choice.Kind;
         _subcategories = choice.Subcategories;
+        CategoryActions.Visibility = _kind == ReferenceKind.Category ? Visibility.Visible : Visibility.Collapsed;
+        CategoryFiles.Visibility = CategoryActions.Visibility;
         NewChildButton.Visibility = _kind == ReferenceKind.Category ? Visibility.Visible : Visibility.Collapsed;
         NewChildButton.Content = _subcategories ? L.Get("ReferencesWindow.NewSubcategory") : L.Get("ReferencesWindow.NewSubRootSubcategory");
         NewButton.Content = _kind switch
@@ -86,9 +93,9 @@ public partial class ReferencesWindow : Window
         var entries = new List<Entry>();
         if (_kind == ReferenceKind.Category)
         {
+            var order = categories.Select((item, index) => (item.Id, index)).ToDictionary(item => item.Id, item => item.index);
             var listed = categories.Where(item => (_subcategories ? item.ParentId is not null : item.ParentId is null))
-                .OrderBy(item => item.ParentId is null ? item.Name : names.GetValueOrDefault(item.ParentId!.Value, ""), StringComparer.CurrentCultureIgnoreCase)
-                .ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(item => item.Id);
+                .OrderBy(item => order[item.ParentId ?? item.Id]);
             foreach (var category in listed)
             {
                 var label = category.ParentId is { } parent ? $"{names.GetValueOrDefault(parent, "?")} › {category.Name}" : category.Name;
@@ -131,6 +138,8 @@ public partial class ReferencesWindow : Window
         {
             DetailsText.Text = L.Get("ReferencesWindow.SelectHint");
             RenameButton.IsEnabled = MergeButton.IsEnabled = DeleteButton.IsEnabled = false;
+            MoveUpButton.IsEnabled = MoveDownButton.IsEnabled = false;
+            MoveCategoryButton.IsEnabled = false;
             return;
         }
         var usage = _model.GetReferenceUsage(_kind, entry.Id);
@@ -149,6 +158,14 @@ public partial class ReferencesWindow : Window
         DetailsText.Text = string.Join(Environment.NewLine, lines);
         RenameButton.IsEnabled = DeleteButton.IsEnabled = true;
         MergeButton.IsEnabled = MergeCandidates(entry).Any();
+        var siblings = _kind == ReferenceKind.Category
+            ? _model.Categories.Where(item => item.ParentId == entry.ParentId).Select(item => item.Id).ToList()
+            : [];
+        var position = siblings.IndexOf(entry.Id);
+        MoveUpButton.IsEnabled = position > 0;
+        MoveDownButton.IsEnabled = position >= 0 && position < siblings.Count - 1;
+        MoveCategoryButton.IsEnabled = position >= 0 && !_model.Categories.Any(item => item.ParentId == entry.Id) &&
+            (entry.ParentId.HasValue || _model.Categories.Any(item => item.ParentId is null && item.Id != entry.Id));
     }
 
     private IReadOnlyList<Entry> MergeCandidates(Entry source) =>
@@ -258,10 +275,16 @@ public partial class ReferencesWindow : Window
         {
             var usage = _model.GetReferenceUsage(_kind, entry.Id);
             var message = L.Format("ReferencesWindow.DeleteConfirm", entry.Label, UsageText(usage));
+            var children = _kind == ReferenceKind.Category && entry.ParentId is null
+                ? _model.Categories.Where(item => item.ParentId == entry.Id).ToArray()
+                : [];
+            if (children.Length > 0)
+                message += Environment.NewLine + Environment.NewLine + L.Format("CategoriesText.Promote", children[0].Name);
             if (MonetaDialog.Show(this, message, L.Get("ReferencesWindow.DeleteConfirmTitle"), DialogButtons.YesNo, DialogKind.Destructive) != DialogChoice.Yes)
                 return;
-            _model.DeleteReference(_kind, entry.Id);
-            Refresh();
+            if (children.Length > 0) _model.DeleteCategoryAndPromoteFirst(entry.Id);
+            else _model.DeleteReference(_kind, entry.Id);
+            Refresh(children.FirstOrDefault()?.Id);
             StatusText.Text = L.Get("ReferencesWindow.Deleted");
         }
         catch (Exception error) when (IsReferenceError(error)) { ShowError(error.Message); }
@@ -269,6 +292,90 @@ public partial class ReferencesWindow : Window
 
     private static bool IsReferenceError(Exception error) =>
         error is ArgumentException or InvalidOperationException or DocumentException or OverflowException;
+
+    private void MoveUp_Click(object sender, RoutedEventArgs e) => MoveCategory(-1);
+    private void MoveDown_Click(object sender, RoutedEventArgs e) => MoveCategory(1);
+
+    private void MoveCategoryParent_Click(object sender, RoutedEventArgs e)
+    {
+        if (_kind != ReferenceKind.Category || Current is not { } entry) return;
+        var destinations = _model.Categories.Where(item => item.ParentId is null && item.Id != entry.Id && item.Id != entry.ParentId)
+            .Select(item => new CategoryDestination(item.Id, item.Name)).ToList();
+        if (entry.ParentId.HasValue) destinations.Insert(0, new(null, L.Get("CategoriesText.Root")));
+        var title = L.Get("CategoriesText.Move");
+        var destination = PromptWindow.Choose(this, title, L.Get("ReferencesWindow.ChooseParent"), destinations, item => item.Label);
+        if (destination is null || !IsVisible) return;
+        try
+        {
+            _model.MoveCategoryToParent(entry.Id, destination.Id);
+            var level = destination.Id.HasValue ? 1 : 0;
+            if (KindBox.SelectedIndex != level) KindBox.SelectedIndex = level;
+            Refresh(entry.Id);
+        }
+        catch (Exception error) when (IsReferenceError(error)) { ShowError(error.Message); }
+    }
+
+    private void MoveCategory(int direction)
+    {
+        if (_kind != ReferenceKind.Category || Current is not { } entry) return;
+        try
+        {
+            if (_model.MoveCategoryInOrder(entry.Id, direction))
+            {
+                Refresh(entry.Id);
+                ItemsList.ScrollIntoView(ItemsList.SelectedItem);
+            }
+        }
+        catch (Exception error) when (IsReferenceError(error)) { ShowError(error.Message); }
+    }
+
+    private void ImportText_Click(object sender, RoutedEventArgs e)
+    {
+        var title = L.Get("CategoriesText.Import");
+        var picker = new OpenFileDialog { Title = title, Filter = "*.txt|*.txt" };
+        if (picker.ShowDialog(this) != true || !IsVisible) return;
+        try
+        {
+            using var file = new FileStream(picker.FileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (file.Length > MainViewModel.MaxCategoryTextLength * 4L)
+                throw new IOException(L.Get("CategoriesText.TooLarge"));
+            var bytes = new byte[(int)file.Length];
+            file.ReadExactly(bytes);
+            var text = new UTF8Encoding(false, true).GetString(bytes).TrimStart('\uFEFF');
+            var preview = _model.PreviewCategoryText(text);
+            if (preview.Lines.Count == 0)
+            {
+                ShowError(L.Get("Advanced.Empty"));
+                return;
+            }
+            var dialog = new AdvancedWindow(title) { Owner = this };
+            dialog.ConfirmRows(preview.Lines, () => _model.ApplyCategoryText(preview));
+            if (dialog.ShowDialog() == true && IsVisible) Refresh();
+        }
+        catch (Exception error) when (IsReferenceError(error) || error is IOException or UnauthorizedAccessException)
+        {
+            ShowError(error is DecoderFallbackException ? L.Get("BankImport.BadText") : error.Message);
+        }
+    }
+
+    private void ExportText_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ExportTextButton.IsVisible) return;
+        var picker = new SaveFileDialog
+        {
+            Title = L.Get("CategoriesText.Export"), Filter = "*.txt|*.txt", DefaultExt = ".txt", AddExtension = true
+        };
+        if (picker.ShowDialog(this) != true || !IsVisible) return;
+        try
+        {
+            ExportFiles.WriteCategoryText(picker.FileName, _model.ExportCategoryText(), overwrite: File.Exists(picker.FileName));
+            StatusText.Text = L.Get("Export.Completed");
+        }
+        catch (Exception error) when (IsReferenceError(error) || error is IOException or UnauthorizedAccessException)
+        {
+            ShowError(error.Message);
+        }
+    }
 
     private void ShowError(string message)
     {

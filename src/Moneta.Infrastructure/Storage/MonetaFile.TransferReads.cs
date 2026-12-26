@@ -8,8 +8,11 @@ namespace Moneta.Infrastructure.Storage;
 public sealed partial class MonetaFile
 {
     private const string TransferColumns = "transfer_id,date,reference,notes,exchange_date,rate_source,created_utc,modified_utc,revision,is_deleted";
-    private static readonly string TransferReadSql = "SELECT " + string.Join(",", TransactionColumns.Split(',').Select(value => "t." + value)) + "," +
-        string.Join(",", TransferColumns.Split(',').Select(value => "v." + value)) + ",l.role FROM Transfers v LEFT JOIN TransferLegs l ON l.transfer_id=v.transfer_id LEFT JOIN Transactions t ON t.transaction_id=l.transaction_id";
+    private static string TransferReadSql(bool withExtraFields) => "SELECT " +
+        string.Join(",", TransactionColumns.Split(',').Select(value => "t." + value)) + "," +
+        string.Join(",", TransferColumns.Split(',').Select(value => "v." + value)) + ",l.role," +
+        (withExtraFields ? "t.extra_values" : "NULL") +
+        " FROM Transfers v LEFT JOIN TransferLegs l ON l.transfer_id=v.transfer_id LEFT JOIN Transactions t ON t.transaction_id=l.transaction_id";
 
     public TransferDetails ReadTransfer(Guid id)
     {
@@ -50,7 +53,7 @@ public sealed partial class MonetaFile
     private static TransferDetails? FindTransfer(SqliteConnection connection, Guid id, FinancialDocument metadata, LedgerLookup lookup, SqliteTransaction transaction)
     {
         using var command = connection.CreateCommand(); command.Transaction = transaction;
-        command.CommandText = TransferReadSql + " WHERE v.transfer_id=$id ORDER BY l.role;";
+        command.CommandText = TransferReadSql(metadata.SchemaVersion >= 13) + " WHERE v.transfer_id=$id ORDER BY l.role;";
         command.Parameters.AddWithValue("$id", id.ToString("D"));
         using var reader = command.ExecuteReader();
         return StreamTransfers(reader, metadata, lookup).SingleOrDefault();
@@ -81,7 +84,7 @@ public sealed partial class MonetaFile
                 reader.IsDBNull(23) ? null : ReadDate(reader.GetString(23)), reader.IsDBNull(24) ? null : reader.GetString(24),
                 ReadTimestamp(reader.GetString(25)), ReadTimestamp(reader.GetString(26)), reader.GetInt64(27), ReadBoolean(reader, 28));
             if (reader.IsDBNull(0) || reader.IsDBNull(29)) throw new ArgumentException(L.Get("MonetaFile.TransferLegAbsentOrOrphan"));
-            var value = ReadTransaction(reader, lookup);
+            var value = ReadTransaction(reader, lookup) with { ExtraValues = reader.IsDBNull(30) ? null : reader.GetString(30) };
             FinancialRules.ValidateTransaction(value, metadata);
             switch (reader.GetInt64(29))
             {
@@ -98,7 +101,7 @@ public sealed partial class MonetaFile
     {
         HashValue(digest, "Moneta-transfers-v5");
         using var command = connection.CreateCommand(); command.Transaction = transaction;
-        command.CommandText = TransferReadSql + " ORDER BY v.transfer_id COLLATE BINARY,l.role;";
+        command.CommandText = TransferReadSql(metadata.SchemaVersion >= 13) + " ORDER BY v.transfer_id COLLATE BINARY,l.role;";
         using var reader = command.ExecuteReader();
         long count = 0;
         foreach (var details in StreamTransfers(reader, metadata, lookup))

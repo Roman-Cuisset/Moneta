@@ -9148,4 +9148,79 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   <data name="Security.ModalRestoredNotice" xml:space="preserve">
     <value>Otevřený formulář byl obnoven bez automatického potvrzení. Před potvrzením zkontrolujte pole.</value>
   </data>
+  <data name="CategoriesText.Import" xml:space="preserve">
+    <value>Importovat textový seznam…</value>
+  </data>
+  <data name="CategoriesText.Export" xml:space="preserve">
+    <value>Exportovat textový seznam…</value>
+  </data>
+  <data name="CategoriesText.InvalidLine" xml:space="preserve">
+    <value>Neplatný řádek {0}. Podkategorie odsaďte tabulátorem.</value>
+  </data>
+  <data name="CategoriesText.Keep" xml:space="preserve">
+    <value>Ponechat — {0}</value>
+  </data>
+  <data name="CategoriesText.Add" xml:space="preserve">
+    <value>Přidat — {0}</value>
+  </data>
+  <data name="CategoriesText.TooLarge" xml:space="preserve">
+    <value>Seznam kategorií překračuje maximální velikost.</value>
+  </data>
+  <data name="CategoriesText.Root" xml:space="preserve">
+    <value>Hlavní kategorie</value>
+  </data>
+  <data name="CategoriesText.Promote" xml:space="preserve">
+    <value>„{0}“ se stane hlavní kategorií. Ostatní podkategorie se přesunou pod ni.</value>
+  </data>
+  <data name="ExtraFields.Title" xml:space="preserve">
+    <value>Doplňková pole</value>
+  </data>
+  <data name="ExtraFields.Definitions" xml:space="preserve">
+    <value>Definice polí…</value>
+  </data>
+  <data name="ExtraFields.Invalid" xml:space="preserve">
+    <value>Neplatná definice nebo hodnota doplňkového pole.</value>
+  </data>
+  <data name="ExtraFields.InUse" xml:space="preserve">
+    <value>Toto pole používají transakce, odsouhlasení nebo šablony.</value>
+  </data>
+  <data name="ExtraFields.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ExtraFields.Number" xml:space="preserve">
+    <value>Číslo</value>
+  </data>
+  <data name="ExtraFields.Boolean" xml:space="preserve">
+    <value>Ano/ne</value>
+  </data>
+  <data name="ExtraFields.PayeeRequired" xml:space="preserve">
+    <value>Vyberte nebo zadejte protistranu.</value>
+  </data>
+  <data name="ExtraFields.Formula" xml:space="preserve">
+    <value>Výraz</value>
+  </data>
+  <data name="ExtraFields.Reference" xml:space="preserve">
+    <value>Výraz obsahuje neznámý nebo cyklický odkaz.</value>
+  </data>
+  <data name="ExtraFields.Inexact" xml:space="preserve">
+    <value>Výpočet neposkytuje přesný desetinný výsledek.</value>
+  </data>
+  <data name="Export.Column.ExtraFields" xml:space="preserve">
+    <value>Doplňková pole</value>
+  </data>
+  <data name="ExtraFields.Present" xml:space="preserve">
+    <value>Vyplněno</value>
+  </data>
+  <data name="ExtraFields.Missing" xml:space="preserve">
+    <value>Chybí</value>
+  </data>
+  <data name="ExtraFields.Equal" xml:space="preserve">
+    <value>Přesná hodnota</value>
+  </data>
+  <data name="ExtraFields.Sort" xml:space="preserve">
+    <value>Řadit podle tohoto pole</value>
+  </data>
+  <data name="CategoriesText.Move" xml:space="preserve">
+    <value>Přesunout kategorii…</value>
+  </data>
 </root>

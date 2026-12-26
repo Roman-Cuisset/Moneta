@@ -172,7 +172,7 @@ internal static class Mission33BMatrix
 
     private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
 
-    private static void Capture(Window window, string name, string theme, string language, string destination)
+    internal static void Capture(Window window, string name, string theme, string language, string destination, string prefix = "33B")
     {
         if (!window.IsVisible) window.Show();
         window.UpdateLayout();
@@ -194,9 +194,9 @@ internal static class Mission33BMatrix
         image.Render(window);
         var png = new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(image));
-        using var output = File.Create(Path.Combine(destination, $"33B-{name}-{language}-{theme}.png"));
+        using var output = File.Create(Path.Combine(destination, $"{prefix}-{name}-{language}-{theme}.png"));
         png.Save(output);
         window.Close();
-        Console.WriteLine($"33B-{name} {language} {theme} OK");
+        Console.WriteLine($"{prefix}-{name} {language} {theme} OK");
     }
 }

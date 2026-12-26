@@ -7,6 +7,7 @@ namespace Moneta.App;
 
 public partial class MainWindow
 {
+    private sealed record PayeeChoice(SchedulePlan? Template, Transaction? History, string Label);
     private bool AdvancedKey(KeyEventArgs e)
     {
         if (IsTextEditing(e.OriginalSource as DependencyObject, TransactionsGrid)) return false;
@@ -32,7 +33,10 @@ public partial class MainWindow
         e.CanExecute = CanEditLedger && e.Parameter switch
         {
             "Paste" => _workspace.Model?.CanPaste == true,
-            "Multiple" or "Use" => true,
+            "Multiple" or "Use" or "LoadPayee" => true,
+            "ExtraDefinitions" => true,
+            "ExtraValues" => _workspace.Model?.ExtraFieldDefinitions.Count > 0 && TransactionsGrid.SelectedItems.Count > 0 &&
+                TransactionsGrid.SelectedItems.OfType<LedgerRow>().All(row => row.TransferId is null && row.Transaction.Status != ReconciliationStatus.Reconciled),
             "Template" or "Schedule" or "Convert" or "Split" => TransactionsGrid.SelectedItems.Count == 1,
             _ => TransactionsGrid.SelectedItems.Count > 0
         };
@@ -111,14 +115,22 @@ public partial class MainWindow
                         model.AddSchedule(edit.Terms, edit.Rule, edit.Date, edit.Until, edit.AutoDraft.IsChecked == true);
                     break;
                 case "Template": model.SaveTemplate(selection.Single()); break;
-                case "Use":
-                    var templates = Dialog("Advanced.Use");
-                    templates.Pick(model.Schedules.Where(x => x.IsTemplate && !x.Retired && x.Terms.AccountId == model.SelectedAccountId),
-                        x => x.Terms.Label + " · " + MoneyFormatter.Format(ExactMoney.FromMinorUnits(x.Terms.AmountMinor,
-                            model.SelectedAccount!.Account.Currency), model.SelectedAccount.Account.Currency),
-                        x => model.AddTransaction(model.TemplateDraft(x.Id, DateOnly.FromDateTime(DateTime.Today))),
-                        x => model.RetireSchedule(x.Id));
-                    templates.ShowDialog();
+                case "ExtraDefinitions":
+                    new ExtraFieldsWindow(model) { Owner = this }.ShowDialog();
+                    break;
+                case "ExtraValues":
+                    if (rows.Length > 1)
+                    {
+                        EditExtraGroup(model, rows);
+                        break;
+                    }
+                    if (SingleSelectedRow is not { TransferId: null } row) break;
+                    var fields = new TransactionWindow(model, row.Transaction, _workspace, _attachmentTemps) { Owner = this };
+                    fields.EditExtraFields();
+                    using (QuickTransaction.SuppressPrefill()) fields.ShowDialog();
+                    break;
+                case "Use": case "LoadPayee":
+                    LoadPayeeTemplate(model, e.Parameter is "LoadPayee");
                     break;
                 case "Multiple":
                     var drafts = new List<TransactionDraft>();
@@ -139,5 +151,92 @@ public partial class MainWindow
         catch (Exception ex) when (IsLedgerError(ex))
         { MonetaDialog.Show(this, ex.Message, Title, DialogButtons.Ok, DialogKind.Warning); }
         finally { CommandManager.InvalidateRequerySuggested(); }
+    }
+
+    private void EditExtraGroup(MainViewModel model, IReadOnlyList<Transaction> rows)
+    {
+        var title = L.Get("ExtraFields.Title");
+        var field = PromptWindow.Choose(this, title, L.Get("Advanced.Field"),
+            model.ExtraFieldDefinitions.Where(item => item.Formula is null), item => item.Name);
+        if (field is null || _workspace.Model != model || !CanEditLedger) return;
+        var input = new AdvancedWindow(field.Name) { Owner = this };
+        string? entered = null;
+        input.EnterExtraField(field, value => entered = value);
+        if (input.ShowDialog() != true || _workspace.Model != model || !CanEditLedger) return;
+
+        var chosen = ExtraFields.Decode(entered);
+        var definitions = model.ExtraFieldDefinitions;
+        var edits = new Dictionary<TransactionSelection, TransactionDraft>();
+        var lines = new List<string>();
+        foreach (var row in rows)
+        {
+            var original = ExtraFields.Decode(row.ExtraValues);
+            var values = new Dictionary<Guid, string>(original);
+            if (chosen.TryGetValue(field.Id, out var next)) values[field.Id] = next;
+            else values.Remove(field.Id);
+            var encoded = ExtraFields.Encode(values);
+            var calculated = ExtraFields.Calculate(definitions, encoded, FinancialRules.SignedAmount(row));
+            if (calculated == row.ExtraValues) continue;
+            var updated = ExtraFields.Decode(calculated);
+            string Format(ExtraFieldDefinition definition, IReadOnlyDictionary<Guid, string> data) =>
+                !data.TryGetValue(definition.Id, out var value) ? "—" : value.Length == 0 ? "\"\"" :
+                ExtraFields.FormatValue(definition.Kind, value, L.FormatCulture);
+            var changes = definitions.Where(item => original.GetValueOrDefault(item.Id) != updated.GetValueOrDefault(item.Id))
+                .Select(item => $"{item.Name} · {Format(item, original)} → {Format(item, updated)}");
+            lines.Add(row.Label + " · " + string.Join(" / ", changes));
+            edits.Add(new(row.Id, row.Revision), MainViewModel.DraftOf(row) with { ExtraValues = encoded, ReplacesExtraValues = true });
+        }
+        if (edits.Count == 0) return;
+        var preview = new AdvancedWindow(title) { Owner = this };
+        preview.ConfirmRows(lines, () =>
+        {
+            if (_workspace.Model != model || !CanEditLedger || !model.ExtraFieldDefinitions.SequenceEqual(definitions))
+                throw new InvalidOperationException(L.Get("BankImport.DocumentChanged"));
+            model.EditBatch(edits);
+        });
+        preview.ShowDialog();
+    }
+
+    private void LoadPayeeTemplate(MainViewModel model, bool namedPayeesOnly)
+    {
+        var account = model.SelectedAccountId;
+        var accounts = model.Accounts.ToDictionary(item => item.Account.Id, item => item.Account.Currency);
+        var title = L.Get(namedPayeesOnly ? "MainWindow.SelectAPayee" : "Advanced.Use");
+        var candidates = model.Schedules.Where(item => item.IsTemplate && !item.Retired &&
+            accounts.ContainsKey(item.Terms.AccountId) &&
+            item.Terms.Kind is ScheduleKind.Income or ScheduleKind.Expense &&
+            (!namedPayeesOnly || !string.IsNullOrWhiteSpace(item.Terms.Payee)))
+            .OrderBy(item => item.Terms.Payee, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(item => item.Terms.Label, StringComparer.CurrentCultureIgnoreCase);
+        var choices = candidates.Select(item =>
+        {
+            var terms = item.Terms;
+            var currency = accounts[terms.AccountId];
+            var amount = item.TemplateWithoutAmount ? null : MoneyFormatter.Format(ExactMoney.FromMinorUnits(terms.AmountMinor, currency), currency);
+            return new PayeeChoice(item, null, string.Join(" · ", new[] { terms.Payee, terms.Label, amount }.Where(text => !string.IsNullOrEmpty(text))));
+        }).ToList();
+        if (namedPayeesOnly)
+            choices.AddRange(model.RecentPayees().Select(row => new PayeeChoice(null, row,
+                $"{row.Date.ToString(L.DatePattern, L.FormatCulture)} · {row.Payee.Name} · {row.Label}")));
+        var picker = new AdvancedWindow(title) { Owner = this };
+        PayeeChoice? selected = null;
+        var edit = false;
+        picker.Pick(choices, item => item.Label, item => selected = item, item => model.RetireSchedule(item.Template!.Id),
+            item => { selected = item; edit = true; }, () => edit = true,
+            item => item.Template?.Terms.AccountId == account, item => item.Template is not null);
+        if (picker.ShowDialog() != true || selected is null && !edit || !CanEditLedger ||
+            _workspace.Model != model || model.SelectedAccountId != account) return;
+        var window = new TransactionWindow(model, workspace: _workspace) { Owner = this };
+        if (edit) window.ConfigureTemplate(selected?.Template?.Id);
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        if (selected?.Template is { } template)
+        {
+            var (draft, includeAmount) = model.PayeeTemplateDraft(template.Id, today);
+            window.Prefill(draft, includeAmount);
+        }
+        else if (selected?.History is { } source)
+            window.Prefill(MainViewModel.DraftOf(source) with { Date = today }, includeAmount: true);
+        using (QuickTransaction.SuppressPrefill()) window.ShowDialog();
+        QuickTransaction.RefreshSuggestions();
     }
 }

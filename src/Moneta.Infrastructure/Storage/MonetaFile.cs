@@ -8,7 +8,7 @@ namespace Moneta.Infrastructure.Storage;
 /// <summary>A local, exclusively opened Moneta document. Financial changes are committed only by Save.</summary>
 public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline
 {
-    public const int CurrentSchemaVersion = 12;
+    public const int CurrentSchemaVersion = 13;
     public const int ApplicationId = 0x4D4E5441;
     private const int TimeoutSeconds = 3;
     private readonly FileStream ownership;
@@ -112,6 +112,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         ValidateTransferChanges(connection, snapshot, changes, transfers, transaction, creating: true);
         WriteSnapshot(connection, snapshot, transaction);
         WriteCatalog(connection, snapshot, transaction);
+        WriteExtraDefinitions(connection, transaction, snapshot);
         ApplyChanges(connection, snapshot, changes, transaction, creating: true);
         WriteTransferChanges(connection, transfers, transaction);
         WriteSchedule(connection, transaction, snapshot, null, changes, transfers);
@@ -196,7 +197,8 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             if (!currencies.TryGetValue(previous.Code, out var current) || current.DecimalPlaces != previous.DecimalPlaces)
                 throw Error(DocumentError.InvalidData, L.Get("MonetaFile.ARegisteredCurrencyCannotBeDeletedOrChanged"));
         var categories = snapshot.Categories.ToDictionary(value => value.Id);
-        if (Snapshot.Categories.Any(value => categories.TryGetValue(value.Id, out var current) && current.ParentId != value.ParentId) ||
+        if (Snapshot.Categories.Any(item => categories.TryGetValue(item.Id, out var revised) &&
+                revised.ParentId != item.ParentId && !snapshot.ReparentedCategories.Contains(item.Id)) ||
             Snapshot.Categories.Select(x => x.Id).Except(categories.Keys).Except(snapshot.RemovedCategories).Any() ||
             Snapshot.Payees.Select(x => x.Id).Except(snapshot.Payees.Select(x => x.Id)).Except(snapshot.RemovedPayees).Any() ||
             Snapshot.PaymentMethods.Select(x => x.Id).Except(snapshot.PaymentMethods.Select(x => x.Id)).Except(snapshot.RemovedMethods).Any())
@@ -207,12 +209,14 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             var persisted = ReadWithinTransaction(Connection, false, transaction);
             if (!SameSnapshot(Snapshot, persisted))
                 throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheDocumentHasBeenModifiedByAnotherSqlite"));
+            ValidateCategoryParentChanges(persisted, categories, transaction);
             RemoveObsoleteBudgets(Connection, transaction, snapshot, persisted);
             ValidateAccountChanges(persisted, snapshot, accounts, changes, reconciliation, transaction);
             ValidateReconciliationChanges(Connection, snapshot, changes, reconciliation, transaction, creating: false, baseline: persisted);
             ValidateTransferChanges(Connection, snapshot, changes, transfers, transaction, creating: false, baseline: persisted);
             WriteSnapshot(Connection, snapshot, transaction);
             WriteCatalog(Connection, snapshot, transaction);
+            WriteExtraDefinitions(Connection, transaction, snapshot, persisted);
             WriteReconciliationChanges(Connection, snapshot, reconciliation, transaction);
             ApplyChanges(Connection, snapshot, changes, transaction, creating: false, persisted);
             WriteTransferChanges(Connection, transfers, transaction);
@@ -276,7 +280,8 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         expected.CreatedUtc == actual.CreatedUtc && expected.ModifiedUtc == actual.ModifiedUtc &&
         expected.SchemaVersion == actual.SchemaVersion && expected.SelectedAccountId == actual.SelectedAccountId &&
         expected.Currencies.SequenceEqual(actual.Currencies) && expected.Accounts.SequenceEqual(actual.Accounts) &&
-        expected.Categories.OrderBy(value => value.Id).SequenceEqual(actual.Categories.OrderBy(value => value.Id)) &&
+        expected.Categories.SequenceEqual(actual.Categories) &&
+        expected.ExtraFieldDefinitions.SequenceEqual(actual.ExtraFieldDefinitions) &&
         expected.Payees.OrderBy(value => value.Id).SequenceEqual(actual.Payees.OrderBy(value => value.Id)) &&
         expected.PaymentMethods.OrderBy(value => value.Id).SequenceEqual(actual.PaymentMethods.OrderBy(value => value.Id)) &&
         expected.AttachmentDigest == actual.AttachmentDigest && expected.LedgerDigest == actual.LedgerDigest && expected.OperationCount == actual.OperationCount &&
@@ -380,6 +385,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         Currencies = Array.AsReadOnly(snapshot.Currencies.ToArray()),
         Accounts = Array.AsReadOnly(snapshot.Accounts.ToArray()),
         Categories = Array.AsReadOnly(snapshot.Categories.ToArray()),
+        ExtraFieldDefinitions = Array.AsReadOnly(snapshot.ExtraFieldDefinitions.ToArray()),
         Payees = Array.AsReadOnly(snapshot.Payees.ToArray()),
         PaymentMethods = Array.AsReadOnly(snapshot.PaymentMethods.ToArray()),
         AccountBalances = snapshot.AccountBalances is null ? null :

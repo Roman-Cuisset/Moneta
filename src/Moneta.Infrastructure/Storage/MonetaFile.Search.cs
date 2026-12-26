@@ -43,7 +43,7 @@ public sealed partial class MonetaFile
                 throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheSearchDocumentIsNoLongerTheOpen"));
             command.Parameters.Clear();
 
-            var filter = ConfigureSearch(connection, command, criteria);
+            var filter = ConfigureSearch(connection, command, criteria, out var extraKind);
             var clock = Stopwatch.StartNew();
             command.CommandText = "SELECT COUNT(*) " + SearchFrom + " WHERE " + filter;
             var total = (long)command.ExecuteScalar()!;
@@ -52,7 +52,7 @@ public sealed partial class MonetaFile
             clock.Restart();
             if (total == 0) return new([], 0, 0, countElapsed, TimeSpan.Zero);
             var direction = criteria.Descending ? " DESC" : " ASC";
-            var sort = criteria.Sort switch
+            var sort = criteria.Extra?.Sort == true ? ExtraSort(connection, extraKind!.Value) : criteria.Sort switch
             {
                 LedgerSearchSort.Amount => "t.native_code ASC," + SignedMinor,
                 LedgerSearchSort.Label => "t.label COLLATE moneta_text",
@@ -109,9 +109,47 @@ public sealed partial class MonetaFile
         }
     }
 
-    private static string ConfigureSearch(SqliteConnection connection, SqliteCommand command, LedgerSearchCriteria query)
+    private static string ConfigureSearch(SqliteConnection connection, SqliteCommand command, LedgerSearchCriteria query) =>
+        ConfigureSearch(connection, command, query, out _);
+
+    private const string ExtraProjection = "json_extract(t.extra_values,$extraPath)";
+
+    private static string ExtraSort(SqliteConnection connection, ExtraFieldKind kind)
+    {
+        if (kind == ExtraFieldKind.Number)
+        {
+            connection.CreateCollation("moneta_decimal", (left, right) => decimal.Parse(left, CultureInfo.InvariantCulture)
+                .CompareTo(decimal.Parse(right, CultureInfo.InvariantCulture)));
+            return ExtraProjection + " COLLATE moneta_decimal";
+        }
+        return ExtraProjection + (kind == ExtraFieldKind.Text ? " COLLATE moneta_text" : "");
+    }
+
+    private static string ConfigureSearch(SqliteConnection connection, SqliteCommand command, LedgerSearchCriteria query,
+        out ExtraFieldKind? extraKind)
     {
         var clauses = new List<string> { "t.is_deleted=0" };
+        extraKind = null;
+        if (query.Extra is { } extra)
+        {
+            using var lookup = connection.CreateCommand();
+            lookup.Transaction = command.Transaction;
+            lookup.CommandText = "SELECT kind FROM ExtraFieldDefinitions WHERE field_id=$id;";
+            lookup.Parameters.AddWithValue("$id", extra.FieldId.ToString("D"));
+            if (lookup.ExecuteScalar() is not long kind) throw new ArgumentException(L.Get("ExtraFields.Invalid"));
+            extraKind = (ExtraFieldKind)kind;
+            command.Parameters.AddWithValue("$extraPath", "$.\"" + extra.FieldId.ToString("D") + "\"");
+            switch (extra.Mode)
+            {
+                case ExtraFilterMode.Present: clauses.Add(ExtraProjection + " IS NOT NULL"); break;
+                case ExtraFilterMode.Missing: clauses.Add(ExtraProjection + " IS NULL"); break;
+                case ExtraFilterMode.Equal:
+                    var value = ExtraFields.Canonicalize(extraKind.Value, extra.Value!, CultureInfo.InvariantCulture);
+                    command.Parameters.AddWithValue("$extraValue", value);
+                    clauses.Add(ExtraProjection + "=$extraValue");
+                    break;
+            }
+        }
         void Add(string predicate, string name, object? value)
         {
             if (value is null) return;
@@ -194,7 +232,8 @@ public sealed partial class MonetaFile
                   coalesce(g.name,'')||char(10)||coalesce(s.name,'')||char(10)||coalesce(m.name,'')||char(10)||
                   coalesce(x.reference,'')||char(10)||coalesce(x.notes,'')||char(10)||coalesce((SELECT group_concat(r.name||char(10)||coalesce(h.name,''),char(10))
                     FROM Allocations b JOIN Categories r ON r.category_id=b.category_id LEFT JOIN Categories h ON h.category_id=b.subcategory_id
-                    WHERE b.transaction_id=t.transaction_id),''))
+                    WHERE b.transaction_id=t.transaction_id),'') ||
+                  char(10)||coalesce((SELECT group_concat(value,char(10)) FROM json_each(t.extra_values)),''))
                 """);
         }
         if (query.Exact.HasValue || query.Minimum.HasValue || query.Maximum.HasValue)

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using Moneta.Core;
+using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
 
@@ -75,7 +76,9 @@ public partial class MainWindow
             _searchWindow = new LedgerSearchWindow(path, snapshot, NavigateFromSearchAsync, RegisterAccountForSearch,
                 () => _workspace.Model?.DisplayCurrencies ?? (IEnumerable<Currency>)snapshot.Currencies,
                 (op, ct) => _workspace.WithReader(op, ct),
-                _workspace.IsProtected) { Owner = this };
+                _workspace.IsProtected,
+                (saved, scope, ct) => _workspace.WithReader((reader, token) => MonetaFile.ReadExport(reader, saved, scope, token), ct),
+                _workspace.DisclosureWarning) { Owner = this };
             _searchWindow.Closed += (_, _) =>
             {
                 _searchWindow = null;

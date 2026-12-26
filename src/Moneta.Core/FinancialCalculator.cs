@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using System.Text;
 
 namespace Moneta.Core;
@@ -40,18 +41,24 @@ public static class FinancialCalculator
     }
 
     public static decimal Evaluate(string? expression, CultureInfo culture)
+        => EvaluateCore(expression, culture, null, false);
+
+    internal static decimal EvaluateField(string expression, Func<string, decimal> resolve, bool validateOnly = false)
+        => EvaluateCore(expression, CultureInfo.InvariantCulture, resolve, validateOnly);
+
+    private static decimal EvaluateCore(string? expression, CultureInfo culture, Func<string, decimal>? resolve, bool validateOnly)
     {
         ArgumentNullException.ThrowIfNull(culture);
         if (string.IsNullOrWhiteSpace(expression)) throw new ArgumentException(L.Get("Calculator.Empty"));
         if (expression.Length > MaximumLength) throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
-        var parser = new Parser(expression, culture);
+        var parser = new Parser(expression, culture, resolve, validateOnly);
         var value = parser.ParseExpression();
         parser.SkipSpaces();
         if (!parser.AtEnd) throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
         return value;
     }
 
-    private sealed class Parser(string text, CultureInfo culture)
+    private sealed class Parser(string text, CultureInfo culture, Func<string, decimal>? resolve, bool validateOnly)
     {
         private int _position;
 
@@ -81,7 +88,7 @@ public static class FinancialCalculator
             {
                 var op = text[_position++];
                 var right = ParseTerm();
-                value = op == '+' ? Add(value, right) : Subtract(value, right);
+                value = Operation(value, right, op);
             }
             return value;
         }
@@ -93,12 +100,7 @@ public static class FinancialCalculator
             {
                 var op = text[_position++];
                 var right = ParseFactor();
-                if (op == '*') value = Multiply(value, right);
-                else
-                {
-                    if (right == 0) throw new ArgumentException(L.Get("Calculator.DivisionByZero"));
-                    value = Divide(value, right);
-                }
+                value = Operation(value, right, op);
             }
             return value;
         }
@@ -118,19 +120,33 @@ public static class FinancialCalculator
                 value = ParseExpression();
                 Consume(')');
             }
+            else if (next == '{' && resolve is not null)
+            {
+                var start = ++_position;
+                var end = text.IndexOf('}', start);
+                if (end < 0) throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
+                _position = end + 1;
+                value = resolve(text[start..end]);
+            }
+            else if (next == 'a' && resolve is not null && text.AsSpan(_position).StartsWith("abs(", StringComparison.Ordinal))
+            {
+                _position += 4;
+                value = Math.Abs(ParseExpression());
+                Consume(')');
+            }
             else if (next is not null && (char.IsAsciiDigit(next.Value) || IsSeparator(next.Value)))
                 value = ParseNumber();
             else throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
             while (Peek() == '%')
             {
                 _position++;
-                value = Divide(value, 100m);
+                value = Operation(value, 100m, '/');
             }
             return sign * value;
         }
 
         private bool IsSeparator(char character) =>
-            character == culture.NumberFormat.NumberDecimalSeparator[0] || character is '.' or ',';
+            character == culture.NumberFormat.NumberDecimalSeparator[0] || resolve is null && character is '.' or ',';
 
         private decimal ParseNumber()
         {
@@ -154,7 +170,41 @@ public static class FinancialCalculator
             if (normalized.Length == 0 || normalized[0] == '.') normalized = "0" + normalized;
             if (!decimal.TryParse(normalized, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
                 throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
+            if (resolve is not null)
+                _ = ExtraFields.Canonicalize(ExtraFieldKind.Number, normalized, CultureInfo.InvariantCulture);
             return value;
+        }
+
+        private decimal Operation(decimal left, decimal right, char op)
+        {
+            if (validateOnly) return 0m;
+            var result = op switch
+            {
+                '+' => Add(left, right),
+                '-' => Subtract(left, right),
+                '*' => Multiply(left, right),
+                _ => Divide(left, right)
+            };
+            if (resolve is null) return result;
+            var (a, sa) = Coefficient(left);
+            var (b, sb) = Coefficient(right);
+            var (c, sc) = Coefficient(result);
+            var exact = op switch
+            {
+                '+' => (a * sb + b * sa) * sc == c * sa * sb,
+                '-' => (a * sb - b * sa) * sc == c * sa * sb,
+                '*' => a * b * sc == c * sa * sb,
+                _ => a * sb * sc == c * sa * b
+            };
+            return exact ? result : throw new ArgumentException(L.Get("ExtraFields.Inexact"));
+        }
+
+        private static (BigInteger Number, BigInteger Scale) Coefficient(decimal value)
+        {
+            Span<int> bits = stackalloc int[4];
+            decimal.GetBits(value, bits);
+            var number = ((BigInteger)(uint)bits[2] << 64) | ((BigInteger)(uint)bits[1] << 32) | (uint)bits[0];
+            return (bits[3] < 0 ? -number : number, BigInteger.Pow(10, (bits[3] >> 16) & 0xff));
         }
 
         private static decimal Add(decimal left, decimal right)

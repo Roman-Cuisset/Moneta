@@ -161,9 +161,13 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
     public FinancialDocument CaptureDocument()
     {
         var document = _document ?? throw new InvalidOperationException(L.Get("MainViewModel.TheDemonstrationCannotBeRecordedInADocument"));
+        var savedCategories = _savedDocument!.Categories;
+        var originalParents = ReferenceEquals(savedCategories, Categories) ? null : savedCategories.ToDictionary(item => item.Id, item => item.ParentId);
         return document with
         {
-            RemovedCategories = Removed(_savedDocument!.Categories, Categories, x => x.Id),
+            RemovedCategories = Removed(savedCategories, Categories, x => x.Id),
+            ReparentedCategories = originalParents is null ? [] : Array.AsReadOnly(Categories.Where(item =>
+                originalParents.TryGetValue(item.Id, out var original) && item.ParentId != original).Select(item => item.Id).ToArray()),
             RemovedPayees = Removed(_savedDocument.Payees, Payees, x => x.Id),
             RemovedMethods = Removed(_savedDocument.PaymentMethods, PaymentMethods, x => x.Id),
             ModifiedUtc = IsDirty ? DateTimeOffset.UtcNow : _savedDocument!.ModifiedUtc,
@@ -575,14 +579,19 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         PropertyChanged?.Invoke(this, DisplayRateChanged);
     }
 
-    private static string FormatDetails(LedgerRow row)
+    private string FormatDetails(LedgerRow row)
     {
         var transaction = row.Transaction;
         var valuationText = transaction.Valuation is { } valuation
             ? L.Format("MainViewModel.IndicativeValue0RateOf1Source2", MoneyFormatter.Format(valuation.Amount, valuation.Currency), valuation.RateDate.ToString(L.DatePattern, L.FormatCulture), valuation.Source)
             : L.Get("MainViewModel.NoValuation");
         var directionText = transaction.Direction == TransactionDirection.Debit ? L.Get("MainViewModel.FlowRate") : L.Get("MainViewModel.Credit");
-        return L.Format("MainViewModel.Date0Wording1Payee2Category3", (row.DateText), (row.Label), (row.PayeeName), (row.CategoryName), (row.SubcategoryName), (row.PaymentModeName), (directionText), (MoneyFormatter.Format(transaction.Amount, transaction.Currency)), (row.MarkText), (transaction.Details), (valuationText));
+        var details = L.Format("MainViewModel.Date0Wording1Payee2Category3", (row.DateText), (row.Label), (row.PayeeName), (row.CategoryName), (row.SubcategoryName), (row.PaymentModeName), (directionText), (MoneyFormatter.Format(transaction.Amount, transaction.Currency)), (row.MarkText), (transaction.Details), (valuationText));
+        if (transaction.ExtraValues is null) return details;
+        var values = ExtraFields.Decode(transaction.ExtraValues);
+        var fields = ExtraFieldDefinitions.Where(field => values.ContainsKey(field.Id)).Select(field =>
+            field.Name + " · " + ExtraFields.FormatValue(field.Kind, values[field.Id], L.FormatCulture));
+        return details + Environment.NewLine + string.Join(Environment.NewLine, fields);
     }
 
     private sealed record AccountLedger(AccountSummary Summary, IReadOnlyList<LedgerRow> Rows);

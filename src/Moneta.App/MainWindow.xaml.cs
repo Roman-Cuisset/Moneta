@@ -106,15 +106,18 @@ public partial class MainWindow : Window
             {
                 PropertyChangedEventManager.RemoveHandler(previous, DraftHistoryChanged, nameof(MainViewModel.UndoDraftDescription));
                 PropertyChangedEventManager.RemoveHandler(previous, RateTarget_Changed, nameof(MainViewModel.DisplayCurrency));
+                PropertyChangedEventManager.RemoveHandler(previous, RefreshExtraColumns, nameof(MainViewModel.ExtraFieldDefinitions));
             }
             DataContext = _workspace.Model;
             if (_workspace.Model is { } current)
             {
                 PropertyChangedEventManager.AddHandler(current, DraftHistoryChanged, nameof(MainViewModel.UndoDraftDescription));
                 PropertyChangedEventManager.AddHandler(current, RateTarget_Changed, nameof(MainViewModel.DisplayCurrency));
+                PropertyChangedEventManager.AddHandler(current, RefreshExtraColumns, nameof(MainViewModel.ExtraFieldDefinitions));
             }
             RateTarget_Changed(this, new(nameof(MainViewModel.DisplayCurrency)));
             QuickTransaction.SetDocument(_workspace.Model);
+            RefreshExtraColumns();
             if (_workspace.Model is { IsDemo: false } opened && opened.Schedules.Any(x => x.Automatic))
                 Dispatcher.InvokeAsync(() => OfferAutomatic(opened), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }

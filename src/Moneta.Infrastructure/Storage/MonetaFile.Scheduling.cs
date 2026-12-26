@@ -111,10 +111,15 @@ public sealed partial class MonetaFile
     {
         var accounts = snapshot.Accounts.ToDictionary(account => account.Id);
         var plans = snapshot.Schedules.ToDictionary(plan => plan.Id);
+        var definitions = snapshot.ExtraFieldDefinitions.ToDictionary(item => item.Id, item => item.Kind);
         foreach (var plan in snapshot.Schedules)
         {
             if (plan.Rule is null || plan.Terms is null) throw ScheduleMismatch();
             plan.Validate(accounts);
+            if ((!plan.IsTemplate || snapshot.SchemaVersion < 13) && (plan.TemplateExtraValues is not null || plan.TemplateWithoutAmount) ||
+                plan.TemplateWithoutAmount && plan.Terms.AmountMinor != 0)
+                throw ScheduleMismatch();
+            ExtraFields.ValidateValues(plan.TemplateExtraValues, definitions);
         }
 
         var byPlan = snapshot.ScheduleHistory.ToLookup(item => item.PlanId);

@@ -464,6 +464,13 @@ public sealed class DocumentWorkspace : IDisposable
         catch { candidate.Dispose(); throw; }
     }
 
+    public void OpenMigratedProtectedCopy(string source, string destination, ReadOnlySpan<char> password)
+    {
+        var target = Path.GetFullPath(destination);
+        var recovery = Path.Combine(Path.GetDirectoryName(target)!, Path.GetFileNameWithoutExtension(target) + ".avant-migration.moneta");
+        AttachProtected(MonetaFile.MigrateProtectedCopy(source, target, recovery, password));
+    }
+
     public void ProtectCurrentCopy(string destination, ReadOnlySpan<char> password)
     {
         var source = FilePath ?? throw new InvalidOperationException();
@@ -1084,7 +1091,8 @@ public sealed class DocumentWorkspace : IDisposable
 
     /// <summary>Routes all MainViewModel storage reads strictly through ProtectedSession.Use.</summary>
     private sealed class SessionLedgerProxy(ProtectedSession session)
-        : ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline
+        : ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline,
+          IReferenceSource, IExtraFieldUsage
     {
         private T Call<T>(Func<MonetaFile, T> op)
         {
@@ -1095,6 +1103,12 @@ public sealed class DocumentWorkspace : IDisposable
 
         public void ValidateDraftHistoryReference() =>
             session.Use((file, _) => file.ValidateDraftHistoryReference());
+
+        public bool ExtraFieldInUse(Guid id) => Call(file => file.ExtraFieldInUse(id));
+
+        public bool HasHistoricalReference(ReferenceKind kind, Guid id) => Call(file => file.HasHistoricalReference(kind, id));
+
+        public IReadOnlyList<Transaction> Referencing(ReferenceKind kind, Guid id) => Call(file => file.Referencing(kind, id));
 
         public LedgerPage ReadPage(Account account, int offset, int pageSize,
             IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null, bool newestFirst = false) =>

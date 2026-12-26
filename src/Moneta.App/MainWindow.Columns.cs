@@ -1,7 +1,11 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Threading;
+using Moneta.Core;
+using Moneta.Core.Presentation;
 
 namespace Moneta.App;
 
@@ -14,6 +18,7 @@ public partial class MainWindow
     private readonly DispatcherTimer _columnSaveTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private Guid _columnsDocumentId;
     private bool _applyingColumns;
+    private readonly Dictionary<Guid, DataGridColumn> _extraColumns = [];
 
     private void InitializeRegisterColumns()
     {
@@ -163,5 +168,63 @@ public partial class MainWindow
         RegisterCategoryColumnItem.IsChecked = RegisterCategoryColumn.Visibility == Visibility.Visible;
         RegisterStatusColumnItem.IsChecked = RegisterStatusColumn.Visibility == Visibility.Visible;
         ResetRegisterColumnsItem.IsEnabled = _columnsDocumentId != Guid.Empty;
+    }
+
+    private void RefreshExtraColumns(object? sender = null, PropertyChangedEventArgs? args = null)
+    {
+        var model = _workspace.Model;
+        var definitions = model?.ExtraFieldDefinitions ?? [];
+        var visible = _extraColumns.Keys.ToHashSet();
+        foreach (var column in _extraColumns.Values) TransactionsGrid.Columns.Remove(column);
+        _extraColumns.Clear();
+        ExtraColumnsMenu.Items.Clear();
+        ExtraColumnsMenu.Visibility = definitions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var definition in definitions.Where(item => visible.Contains(item.Id)))
+            ShowExtraColumn(definition);
+        model?.RefreshDisplayLanguage();
+    }
+
+    private void ExtraColumns_Opened(object sender, RoutedEventArgs e)
+    {
+        if (!ReferenceEquals(sender, e.Source)) return;
+        ExtraColumnsMenu.Items.Clear();
+        foreach (var definition in _workspace.Model?.ExtraFieldDefinitions ?? [])
+        {
+            var item = new MenuItem
+            {
+                Header = new TextBlock { Text = definition.Name },
+                IsCheckable = true,
+                IsChecked = _extraColumns.ContainsKey(definition.Id)
+            };
+            item.Click += (_, _) =>
+            {
+                if (item.IsChecked) ShowExtraColumn(definition);
+                else if (_extraColumns.Remove(definition.Id, out var column)) TransactionsGrid.Columns.Remove(column);
+            };
+            ExtraColumnsMenu.Items.Add(item);
+        }
+    }
+
+    private void ShowExtraColumn(ExtraFieldDefinition definition)
+    {
+        if (_extraColumns.ContainsKey(definition.Id)) return;
+        var column = new DataGridTextColumn
+        {
+            Header = new TextBlock { Text = definition.Name, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = definition.Name },
+            Binding = new Binding("Transaction.ExtraValues") { Converter = new ExtraValueConverter(definition) },
+            Width = 135, CanUserSort = false, IsReadOnly = true
+        };
+        _extraColumns.Add(definition.Id, column);
+        TransactionsGrid.Columns.Add(column);
+    }
+
+    private sealed class ExtraValueConverter(ExtraFieldDefinition definition) : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+            value is string encoded && ExtraFields.Decode(encoded).TryGetValue(definition.Id, out var field)
+                ? ExtraFields.FormatValue(definition.Kind, field, L.FormatCulture) : "";
+
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+            Binding.DoNothing;
     }
 }

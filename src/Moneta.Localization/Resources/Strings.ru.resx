@@ -9148,4 +9148,79 @@ EUR ↔ BYN · Национальный банк Республики Белар
   <data name="Security.ModalRestoredNotice" xml:space="preserve">
     <value>Открытая форма восстановлена без автоматического подтверждения. Проверьте поля перед сохранением.</value>
   </data>
+  <data name="CategoriesText.Import" xml:space="preserve">
+    <value>Импорт списка из текста…</value>
+  </data>
+  <data name="CategoriesText.Export" xml:space="preserve">
+    <value>Экспорт списка в текст…</value>
+  </data>
+  <data name="CategoriesText.InvalidLine" xml:space="preserve">
+    <value>Недопустимая строка {0}. Отделяйте подкатегории табуляцией.</value>
+  </data>
+  <data name="CategoriesText.Keep" xml:space="preserve">
+    <value>Сохранить — {0}</value>
+  </data>
+  <data name="CategoriesText.Add" xml:space="preserve">
+    <value>Добавить — {0}</value>
+  </data>
+  <data name="CategoriesText.TooLarge" xml:space="preserve">
+    <value>Список категорий превышает допустимый размер.</value>
+  </data>
+  <data name="CategoriesText.Root" xml:space="preserve">
+    <value>Основная категория</value>
+  </data>
+  <data name="CategoriesText.Promote" xml:space="preserve">
+    <value>«{0}» станет основной категорией. Остальные подкатегории будут перенесены в неё.</value>
+  </data>
+  <data name="ExtraFields.Title" xml:space="preserve">
+    <value>Дополнительные поля</value>
+  </data>
+  <data name="ExtraFields.Definitions" xml:space="preserve">
+    <value>Определения полей…</value>
+  </data>
+  <data name="ExtraFields.Invalid" xml:space="preserve">
+    <value>Недопустимое определение или значение дополнительного поля.</value>
+  </data>
+  <data name="ExtraFields.InUse" xml:space="preserve">
+    <value>Это поле используется в операциях, сверках или шаблонах.</value>
+  </data>
+  <data name="ExtraFields.Text" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="ExtraFields.Number" xml:space="preserve">
+    <value>Число</value>
+  </data>
+  <data name="ExtraFields.Boolean" xml:space="preserve">
+    <value>Да/нет</value>
+  </data>
+  <data name="ExtraFields.PayeeRequired" xml:space="preserve">
+    <value>Выберите или введите контрагента.</value>
+  </data>
+  <data name="ExtraFields.Formula" xml:space="preserve">
+    <value>Выражение</value>
+  </data>
+  <data name="ExtraFields.Reference" xml:space="preserve">
+    <value>Выражение содержит неизвестную или циклическую ссылку.</value>
+  </data>
+  <data name="ExtraFields.Inexact" xml:space="preserve">
+    <value>Вычисление не даёт точного десятичного результата.</value>
+  </data>
+  <data name="Export.Column.ExtraFields" xml:space="preserve">
+    <value>Дополнительные поля</value>
+  </data>
+  <data name="ExtraFields.Present" xml:space="preserve">
+    <value>Заполнено</value>
+  </data>
+  <data name="ExtraFields.Missing" xml:space="preserve">
+    <value>Отсутствует</value>
+  </data>
+  <data name="ExtraFields.Equal" xml:space="preserve">
+    <value>Точное значение</value>
+  </data>
+  <data name="ExtraFields.Sort" xml:space="preserve">
+    <value>Сортировать по этому полю</value>
+  </data>
+  <data name="CategoriesText.Move" xml:space="preserve">
+    <value>Переместить категорию…</value>
+  </data>
 </root>

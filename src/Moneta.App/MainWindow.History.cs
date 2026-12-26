@@ -12,6 +12,14 @@ public partial class MainWindow
 {
     private void DraftHistory_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        var operation = e.Key switch { Key.F10 => "LoadPayee", Key.F3 => "ExtraValues", _ => null };
+        if (operation is not null && Keyboard.Modifiers == ModifierKeys.None &&
+            WindowCommands.Advanced.CanExecute(operation, this))
+        {
+            e.Handled = true;
+            if (!e.IsRepeat) WindowCommands.Advanced.Execute(operation, this);
+            return;
+        }
         var command = (Keyboard.Modifiers, e.Key) switch
         {
             (ModifierKeys.Control, Key.Z) => WindowCommands.FinancialUndo,

@@ -9148,4 +9148,79 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   <data name="Security.ModalRestoredNotice" xml:space="preserve">
     <value>開いていたフォームを自動確定せずに復元しました。確定前に各項目を確認してください。</value>
   </data>
+  <data name="CategoriesText.Import" xml:space="preserve">
+    <value>テキスト一覧をインポート…</value>
+  </data>
+  <data name="CategoriesText.Export" xml:space="preserve">
+    <value>テキスト一覧をエクスポート…</value>
+  </data>
+  <data name="CategoriesText.InvalidLine" xml:space="preserve">
+    <value>{0} 行目が無効です。サブカテゴリーはタブで字下げしてください。</value>
+  </data>
+  <data name="CategoriesText.Keep" xml:space="preserve">
+    <value>維持 — {0}</value>
+  </data>
+  <data name="CategoriesText.Add" xml:space="preserve">
+    <value>追加 — {0}</value>
+  </data>
+  <data name="CategoriesText.TooLarge" xml:space="preserve">
+    <value>カテゴリー一覧がサイズ上限を超えています。</value>
+  </data>
+  <data name="CategoriesText.Root" xml:space="preserve">
+    <value>最上位のカテゴリー</value>
+  </data>
+  <data name="CategoriesText.Promote" xml:space="preserve">
+    <value>「{0}」が最上位のカテゴリーになり、他のサブカテゴリーはその下に移動します。</value>
+  </data>
+  <data name="ExtraFields.Title" xml:space="preserve">
+    <value>追加フィールド</value>
+  </data>
+  <data name="ExtraFields.Definitions" xml:space="preserve">
+    <value>フィールド定義…</value>
+  </data>
+  <data name="ExtraFields.Invalid" xml:space="preserve">
+    <value>追加フィールドの定義または値が無効です。</value>
+  </data>
+  <data name="ExtraFields.InUse" xml:space="preserve">
+    <value>このフィールドは取引、照合、またはテンプレートで使用されています。</value>
+  </data>
+  <data name="ExtraFields.Text" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="ExtraFields.Number" xml:space="preserve">
+    <value>数値</value>
+  </data>
+  <data name="ExtraFields.Boolean" xml:space="preserve">
+    <value>はい／いいえ</value>
+  </data>
+  <data name="ExtraFields.PayeeRequired" xml:space="preserve">
+    <value>取引先を選択または入力してください。</value>
+  </data>
+  <data name="ExtraFields.Formula" xml:space="preserve">
+    <value>式</value>
+  </data>
+  <data name="ExtraFields.Reference" xml:space="preserve">
+    <value>式に不明な参照または循環参照が含まれています。</value>
+  </data>
+  <data name="ExtraFields.Inexact" xml:space="preserve">
+    <value>正確な十進数で表せない計算結果です。</value>
+  </data>
+  <data name="Export.Column.ExtraFields" xml:space="preserve">
+    <value>追加フィールド</value>
+  </data>
+  <data name="ExtraFields.Present" xml:space="preserve">
+    <value>値あり</value>
+  </data>
+  <data name="ExtraFields.Missing" xml:space="preserve">
+    <value>値なし</value>
+  </data>
+  <data name="ExtraFields.Equal" xml:space="preserve">
+    <value>完全一致</value>
+  </data>
+  <data name="ExtraFields.Sort" xml:space="preserve">
+    <value>このフィールドで並べ替え</value>
+  </data>
+  <data name="CategoriesText.Move" xml:space="preserve">
+    <value>カテゴリーを移動…</value>
+  </data>
 </root>

@@ -5,6 +5,8 @@ namespace Moneta.Core;
 public enum LedgerSearchSort { Date, Amount, Label, Account, Category, Payee, Status }
 public enum LedgerSearchKind { All, Income, Expense, Transfers, Fees }
 public enum LedgerTransferLeg { Debit, Credit, Fee }
+public enum ExtraFilterMode { Any, Present, Missing, Equal }
+public sealed record LedgerExtraSearch(Guid FieldId, ExtraFilterMode Mode, string? Value = null, bool Sort = false);
 
 [Flags]
 public enum LedgerSearchStatus { Unmarked = 1, Marked = 2, Reconciled = 4, All = 7 }
@@ -35,10 +37,11 @@ public sealed record LedgerSearchCriteria
     public LedgerSearchKind Kind { get; init; }
     public LedgerSearchSort Sort { get; init; }
     public bool Descending { get; init; } = true;
+    public LedgerExtraSearch? Extra { get; init; }
 
     public bool HasFilters => From.HasValue || Through.HasValue || Exact.HasValue || Minimum.HasValue || Maximum.HasValue ||
         Status != LedgerSearchStatus.All || Kind != LedgerSearchKind.All || PayeeId is not null || CategoryId is not null ||
-        SubcategoryId is not null || PaymentMethodId is not null ||
+        SubcategoryId is not null || PaymentMethodId is not null || Extra is { Mode: not ExtraFilterMode.Any } ||
         new[] { Text, Payee, Category, Subcategory, PaymentMethod, CurrencyCode }.Any(value => !string.IsNullOrWhiteSpace(value));
 
     public void Validate()
@@ -51,6 +54,10 @@ public sealed record LedgerSearchCriteria
             throw new ArgumentException(L.Get("LedgerSearch.TheFilterOrSortingIsUnknown"));
         if (PayeeId == Guid.Empty || CategoryId == Guid.Empty || SubcategoryId == Guid.Empty || PaymentMethodId == Guid.Empty)
             throw new ArgumentException(L.Get("LedgerSearch.TheFilterOrSortingIsUnknown"));
+        if (Extra is { } extra && (extra.FieldId == Guid.Empty || !Enum.IsDefined(extra.Mode) ||
+            (extra.Mode == ExtraFilterMode.Equal) != (extra.Value is not null) ||
+            extra.Value?.Length > ExtraFields.MaxTextLength || extra.Value?.Contains('\0') == true))
+            throw new ArgumentException(L.Get("ExtraFields.Invalid"));
         foreach (var field in new[] { Text, Payee, Category, Subcategory, PaymentMethod, CurrencyCode })
             if (field?.Length > 240 || field?.Contains('\0') == true)
                 throw new ArgumentException(L.Get("LedgerSearch.EachTextSearchIsLimitedTo240Valid"));

@@ -9148,4 +9148,79 @@ Cost: - {0} on {1}</value>
   <data name="Security.ModalRestoredNotice" xml:space="preserve">
     <value>Your open form was restored without automatic submission. Review the fields before confirming.</value>
   </data>
+  <data name="CategoriesText.Import" xml:space="preserve">
+    <value>Import text list…</value>
+  </data>
+  <data name="CategoriesText.Export" xml:space="preserve">
+    <value>Export text list…</value>
+  </data>
+  <data name="CategoriesText.InvalidLine" xml:space="preserve">
+    <value>Invalid line {0}. Indent subcategories with a tab.</value>
+  </data>
+  <data name="CategoriesText.Keep" xml:space="preserve">
+    <value>Keep — {0}</value>
+  </data>
+  <data name="CategoriesText.Add" xml:space="preserve">
+    <value>Add — {0}</value>
+  </data>
+  <data name="CategoriesText.TooLarge" xml:space="preserve">
+    <value>The category list exceeds the size limit.</value>
+  </data>
+  <data name="CategoriesText.Root" xml:space="preserve">
+    <value>Top-level category</value>
+  </data>
+  <data name="CategoriesText.Promote" xml:space="preserve">
+    <value>“{0}” will become the top-level category. The other subcategories will move under it.</value>
+  </data>
+  <data name="ExtraFields.Title" xml:space="preserve">
+    <value>Additional fields</value>
+  </data>
+  <data name="ExtraFields.Definitions" xml:space="preserve">
+    <value>Field definitions…</value>
+  </data>
+  <data name="ExtraFields.Invalid" xml:space="preserve">
+    <value>Invalid additional field definition or value.</value>
+  </data>
+  <data name="ExtraFields.InUse" xml:space="preserve">
+    <value>This field is used by transactions, reconciliations or templates.</value>
+  </data>
+  <data name="ExtraFields.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ExtraFields.Number" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="ExtraFields.Boolean" xml:space="preserve">
+    <value>Yes/no</value>
+  </data>
+  <data name="ExtraFields.PayeeRequired" xml:space="preserve">
+    <value>Select or enter a payee.</value>
+  </data>
+  <data name="ExtraFields.Formula" xml:space="preserve">
+    <value>Expression</value>
+  </data>
+  <data name="ExtraFields.Reference" xml:space="preserve">
+    <value>The expression has an unknown or circular reference.</value>
+  </data>
+  <data name="ExtraFields.Inexact" xml:space="preserve">
+    <value>A calculation did not yield an exact decimal result.</value>
+  </data>
+  <data name="Export.Column.ExtraFields" xml:space="preserve">
+    <value>Additional fields</value>
+  </data>
+  <data name="ExtraFields.Present" xml:space="preserve">
+    <value>Has a value</value>
+  </data>
+  <data name="ExtraFields.Missing" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="ExtraFields.Equal" xml:space="preserve">
+    <value>Exact value</value>
+  </data>
+  <data name="ExtraFields.Sort" xml:space="preserve">
+    <value>Sort by this field</value>
+  </data>
+  <data name="CategoriesText.Move" xml:space="preserve">
+    <value>Move category…</value>
+  </data>
 </root>

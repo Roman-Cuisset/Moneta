@@ -81,6 +81,34 @@ public sealed partial class MonetaFile
         return PublishNew(path, key, db, created);
     }
 
+    public static MonetaFile MigrateProtectedCopy(string source, string destination, string recoveryPath, ReadOnlySpan<char> password)
+    {
+        source = ValidatePath(source, true);
+        destination = ValidatePath(destination, false);
+        recoveryPath = ValidatePath(recoveryPath, false);
+        if (string.Equals(destination, recoveryPath, StringComparison.OrdinalIgnoreCase))
+            throw Error(DocumentError.DestinationExists, L.Get("Export.InvalidDestination"));
+        using var ownership = AcquireOwnership(source);
+        using var pinnedSource = File.OpenRead(source);
+        RejectCompanions(source);
+        var envelope = ProtectedEnvelope.Read(source);
+        using var sourceKey = ProtectionKey.Derive(password, envelope.Salt);
+        using var db = Decrypt(envelope, sourceKey);
+        var original = ReadValidated(db, true);
+        if (original.SchemaVersion >= CurrentSchemaVersion)
+            throw Error(DocumentError.InvalidData, L.Get("MonetaFile.UnknownMigration"));
+        EnsureNewDestination(destination);
+        using (AcquireOwnership(recoveryPath))
+            PublishBytes(recoveryPath, envelope.Bytes, null, temporary =>
+            {
+                CheckOriginal(temporary, envelope.Fingerprint);
+                CheckOriginal(source, envelope.Fingerprint);
+            });
+        var migrated = MonetaBackup.Upgrade(db, original);
+        using var destinationKey = ProtectionKey.Derive(password);
+        return PublishNew(destination, destinationKey, db, migrated, () => CheckOriginal(source, envelope.Fingerprint));
+    }
+
     public static MonetaFile ProtectCopy(string source, string destination, ReadOnlySpan<char> password)
     {
         source = ValidatePath(source, true);

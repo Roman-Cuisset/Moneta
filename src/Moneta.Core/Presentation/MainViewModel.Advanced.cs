@@ -9,7 +9,8 @@ public sealed partial class MainViewModel
     public IReadOnlyList<Allocation> Allocations => _document?.Allocations ?? [];
 
     public static TransactionDraft DraftOf(Transaction row) => new(row.Date, row.Amount, row.Direction, row.Label,
-        row.Payee.Name, row.Category.Name, row.Category.Subcategory, row.PaymentMode, row.Details);
+        row.Payee.Name, row.Category.Name, row.Category.Subcategory, row.PaymentMode, row.Details)
+        { ExtraValues = row.ExtraValues, ReplacesExtraValues = row.ExtraValues is not null };
 
     private static InvalidOperationException Incompatible() => new(L.Get("Advanced.Incompatible"));
 
@@ -175,6 +176,7 @@ public sealed partial class MainViewModel
     public TransferDetails ConvertToTransfer(TransactionSelection selection, TransferDraft draft)
     {
         var row = OrdinarySelection([selection]).Single();
+        if (row.ExtraValues is not null) throw Incompatible();
         var debit = row.Direction == TransactionDirection.Debit;
         if (row.Status != ReconciliationStatus.Unmarked || row.Date != draft.Date ||
             row.AccountId != (debit ? draft.SourceAccountId : draft.DestinationAccountId) ||

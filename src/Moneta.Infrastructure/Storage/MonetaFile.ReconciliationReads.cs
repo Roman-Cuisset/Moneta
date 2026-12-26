@@ -87,12 +87,12 @@ public sealed partial class MonetaFile
             {
                 using var command = Connection.CreateCommand(); command.Transaction = transaction;
                 var names = chunk.Select((_, index) => "$id" + index.ToString(CultureInfo.InvariantCulture)).ToArray();
-                command.CommandText = $"SELECT {TransactionColumns} FROM Transactions WHERE transaction_id IN ({string.Join(',', names)}) ORDER BY transaction_id COLLATE BINARY;";
+                command.CommandText = $"SELECT {TransactionColumns13} FROM Transactions WHERE transaction_id IN ({string.Join(',', names)}) ORDER BY transaction_id COLLATE BINARY;";
                 for (var index = 0; index < chunk.Length; index++) command.Parameters.AddWithValue(names[index], chunk[index].ToString("D"));
                 using var reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    var value = ReadTransaction(reader, ledgerLookup); FinancialRules.ValidateTransaction(value, Snapshot); values.Add(value);
+                    var value = ReadTransaction(reader, ledgerLookup, hasExtraValues: true); FinancialRules.ValidateTransaction(value, Snapshot); values.Add(value);
                 }
             }
             if (values.Count != frozen.Length) throw Error(DocumentError.InvalidData, L.Get("MonetaFile.ASelectedTransactionNoLongerExists"));

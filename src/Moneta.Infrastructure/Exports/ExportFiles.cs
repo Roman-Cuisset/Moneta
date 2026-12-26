@@ -8,6 +8,12 @@ public readonly record struct ExportProgress(int Completed, int Total);
 
 public static class ExportFiles
 {
+    public static void WriteCategoryText(string destination, string text, bool overwrite)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        WriteAtomic(destination, ".txt", overwrite, stream => stream.Write(new UTF8Encoding(false, true).GetBytes(text)), default);
+    }
+
     public static string Extension(ExportFormat format) => format switch
     {
         ExportFormat.Csv => ".csv", ExportFormat.Excel => ".xlsx", ExportFormat.Qif => ".qif",

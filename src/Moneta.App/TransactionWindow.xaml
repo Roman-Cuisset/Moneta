@@ -17,7 +17,7 @@
                        TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0"
                        AutomationProperties.AutomationId="TransactionDraftNotice" />
         </StackPanel>
-        <ScrollViewer Grid.Row="1" Style="{StaticResource DialogFormScroll}">
+        <ScrollViewer x:Name="EntryScroller" Grid.Row="1" Style="{StaticResource DialogFormScroll}">
             <StackPanel Margin="0,0,8,0">
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="160" /></Grid.ColumnDefinitions>
@@ -102,6 +102,9 @@
                 <TextBox x:Name="EntryNotes" MaxLength="2000" AcceptsReturn="True" TextWrapping="Wrap"
                          Height="84" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
                          AutomationProperties.AutomationId="EntryNotes" AutomationProperties.Name="{loc:LocalizedText TransactionWindow.TransactionNotesOptional}" />
+                <Expander x:Name="ExtraSection" Header="{loc:LocalizedText ExtraFields.Title}" Margin="0,8,0,0" Visibility="Collapsed">
+                    <StackPanel x:Name="ExtraInputs" />
+                </Expander>
             </StackPanel>
         </ScrollViewer>
         <StackPanel Grid.Row="2" Margin="0,12,0,0">

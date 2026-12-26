@@ -36,7 +36,7 @@ public sealed partial class MonetaFile
                     while (reader.Read())
                     {
                         token.ThrowIfCancellationRequested();
-                        var row = ReadTransaction(reader, lookup);
+                        var row = ReadTransaction(reader, lookup, hasExtraValues: true);
                         rows.TryAdd(row.Id, row);
                         if (rows.Count > 250_000) throw Error(DocumentError.InvalidData, L.Get("BankImport.CandidatesLimit"));
                     }
@@ -47,14 +47,14 @@ public sealed partial class MonetaFile
                     ConfigureIds(command, chunk);
                     command.Parameters.AddWithValue("$from", from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
                     command.Parameters.AddWithValue("$through", through.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-                    command.CommandText = $"SELECT {TransactionColumns} FROM Transactions WHERE account_id IN ({IdParameters(chunk.Length)}) AND date BETWEEN $from AND $through;";
+                    command.CommandText = $"SELECT {TransactionColumns13} FROM Transactions WHERE account_id IN ({IdParameters(chunk.Length)}) AND date BETWEEN $from AND $through;";
                     ReadRows();
                 }
                 // A matching FITID or file identity still matters after an existing entry's date has changed.
                 foreach (var chunk in ids.Where(id => !rows.ContainsKey(id)).Chunk(256))
                 {
                     ConfigureIds(command, chunk);
-                    command.CommandText = $"SELECT {TransactionColumns} FROM Transactions WHERE transaction_id IN ({IdParameters(chunk.Length)});";
+                    command.CommandText = $"SELECT {TransactionColumns13} FROM Transactions WHERE transaction_id IN ({IdParameters(chunk.Length)});";
                     ReadRows();
                 }
                 return rows.Values.ToArray();

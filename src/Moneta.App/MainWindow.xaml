@@ -299,6 +299,8 @@
                             <Separator />
                             <MenuItem x:Name="ResetRegisterColumnsItem" Header="{loc:LocalizedText RegisterColumns.Reset}" Click="ResetRegisterColumns_Click" />
                         </MenuItem>
+                        <MenuItem x:Name="ExtraColumnsMenu" Header="{loc:LocalizedText ExtraFields.Title}"
+                                  SubmenuOpened="ExtraColumns_Opened" Visibility="Collapsed" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ViewOn2LinesAccessKey}" InputGestureText="F4" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem x:Name="ShowMarkingDatesItem" Header="{loc:LocalizedText MainWindow.ClearingDates}" IsCheckable="True" IsChecked="{Binding ShowMarkingDates, Mode=OneWay}" Command="{x:Static local:WindowCommands.ShowMarkingDates}" InputGestureText="{loc:LocalizedText Gestures.F11Registre}" AutomationProperties.AutomationId="ShowMarkingDatesCommand" />
                         <MenuItem x:Name="NewestFirstRegisterItem" Header="{loc:LocalizedText LedgerDateSort.NewestFirst}"
@@ -340,7 +342,8 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.BankReconciliationAccessKey}" Command="{x:Static local:WindowCommands.Reconcile}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajRRegistre}" AutomationProperties.AutomationId="ReconcileCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ReExaminingAnInheritedCloseState}" Command="{x:Static local:WindowCommands.ReleaseLegacyReconciliation}" ToolTip="{loc:LocalizedText MainWindow.WithoutLinkedStatementExplicitReleaseWithMotiveAnd}" AutomationProperties.AutomationId="ReleaseLegacyCommand" />
                         <Separator />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.SelectAPayee}" InputGestureText="F10" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.SelectAPayee}" InputGestureText="F10"
+                                  Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="LoadPayee" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ClearingDate}" Command="{x:Static local:WindowCommands.MarkingDate}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajPRegistre}" AutomationProperties.AutomationId="MarkingDateCommand" /><Separator />
                         <MenuItem Header="{loc:LocalizedText Advanced.Multiple}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Multiple" InputGestureText="F2" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.EditGroup}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Group" InputGestureText="Ctrl+M" />
@@ -354,7 +357,10 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.DeleteTheEntireTransfer}" Command="{x:Static local:WindowCommands.DeleteTransfer}" AutomationProperties.AutomationId="DeleteTransferCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ConvertALineToTransfer}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Convert" />
                         <MenuItem Header="{loc:LocalizedText Advanced.Split}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Split" InputGestureText="F6" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.AdditionalFields}" InputGestureText="F3" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.AdditionalFields}" InputGestureText="F3"
+                                  Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="ExtraValues" />
+                        <MenuItem Header="{loc:LocalizedText ExtraFields.Definitions}"
+                                  Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="ExtraDefinitions" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.AddToSchedule}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Schedule" />
                         <MenuItem Header="{loc:LocalizedText Advanced.Template}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Template" />
                         <MenuItem Header="{loc:LocalizedText Advanced.Use}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Use" />

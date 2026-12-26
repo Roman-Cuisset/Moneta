@@ -21,7 +21,7 @@ public partial class MainWindow
             "PaymentMethod" => ReferenceKind.PaymentMethod,
             _ => ReferenceKind.Payee
         };
-        new ReferencesWindow(model, kind) { Owner = this }.ShowDialog();
+        new ReferencesWindow(model, kind, allowTextExport: !_workspace.IsProtected) { Owner = this }.ShowDialog();
         QuickTransaction.RefreshSuggestions();
         CommandManager.InvalidateRequerySuggested();
     }

@@ -34,7 +34,10 @@ internal sealed class DraftCatalog(FinancialDocument document)
             PaymentMethodId = method?.Id, PaymentMode = method?.Name,
             CreatedUtc = previous?.CreatedUtc ?? now, ModifiedUtc = now,
             Revision = previous?.Revision ?? 1,
-            MarkedOn = previous?.MarkedOn, ReconciliationId = previous?.ReconciliationId
+            MarkedOn = previous?.MarkedOn, ReconciliationId = previous?.ReconciliationId,
+            ExtraValues = ExtraFields.Calculate(document.ExtraFieldDefinitions,
+                draft.ReplacesExtraValues ? draft.ExtraValues : previous?.ExtraValues,
+                draft.Direction == TransactionDirection.Debit ? -draft.Amount : draft.Amount)
         };
     }
 

@@ -9148,4 +9148,79 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
   <data name="Security.ModalRestoredNotice" xml:space="preserve">
     <value>Відкриту форму відновлено без автоматичного підтвердження. Перевірте поля перед збереженням.</value>
   </data>
+  <data name="CategoriesText.Import" xml:space="preserve">
+    <value>Імпортувати текстовий список…</value>
+  </data>
+  <data name="CategoriesText.Export" xml:space="preserve">
+    <value>Експортувати текстовий список…</value>
+  </data>
+  <data name="CategoriesText.InvalidLine" xml:space="preserve">
+    <value>Некоректний рядок {0}. Робіть відступ для підкатегорій табуляцією.</value>
+  </data>
+  <data name="CategoriesText.Keep" xml:space="preserve">
+    <value>Залишити — {0}</value>
+  </data>
+  <data name="CategoriesText.Add" xml:space="preserve">
+    <value>Додати — {0}</value>
+  </data>
+  <data name="CategoriesText.TooLarge" xml:space="preserve">
+    <value>Список категорій перевищує допустимий розмір.</value>
+  </data>
+  <data name="CategoriesText.Root" xml:space="preserve">
+    <value>Основна категорія</value>
+  </data>
+  <data name="CategoriesText.Promote" xml:space="preserve">
+    <value>«{0}» стане основною категорією. Решту підкатегорій буде перенесено до неї.</value>
+  </data>
+  <data name="ExtraFields.Title" xml:space="preserve">
+    <value>Додаткові поля</value>
+  </data>
+  <data name="ExtraFields.Definitions" xml:space="preserve">
+    <value>Визначення полів…</value>
+  </data>
+  <data name="ExtraFields.Invalid" xml:space="preserve">
+    <value>Неприпустиме визначення або значення додаткового поля.</value>
+  </data>
+  <data name="ExtraFields.InUse" xml:space="preserve">
+    <value>Це поле використовується в операціях, звірках або шаблонах.</value>
+  </data>
+  <data name="ExtraFields.Text" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="ExtraFields.Number" xml:space="preserve">
+    <value>Число</value>
+  </data>
+  <data name="ExtraFields.Boolean" xml:space="preserve">
+    <value>Так/ні</value>
+  </data>
+  <data name="ExtraFields.PayeeRequired" xml:space="preserve">
+    <value>Виберіть або введіть контрагента.</value>
+  </data>
+  <data name="ExtraFields.Formula" xml:space="preserve">
+    <value>Вираз</value>
+  </data>
+  <data name="ExtraFields.Reference" xml:space="preserve">
+    <value>Вираз містить невідоме або циклічне посилання.</value>
+  </data>
+  <data name="ExtraFields.Inexact" xml:space="preserve">
+    <value>Обчислення не дає точного десяткового результату.</value>
+  </data>
+  <data name="Export.Column.ExtraFields" xml:space="preserve">
+    <value>Додаткові поля</value>
+  </data>
+  <data name="ExtraFields.Present" xml:space="preserve">
+    <value>Заповнено</value>
+  </data>
+  <data name="ExtraFields.Missing" xml:space="preserve">
+    <value>Відсутнє</value>
+  </data>
+  <data name="ExtraFields.Equal" xml:space="preserve">
+    <value>Точне значення</value>
+  </data>
+  <data name="ExtraFields.Sort" xml:space="preserve">
+    <value>Сортувати за цим полем</value>
+  </data>
+  <data name="CategoriesText.Move" xml:space="preserve">
+    <value>Перемістити категорію…</value>
+  </data>
 </root>

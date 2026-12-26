@@ -334,6 +334,7 @@ public sealed class AccountManagementTests
             provenance = initial.ReadBankPerfectProvenance()!;
         }
         Execute(FileName, """
+            DROP TABLE ExtraFieldDefinitions; ALTER TABLE Transactions DROP COLUMN extra_values;
             DROP TABLE Attachments; DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations; DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
             DROP TABLE ScheduleDecisions; DROP TABLE SchedulePlans;
             ALTER TABLE Accounts DROP COLUMN holder;

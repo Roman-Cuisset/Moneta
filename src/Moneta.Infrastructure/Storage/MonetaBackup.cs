@@ -220,7 +220,8 @@ public static class MonetaBackup
         if (original.SchemaVersion <= 8) MonetaFile.UpgradeV8(connection);
         if (original.SchemaVersion <= 9) MonetaFile.UpgradeV9(connection);
         if (original.SchemaVersion <= 10) MonetaFile.UpgradeV10(connection);
-        MonetaFile.UpgradeV11(connection);
+        if (original.SchemaVersion <= 11) MonetaFile.UpgradeV11(connection);
+        MonetaFile.UpgradeV12(connection);
         var upgraded = MonetaFile.ReadValidated(connection);
         // Compare historical ledgers through their original canonical projection;
         // newer digests additionally certify reconciliation history and transfer links.
@@ -445,6 +446,13 @@ public static class MonetaBackup
                 JsonSerializer.Serialize(writer, snapshot.Allocations.OrderBy(value => value.TransactionId));
             }
             if (snapshot.SchemaVersion >= 12) writer.WriteString("attachments", snapshot.AttachmentDigest);
+            if (snapshot.SchemaVersion >= 13)
+            {
+                writer.WritePropertyName("categoryOrder");
+                JsonSerializer.Serialize(writer, snapshot.Categories.Select(item => item.Id));
+                writer.WritePropertyName("extraDefinitions");
+                JsonSerializer.Serialize(writer, snapshot.ExtraFieldDefinitions);
+            }
             if (snapshot.SchemaVersion >= 11)
             {
                 writer.WritePropertyName("categoryRules");

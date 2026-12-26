@@ -24,6 +24,7 @@ public static class FinancialRules
     public static void ValidateCatalog(FinancialDocument metadata)
     {
         ArgumentNullException.ThrowIfNull(metadata);
+        ExtraFields.ValidateDefinitions(metadata.ExtraFieldDefinitions);
         var categories = new Dictionary<Guid, LedgerCategory>();
         var categoryNames = new HashSet<(Guid?, string)>();
         foreach (var category in metadata.Categories)
@@ -60,12 +61,15 @@ public static class FinancialRules
         public readonly Dictionary<Guid, LedgerPayee> Payees = metadata.Payees.ToDictionary(item => item.Id);
         public readonly Dictionary<Guid, LedgerCategory> Categories = metadata.Categories.ToDictionary(item => item.Id);
         public readonly Dictionary<Guid, PaymentMethod> Methods = metadata.PaymentMethods.ToDictionary(item => item.Id);
+        public readonly Dictionary<Guid, ExtraFieldKind> Extra = metadata.ExtraFieldDefinitions.ToDictionary(item => item.Id, item => item.Kind);
     }
 
     private static void ValidateTransaction(Transaction value, FinancialDocument metadata, TransactionCatalog? index)
     {
         ArgumentNullException.ThrowIfNull(value);
         ArgumentNullException.ThrowIfNull(metadata);
+        if (value.ExtraValues is not null)
+            ExtraFields.ValidateValues(value.ExtraValues, index?.Extra ?? metadata.ExtraFieldDefinitions.ToDictionary(item => item.Id, item => item.Kind));
         if (value.Id == Guid.Empty || value.AccountId == Guid.Empty || value.PayeeId == Guid.Empty ||
             value.CategoryId == Guid.Empty || value.SubcategoryId == Guid.Empty || value.PaymentMethodId == Guid.Empty)
             throw new ArgumentException(L.Get("FinancialRules.InvalidTransactionAccountOrReferenceIdentifier"), nameof(value));
