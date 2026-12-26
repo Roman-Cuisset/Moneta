@@ -9020,7 +9020,7 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
     <value>Чернетки запечатано в пам'яті. Розблокуйте файл перед закриттям.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Не вдалося запечатати чернетку</value>
+    <value>Не вдалося захистити незбережені зміни</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Чернетку відновлено із захищеної пам'яті (Ctrl+S для збереження).</value>
@@ -9129,5 +9129,23 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>Локальний блокнот зберігається відкрито (notes.txt). Не записуйте туди паролі.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>Останню чернетку не вдалося запечатати в пам'яті перед блокуванням. Збережені на диску дані неушкоджені, попередньо запечатана чернетка збережена. Після розблокування перевірте останні правки та збережіть їх (Ctrl+S).</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Це вкладення перевищить ліміт 64 МіБ для захищених чернеток у пам'яті. Його не додано: спершу збережіть поточні зміни (Ctrl+S), потім повторіть спробу.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Ваші зміни було збережено та перевірено на диску перед блокуванням.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>Захищену копію «{0}» було збережено та перевірено перед блокуванням. Вихідна тека залишається заблокованою зі збереженою чернеткою.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>Вторинне автоматичне резервне копіювання пропущено через блокування сеансу; основний збережений файл неушкоджений.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Відкриту форму відновлено без автоматичного підтвердження. Перевірте поля перед збереженням.</value>
   </data>
 </root>

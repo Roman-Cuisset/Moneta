@@ -9020,7 +9020,7 @@ Obie operacje i powiązane opłaty zostaną usunięte razem. Zapisane już ślad
     <value>Wersje robocze są zapieczętowane w pamięci. Odblokuj plik przed zamknięciem.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Nie udało się zapieczętować wersji roboczej</value>
+    <value>Nie udało się zabezpieczyć oczekujących zmian</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Przywrócono wersję roboczą z chronionej pamięci (Ctrl+S aby zapisać).</value>
@@ -9129,5 +9129,23 @@ Obie operacje i powiązane opłaty zostaną usunięte razem. Zapisane już ślad
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>Lokalny notatnik jest zapisywany jawnie (notes.txt). Nie zapisuj tam haseł.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>Ostatni szkic nie mógł zostać zabezpieczony w pamięci przed zablokowaniem. Zapisane dane na dysku są nienaruszone, a poprzednio zabezpieczony szkic został zachowany. Po odblokowaniu sprawdź ostatnie zmiany i zapisz je skrótem Ctrl+S.</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Ten załącznik przekroczyłby limit 64 MiB dla chronionych szkiców w pamięci. Nie został dodany: najpierw zapisz oczekujące zmiany (Ctrl+S), a następnie spróbuj ponownie.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Zmiany zostały zapisane i zweryfikowane na dysku przed zablokowaniem.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>Chroniona kopia „{0}” została zapisana i zweryfikowana przed zablokowaniem. Oryginalny folder pozostaje zablokowany z nienaruszonym szkicem.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>Pominięto dodatkową automatyczną kopię zapasową, ponieważ sesja została zablokowana; zapisany plik główny jest nienaruszony.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Otwarty formularz został przywrócony bez automatycznego zatwierdzenia. Sprawdź pola przed potwierdzeniem.</value>
   </data>
 </root>

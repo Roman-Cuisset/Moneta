@@ -7,7 +7,7 @@ using Moneta.Infrastructure.Exports;
 
 namespace Moneta.App;
 
-public partial class LoanWindow : Window
+public partial class LoanWindow : Window, IRecoverableModal
 {
     private sealed record AccountChoice(Guid? Id, string Label);
     private sealed record RowView(int Number, string DateText, string Payment, string Principal, string Interest, string Insurance, string Fees, string Remaining);
@@ -285,5 +285,50 @@ public partial class LoanWindow : Window
         const NumberStyles style = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign;
         return decimal.TryParse(trimmed, style, L.FormatCulture, out value) ||
                decimal.TryParse(trimmed, style, CultureInfo.InvariantCulture, out value);
+    }
+
+    public ModalDraftState? CaptureDraftState()
+    {
+        return new ModalDraftState(
+            ModalDraftState.LoanKind,
+            _editingId,
+            new Dictionary<string, string?>
+            {
+                ["name"] = LoanName.Text,
+                ["currency"] = (LoanCurrency.SelectedItem as Currency)?.Code,
+                ["principal"] = LoanPrincipal.Text,
+                ["rate"] = LoanRate.Text,
+                ["term"] = LoanTerm.Text,
+                ["start"] = LoanStart.Text,
+                ["frequency"] = LoanFrequency.SelectedIndex.ToString(CultureInfo.InvariantCulture),
+                ["kind"] = LoanKind.SelectedIndex.ToString(CultureInfo.InvariantCulture),
+                ["fees"] = LoanFees.Text,
+                ["insurance"] = LoanInsurance.Text,
+                ["paymentAccountId"] = (PaymentAccountBox.SelectedItem as AccountChoice)?.Id?.ToString("D"),
+                ["debtAccountId"] = (DebtAccountBox.SelectedItem as AccountChoice)?.Id?.ToString("D")
+            });
+    }
+
+    public void RestoreDraftState(ModalDraftState state)
+    {
+        if (state.Kind != ModalDraftState.LoanKind) return;
+        if (state.TargetId is { } tid) _editingId = tid;
+        var f = state.Fields;
+        if (f.TryGetValue("name", out var n) && n is not null) LoanName.Text = n;
+        if (f.TryGetValue("currency", out var cc) && cc is not null)
+            LoanCurrency.SelectedItem = LoanCurrency.Items.OfType<Currency>().FirstOrDefault(c => c.Code == cc) ?? LoanCurrency.SelectedItem;
+        if (f.TryGetValue("principal", out var pr) && pr is not null) LoanPrincipal.Text = pr;
+        if (f.TryGetValue("rate", out var r) && r is not null) LoanRate.Text = r;
+        if (f.TryGetValue("term", out var tm) && tm is not null) LoanTerm.Text = tm;
+        if (f.TryGetValue("start", out var st) && st is not null) LoanStart.Text = st;
+        if (f.TryGetValue("frequency", out var fr) && int.TryParse(fr, out var fri) && fri >= 0 && fri < LoanFrequency.Items.Count) LoanFrequency.SelectedIndex = fri;
+        if (f.TryGetValue("kind", out var k) && int.TryParse(k, out var ki) && ki >= 0 && ki < LoanKind.Items.Count) LoanKind.SelectedIndex = ki;
+        if (f.TryGetValue("fees", out var fe) && fe is not null) LoanFees.Text = fe;
+        if (f.TryGetValue("insurance", out var ins) && ins is not null) LoanInsurance.Text = ins;
+        if (f.TryGetValue("paymentAccountId", out var pa) && Guid.TryParse(pa, out var pag))
+            PaymentAccountBox.SelectedItem = PaymentAccountBox.Items.OfType<AccountChoice>().FirstOrDefault(a => a.Id == pag) ?? PaymentAccountBox.SelectedItem;
+        if (f.TryGetValue("debtAccountId", out var da) && Guid.TryParse(da, out var dag))
+            DebtAccountBox.SelectedItem = DebtAccountBox.Items.OfType<AccountChoice>().FirstOrDefault(a => a.Id == dag) ?? DebtAccountBox.SelectedItem;
+        ComputeCurrent();
     }
 }

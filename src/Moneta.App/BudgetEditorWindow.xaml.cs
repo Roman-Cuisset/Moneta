@@ -5,7 +5,7 @@ using Moneta.Core;
 
 namespace Moneta.App;
 
-public partial class BudgetEditorWindow : Window
+public partial class BudgetEditorWindow : Window, IRecoverableModal
 {
     private readonly FinancialDocument _document;
     private readonly Guid _id;
@@ -243,5 +243,65 @@ public partial class BudgetEditorWindow : Window
             DateTimeStyles.None, out var month) && month != default
             ? month
             : throw new ArgumentException(L.Get("BudgetEditorWindow.EnterTheMonthInMmYyyyFormat"));
+    }
+
+    public ModalDraftState? CaptureDraftState()
+    {
+        var fields = new Dictionary<string, string?>
+        {
+            ["name"] = NameInput.Text,
+            ["kind"] = KindInput.SelectedIndex.ToString(CultureInfo.InvariantCulture),
+            ["period"] = PeriodInput.SelectedIndex.ToString(CultureInfo.InvariantCulture),
+            ["currency"] = (CurrencyInput.SelectedItem as Currency)?.Code,
+            ["amount"] = AmountInput.Text,
+            ["month"] = MonthInput.Text,
+            ["endDate"] = EndDateInput.Text,
+            ["alertsEnabled"] = AlertsEnabledInput.IsChecked == true ? "1" : "0",
+            ["thresholds"] = ThresholdsInput.Text
+        };
+        for (var i = 0; i < 12; i++) fields[$"m{i}"] = _monthBoxes[i]?.Text;
+        var ids = new List<Guid>();
+        foreach (var item in AccountsInput.SelectedItems.Cast<Choice>()) ids.Add(item.Id);
+        // Pack category IDs in Fields as CSV to keep accounts/categories unambiguous.
+        fields["accountIds"] = string.Join(",", AccountsInput.SelectedItems.Cast<Choice>().Select(c => c.Id.ToString("D")));
+        fields["categoryIds"] = string.Join(",", CategoriesInput.SelectedItems.Cast<Choice>().Select(c => c.Id.ToString("D")));
+        return new ModalDraftState(ModalDraftState.BudgetKind, _id, fields, ids.ToArray());
+    }
+
+    public void RestoreDraftState(ModalDraftState state)
+    {
+        if (state.Kind != ModalDraftState.BudgetKind) return;
+        var f = state.Fields;
+        if (f.TryGetValue("name", out var n) && n is not null) NameInput.Text = n;
+        if (f.TryGetValue("kind", out var k) && int.TryParse(k, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ki) && ki is 0 or 1)
+            KindInput.SelectedIndex = ki;
+        if (f.TryGetValue("period", out var p) && int.TryParse(p, NumberStyles.Integer, CultureInfo.InvariantCulture, out var pi) && pi is >= 0 and <= 2)
+            PeriodInput.SelectedIndex = pi;
+        if (f.TryGetValue("currency", out var cc) && cc is not null)
+            CurrencyInput.SelectedItem = CurrencyInput.Items.OfType<Currency>().FirstOrDefault(c => c.Code == cc) ?? CurrencyInput.SelectedItem;
+        if (f.TryGetValue("amount", out var a) && a is not null) AmountInput.Text = a;
+        if (f.TryGetValue("month", out var m) && m is not null) MonthInput.Text = m;
+        if (f.TryGetValue("endDate", out var ed) && ed is not null) EndDateInput.Text = ed;
+        if (f.TryGetValue("alertsEnabled", out var ae)) AlertsEnabledInput.IsChecked = ae == "1";
+        if (f.TryGetValue("thresholds", out var th) && th is not null) ThresholdsInput.Text = th;
+        for (var i = 0; i < 12; i++)
+            if (f.TryGetValue($"m{i}", out var mv) && mv is not null && _monthBoxes[i] is not null)
+                _monthBoxes[i].Text = mv;
+        if (f.TryGetValue("accountIds", out var accs) && !string.IsNullOrEmpty(accs))
+        {
+            var set = accs.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(Guid.Parse).ToHashSet();
+            AccountsInput.SelectedItems.Clear();
+            foreach (var item in AccountsInput.Items.Cast<Choice>().Where(c => set.Contains(c.Id)))
+                AccountsInput.SelectedItems.Add(item);
+        }
+        if (f.TryGetValue("categoryIds", out var cats) && !string.IsNullOrEmpty(cats))
+        {
+            var set = cats.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(Guid.Parse).ToHashSet();
+            CategoriesInput.SelectedItems.Clear();
+            foreach (var item in CategoriesInput.Items.Cast<Choice>().Where(c => set.Contains(c.Id)))
+                CategoriesInput.SelectedItems.Add(item);
+        }
+        UpdatePeriodFields();
+        UpdateAllocationSum();
     }
 }

@@ -6,7 +6,7 @@ using Moneta.Core.Presentation;
 
 namespace Moneta.App;
 
-public partial class TransactionWindow : Window
+public partial class TransactionWindow : Window, IRecoverableModal
 {
     private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly MainViewModel _model;
@@ -288,5 +288,48 @@ public partial class TransactionWindow : Window
         var summary = $"{EntryLabel.Text.Trim()} · {EntryDate.Text.Trim()}";
         new AttachmentsWindow(_workspace, _attachmentTemps, _editingId.Value, summary, readOnly: false) { Owner = this }.ShowDialog();
         UpdateAttachmentsButton();
+    }
+
+    public ModalDraftState? CaptureDraftState()
+    {
+        if (CollectOnly || _submitting) return null;
+        return new ModalDraftState(
+            ModalDraftState.TransactionKind,
+            _editingId,
+            new Dictionary<string, string?>
+            {
+                ["accountId"] = _accountId.ToString("D"),
+                ["editingRevision"] = _editingRevision.ToString(CultureInfo.InvariantCulture),
+                ["date"] = EntryDate.Text,
+                ["direction"] = EntryDirection.SelectedIndex.ToString(CultureInfo.InvariantCulture),
+                ["amount"] = EntryAmount.Text,
+                ["label"] = EntryLabel.Text,
+                ["notes"] = EntryNotes.Text,
+                ["mode"] = EntryPaymentMode.Text,
+                ["payee"] = EntryPayee.Text,
+                ["category"] = EntryCategory.Text,
+                ["subcategory"] = EntrySubcategory.Text
+            });
+    }
+
+    public void RestoreDraftState(ModalDraftState state)
+    {
+        if (state.Kind != ModalDraftState.TransactionKind) return;
+        var f = state.Fields;
+        _applyingRule = true;
+        try
+        {
+            if (f.TryGetValue("date", out var d) && d is not null) EntryDate.Text = d;
+            if (f.TryGetValue("direction", out var dir) && int.TryParse(dir, NumberStyles.Integer, CultureInfo.InvariantCulture, out var di) && di is 0 or 1)
+                EntryDirection.SelectedIndex = di;
+            if (f.TryGetValue("amount", out var a) && a is not null) EntryAmount.Text = a;
+            if (f.TryGetValue("label", out var l) && l is not null) EntryLabel.Text = l;
+            if (f.TryGetValue("notes", out var n) && n is not null) EntryNotes.Text = n;
+            if (f.TryGetValue("mode", out var m) && m is not null) EntryPaymentMode.Text = m;
+            if (f.TryGetValue("payee", out var p) && p is not null) EntryPayee.Text = p;
+            if (f.TryGetValue("category", out var c) && c is not null) EntryCategory.Text = c;
+            if (f.TryGetValue("subcategory", out var sc) && sc is not null) EntrySubcategory.Text = sc;
+        }
+        finally { _applyingRule = false; }
     }
 }

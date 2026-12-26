@@ -9020,7 +9020,7 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
     <value>草稿已加密保存在内存中，请先解锁以保存或放弃后再关闭。</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>无法加密保护草稿</value>
+    <value>无法保护待保存的更改</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>已从受保护内存中恢复未保存草稿（Ctrl+S 保存）。</value>
@@ -9129,5 +9129,23 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>本地记事本独立于账本文件并以明文（notes.txt）存储，请勿在其中记录密码或机密信息。</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>锁定前无法在内存中封装最新草稿。磁盘上已保存的数据完好无损，此前已封装的草稿仍予保留。解锁后请检查最新修改并使用 Ctrl+S 保存。</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>此附件将超过受保护内存草稿的 64 MiB 上限，因此未添加。请先使用 Ctrl+S 保存当前更改，然后重试。</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>您的更改已在锁定前保存并在磁盘上验证。</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>受保护副本“{0}”已在锁定前保存并验证。原文件夹及其草稿仍保持锁定。</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>由于会话已锁定，已跳过次要自动备份；已保存的主文件完好无损。</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>已恢复打开的表单且未自动提交。请在确认前检查各字段。</value>
   </data>
 </root>

@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.0/Moneta-0.7.0-win-x64.exe"><strong>Download Moneta 0.7.0 Alpha for Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.1/Moneta-0.7.1-win-x64.exe"><strong>Download Moneta 0.7.1 Alpha for Windows</strong></a><br>
   <sub>Windows 11 x64 · standalone installer · .NET runtime included · no SDK required</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.1"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Latest public version" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
   <img alt="Platform: Windows 11 x64" src="https://img.shields.io/badge/platform-Windows%2011%20x64-0b1f3a?style=flat-square">
@@ -27,7 +27,8 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Official website</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">All releases</a> ·
-  <a href="docs/releases/0.7.0.md">What’s new</a> ·
+  <a href="docs/releases/0.7.1.md">What’s new</a> ·
+  <a href="docs/GUIDE-DE-PREMIERE-UTILISATION.md">First-use guide</a> ·
   <a href="docs/ALPHA_GUIDE.md">Alpha guide</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
@@ -35,6 +36,15 @@
 Moneta brings your accounts, operations, currencies, budgets, and backups together in one desktop application. Your financial documents remain local files that you choose and control — no online account is required.
 
 The downloads badge counts GitHub release assets across all versions, including technical assets. One person may download several assets.
+
+## New in 0.7.1 Alpha
+
+- **Save/lock race fixed (`UseCommit` / `CommitEpoch` / `SaveOutcome`).** Eliminates false authentication/corruption errors when locking occurs after a durable disk save, prevents plaintext retention after lock, clears obsolete pre-save drafts, and refuses stale pre-save drafts from overwriting committed saves.
+- **Binary draft format v2 (`MONETADR`).** Eliminates Base64 overhead from sealed in-memory drafts (~47.9 MiB → ~64 MiB effective raw capacity within the 64 MiB ceiling), with strict truncation/length validation and pre-checks before admitting oversized attachments.
+- **Recoverable financial modals (`IRecoverableModal`).** Preserves unvalidated edits across 7 financial modal dialogs (`TransactionWindow`, `TransferWindow`, `ReconciliationWindow`, `BudgetEditorWindow`, `ScheduleEditorWindow`, `RulesWindow`, `LoanWindow`) without ever capturing secrets or auto-submitting on unlock.
+- **Reliability & 15-language messages.** Disposes `CancellationTokenSource` properly in `MainWindow.Security.cs`, cancels/closes `BackupHistoryWindow` immediately on lock, snapshots `IsProtected`/`SessionGeneration` in `MainWindow.Backups.cs`, and adds 7 NFC-normalized security messages across all 15 languages.
+
+[Release notes](docs/releases/0.7.1.md) · [First-use guide](docs/GUIDE-DE-PREMIERE-UTILISATION.md) · [Mission 45 report](docs/MISSION_45_REPORT.md)
 
 ## New in 0.7.0 Alpha
 

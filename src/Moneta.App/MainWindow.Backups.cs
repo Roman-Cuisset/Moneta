@@ -10,7 +10,7 @@ namespace Moneta.App;
 public partial class MainWindow
 {
     private sealed record BackupKey(Guid DocumentId, string Destination);
-    private sealed record BackupJob(BackupKey Key, BackupPolicy Policy, string Source, FinancialDocument Snapshot, BackupKind? Kind);
+    private sealed record BackupJob(BackupKey Key, BackupPolicy Policy, string Source, FinancialDocument Snapshot, BackupKind? Kind, bool IsProtected, long SessionGeneration);
     private sealed record BackupNotice(BackupVersion? Latest = null, string? Failure = null, string? Outcome = null,
         bool FailureAfterSave = false);
 
@@ -62,7 +62,7 @@ public partial class MainWindow
         if (kind is BackupKind.AfterSave && (!policy.Enabled || !policy.AfterSave) ||
             kind is BackupKind.Daily && (!policy.Enabled || !policy.Daily))
             return null;
-        var job = new BackupJob(new(snapshot.Id, policy.Destination), policy, source, snapshot, kind);
+        var job = new BackupJob(new(snapshot.Id, policy.Destination), policy, source, snapshot, kind, _workspace.IsProtected, _workspace.SessionGeneration);
         if (_runningBackup is not null)
         {
             if (kind == BackupKind.AfterSave || (kind is null && _queuedBackup is null))
@@ -88,7 +88,7 @@ public partial class MainWindow
             {
                 if (current.Kind is { } kind)
                 {
-                    if (_workspace.IsProtected)
+                    if (current.IsProtected)
                     {
                         var result = await Task.Run(() => _workspace.RunProtectedBackup(_backupLibrary, current.Policy, kind, cancellation.Token));
                         var outcome = result.RotationIncomplete
@@ -114,7 +114,7 @@ public partial class MainWindow
                 }
                 else
                 {
-                    if (_workspace.IsProtected)
+                    if (current.IsProtected)
                     {
                         var (versions, unverified) = await Task.Run(() => _workspace.GetProtectedHistory(_backupLibrary, current.Policy, cancellation.Token));
                         var latest = versions.Count > 0
@@ -171,7 +171,10 @@ public partial class MainWindow
                 job = _queuedBackup;
                 _queuedBackup = null;
                 if (job?.Kind == BackupKind.AfterSave && job.Policy != _readBackupPolicy()) job = null;
-                RefreshBackupUi();
+                if (!_workspace.IsLocked && _workspace.SessionGeneration == current.SessionGeneration)
+                    RefreshBackupUi();
+                else if (_workspace.IsLocked)
+                    RefreshBackupUi();
             }
         }
     }

@@ -9020,7 +9020,7 @@ EUR ↔ BYN · Национальный банк Республики Белар
     <value>Черновики защищены в памяти. Разблокируйте файл, чтобы сохранить или отменить их перед закрытием.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Не удалось защитить черновик</value>
+    <value>Не удалось защитить несохранённые изменения</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Черновик восстановлен из защищённой памяти (Ctrl+S для сохранения).</value>
@@ -9129,5 +9129,23 @@ EUR ↔ BYN · Национальный банк Республики Белар
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>Локальный блокнот хранится отдельно в открытом виде (notes.txt). Не записывайте туда пароли.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>Последний черновик не удалось запечатать в памяти перед блокировкой. Сохранённые на диске данные не повреждены, ранее запечатанный черновик сохранён. После разблокировки проверьте последние правки и сохраните их (Ctrl+S).</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Это вложение превысит лимит 64 МиБ для защищённых черновиков в памяти. Оно не добавлено: сначала сохраните текущие изменения (Ctrl+S), затем повторите попытку.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Ваши изменения были сохранены и проверены на диске перед блокировкой.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>Защищённая копия «{0}» была сохранена и проверена перед блокировкой. Исходная папка остаётся заблокированной с сохранённым черновиком.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>Вторичное автоматическое резервное копирование пропущено из-за блокировки сеанса; основной сохранённый файл не повреждён.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Открытая форма восстановлена без автоматического подтверждения. Проверьте поля перед сохранением.</value>
   </data>
 </root>

@@ -9020,7 +9020,7 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
     <value>Чарнавікі запячатаны ў памяці. Разблакіруйце файл перад закрыццём.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Не ўдалося запячатаць чарнавік</value>
+    <value>Не ўдалося абараніць незахаваныя змены</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Чарнавік адноўлены з абароненай памяці (Ctrl+S для захавання).</value>
@@ -9129,5 +9129,23 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>Лакальны нататнік захоўваецца ў адкрытым выглядзе (notes.txt). Не запісвайце туды паролі.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>Апошні чарнавік не ўдалося запячатаць у памяці перад блакаваннем. Захаваныя на дыску даныя не пашкоджаныя, раней запячатаны чарнавік захаваны. Пасля разблакавання праверце апошнія праўкі і захавайце іх (Ctrl+S).</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Гэта ўкладанне перавысіць ліміт 64 МіБ для абароненых чарнавікоў у памяці. Яно не дададзена: спачатку захавайце бягучыя змены (Ctrl+S), потым паўтарыце спробу.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Вашы змены былі захаваны і правераны на дыску перад блакаваннем.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>Абароненая копія «{0}» была захавана і праверана перад блакаваннем. Зыходная папка застаецца заблакаванай з захаваным чарнавіком.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>Другаснае аўтаматычнае рэзервовае капіраванне прапушчана з-за блакавання сеанса; асноўны захаваны файл не пашкоджаны.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Адкрытая форма адноўлена без аўтаматычнага пацвярджэння. Праверце палі перад захаваннем.</value>
   </data>
 </root>

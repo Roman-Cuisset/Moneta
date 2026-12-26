@@ -41,7 +41,9 @@ public sealed partial class MonetaFile
 }
 
 /// <summary>
-/// Owns the file. Keep all work synchronous inside Use and never retain the handle.
+/// Owns the file. Keep all work synchronous inside Use/UseCommit and never retain the handle.
+/// Lock ordering invariant: always acquire ProtectedSession.sync BEFORE DocumentWorkspace._stateSync.
+/// Never invoke WPF Dispatcher or external callbacks while holding sync.
 /// The owner seals pending edits before exposing them and clears all UI references on invalidation.
 /// </summary>
 public sealed class ProtectedSession : IDisposable
@@ -54,6 +56,7 @@ public sealed class ProtectedSession : IDisposable
     private readonly TimeSpan timeout;
     private readonly ITimer timer;
     private long activity;
+    private long commitEpoch;
     private string revision;
     private MonetaFile? file;
     private byte[]? draft;
@@ -82,6 +85,8 @@ public sealed class ProtectedSession : IDisposable
     }
 
     public bool Locked { get { lock (sync) return file is null || locking != 0 || clock.GetElapsedTime(activity) >= timeout; } }
+    public bool IsLockRequested => Volatile.Read(ref locking) != 0;
+    public long CommitEpoch => Volatile.Read(ref commitEpoch);
     public bool HasDraft { get { lock (sync) return draft is not null; } }
     public bool InvalidationFailed { get => Volatile.Read(ref invalidationFailed); private set => Volatile.Write(ref invalidationFailed, value); }
     public void ConfirmUiCleared() { lock (sync) InvalidationFailed = false; }
@@ -116,16 +121,61 @@ public sealed class ProtectedSession : IDisposable
         }
     }
 
-    public void StageDraft(ReadOnlySpan<byte> serialized)
+    /// <summary>
+    /// Runs a disk-committing operation synchronously under the session monitor.
+    /// Calling <paramref name="markCommitted"/> (only after durable disk commit) clears any obsolete
+    /// sealed draft and advances <see cref="CommitEpoch"/> even if a concurrent lock request arrived
+    /// while the write was in progress. Returns true if a lock request was observed.
+    /// </summary>
+    public bool UseCommit(Action<MonetaFile, Action, CancellationToken> operation)
+    {
+        ArgumentNullException.ThrowIfNull(operation);
+        lock (sync)
+        {
+            var opened = RequireOpen();
+            if (busy) throw new InvalidOperationException();
+            busy = true;
+            var marked = false;
+            void MarkCommitted()
+            {
+                if (marked) return;
+                marked = true;
+                ClearDraft();
+                Interlocked.Increment(ref commitEpoch);
+            }
+            try
+            {
+                operation(opened, MarkCommitted, work.Token);
+                return Volatile.Read(ref locking) != 0;
+            }
+            finally { busy = false; }
+        }
+    }
+
+    public void StageDraft(ReadOnlySpan<byte> serialized) =>
+        _ = StageDraftCore(serialized, expectedCommitEpoch: null);
+
+    /// <summary>
+    /// Seals a draft only if <see cref="CommitEpoch"/> still equals <paramref name="expectedCommitEpoch"/>.
+    /// Returns false without throwing if a save committed after the draft was captured.
+    /// On encryption or size failure, any previously sealed draft remains intact.
+    /// </summary>
+    public bool StageDraftIfCurrent(ReadOnlySpan<byte> serialized, long expectedCommitEpoch) =>
+        StageDraftCore(serialized, expectedCommitEpoch);
+
+    private bool StageDraftCore(ReadOnlySpan<byte> serialized, long? expectedCommitEpoch)
     {
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
+            if (expectedCommitEpoch.HasValue && Volatile.Read(ref commitEpoch) != expectedCommitEpoch.Value)
+                return false;
             if (closingSession || file is null || locking != 0 || (!Volatile.Read(ref allowInactivityDraftStage) && clock.GetElapsedTime(activity) >= timeout))
                 throw new DocumentException(DocumentError.Locked, L.Get("Security.Authentication"));
             var pending = file.ProtectDraft(serialized);
             ClearDraft();
             draft = pending;
+            return true;
         }
     }
 

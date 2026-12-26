@@ -6,7 +6,7 @@ using Moneta.Core.Presentation;
 
 namespace Moneta.App;
 
-public partial class TransferWindow : Window
+public partial class TransferWindow : Window, IRecoverableModal
 {
     private static string DefaultRateSource => L.Get("TransferWindow.DefaultRateSource");
     private static CultureInfo DisplayCulture => L.FormatCulture;
@@ -425,5 +425,57 @@ public partial class TransferWindow : Window
         field.Focus();
         if (field is TextBox text) text.SelectAll();
         return false;
+    }
+
+    public ModalDraftState? CaptureDraftState()
+    {
+        if (_readOnly || _submitting) return null;
+        return new ModalDraftState(
+            ModalDraftState.TransferKind,
+            _editing?.Value.Id,
+            new Dictionary<string, string?>
+            {
+                ["sourceAccountId"] = (SourceAccount.SelectedItem as AccountSummary)?.Account.Id.ToString("D"),
+                ["destinationAccountId"] = (DestinationAccount.SelectedItem as AccountSummary)?.Account.Id.ToString("D"),
+                ["feeAccountId"] = (FeeAccount.SelectedItem as AccountSummary)?.Account.Id.ToString("D"),
+                ["hasFee"] = HasFee.IsChecked == true ? "1" : "0",
+                ["date"] = EntryDate.Text,
+                ["exchangeDate"] = ExchangeDate.Text,
+                ["debit"] = DebitAmount.Text,
+                ["credit"] = CreditAmount.Text,
+                ["fee"] = FeeAmount.Text,
+                ["rateSource"] = RateSource.Text,
+                ["reference"] = EntryReference.Text,
+                ["notes"] = EntryNotes.Text,
+                ["conversionId"] = _conversion?.Id.ToString("D")
+            });
+    }
+
+    public void RestoreDraftState(ModalDraftState state)
+    {
+        if (state.Kind != ModalDraftState.TransferKind || _readOnly) return;
+        var f = state.Fields;
+        _updating = true;
+        try
+        {
+            if (f.TryGetValue("sourceAccountId", out var sId) && Guid.TryParse(sId, out var sg))
+                SourceAccount.SelectedItem = SourceAccount.Items.OfType<AccountSummary>().FirstOrDefault(a => a.Account.Id == sg) ?? SourceAccount.SelectedItem;
+            if (f.TryGetValue("destinationAccountId", out var dId) && Guid.TryParse(dId, out var dg))
+                DestinationAccount.SelectedItem = DestinationAccount.Items.OfType<AccountSummary>().FirstOrDefault(a => a.Account.Id == dg) ?? DestinationAccount.SelectedItem;
+            if (f.TryGetValue("hasFee", out var hf)) HasFee.IsChecked = hf == "1";
+            if (f.TryGetValue("feeAccountId", out var fId) && Guid.TryParse(fId, out var fg))
+                FeeAccount.SelectedItem = FeeAccount.Items.OfType<AccountSummary>().FirstOrDefault(a => a.Account.Id == fg);
+            if (f.TryGetValue("date", out var d) && d is not null) EntryDate.Text = d;
+            if (f.TryGetValue("exchangeDate", out var ed) && ed is not null) ExchangeDate.Text = ed;
+            if (f.TryGetValue("debit", out var db) && db is not null) DebitAmount.Text = db;
+            if (f.TryGetValue("credit", out var cr) && cr is not null) { CreditAmount.Text = cr; _independentCredit = cr; }
+            if (f.TryGetValue("fee", out var fe) && fe is not null) FeeAmount.Text = fe;
+            if (f.TryGetValue("rateSource", out var rs) && rs is not null) RateSource.Text = rs;
+            if (f.TryGetValue("reference", out var rf) && rf is not null) EntryReference.Text = rf;
+            if (f.TryGetValue("notes", out var n) && n is not null) EntryNotes.Text = n;
+        }
+        finally { _updating = false; }
+        RefreshAccounts();
+        RefreshFee();
     }
 }

@@ -11,14 +11,18 @@
 - Échéanciers d’emprunt exacts (`ScheduleAmountSeries` / `TermsAt`) et notes de mise à jour sans-serif avec secours CJK.
 - Audit indépendant M44 + **913/913 tests Debug & Release** (0 erreur, 0 avertissement) + **58/58 captures visuelles** + qualification réelle Windows Sandbox `0.6.0 → 0.7.0`.
 
-## Candidats de correctif ciblé `0.7.1` identifiés par le complément M44
+## État des correctifs `0.7.1` (Mission 45 — 26 décembre 2026 — PUBLIÉE)
 
-*Ne pas modifier silencieusement `v0.7.0` ; attendre une validation explicite avant toute publication `0.7.1`.*
+*Publiée en préversion publique `v0.7.1` (**922/922 tests Debug & Release**, 0 erreur / 0 avertissement, **0 paquet vulnérable**, saturation VHDX réelle 8/8 `WriteFailed` OK, migration graphique isolée `v11 → v12` OK, compatibilité 0.7.0 4/4 OK, 30/30 captures visuelles ciblées OK).*
 
-1. **`DocumentWorkspace.Save()` / `Lock()` (Moyen–Élevé — concurrence post-commit / UX)** : déplacer la mise à jour d’état (`_savedSnapshot`, `_committedAttachmentCounts`, `ClearPendingAttachments`, `SetLedgerSource`, `AcceptSaved`, `ConfirmSavedOrDiscarded`) et le cas `newPath is not null` sous la cohérence de session afin d’éviter la fausse erreur `DocumentError.Locked` (« Authentification impossible ou fichier endommagé. ») et la réaffectation transitoire de `_savedSnapshot` quand le verrouillage survient après la validation disque.
-2. **`Security.DraftSealFailedTitle` (Faible–Moyen — UX)** : préciser explicitement que les modifications non enregistrées depuis le dernier `Ctrl+S` (ou dernier scellement valide) ont été abandonnées au verrouillage, et documenter clairement dans l’UI la limite effective de **~47,9 Mio** de pièces jointes en attente due à l’encodage Base64 dans `DraftSnapshot`.
-3. **`MainWindow.Security.cs` (`CaptureAndStageDraftOnDispatcher`) (Mineur)** : `using` sur `CancellationTokenSource(TimeSpan.FromSeconds(2))`.
-4. **Lien documentaire `moneta-site`** : ajouter si souhaité un lien vers `docs/GUIDE-DE-PREMIERE-UTILISATION.md` à côté de `docs/ALPHA_GUIDE.md` sur `/documentation/`.
+1. **`DocumentWorkspace.Save()` / `Lock()`** : **CORRIGÉ** (`ProtectedSession.UseCommit`, `CommitEpoch`, `StageDraftIfCurrent`, `SaveOutcome`/`SaveState`, ordre de verrouillage strict `session.sync → _stateSync`, détachement hors verrou). Reproduit de façon déterministe sur 0.7.0 puis validé sur 0.7.1.
+2. **Brouillons binaire v2 (`MONETADR`) & `Security.DraftSealFailedTitle`** : **CORRIGÉ** (suppression du surcoût Base64, capacité effective ~47,9 Mio → ~64 Mio bruts, pré-contrôle avant intégration, compatibilité lecture v1 JSON, 7 clés localisées dans les 15 langues en Unicode NFC).
+3. **Fenêtres modales financières (`IRecoverableModal`)** : **CORRIGÉ** sur 7 fenêtres (`TransactionWindow`, `TransferWindow`, `ReconciliationWindow`, `BudgetEditorWindow`, `ScheduleEditorWindow`, `RulesWindow`, `LoanWindow`) — restauration sans validation automatique, aucun secret capturé.
+4. **Correctifs secondaires** : `using` sur `CancellationTokenSource` (`MainWindow.Security.cs`), `BackupHistoryWindow.ForceCloseForLock()` + `_windowCts`, snapshot `IsProtected`/`SessionGeneration` (`MainWindow.Backups.cs`).
+5. **Qualifications reportées à la `0.9.0 Beta`** (décision explicite M45) : création d’une VM Hyper-V dédiée à Moneta, coupures brutales de VM, véritable machine Windows 8 Gio RAM, transitions physiques `Win+L` et veille/reprise sur l’hôte.
+6. **Pistes de stockage futur (> 256 Mio)** : voir ci-dessous (SQLCipher / conteneur paginé authentifié / Argon2id profil 2).
+
+Rapport complet : [MISSION_45_REPORT.md](MISSION_45_REPORT.md).
 
 ## Axes prévus pour 0.8.0 (non commencés dans M44)
 

@@ -13,7 +13,10 @@ public partial class MainWindow
     private readonly AttachmentTempManager _attachmentTemps = new();
     private int _lockingInProgress;
     private bool _draftSealFailed;
+    private bool _saveCommittedBeforeLock;
+    private string? _saveCommittedNewCopyName;
     private string? _lockedFolderLabel;
+    private string? _draftSealFailureMessage;
 
     private void InitializeSecurity()
     {
@@ -122,60 +125,235 @@ public partial class MainWindow
         }
     }
 
+    private void NotifySaveCommittedBeforeLock(string? newCopyName)
+    {
+        _saveCommittedBeforeLock = true;
+        _saveCommittedNewCopyName = newCopyName;
+        if (Dispatcher.CheckAccess()) UpdateLockedOverlayStatus();
+        else _ = Dispatcher.BeginInvoke(UpdateLockedOverlayStatus);
+    }
+
+    private void UpdateLockedOverlayStatus()
+    {
+        if (LockedOverlay.Visibility != Visibility.Visible) return;
+        if (_saveCommittedBeforeLock)
+        {
+            var msg = _saveCommittedNewCopyName is { } copyName
+                ? L.Format("Security.SavedCopyBeforeLockNotice", copyName)
+                : L.Get("Security.SavedBeforeLockNotice");
+            if (!LockedReasonText.Text.Contains(msg, StringComparison.Ordinal))
+                LockedReasonText.Text += Environment.NewLine + msg;
+        }
+        if (_draftSealFailed)
+        {
+            var failMsg = _draftSealFailureMessage ?? L.Get("Security.DraftSealFailedDetail");
+            if (!LockedReasonText.Text.Contains(failMsg, StringComparison.Ordinal))
+                LockedReasonText.Text += Environment.NewLine + failMsg;
+        }
+    }
+
+    private ModalDraftState[]? CaptureOpenModalDrafts()
+    {
+        List<ModalDraftState>? captured = null;
+        foreach (var child in OwnedWindows.Cast<Window>())
+        {
+            if (child is IRecoverableModal recoverable && recoverable.CaptureDraftState() is { } state)
+            {
+                captured ??= [];
+                captured.Add(state);
+            }
+        }
+        return captured?.ToArray();
+    }
+
+    private void RestoreModalDrafts(ModalDraftState[]? modals)
+    {
+        if (modals is not { Length: > 0 } || _workspace.IsLocked || _workspace.Model is not { IsDemo: false } model)
+            return;
+        var restoredAny = false;
+        foreach (var state in modals)
+        {
+            Window? window = null;
+            try
+            {
+                switch (state.Kind)
+                {
+                    case ModalDraftState.TransactionKind:
+                        if (state.Fields.TryGetValue("accountId", out var accText) && Guid.TryParse(accText, out var accId))
+                        {
+                            var accRow = model.Accounts.FirstOrDefault(a => a.Account.Id == accId && !a.Account.IsArchived);
+                            if (accRow is null) break;
+                            model.SelectedAccount = accRow;
+                        }
+                        Transaction? editingTx = null;
+                        if (state.TargetId is { } txId)
+                        {
+                            editingTx = model.Rows.FirstOrDefault(r => r.Transaction.Id == txId)?.Transaction;
+                            if (editingTx is null)
+                            {
+                                var found = _workspace.WithFile((f, _) => f.ReadTransactions([txId]));
+                                editingTx = found.FirstOrDefault(t => !t.IsDeleted && t.Valuation is null);
+                            }
+                            if (editingTx is null) break;
+                        }
+                        window = new TransactionWindow(model, editingTx, _workspace, _attachmentTemps) { Owner = this };
+                        break;
+                    case ModalDraftState.TransferKind:
+                        TransferDetails? editingTransfer = null;
+                        if (state.TargetId is { } trId)
+                        {
+                            editingTransfer = _workspace.WithFile((f, _) => f.ReadTransfer(trId));
+                            if (editingTransfer is null || editingTransfer.Value.IsDeleted) break;
+                        }
+                        window = new TransferWindow(model, editingTransfer) { Owner = this };
+                        break;
+                    case ModalDraftState.ReconciliationKind:
+                        if (state.TargetId is { } recAccId)
+                        {
+                            var recAcc = model.Accounts.FirstOrDefault(a => a.Account.Id == recAccId && !a.Account.IsArchived);
+                            if (recAcc is null) break;
+                            model.SelectedAccount = recAcc;
+                        }
+                        if (!model.CanReconcile) break;
+                        window = new ReconciliationWindow(model) { Owner = this };
+                        break;
+                    case ModalDraftState.BudgetKind:
+                        var doc = model.CaptureDocument();
+                        var month = DateOnly.FromDateTime(DateTime.Today);
+                        BudgetPlan? origBudget = state.TargetId is { } bId ? doc.Budgets.FirstOrDefault(b => b.Id == bId) : null;
+                        window = new BudgetEditorWindow(doc, month, origBudget, currencies: model.CurrencyChoicesForNewUse()) { Owner = this };
+                        break;
+                    case ModalDraftState.ScheduleKind:
+                        window = new ScheduleEditorWindow(model) { Owner = this };
+                        break;
+                    case ModalDraftState.RulesKind:
+                        window = new RulesWindow(_workspace, model) { Owner = this };
+                        break;
+                    case ModalDraftState.LoanKind:
+                        window = new LoanWindow(model) { Owner = this };
+                        break;
+                }
+                if (window is IRecoverableModal target)
+                {
+                    target.RestoreDraftState(state);
+                    restoredAny = true;
+                    var capturedWindow = window;
+                    // Show non-blocking on the dispatcher without auto-submitting any financial mutation.
+                    _ = Dispatcher.BeginInvoke(() =>
+                    {
+                        if (!_workspace.IsLocked && IsLoaded)
+                            capturedWindow.ShowDialog();
+                    }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                }
+            }
+            catch
+            {
+                try { window?.Close(); } catch { }
+            }
+        }
+        if (restoredAny)
+            DevelopmentNotice.Text = L.Get("Security.ModalRestoredNotice");
+    }
+
     internal void CaptureAndStageDraftOnDispatcher()
     {
         if (!_workspace.IsProtected || _workspace.IsLocked) return;
         try
         {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
             if (Dispatcher.CheckAccess()) CaptureAndStageDraftCore();
-            else Dispatcher.Invoke(CaptureAndStageDraftCore, System.Windows.Threading.DispatcherPriority.Send,
-                new CancellationTokenSource(TimeSpan.FromSeconds(2)).Token);
+            else Dispatcher.Invoke(CaptureAndStageDraftCore, System.Windows.Threading.DispatcherPriority.Send, cts.Token);
         }
-        catch
+        catch (Exception ex)
         {
             _draftSealFailed = true;
+            _draftSealFailureMessage = ex is DocumentException dex ? dex.Message : L.Get("Security.DraftSealFailedDetail");
         }
+    }
+
+    private (byte[]? Payload, long Epoch) CaptureDraftPayloadOnUi()
+    {
+        if (_workspace.IsLocked || _workspace.Model is null) return (null, _workspace.CommitEpoch);
+        _lockedFolderLabel = Path.GetFileName(_workspace.FilePath ?? _workspace.Model.DocumentName);
+        return _workspace.CaptureSerializedDraftWithEpoch(
+            QuickTransaction.CaptureDraftState(),
+            _workspace.Model.SelectedRow?.Transaction.Id,
+            _workspace.Model.PageOffset,
+            CaptureOpenModalDrafts());
     }
 
     private void CaptureAndStageDraftCore()
     {
-        if (_workspace.IsLocked || _workspace.Model is null) return;
-        _lockedFolderLabel = Path.GetFileName(_workspace.FilePath ?? _workspace.Model.DocumentName);
-        var draft = _workspace.CaptureCurrentDraft(
-            QuickTransaction.CaptureDraftState(),
-            _workspace.Model.SelectedRow?.Transaction.Id,
-            _workspace.Model.PageOffset);
-        if (draft is not null) _workspace.StageDraft(draft);
+        var (payload, epoch) = CaptureDraftPayloadOnUi();
+        if (payload is null) return;
+        try
+        {
+            _workspace.StageDraftBytesIfCurrent(payload, epoch);
+        }
+        finally
+        {
+            System.Security.Cryptography.CryptographicOperations.ZeroMemory(payload);
+        }
     }
 
     internal async Task LockNowAsync(LockReason reason = LockReason.Manual)
     {
         if (!_workspace.IsProtected || Interlocked.CompareExchange(ref _lockingInProgress, 1, 0) != 0) return;
+        byte[]? capturedPayload = null;
+        long capturedEpoch = 0;
         try
         {
             if (!_workspace.IsLocked)
             {
                 _draftSealFailed = false;
+                _draftSealFailureMessage = null;
+                _saveCommittedBeforeLock = false;
+                _saveCommittedNewCopyName = null;
                 try
                 {
-                    if (Dispatcher.CheckAccess()) CaptureAndStageDraftCore();
-                    else await Dispatcher.InvokeAsync(CaptureAndStageDraftCore);
+                    if (Dispatcher.CheckAccess()) (capturedPayload, capturedEpoch) = CaptureDraftPayloadOnUi();
+                    else (capturedPayload, capturedEpoch) = await Dispatcher.InvokeAsync(CaptureDraftPayloadOnUi);
                 }
-                catch
+                catch (Exception ex)
                 {
                     _draftSealFailed = true;
+                    _draftSealFailureMessage = ex is DocumentException dex ? dex.Message : L.Get("Security.DraftSealFailedDetail");
                 }
             }
 
-            // Immediately neutralize UI on the dispatcher BEFORE waiting for session drain.
+            // Immediately neutralize UI on the dispatcher BEFORE waiting for any in-flight save/drain.
             if (Dispatcher.CheckAccess()) ApplyLockedVisualState(reason);
             else await Dispatcher.InvokeAsync(() => ApplyLockedVisualState(reason));
 
-            await Task.Run(() => _workspace.Lock(reason));
+            await Task.Run(() =>
+            {
+                if (capturedPayload is not null)
+                {
+                    try
+                    {
+                        _workspace.StageDraftBytesIfCurrent(capturedPayload, capturedEpoch);
+                    }
+                    catch (Exception ex)
+                    {
+                        _draftSealFailed = true;
+                        _draftSealFailureMessage = ex is DocumentException dex ? dex.Message : L.Get("Security.DraftSealFailedDetail");
+                    }
+                    finally
+                    {
+                        System.Security.Cryptography.CryptographicOperations.ZeroMemory(capturedPayload);
+                        capturedPayload = null;
+                    }
+                }
+                _workspace.Lock(reason);
+            });
             _workspace.ConfirmUiCleared();
+            if (Dispatcher.CheckAccess()) UpdateLockedOverlayStatus();
+            else await Dispatcher.InvokeAsync(UpdateLockedOverlayStatus);
         }
         catch
         {
+            if (capturedPayload is not null)
+                System.Security.Cryptography.CryptographicOperations.ZeroMemory(capturedPayload);
             // Keep locked state if clearing fails; never reopen access automatically.
         }
         finally
@@ -195,10 +373,15 @@ public partial class MainWindow
             _rateSelection?.Cancel();
             _attachmentTemps.CleanupOwned();
 
-            // Close all secondary windows owned by MainWindow.
+            // Close all secondary windows owned by MainWindow (force-close busy backup history).
             foreach (var child in OwnedWindows.Cast<Window>().ToArray())
             {
-                try { child.Close(); } catch { }
+                try
+                {
+                    if (child is BackupHistoryWindow bh) bh.ForceCloseForLock();
+                    else child.Close();
+                }
+                catch { }
             }
             _searchWindow = null;
 
@@ -230,8 +413,14 @@ public partial class MainWindow
                 LockReason.Suspending or LockReason.Resuming => L.Get("Security.LockedSuspended"),
                 _ => L.Get("Security.LockedManual")
             };
+            if (_saveCommittedBeforeLock)
+            {
+                LockedReasonText.Text += Environment.NewLine + (_saveCommittedNewCopyName is { } copyName
+                    ? L.Format("Security.SavedCopyBeforeLockNotice", copyName)
+                    : L.Get("Security.SavedBeforeLockNotice"));
+            }
             if (_draftSealFailed)
-                LockedReasonText.Text += Environment.NewLine + L.Get("Security.DraftSealFailedTitle");
+                LockedReasonText.Text += Environment.NewLine + (_draftSealFailureMessage ?? L.Get("Security.DraftSealFailedDetail"));
             Title = "Moneta — " + L.Get("Security.LockedTitle");
             UnlockButton.Focus();
         }
@@ -265,13 +454,26 @@ public partial class MainWindow
             UpdateDocumentState();
             if (restoredDraft?.QuickEntry is { } qe)
                 QuickTransaction.RestoreDraftState(qe);
+            if (_saveCommittedBeforeLock)
+            {
+                var savedMsg = _saveCommittedNewCopyName is { } copyName
+                    ? L.Format("Security.SavedCopyBeforeLockNotice", copyName)
+                    : L.Get("Security.SavedBeforeLockNotice") + " " + L.Get("Security.BackupSkippedLocked");
+                _saveCommittedBeforeLock = false;
+                _saveCommittedNewCopyName = null;
+                DevelopmentNotice.Text = savedMsg;
+            }
             if (_draftSealFailed)
             {
+                var detail = _draftSealFailureMessage ?? L.Get("Security.DraftSealFailedDetail");
                 _draftSealFailed = false;
-                MonetaDialog.Show(this, L.Get("Security.DraftSealFailedTitle"), L.Get("Security.LockedTitle"), DialogButtons.Ok, DialogKind.Warning);
+                _draftSealFailureMessage = null;
+                MonetaDialog.Show(this, detail, L.Get("Security.DraftSealFailedTitle"), DialogButtons.Ok, DialogKind.Warning);
             }
             else if (_workspace.HasDraft)
                 DevelopmentNotice.Text = L.Get("Security.DraftRestoredNotice");
+            if (restoredDraft?.Modals is { Length: > 0 } modals)
+                RestoreModalDrafts(modals);
         }
         finally { PasswordPolicy.ZeroChars(password); }
     }

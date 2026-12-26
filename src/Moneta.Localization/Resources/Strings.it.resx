@@ -9020,7 +9020,7 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
     <value>Ci sono bozze sigillate in memoria. Sblocca il file per salvarle o scartarle prima di chiudere.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Impossibile sigillare la bozza</value>
+    <value>Impossibile proteggere le modifiche in sospeso</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Bozza ripristinata dalla memoria protetta (Ctrl+S per salvare).</value>
@@ -9129,5 +9129,23 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>Il blocco note locale è salvato in chiaro (notes.txt). Non inserirvi password.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>L'ultima bozza non ha potuto essere sigillata in memoria prima del blocco. I dati salvati su disco sono intatti e l'eventuale bozza sigillata in precedenza è conservata. Dopo lo sblocco, verificare le ultime modifiche e salvare con Ctrl+S.</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Questo allegato supererebbe il limite di 64 MiB per le bozze protette in memoria. Non è stato aggiunto: salvare prima le modifiche in sospeso con Ctrl+S, quindi riprovare.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Le modifiche sono state salvate e verificate su disco prima del blocco.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>La copia protetta «{0}» è stata salvata e verificata prima del blocco. La cartella originale resta bloccata con la sua bozza intatta.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>Il backup automatico secondario è stato saltato perché la sessione si è bloccata; il file principale salvato è intatto.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Il modulo aperto è stato ripristinato senza convalida automatica. Controllare i campi prima di confermare.</value>
   </data>
 </root>

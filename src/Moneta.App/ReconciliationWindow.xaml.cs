@@ -9,7 +9,7 @@ using Moneta.Core.Presentation;
 
 namespace Moneta.App;
 
-public partial class ReconciliationWindow : Window
+public partial class ReconciliationWindow : Window, IRecoverableModal
 {
     private const int PageSize = 100;
     private static CultureInfo DisplayCulture => L.FormatCulture;
@@ -449,5 +449,34 @@ public partial class ReconciliationWindow : Window
         public string OccurredText => Event.OccurredUtc.ToLocalTime().ToString(L.DatePattern + " HH:mm:ss", DisplayCulture);
         public string KindText => Event.Kind switch { ReconciliationEventKind.Validated => L.Get("Reconciliation.Validated"), ReconciliationEventKind.Reopened => L.Get("ReconciliationWindow.Reopening"), _ => L.Get("ReconciliationWindow.InheritedRelease") };
         public EventRow(ReconciliationEvent value) => Event = value;
+    }
+
+    public ModalDraftState? CaptureDraftState()
+    {
+        if (_submitting || _account.IsArchived) return null;
+        return new ModalDraftState(
+            ModalDraftState.ReconciliationKind,
+            _account.Id,
+            new Dictionary<string, string?>
+            {
+                ["accountId"] = _account.Id.ToString("D"),
+                ["statementDate"] = StatementDate.Text,
+                ["statementNumber"] = StatementNumber.Text,
+                ["closingBalance"] = StatementClosingBalance.Text,
+                ["reopenReason"] = _reopenReason
+            },
+            _selectedIds.Count > 0 ? _selectedIds.ToArray() : null);
+    }
+
+    public void RestoreDraftState(ModalDraftState state)
+    {
+        if (state.Kind != ModalDraftState.ReconciliationKind || _account.IsArchived) return;
+        var f = state.Fields;
+        if (f.TryGetValue("statementDate", out var sd) && sd is not null) StatementDate.Text = sd;
+        if (f.TryGetValue("statementNumber", out var sn) && sn is not null) StatementNumber.Text = sn;
+        if (f.TryGetValue("closingBalance", out var cb) && cb is not null) StatementClosingBalance.Text = cb;
+        if (f.TryGetValue("reopenReason", out var rr) && rr is not null) _reopenReason = rr;
+        var ids = state.Ids is { Length: > 0 } ? new HashSet<Guid>(state.Ids) : new HashSet<Guid>();
+        LoadCandidates(0, ids);
     }
 }

@@ -9020,7 +9020,7 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
     <value>Concepten zijn verzegeld in het geheugen. Ontgrendel het bestand om ze op te slaan of te verwerpen.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Concept verzegelen mislukt</value>
+    <value>Kan openstaande wijzigingen niet beveiligen</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Concept hersteld uit beveiligd geheugen (Ctrl+S om op te slaan).</value>
@@ -9129,5 +9129,23 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>Het lokale kladblok wordt in platte tekst opgeslagen (notes.txt). Bewaar daar geen wachtwoorden.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>Het laatste concept kon vóór het vergrendelen niet in het geheugen worden verzegeld. Uw opgeslagen gegevens op schijf zijn intact en een eerder verzegeld concept blijft behouden. Controleer na het ontgrendelen uw laatste wijzigingen en sla op met Ctrl+S.</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Deze bijlage zou de limiet van 64 MiB voor beveiligde concepten in het geheugen overschrijden. De bijlage is niet toegevoegd: sla eerst uw wijzigingen op met Ctrl+S en probeer het opnieuw.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Uw wijzigingen zijn vóór het vergrendelen opgeslagen en op schijf gecontroleerd.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>De beveiligde kopie "{0}" is vóór het vergrendelen opgeslagen en gecontroleerd. De oorspronkelijke map blijft vergrendeld met het concept intact.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>De secundaire automatische back-up is overgeslagen omdat de sessie werd vergrendeld; het opgeslagen hoofdbestand is intact.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Uw geopende formulier is hersteld zonder automatische verzending. Controleer de velden voordat u bevestigt.</value>
   </data>
 </root>

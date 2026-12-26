@@ -9020,7 +9020,7 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
     <value>Des brouillons sont scellés en mémoire. Déverrouillez le dossier pour les enregistrer ou les abandonner avant de fermer.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Protection du brouillon impossible</value>
+    <value>Protection des modifications en attente impossible</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Brouillon en attente restauré depuis la mémoire protégée (Ctrl+S pour enregistrer).</value>
@@ -9129,5 +9129,23 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>Le bloc-notes local est indépendant du dossier financier et stocké en clair (notes.txt). Ne pas y saisir de secrets ou mots de passe.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>Le dernier brouillon n'a pas pu être protégé en mémoire avant le verrouillage. Vos données enregistrées sur disque sont intactes et tout brouillon précédemment protégé est conservé. Après déverrouillage, vérifiez vos dernières saisies et enregistrez avec Ctrl+S.</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Cette pièce jointe dépasserait la limite de 64 Mio des brouillons protégés en mémoire. Elle n'a pas été ajoutée : enregistrez d'abord vos modifications en cours avec Ctrl+S, puis réessayez.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Vos modifications ont été enregistrées et vérifiées sur disque avant le verrouillage.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>La copie protégée « {0} » a été enregistrée et vérifiée avant le verrouillage. Le dossier d'origine reste verrouillé avec son brouillon intact.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>La sauvegarde automatique secondaire n'a pas été lancée car la session s'est verrouillée ; le fichier principal enregistré est intact.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Votre formulaire ouvert a été restauré sans validation automatique. Vérifiez les champs avant de confirmer.</value>
   </data>
 </root>

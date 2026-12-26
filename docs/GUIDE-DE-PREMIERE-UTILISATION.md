@@ -1,4 +1,4 @@
-# Moneta 0.7.0 Alpha — Guide de première utilisation
+# Moneta 0.7.1 Alpha — Guide de première utilisation
 
 *26 décembre 2026 · Windows 11 x64 · Logiciel libre et gratuit (licence MIT), 100 % local*
 
@@ -6,13 +6,13 @@
 
 ## 1. Statut de la version et sécurité de téléchargement
 
-- **Statut Alpha** : Moneta 0.7.0 est une préversion publique de qualification. Testez-la d’abord avec des données synthétiques et conservez des sauvegardes indépendantes sur un autre support.
-- **Absence de signature Authenticode Windows** : l’installateur `Moneta-0.7.0-win-x64.exe` a le statut **`NotSigned`**. Windows SmartScreen peut afficher un avertissement « éditeur inconnu ». Ne désactivez pas Microsoft Defender ou SmartScreen. Vérifiez toujours l’empreinte **SHA-256** avant une installation manuelle :
+- **Statut Alpha** : Moneta 0.7.1 est une préversion publique corrective de qualification. Testez-la d’abord avec des données synthétiques et conservez des sauvegardes indépendantes sur un autre support.
+- **Absence de signature Authenticode Windows** : l’installateur `Moneta-0.7.1-win-x64.exe` a le statut **`NotSigned`**. Windows SmartScreen peut afficher un avertissement « éditeur inconnu ». Ne désactivez pas Microsoft Defender ou SmartScreen. Vérifiez toujours l’empreinte **SHA-256** avant une installation manuelle :
   ```powershell
-  Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.7.0-win-x64.exe'
+  Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.7.1-win-x64.exe'
   ```
-  Empreinte officielle 0.7.0 :
-  `38a051335c9348bd711031ecdb6b95920199503b24acbbfe084ecde0122d0b24`
+  Empreinte officielle 0.7.1 :
+  `56c63ded33fed3fa53ddb50653ecefc731bd43a77c0971b75e7d3bb52bb1f97a`
 - **Signature du catalogue de mise à jour** : le canal intégré vérifie une signature **ECDSA P-256** sur `moneta-update.json` (distincte d’Authenticode).
 - **Absence de certification cryptographique professionnelle externe** : l’architecture de chiffrement et son intégration ont fait l’objet d’audits et de tests automatisés assistés par IA, sans certification ni audit tiers indépendant.
 
@@ -20,7 +20,7 @@
 
 ## 2. Installation
 
-1. Téléchargez `Moneta-0.7.0-win-x64.exe` depuis la [release officielle v0.7.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.0).
+1. Téléchargez `Moneta-0.7.1-win-x64.exe` depuis la [release officielle v0.7.1](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.1).
 2. Vérifiez son SHA-256 (voir ci-dessus).
 3. Lancez l’installateur. Il s’installe dans votre profil Windows (`%LOCALAPPDATA%\Programs\Moneta`) avec le runtime .NET 10 inclus (aucun SDK requis).
 4. Ouvrez **Moneta** depuis le menu Démarrer.
@@ -80,10 +80,10 @@
 - **Inactivité** : **10 minutes par défaut**, configurable dans le Centre de sécurité (`1`, `5`, `10`, `15`, `30` min ou désactivé).
 - **Événements Windows** : le verrouillage de session (`Win+L`) et la mise en veille verrouillent automatiquement le dossier. La reprise Windows **ne déverrouille jamais automatiquement**.
 - **Effacement réel de l’interface** : les fenêtres secondaires sont fermées, les liaisons WPF, le registre et les références en clair en mémoire sont purgés.
-- **Brouillons scellés en mémoire** : les modifications validées en brouillon (opérations, ventilations, rapprochements, virements, pièces jointes en attente, historique Annuler/Refaire) et la **saisie rapide partielle** sont scellées en RAM avant verrouillage (plafond **64 Mio**).
-  - *Attention aux fenêtres modales* : la saisie non validée encore ouverte dans une fenêtre secondaire (ex. saisie détaillée) est fermée au verrouillage.
+- **Brouillons scellés en mémoire** : les modifications validées en brouillon (opérations, ventilations, rapprochements, virements, pièces jointes en attente, historique Annuler/Refaire), la **saisie rapide partielle** et les **fenêtres modales financières ouvertes** (saisie détaillée, virement, rapprochement, budget, échéance, règles, emprunt) sont scellées en RAM avant verrouillage dans un format binaire compact (`MONETADR` v2, plafond **64 Mio** sans surcoût Base64).
+  - *Restauration sans validation automatique* : après déverrouillage, vos formulaires ouverts reviennent avec leurs champs intacts sans jamais comptabiliser automatiquement une opération inachevée.
   - *Attention aux arrêts brutaux* : les brouillons scellés en RAM restent **volatils** ; enregistrez régulièrement avec **`Ctrl+S`**.
-  - *Attention en cas d’échec de scellement* : si le brouillon dépasse la limite (ou si les pièces jointes en attente dépassent ~47,9 Mio bruts en raison de l’encodage Base64 dans le brouillon), Moneta verrouille néanmoins la session et affiche un avertissement explicite — seul le dernier état enregistré (ou le dernier brouillon scellé avec succès) est conservé.
+  - *Attention en cas de dépassement imminent* : Moneta refuse proprement d’ajouter une pièce jointe qui dépasserait les 64 Mio en brouillon (*enregistrez d’abord avec `Ctrl+S`*) et conserve intact tout brouillon précédemment scellé en cas d’échec de scellement.
 
 ---
 
@@ -124,7 +124,7 @@
 | Une pièce jointe | **16 Mio** |
 | Cumul des pièces jointes | **128 Mio** |
 | Nombre maximal de pièces jointes | **4 096** |
-| Brouillon scellé en mémoire (JSON sérialisé) | **64 Mio** *(~47,9 Mio de pièces en attente à cause du Base64)* |
+| Brouillon scellé en mémoire (binaire `MONETADR` v2) | **64 Mio** *(sans surcoût Base64)* |
 
 En cas de dépassement imminent, Moneta refuse proprement l’ajout sans corrompre ni perdre les données déjà enregistrées.
 

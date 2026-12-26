@@ -9020,7 +9020,7 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
     <value>Koncepty jsou zapečetěny v paměti. Před zavřením soubor odemkněte.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Koncept nelze zapečetit</value>
+    <value>Nepodařilo se ochránit neuložené změny</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Koncept obnoven z chráněné paměti (Ctrl+S pro uložení).</value>
@@ -9129,5 +9129,23 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>Místní poznámkový blok je uložen nešifrovaně (notes.txt). Neukládejte do něj hesla.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>Poslední koncept nebylo možné před uzamčením zapečetit v paměti. Uložená data na disku jsou neporušená a případný dříve zapečetěný koncept zůstal zachován. Po odemčení zkontrolujte poslední úpravy a uložte je pomocí Ctrl+S.</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Tato příloha by překročila limit 64 MiB pro chráněné koncepty v paměti. Nebyla přidána: nejprve uložte probíhající změny pomocí Ctrl+S a poté akci opakujte.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Vaše změny byly před uzamčením uloženy a ověřeny na disku.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>Chráněná kopie „{0}“ byla před uzamčením uložena a ověřena. Původní složka zůstává uzamčena s neporušeným konceptem.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>Sekundární automatická záloha byla přeskočena z důvodu uzamčení relace; uložený hlavní soubor je neporušený.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Otevřený formulář byl obnoven bez automatického potvrzení. Před potvrzením zkontrolujte pole.</value>
   </data>
 </root>

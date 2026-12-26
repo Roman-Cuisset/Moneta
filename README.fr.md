@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.0/Moneta-0.7.0-win-x64.exe"><strong>Télécharger Moneta 0.7.0 Alpha pour Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.1/Moneta-0.7.1-win-x64.exe"><strong>Télécharger Moneta 0.7.1 Alpha pour Windows</strong></a><br>
   <sub>Windows 11 x64 · installateur autonome · runtime .NET inclus · aucun SDK requis</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.1"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Dernière version publique" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/licence-MIT-2ea44f?style=flat-square"></a>
   <img alt="Plateforme : Windows 11 x64" src="https://img.shields.io/badge/plateforme-Windows%2011%20x64-0b1f3a?style=flat-square">
@@ -27,7 +27,8 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Site officiel</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">Toutes les versions</a> ·
-  <a href="docs/releases/0.7.0.md">Nouveautés</a> ·
+  <a href="docs/releases/0.7.1.md">Nouveautés</a> ·
+  <a href="docs/GUIDE-DE-PREMIERE-UTILISATION.md">Guide de première utilisation</a> ·
   <a href="docs/ALPHA_GUIDE.md">Guide Alpha</a> ·
   <a href="CHANGELOG.md">Journal des versions</a>
 </p>
@@ -35,6 +36,15 @@
 Moneta réunit vos comptes, vos opérations, vos devises, vos budgets et vos sauvegardes dans une application de bureau. Vos dossiers financiers restent des fichiers locaux que vous choisissez et maîtrisez. Aucun compte en ligne n’est nécessaire.
 
 Le badge de téléchargements compte les fichiers distribués par GitHub pour toutes les versions, y compris les fichiers techniques. Une même personne peut télécharger plusieurs fichiers.
+
+## Nouveautés de la 0.7.1 Alpha
+
+- **Correction de la course enregistrement / verrouillage (`UseCommit` / `CommitEpoch` / `SaveOutcome`).** Élimine les fausses erreurs d’authentification ou de corruption lorsqu’un verrouillage survient après la validation disque, empêche la réintroduction de données en clair dans une session verrouillée, purge le brouillon obsolète et empêche tout brouillon pré-enregistrement périmé d’écraser un état validé.
+- **Format de brouillon binaire v2 (`MONETADR`).** Supprime le surcoût Base64 des brouillons scellés en mémoire (~47,9 Mio → ~64 Mio utiles bruts dans le plafond de 64 Mio), avec validation stricte des troncatures/longueurs et pré-contrôle avant intégration des pièces volumineuses.
+- **Conservation des formulaires financiers modaux (`IRecoverableModal`).** Préserve les saisies non validées des 7 fenêtres modales financières (`TransactionWindow`, `TransferWindow`, `ReconciliationWindow`, `BudgetEditorWindow`, `ScheduleEditorWindow`, `RulesWindow`, `LoanWindow`) sans jamais capturer de secrets ni valider automatiquement au déverrouillage.
+- **Fiabilité et messages dans les 15 langues.** Libération explicite du `CancellationTokenSource` dans `MainWindow.Security.cs`, fermeture/annulation immédiate de `BackupHistoryWindow` au verrouillage, snapshot de `IsProtected`/`SessionGeneration` dans `MainWindow.Backups.cs` et 7 messages de sécurité normalisés NFC dans les 15 langues.
+
+[Notes de version](docs/releases/0.7.1.md) · [Guide de première utilisation](docs/GUIDE-DE-PREMIERE-UTILISATION.md) · [Rapport de mission 45](docs/MISSION_45_REPORT.md)
 
 ## Nouveautés de la 0.7.0 Alpha
 

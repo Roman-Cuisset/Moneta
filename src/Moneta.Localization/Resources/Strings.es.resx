@@ -9020,7 +9020,7 @@ Ambos movimientos y las comisiones asociadas se eliminarán juntos. Se conservar
     <value>Hay borradores sellados en memoria. Desbloquee el archivo para guardarlos o descartarlos.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>No se pudo sellar el borrador</value>
+    <value>No se pudieron proteger los cambios pendientes</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Borrador restaurado desde la memoria protegida (Ctrl+S para guardar).</value>
@@ -9129,5 +9129,23 @@ Ambos movimientos y las comisiones asociadas se eliminarán juntos. Se conservar
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>El bloc de notas local se guarda en texto plano (notes.txt). No guarde contraseñas allí.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>El último borrador no pudo sellarse en memoria antes del bloqueo. Sus datos guardados en disco están intactos y se conserva cualquier borrador sellado previamente. Tras desbloquear, verifique sus últimos cambios y guarde con Ctrl+S.</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Este archivo adjunto superaría el límite de 64 MiB para borradores protegidos en memoria. No se añadió: guarde primero sus cambios pendientes con Ctrl+S e inténtelo de nuevo.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Sus cambios se guardaron y verificaron en disco antes del bloqueo.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>La copia protegida «{0}» se guardó y verificó antes del bloqueo. La carpeta original permanece bloqueada con su borrador intacto.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>La copia de seguridad automática secundaria se omitió porque la sesión se bloqueó; el archivo principal guardado está intacto.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Su formulario abierto se restauró sin envío automático. Revise los campos antes de confirmar.</value>
   </data>
 </root>

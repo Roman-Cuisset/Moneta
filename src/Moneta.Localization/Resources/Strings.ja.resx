@@ -9020,7 +9020,7 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
     <value>下書きがメモリ内に封印されています。閉じる前にロックを解除してください。</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>下書きを封印できませんでした</value>
+    <value>未保存の変更を保護できませんでした</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>保護メモリから下書きを復元しました（Ctrl+S で保存）。</value>
@@ -9129,5 +9129,23 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>ローカルメモ帳はファイルとは別に平文（notes.txt）で保存されます。パスワード等は記載しないでください。</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>ロック前に最新の下書きをメモリ内で保護できませんでした。ディスクに保存済みのデータは正常で、以前に保護された下書きは保持されます。ロック解除後に最新の編集内容を確認し、Ctrl+S で保存してください。</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>この添付ファイルは保護されたメモリ内下書きの 64 MiB 上限を超えるため追加されませんでした。先に Ctrl+S で現在の変更を保存してから再試行してください。</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>変更内容はロック前に保存され、ディスク上で検証されました。</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>保護されたコピー「{0}」はロック前に保存・検証されました。元のフォルダーは下書きを保持したままロックされています。</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>セッションがロックされたため、補助的な自動バックアップはスキップされました。保存済みの本体ファイルは正常です。</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>開いていたフォームを自動確定せずに復元しました。確定前に各項目を確認してください。</value>
   </data>
 </root>

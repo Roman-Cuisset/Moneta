@@ -251,9 +251,24 @@ public partial class MainWindow : Window
                     newPassword = pwdDialog.TakePassword();
                 }
             }
-            var saved = await RunIo(() => _workspace.Save(path, newPassword), L.Get("MainWindow.Saving"));
-            if (saved) _ = RequestBackup(BackupKind.AfterSave);
-            return saved;
+            var outcome = SaveState.Failed;
+            string? savedCopyName = null;
+            var ok = await RunIo(() =>
+            {
+                var result = _workspace.SaveWithOutcome(path, newPassword);
+                outcome = result.State;
+                if (result.IsNewCopy && result.SavedPath is not null)
+                    savedCopyName = Path.GetFileName(result.SavedPath);
+            }, L.Get("MainWindow.Saving"));
+            if (!ok) return false;
+            if (outcome == SaveState.CommittedThenLocked)
+            {
+                NotifySaveCommittedBeforeLock(savedCopyName);
+                return true;
+            }
+            if (outcome == SaveState.Committed)
+                _ = RequestBackup(BackupKind.AfterSave);
+            return outcome == SaveState.Committed;
         }
         finally { PasswordPolicy.ZeroChars(newPassword); }
     }

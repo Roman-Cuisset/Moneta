@@ -9020,7 +9020,7 @@ Beide Buchungen und die zugehörigen Gebühren werden zusammen entfernt. Bereits
     <value>Entwürfe sind im Speicher versiegelt. Entsperren Sie die Datei, um sie vor dem Schließen zu speichern oder zu verwerfen.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Entwurf konnte nicht versiegelt werden</value>
+    <value>Schutz ausstehender Änderungen nicht möglich</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Entwurf aus dem geschützten Speicher wiederhergestellt (Strg+S zum Speichern).</value>
@@ -9129,5 +9129,23 @@ Beide Buchungen und die zugehörigen Gebühren werden zusammen entfernt. Bereits
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>Der lokale Notizblock wird getrennt im Klartext (notes.txt) gespeichert. Keine Passwörter speichern.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>Der letzte Entwurf konnte vor dem Sperren nicht im Speicher versiegelt werden. Ihre gespeicherten Daten auf dem Datenträger sind intakt und ein zuvor versiegelter Entwurf bleibt erhalten. Prüfen Sie nach dem Entsperren Ihre letzten Eingaben und speichern Sie mit Strg+S.</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Dieser Anhang würde das 64-MiB-Limit für geschützte Entwürfe im Speicher überschreiten. Er wurde nicht hinzugefügt: Speichern Sie zuerst Ihre Änderungen mit Strg+S und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Ihre Änderungen wurden vor dem Sperren gespeichert und auf dem Datenträger geprüft.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>Die geschützte Kopie „{0}“ wurde vor dem Sperren gespeichert und geprüft. Der ursprüngliche Ordner bleibt mit seinem Entwurf gesperrt.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>Die sekundäre automatische Sicherung wurde wegen der Sperrung übersprungen; die gespeicherte Hauptdatei ist intakt.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Ihr geöffnetes Formular wurde ohne automatisches Speichern wiederhergestellt. Prüfen Sie die Felder vor der Bestätigung.</value>
   </data>
 </root>

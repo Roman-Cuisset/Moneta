@@ -5,7 +5,7 @@ using Moneta.Core.Presentation;
 
 namespace Moneta.App;
 
-public partial class RulesWindow : Window
+public partial class RulesWindow : Window, IRecoverableModal
 {
     private sealed record RuleItem(CategoryRule Rule, string Label);
     private sealed record RefChoice(Guid? Id, string Name);
@@ -212,4 +212,66 @@ public partial class RulesWindow : Window
     }
 
     private static string? NullIfEmpty(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    public ModalDraftState? CaptureDraftState()
+    {
+        var hasContent = !string.IsNullOrWhiteSpace(RuleName.Text) ||
+                         !string.IsNullOrWhiteSpace(PayeeValue.Text) ||
+                         !string.IsNullOrWhiteSpace(LabelValue.Text) ||
+                         !string.IsNullOrWhiteSpace(MethodValue.Text) ||
+                         !string.IsNullOrWhiteSpace(MinAmountBox.Text) ||
+                         !string.IsNullOrWhiteSpace(MaxAmountBox.Text);
+        if (!hasContent) return null;
+        return new ModalDraftState(
+            ModalDraftState.RulesKind,
+            _editingId,
+            new Dictionary<string, string?>
+            {
+                ["name"] = RuleName.Text,
+                ["enabled"] = RuleEnabled.IsChecked == true ? "1" : "0",
+                ["payeeOp"] = PayeeOp.SelectedIndex.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["payeeValue"] = PayeeValue.Text,
+                ["labelOp"] = LabelOp.SelectedIndex.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["labelValue"] = LabelValue.Text,
+                ["methodOp"] = MethodOp.SelectedIndex.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["methodValue"] = MethodValue.Text,
+                ["direction"] = DirectionBox.SelectedIndex.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["caseSensitive"] = CaseSensitiveBox.IsChecked == true ? "1" : "0",
+                ["ignoreAccents"] = IgnoreAccentsBox.IsChecked == true ? "1" : "0",
+                ["minAmount"] = MinAmountBox.Text,
+                ["maxAmount"] = MaxAmountBox.Text,
+                ["catId"] = (ActionCategory.SelectedItem as RefChoice)?.Id?.ToString("D"),
+                ["subId"] = (ActionSubcategory.SelectedItem as RefChoice)?.Id?.ToString("D"),
+                ["payeeId"] = (ActionPayee.SelectedItem as RefChoice)?.Id?.ToString("D"),
+                ["methodId"] = (ActionMethod.SelectedItem as RefChoice)?.Id?.ToString("D")
+            });
+    }
+
+    public void RestoreDraftState(ModalDraftState state)
+    {
+        if (state.Kind != ModalDraftState.RulesKind) return;
+        if (state.TargetId is { } tid) _editingId = tid;
+        var f = state.Fields;
+        if (f.TryGetValue("name", out var n) && n is not null) RuleName.Text = n;
+        if (f.TryGetValue("enabled", out var en)) RuleEnabled.IsChecked = en == "1";
+        if (f.TryGetValue("payeeOp", out var po) && int.TryParse(po, out var poi) && poi >= 0 && poi < PayeeOp.Items.Count) PayeeOp.SelectedIndex = poi;
+        if (f.TryGetValue("payeeValue", out var pv) && pv is not null) PayeeValue.Text = pv;
+        if (f.TryGetValue("labelOp", out var lo) && int.TryParse(lo, out var loi) && loi >= 0 && loi < LabelOp.Items.Count) LabelOp.SelectedIndex = loi;
+        if (f.TryGetValue("labelValue", out var lv) && lv is not null) LabelValue.Text = lv;
+        if (f.TryGetValue("methodOp", out var mo) && int.TryParse(mo, out var moi) && moi >= 0 && moi < MethodOp.Items.Count) MethodOp.SelectedIndex = moi;
+        if (f.TryGetValue("methodValue", out var mv) && mv is not null) MethodValue.Text = mv;
+        if (f.TryGetValue("direction", out var d) && int.TryParse(d, out var di) && di >= 0 && di < DirectionBox.Items.Count) DirectionBox.SelectedIndex = di;
+        if (f.TryGetValue("caseSensitive", out var cs)) CaseSensitiveBox.IsChecked = cs == "1";
+        if (f.TryGetValue("ignoreAccents", out var ia)) IgnoreAccentsBox.IsChecked = ia == "1";
+        if (f.TryGetValue("minAmount", out var mn) && mn is not null) MinAmountBox.Text = mn;
+        if (f.TryGetValue("maxAmount", out var mx) && mx is not null) MaxAmountBox.Text = mx;
+        if (f.TryGetValue("catId", out var cId) && Guid.TryParse(cId, out var cg))
+            ActionCategory.SelectedItem = ((IEnumerable<RefChoice>)ActionCategory.ItemsSource).FirstOrDefault(c => c.Id == cg) ?? ((IEnumerable<RefChoice>)ActionCategory.ItemsSource).First();
+        if (f.TryGetValue("subId", out var sId) && Guid.TryParse(sId, out var sg) && ActionSubcategory.ItemsSource is IEnumerable<RefChoice> subs)
+            ActionSubcategory.SelectedItem = subs.FirstOrDefault(c => c.Id == sg) ?? subs.First();
+        if (f.TryGetValue("payeeId", out var pId) && Guid.TryParse(pId, out var pg))
+            ActionPayee.SelectedItem = ((IEnumerable<RefChoice>)ActionPayee.ItemsSource).FirstOrDefault(c => c.Id == pg) ?? ((IEnumerable<RefChoice>)ActionPayee.ItemsSource).First();
+        if (f.TryGetValue("methodId", out var mId) && Guid.TryParse(mId, out var mg))
+            ActionMethod.SelectedItem = ((IEnumerable<RefChoice>)ActionMethod.ItemsSource).FirstOrDefault(c => c.Id == mg) ?? ((IEnumerable<RefChoice>)ActionMethod.ItemsSource).First();
+    }
 }

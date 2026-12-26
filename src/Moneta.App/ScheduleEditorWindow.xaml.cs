@@ -6,7 +6,7 @@ using Moneta.Core.Presentation;
 
 namespace Moneta.App;
 
-public partial class ScheduleEditorWindow : Window
+public partial class ScheduleEditorWindow : Window, IRecoverableModal
 {
     private sealed record Choice<T>(T Value, string Name);
     private sealed record AccountChoice(Account? Account, string Name);
@@ -159,4 +159,65 @@ public partial class ScheduleEditorWindow : Window
     private static string? Optional(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
     internal static DateOnly ReadDate(string value) => DateOnly.TryParseExact(value.Trim(), L.DatePattern, DisplayCulture, DateTimeStyles.None, out var date) && date != default
         ? date : throw new ArgumentException(L.Get("ScheduleEditorWindow.EnterADateInMmDdYyyyFormat"));
+
+    public ModalDraftState? CaptureDraftState()
+    {
+        return new ModalDraftState(
+            ModalDraftState.ScheduleKind,
+            null,
+            new Dictionary<string, string?>
+            {
+                ["posting"] = _posting ? "1" : "0",
+                ["kind"] = Kind.SelectedIndex.ToString(CultureInfo.InvariantCulture),
+                ["unit"] = Unit.SelectedIndex.ToString(CultureInfo.InvariantCulture),
+                ["interval"] = Interval.Text,
+                ["autoDraft"] = AutoDraft.IsChecked == true ? "1" : "0",
+                ["lastDay"] = LastDay.IsChecked == true ? "1" : "0",
+                ["start"] = Start.Text,
+                ["end"] = End.Text,
+                ["sourceAccountId"] = Selected(Source)?.Id.ToString("D"),
+                ["destinationAccountId"] = Selected(Destination)?.Id.ToString("D"),
+                ["feeAccountId"] = Selected(FeeAccount)?.Id.ToString("D"),
+                ["label"] = LabelText.Text,
+                ["notes"] = Notes.Text,
+                ["amount"] = Amount.Text,
+                ["received"] = Received.Text,
+                ["fee"] = Fee.Text,
+                ["payee"] = Payee.Text,
+                ["method"] = Method.Text,
+                ["category"] = Category.Text,
+                ["subcategory"] = Subcategory.Text
+            });
+    }
+
+    public void RestoreDraftState(ModalDraftState state)
+    {
+        if (state.Kind != ModalDraftState.ScheduleKind) return;
+        var f = state.Fields;
+        if (f.TryGetValue("kind", out var k) && int.TryParse(k, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ki) && ki is >= 0 and <= 2)
+            Kind.SelectedIndex = ki;
+        if (f.TryGetValue("unit", out var u) && int.TryParse(u, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ui) && ui is >= 0 and <= 4)
+            Unit.SelectedIndex = ui;
+        if (f.TryGetValue("interval", out var iv) && iv is not null) Interval.Text = iv;
+        if (f.TryGetValue("autoDraft", out var ad)) AutoDraft.IsChecked = ad == "1";
+        if (f.TryGetValue("lastDay", out var ld)) LastDay.IsChecked = ld == "1";
+        if (f.TryGetValue("start", out var st) && st is not null) Start.Text = st;
+        if (f.TryGetValue("end", out var en) && en is not null) End.Text = en;
+        if (f.TryGetValue("sourceAccountId", out var sId) && Guid.TryParse(sId, out var sg))
+            Source.SelectedItem = Source.Items.OfType<AccountChoice>().FirstOrDefault(a => a.Account?.Id == sg) ?? Source.SelectedItem;
+        if (f.TryGetValue("destinationAccountId", out var dId) && Guid.TryParse(dId, out var dg))
+            Destination.SelectedItem = Destination.Items.OfType<AccountChoice>().FirstOrDefault(a => a.Account?.Id == dg);
+        if (f.TryGetValue("feeAccountId", out var fId) && Guid.TryParse(fId, out var fg))
+            FeeAccount.SelectedItem = FeeAccount.Items.OfType<AccountChoice>().FirstOrDefault(a => a.Account?.Id == fg);
+        if (f.TryGetValue("label", out var l) && l is not null) LabelText.Text = l;
+        if (f.TryGetValue("notes", out var n) && n is not null) Notes.Text = n;
+        if (f.TryGetValue("amount", out var a) && a is not null) Amount.Text = a;
+        if (f.TryGetValue("received", out var rv) && rv is not null) Received.Text = rv;
+        if (f.TryGetValue("fee", out var fe) && fe is not null) Fee.Text = fe;
+        if (f.TryGetValue("payee", out var p) && p is not null) Payee.Text = p;
+        if (f.TryGetValue("method", out var m) && m is not null) Method.Text = m;
+        if (f.TryGetValue("category", out var c) && c is not null) Category.Text = c;
+        if (f.TryGetValue("subcategory", out var sc) && sc is not null) Subcategory.Text = sc;
+        RefreshFields();
+    }
 }

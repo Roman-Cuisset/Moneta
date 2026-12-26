@@ -9020,7 +9020,7 @@ Ambos os movimentos e as taxas associadas serão removidos em conjunto. Os regis
     <value>Existem rascunhos selados na memória. Desbloqueie o ficheiro para os guardar ou descartar.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Não foi possível selar o rascunho</value>
+    <value>Não foi possível proteger as alterações pendentes</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Rascunho restaurado da memória protegida (Ctrl+S para guardar).</value>
@@ -9129,5 +9129,23 @@ Ambos os movimentos e as taxas associadas serão removidos em conjunto. Os regis
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>O bloco de notas local é guardado em texto simples (notes.txt). Não guarde palavras-passe lá.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>O último rascunho não pôde ser selado em memória antes do bloqueio. Os seus dados guardados em disco estão intactos e qualquer rascunho selado anteriormente é mantido. Após desbloquear, verifique as últimas edições e guarde com Ctrl+S.</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Este anexo ultrapassaria o limite de 64 MiB para rascunhos protegidos em memória. Não foi adicionado: guarde primeiro as alterações pendentes com Ctrl+S e tente novamente.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>As suas alterações foram guardadas e verificadas em disco antes do bloqueio.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>A cópia protegida "{0}" foi guardada e verificada antes do bloqueio. A pasta original permanece bloqueada com o seu rascunho intacto.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>A cópia de segurança automática secundária foi ignorada porque a sessão foi bloqueada; o ficheiro principal guardado está intacto.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>O formulário aberto foi restaurado sem submissão automática. Reveja os campos antes de confirmar.</value>
   </data>
 </root>

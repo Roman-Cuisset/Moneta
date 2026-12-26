@@ -9020,7 +9020,7 @@ Her iki hareket ve ilgili ücretler birlikte kaldırılacaktır. Önceden kayded
     <value>Taslaklar bellekte mühürlü. Kapatmadan önce kaydetmek veya vazgeçmek için kilidi açın.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Taslak mühürlenemedi</value>
+    <value>Bekleyen değişiklikler korunamadı</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Taslak korumalı bellekten geri yüklendi (kaydetmek için Ctrl+S).</value>
@@ -9129,5 +9129,23 @@ Her iki hareket ve ilgili ücretler birlikte kaldırılacaktır. Önceden kayded
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>Yerel not defteri ayrı olarak düz metin (notes.txt) şeklinde saklanır. Oraya parola kaydetmeyin.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>Son taslak kilitlemeden önce bellekte mühürlenemedi. Diskte kayıtlı verileriniz sağlamdır ve önceden mühürlenmiş taslak korunur. Kilidi açtıktan sonra son düzenlemelerinizi kontrol edin ve Ctrl+S ile kaydedin.</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>Bu ek, bellekte korunan taslaklar için 64 MiB sınırını aşacaktır. Eklenmedi: önce bekleyen değişikliklerinizi Ctrl+S ile kaydedin ve tekrar deneyin.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Değişiklikleriniz kilitlemeden önce kaydedildi ve diskte doğrulandı.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>Korunan "{0}" kopyası kilitlemeden önce kaydedildi ve doğrulandı. Asıl klasör taslağıyla birlikte kilitli kalır.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>Oturum kilitlendiği için ikincil otomatik yedekleme atlandı; kaydedilen ana dosya sağlamdır.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Açık formunuz otomatik gönderim olmadan geri yüklendi. Onaylamadan önce alanları kontrol edin.</value>
   </data>
 </root>

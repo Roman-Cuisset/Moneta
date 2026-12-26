@@ -42,7 +42,9 @@ public partial class BackupHistoryWindow : Window
     private readonly Func<string> _describeBackup;
     private readonly Func<CancellationToken, (IReadOnlyList<ProtectedVersion> Versions, int Unverified)>? _loadProtected;
     private readonly Dictionary<Guid, ProtectedVersion> _protectedMap = new();
+    private readonly CancellationTokenSource _windowCts = new();
     private bool _busy;
+    private bool _forceClosing;
 
     public BackupHistoryWindow(BackupLibrary library, BackupPolicy policy, Guid document, string notice,
         Func<Task?> saveNow, Action cancelBackup, Func<string> describeBackup,
@@ -59,14 +61,23 @@ public partial class BackupHistoryWindow : Window
         Notice.Text = notice;
         DestinationText.Text = policy.Destination;
         Loaded += async (_, _) => await RunAsync(LoadVersionsAsync, L.Get("BackupHistoryWindow.ReadingHistory"));
+        Closed += (_, _) => _windowCts.Dispose();
         UpdateActions();
+    }
+
+    internal void ForceCloseForLock()
+    {
+        _forceClosing = true;
+        try { _windowCts.Cancel(); } catch (ObjectDisposedException) { }
+        try { Close(); } catch (InvalidOperationException) { }
     }
 
     private async Task LoadVersionsAsync()
     {
         if (_loadProtected is not null)
         {
-            var (versions, unverified) = await Task.Run(() => _loadProtected(CancellationToken.None));
+            var token = _windowCts.Token;
+            var (versions, unverified) = await Task.Run(() => _loadProtected(token), token);
             _protectedMap.Clear();
             var rows = versions.Select(v =>
             {
@@ -98,6 +109,9 @@ public partial class BackupHistoryWindow : Window
         UpdateActions();
         HistoryState.Text = message;
         try { await work(); }
+        catch (OperationCanceledException) when (_forceClosing || _windowCts.IsCancellationRequested)
+        {
+        }
         catch (Exception error) when (IsBackupError(error))
         {
             HistoryState.Text = error.Message;
@@ -243,7 +257,7 @@ public partial class BackupHistoryWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (_busy) e.Cancel = true;
+        if (_busy && !_forceClosing) e.Cancel = true;
         base.OnClosing(e);
     }
 }

@@ -9020,7 +9020,7 @@ Cost: - {0} on {1}</value>
     <value>Drafts are sealed in memory. Unlock the document to save or discard them before closing.</value>
   </data>
   <data name="Security.DraftSealFailedTitle" xml:space="preserve">
-    <value>Could not seal draft</value>
+    <value>Could not protect pending changes</value>
   </data>
   <data name="Security.DraftRestoredNotice" xml:space="preserve">
     <value>Pending draft restored from protected memory (Ctrl+S to save).</value>
@@ -9129,5 +9129,23 @@ Cost: - {0} on {1}</value>
   </data>
   <data name="Security.NotesExternalWarning" xml:space="preserve">
     <value>The local notepad is separate from the financial file and stored in plain text (notes.txt). Do not store secrets or passwords there.</value>
+  </data>
+  <data name="Security.DraftSealFailedDetail" xml:space="preserve">
+    <value>The latest draft could not be sealed in memory before locking. Your saved data on disk is intact and any previously sealed draft is kept. After unlocking, verify your latest edits and save with Ctrl+S.</value>
+  </data>
+  <data name="Security.DraftCapacityRefused" xml:space="preserve">
+    <value>This attachment would exceed the 64 MiB limit for protected in-memory drafts. It was not added: save your pending changes with Ctrl+S first, then try again.</value>
+  </data>
+  <data name="Security.SavedBeforeLockNotice" xml:space="preserve">
+    <value>Your changes were saved and verified on disk before locking.</value>
+  </data>
+  <data name="Security.SavedCopyBeforeLockNotice" xml:space="preserve">
+    <value>The protected copy "{0}" was saved and verified before locking. The original folder remains locked with its draft intact.</value>
+  </data>
+  <data name="Security.BackupSkippedLocked" xml:space="preserve">
+    <value>The secondary automatic backup was skipped because the session locked; the saved primary file is intact.</value>
+  </data>
+  <data name="Security.ModalRestoredNotice" xml:space="preserve">
+    <value>Your open form was restored without automatic submission. Review the fields before confirming.</value>
   </data>
 </root>

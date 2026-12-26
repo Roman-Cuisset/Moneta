@@ -1,6 +1,6 @@
 # Fidélité fonctionnelle à BankPerfect
 
-**0.6.0 Alpha publique.** Cette version comprend 15 langues, 32 fournisseurs, outils d’analyse, budgets, emprunts et règles. [Version 0.6.0](releases/0.6.0.md) · [Imports](BANK_STATEMENT_IMPORT.md) · [Exports](EXPORTS_AND_PRINTING.md)
+**0.7.1 Alpha publique.** Correctifs de fiabilité (`Save`/`Lock`, brouillons binaires v2 `MONETADR`, conservation des 7 fenêtres modales financières `IRecoverableModal`, 7 messages localisés dans les 15 langues). [Version 0.7.1](releases/0.7.1.md) · [Guide de première utilisation](GUIDE-DE-PREMIERE-UTILISATION.md) · [Rapport M45](MISSION_45_REPORT.md) · [Imports](BANK_STATEMENT_IMPORT.md) · [Exports](EXPORTS_AND_PRINTING.md)
 
 ### Développement 0.7.0
 
