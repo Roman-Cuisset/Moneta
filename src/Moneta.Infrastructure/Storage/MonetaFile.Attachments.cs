@@ -6,11 +6,13 @@ using Moneta.Core;
 namespace Moneta.Infrastructure.Storage;
 
 public sealed record AttachmentInfo(Guid Id, Guid TransactionId, string Name, long Length, string Sha256);
+public sealed record StorageUsage(long FileBytes, long MaxFileBytes, int AttachmentCount, int MaxAttachmentCount, long AttachmentBytes, long MaxAttachmentBytes, bool IsProtected);
 public abstract record AttachmentEdit(Guid Id)
 {
     public sealed record Add(Guid Id, Guid TransactionId, string Name, long Length, Stream Content) : AttachmentEdit(Id);
     public sealed record Remove(Guid Id, Guid TransactionId) : AttachmentEdit(Id);
     public sealed record Move(Guid Id, Guid TransactionId, Guid Destination) : AttachmentEdit(Id);
+    public sealed record Rename(Guid Id, Guid TransactionId, string Name) : AttachmentEdit(Id);
 }
 
 public sealed partial class MonetaFile
@@ -18,6 +20,7 @@ public sealed partial class MonetaFile
     public const int MaxAttachmentBytes = 16 * 1024 * 1024;
     public const int MaxAttachmentTotal = 128 * 1024 * 1024;
     public const int MaxAttachments = 4096;
+    public const int MaxProtectedFileBytes = ProtectedEnvelope.Maximum;
     private const string AttachmentSql = """
         CREATE TABLE Attachments (
             attachment_id TEXT NOT NULL PRIMARY KEY CHECK(length(attachment_id)=36),
@@ -106,6 +109,37 @@ public sealed partial class MonetaFile
         return result.AsReadOnly();
     }
 
+    public IReadOnlyList<AttachmentInfo> ListAllAttachments()
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        using var command = Connection.CreateCommand();
+        command.CommandText = AttachmentQuery + " ORDER BY a.attachment_id;";
+        using var reader = command.ExecuteReader();
+        var result = new List<AttachmentInfo>();
+        while (reader.Read()) result.Add(Describe(reader));
+        return result.AsReadOnly();
+    }
+
+    public Dictionary<Guid, int> CountAttachmentsByTransaction()
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        using var command = Connection.CreateCommand();
+        command.CommandText = "SELECT a.transaction_id, count(*) FROM Attachments a JOIN Transactions t ON t.transaction_id=a.transaction_id WHERE t.is_deleted=0 GROUP BY a.transaction_id;";
+        using var reader = command.ExecuteReader();
+        var counts = new Dictionary<Guid, int>();
+        while (reader.Read()) counts[ReadGuid(reader.GetString(0))] = checked((int)reader.GetInt64(1));
+        return counts;
+    }
+
+    public StorageUsage GetStorageUsage()
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        var fileBytes = Integer(Connection, "PRAGMA page_count") * Integer(Connection, "PRAGMA page_size");
+        var count = checked((int)Integer(Connection, "SELECT count(*) FROM Attachments a JOIN Transactions t ON t.transaction_id=a.transaction_id WHERE t.is_deleted=0;"));
+        var total = Integer(Connection, "SELECT coalesce(sum(length(a.content)),0) FROM Attachments a JOIN Transactions t ON t.transaction_id=a.transaction_id WHERE t.is_deleted=0;");
+        return new StorageUsage(fileBytes, ProtectedEnvelope.Maximum, count, MaxAttachments, total, MaxAttachmentTotal, IsProtected);
+    }
+
     // The caller owns the explicit export stream. Never interpret or open a stored filename.
     public void CopyAttachmentTo(Guid id, Stream destination)
     {
@@ -175,6 +209,13 @@ public sealed partial class MonetaFile
                 command.CommandText = "UPDATE Attachments SET transaction_id=$new WHERE attachment_id=$id AND transaction_id=$owner;";
                 command.Parameters.AddWithValue("$owner", move.TransactionId.ToString("D"));
                 command.Parameters.AddWithValue("$new", move.Destination.ToString("D"));
+            }
+            else if (edit is AttachmentEdit.Rename rename)
+            {
+                ValidateAttachmentName(rename.Name);
+                command.CommandText = "UPDATE Attachments SET name=$name WHERE attachment_id=$id AND transaction_id=$owner;";
+                command.Parameters.AddWithValue("$owner", rename.TransactionId.ToString("D"));
+                command.Parameters.AddWithValue("$name", rename.Name);
             }
             else throw BadAttachment();
             if (command.ExecuteNonQuery() != 1) throw BadAttachment();

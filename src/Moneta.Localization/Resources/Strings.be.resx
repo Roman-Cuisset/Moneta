@@ -12,8 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
-  
-  
   <data name="AboutWindow.IndependentNotice" xml:space="preserve">
     <value>Moneta — незалежная праграма для кіравання асабістымі фінансамі, натхнёная некаторымі функцыямі BankPerfect. Moneta не звязана ні з BankPerfect, ні з яго аўтарам.</value>
   </data>
@@ -8738,5 +8736,398 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
   </data>
   <data name="Security.Recovery" xml:space="preserve">
     <value>Без пароля немагчыма аднавіць даныя.</value>
+  </data>
+  <data name="Attachments.Title" xml:space="preserve">
+    <value>Укладанні</value>
+  </data>
+  <data name="Attachments.Menu" xml:space="preserve">
+    <value>Укладанні…</value>
+  </data>
+  <data name="Attachments.ShortButton" xml:space="preserve">
+    <value>Файлы…</value>
+  </data>
+  <data name="Attachments.ButtonCount" xml:space="preserve">
+    <value>Файлы ({0})…</value>
+  </data>
+  <data name="Attachments.AddFiles" xml:space="preserve">
+    <value>Дадаць…</value>
+  </data>
+  <data name="Attachments.Rename" xml:space="preserve">
+    <value>Перайменаваць</value>
+  </data>
+  <data name="Attachments.Remove" xml:space="preserve">
+    <value>Выдаліць</value>
+  </data>
+  <data name="Attachments.UndoEdit" xml:space="preserve">
+    <value>Адмяніць змену</value>
+  </data>
+  <data name="Attachments.Export" xml:space="preserve">
+    <value>Экспарт…</value>
+  </data>
+  <data name="Attachments.OpenExternal" xml:space="preserve">
+    <value>Адкрыць вонкава…</value>
+  </data>
+  <data name="Attachments.ColumnName" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Attachments.ColumnType" xml:space="preserve">
+    <value>Тып</value>
+  </data>
+  <data name="Attachments.ColumnSize" xml:space="preserve">
+    <value>Памер</value>
+  </data>
+  <data name="Attachments.ColumnStatus" xml:space="preserve">
+    <value>Стан</value>
+  </data>
+  <data name="Attachments.StatusSaved" xml:space="preserve">
+    <value>Захавана</value>
+  </data>
+  <data name="Attachments.StatusPendingAdd" xml:space="preserve">
+    <value>Чакае дадання</value>
+  </data>
+  <data name="Attachments.StatusPendingRename" xml:space="preserve">
+    <value>Чакае перайменавання</value>
+  </data>
+  <data name="Attachments.StatusPendingRemove" xml:space="preserve">
+    <value>Чакае выдалення</value>
+  </data>
+  <data name="Attachments.CapacitySummary" xml:space="preserve">
+    <value>Укладанні: {0} / {1} ({2} / {3})</value>
+  </data>
+  <data name="Attachments.FileEstimate" xml:space="preserve">
+    <value>Ацэнка файла: {0} / {1}</value>
+  </data>
+  <data name="Attachments.MaxSingle" xml:space="preserve">
+    <value>Макс. на файл: {0}</value>
+  </data>
+  <data name="Attachments.SaveWithTransactionNotice" xml:space="preserve">
+    <value>Змены захоўваюцца разам з дакументам (Ctrl+S).</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>Выбраць укладанні</value>
+  </data>
+  <data name="Attachments.FileFilter" xml:space="preserve">
+    <value>Падтрымліваемыя файлы (*.pdf;*.png;*.jpg;*.jpeg;*.webp)|*.pdf;*.png;*.jpg;*.jpeg;*.webp</value>
+  </data>
+  <data name="Attachments.AddedCount" xml:space="preserve">
+    <value>Дададзена ўкладанняў: {0}. Захавайце праз Ctrl+S.</value>
+  </data>
+  <data name="Attachments.RenameTitle" xml:space="preserve">
+    <value>Перайменаваць укладанне</value>
+  </data>
+  <data name="Attachments.RenamePrompt" xml:space="preserve">
+    <value>Новая назва (патрабуецца пашырэнне .pdf, .png, .jpg, .jpeg або .webp):</value>
+  </data>
+  <data name="Attachments.ExportWarning" xml:space="preserve">
+    <value>Укладанне будзе захавана без шыфравання ў абраным месцы.</value>
+  </data>
+  <data name="Attachments.ExternalOpenWarning" xml:space="preserve">
+    <value>Гэты дакумент не з'яўляецца давераным і будзе часова выняты з абароненага файла. Вонкавая праграма можа захаваць кэш або гісторыю. Працягнуць?</value>
+  </data>
+  <data name="Attachments.DestinationExists" xml:space="preserve">
+    <value>Файл ужо існуе ў гэтым месцы.</value>
+  </data>
+  <data name="Attachments.Exported" xml:space="preserve">
+    <value>Укладанне экспартавана.</value>
+  </data>
+  <data name="Attachments.OpenedExternally" xml:space="preserve">
+    <value>Адкрыта вонкава (часовая копія Moneta).</value>
+  </data>
+  <data name="Attachments.DeleteBlockedMessage" xml:space="preserve">
+    <value>Гэта аперацыя мае ўкладанні. Спачатку выдаліце або перамесціце іх.</value>
+  </data>
+  <data name="Security.CenterTitle" xml:space="preserve">
+    <value>Цэнтр бяспекі</value>
+  </data>
+  <data name="Security.CenterSubtitle" xml:space="preserve">
+    <value>Кіруйце абаронай файла, паролем, блакіроўкай і ёмістасцю.</value>
+  </data>
+  <data name="Security.PasswordTitle" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
+  <data name="Security.PasswordLabel" xml:space="preserve">
+    <value>Пароль або кодавая фраза:</value>
+  </data>
+  <data name="Security.CurrentPassword" xml:space="preserve">
+    <value>Бягучы пароль:</value>
+  </data>
+  <data name="Security.NewPassword" xml:space="preserve">
+    <value>Новы пароль:</value>
+  </data>
+  <data name="Security.ConfirmPassword" xml:space="preserve">
+    <value>Пацвердзіце пароль:</value>
+  </data>
+  <data name="Security.ToggleVisibility" xml:space="preserve">
+    <value>Паказаць або схаваць</value>
+  </data>
+  <data name="Security.PassphraseHint" xml:space="preserve">
+    <value>Выкарыстоўвайце доўгую ўнікальную фразу (15–256 сімвалаў).</value>
+  </data>
+  <data name="Security.CharCount" xml:space="preserve">
+    <value>{0} сімв. (мін. {1})</value>
+  </data>
+  <data name="Security.StrengthTooShort" xml:space="preserve">
+    <value>Занадта кароткі</value>
+  </data>
+  <data name="Security.StrengthWeak" xml:space="preserve">
+    <value>Слабы</value>
+  </data>
+  <data name="Security.StrengthFair" xml:space="preserve">
+    <value>Прымальны</value>
+  </data>
+  <data name="Security.StrengthGood" xml:space="preserve">
+    <value>Надзейны</value>
+  </data>
+  <data name="Security.StrengthStrong" xml:space="preserve">
+    <value>Вельмі надзейны</value>
+  </data>
+  <data name="Security.PasswordMismatch" xml:space="preserve">
+    <value>Паролі не супадаюць.</value>
+  </data>
+  <data name="Security.PasswordUnchanged" xml:space="preserve">
+    <value>Новы пароль павінен адрознівацца ад бягучага.</value>
+  </data>
+  <data name="Security.ProtectionModeLabel" xml:space="preserve">
+    <value>Абарона файла</value>
+  </data>
+  <data name="Security.ModeUnprotectedTitle" xml:space="preserve">
+    <value>Без абароны</value>
+  </data>
+  <data name="Security.ModeUnprotectedDetail" xml:space="preserve">
+    <value>Звычайны лакальны файл SQLite без пароля.</value>
+  </data>
+  <data name="Security.ModeProtectedTitle" xml:space="preserve">
+    <value>Абаронена паролем</value>
+  </data>
+  <data name="Security.ModeProtectedDetail" xml:space="preserve">
+    <value>Лакальнае шыфраванне (AES-256-GCM) і аўтаблакіроўка.</value>
+  </data>
+  <data name="Security.BackupExplanation" xml:space="preserve">
+    <value>Новыя аўтаматычныя рэзервовыя копіі таксама будуць зашыфраваныя гэтым паролем.</value>
+  </data>
+  <data name="Security.OldBackupsNotice" xml:space="preserve">
+    <value>Старыя копіі застаюцца даступнымі толькі з паролем часу іх стварэння.</value>
+  </data>
+  <data name="Security.ProtectTitle" xml:space="preserve">
+    <value>Абараніць файл</value>
+  </data>
+  <data name="Security.ProtectAction" xml:space="preserve">
+    <value>Абараніць копію…</value>
+  </data>
+  <data name="Security.ProtectDescription" xml:space="preserve">
+    <value>Будзе створана новая зашыфраваная копія. Арыгінал застанецца незашыфраваным.</value>
+  </data>
+  <data name="Security.ProtectCopyWarning" xml:space="preserve">
+    <value>Арыгінал і старыя копіі застаюцца незашыфраванымі. Без пароля даныя незваротна страцяцца.</value>
+  </data>
+  <data name="Security.ConfirmProtect" xml:space="preserve">
+    <value>Абараніць</value>
+  </data>
+  <data name="Security.ProtectDestinationTitle" xml:space="preserve">
+    <value>Месца абароненага файла</value>
+  </data>
+  <data name="Security.ProtectingCopy" xml:space="preserve">
+    <value>Стварэнне абароненай копіі…</value>
+  </data>
+  <data name="Security.ProtectCopyCompleted" xml:space="preserve">
+    <value>Абароненая копія створана, праверана і адкрыта. Арыгінал захаваны.</value>
+  </data>
+  <data name="Security.ChooseDistinctDestination" xml:space="preserve">
+    <value>Абярыце месца, адрознае ад зыходнага файла.</value>
+  </data>
+  <data name="Security.ProtectionAlreadyActive" xml:space="preserve">
+    <value>Гэты файл ужо абаронены.</value>
+  </data>
+  <data name="Security.SaveBeforeProtect" xml:space="preserve">
+    <value>Захаваць змены перад стварэннем абароненай копіі?</value>
+  </data>
+  <data name="Security.SaveBeforeChangePassword" xml:space="preserve">
+    <value>Захавайце змены перад зменай пароля. Працягнуць?</value>
+  </data>
+  <data name="Security.ChangePasswordTitle" xml:space="preserve">
+    <value>Змяніць пароль</value>
+  </data>
+  <data name="Security.ChangePasswordButton" xml:space="preserve">
+    <value>Змяніць пароль…</value>
+  </data>
+  <data name="Security.ChangePasswordDescription" xml:space="preserve">
+    <value>Увядзіце бягучы пароль, а потым новы.</value>
+  </data>
+  <data name="Security.ChangingPassword" xml:space="preserve">
+    <value>Змена пароля…</value>
+  </data>
+  <data name="Security.ChangePasswordCompleted" xml:space="preserve">
+    <value>Пароль зменены. Старыя копіі захоўваюць ранейшы пароль.</value>
+  </data>
+  <data name="Security.RemoveProtectionTitle" xml:space="preserve">
+    <value>Зняць абарону</value>
+  </data>
+  <data name="Security.RemoveProtectionButton" xml:space="preserve">
+    <value>Зняць абарону…</value>
+  </data>
+  <data name="Security.RemoveProtectionDescription" xml:space="preserve">
+    <value>Увядзіце пароль для стварэння незашыфраванай копіі SQLite.</value>
+  </data>
+  <data name="Security.RemoveProtectionWarning" xml:space="preserve">
+    <value>Створаная копія будзе чытацца без пароля. Абаронены арыгінал застанецца.</value>
+  </data>
+  <data name="Security.RemoveProtectionDestinationTitle" xml:space="preserve">
+    <value>Месца незашыфраванага файла</value>
+  </data>
+  <data name="Security.RemovingProtection" xml:space="preserve">
+    <value>Стварэнне незашыфраванай копіі…</value>
+  </data>
+  <data name="Security.RemoveProtectionCompleted" xml:space="preserve">
+    <value>Незашыфраваная копія створана, праверана і адкрыта. Абаронены арыгінал захаваны.</value>
+  </data>
+  <data name="Security.UnlockTitle" xml:space="preserve">
+    <value>Разблакіраваць файл</value>
+  </data>
+  <data name="Security.UnlockButton" xml:space="preserve">
+    <value>Разблакіраваць</value>
+  </data>
+  <data name="Security.UnlockDescription" xml:space="preserve">
+    <value>Увядзіце пароль файла, каб працягнуць.</value>
+  </data>
+  <data name="Security.UnlockFileDescription" xml:space="preserve">
+    <value>Увядзіце пароль, каб адкрыць «{0}».</value>
+  </data>
+  <data name="Security.Unlocking" xml:space="preserve">
+    <value>Разблакіроўка…</value>
+  </data>
+  <data name="Security.LockNow" xml:space="preserve">
+    <value>Заблакіраваць</value>
+  </data>
+  <data name="Security.LockTooltip" xml:space="preserve">
+    <value>Заблакіраваць файл (Ctrl+Shift+L)</value>
+  </data>
+  <data name="Security.LockedTitle" xml:space="preserve">
+    <value>Файл заблакіраваны</value>
+  </data>
+  <data name="Security.LockedManual" xml:space="preserve">
+    <value>Заблакіравана ўручную.</value>
+  </data>
+  <data name="Security.LockedInactivity" xml:space="preserve">
+    <value>Заблакіравана з-за бяздзейнасці.</value>
+  </data>
+  <data name="Security.LockedSession" xml:space="preserve">
+    <value>Заблакіравана пасля блакіроўкі сеанса Windows.</value>
+  </data>
+  <data name="Security.LockedSuspended" xml:space="preserve">
+    <value>Заблакіравана пасля сну сістэмы.</value>
+  </data>
+  <data name="Security.UnlockToResolveDraft" xml:space="preserve">
+    <value>Чарнавікі запячатаны ў памяці. Разблакіруйце файл перад закрыццём.</value>
+  </data>
+  <data name="Security.DraftSealFailedTitle" xml:space="preserve">
+    <value>Не ўдалося запячатаць чарнавік</value>
+  </data>
+  <data name="Security.DraftRestoredNotice" xml:space="preserve">
+    <value>Чарнавік адноўлены з абароненай памяці (Ctrl+S для захавання).</value>
+  </data>
+  <data name="Security.StatusNoDocument" xml:space="preserve">
+    <value>Няма адкрытага файла</value>
+  </data>
+  <data name="Security.StatusNoDocumentDetail" xml:space="preserve">
+    <value>Адкрыйце або стварыце файл для налады абароны.</value>
+  </data>
+  <data name="Security.StatusProtected" xml:space="preserve">
+    <value>Файл абаронены паролем</value>
+  </data>
+  <data name="Security.StatusProtectedDetail" xml:space="preserve">
+    <value>Змест і новыя копіі зашыфраваны лакальна.</value>
+  </data>
+  <data name="Security.StatusUnprotected" xml:space="preserve">
+    <value>Файл не абаронены</value>
+  </data>
+  <data name="Security.StatusUnprotectedDetail" xml:space="preserve">
+    <value>Файл SQLite чытаецца без пароля на гэтым камп'ютары.</value>
+  </data>
+  <data name="Security.ActionsHeading" xml:space="preserve">
+    <value>Дзеянні бяспекі</value>
+  </data>
+  <data name="Security.AutoLockHeading" xml:space="preserve">
+    <value>Аўтаматычная блакіроўка</value>
+  </data>
+  <data name="Security.AutoLockDelay" xml:space="preserve">
+    <value>Час бяздзейнасці:</value>
+  </data>
+  <data name="Security.MinutesFormat" xml:space="preserve">
+    <value>{0} хв</value>
+  </data>
+  <data name="Security.AutoLockDisabled" xml:space="preserve">
+    <value>Адключана</value>
+  </data>
+  <data name="Security.AutoLockExplanation" xml:space="preserve">
+    <value>Блакіроўка Windows і сон заўсёды блакіруюць файл.</value>
+  </data>
+  <data name="Security.CapacityHeading" xml:space="preserve">
+    <value>Ёмістасць і ліміты</value>
+  </data>
+  <data name="Security.CapacityFile" xml:space="preserve">
+    <value>Абаронены файл (макс. 256 МіБ)</value>
+  </data>
+  <data name="Security.CapacityAttachments" xml:space="preserve">
+    <value>Укладанні (макс. 128 МіБ / 4 096)</value>
+  </data>
+  <data name="Security.CapacityNote" xml:space="preserve">
+    <value>Адзін файл: да 16 МіБ. Чарнавікі ў памяці: да 64 МіБ.</value>
+  </data>
+  <data name="Security.CapacityNearLimit" xml:space="preserve">
+    <value>Увага: ёмістасць набліжаецца да ліміту.</value>
+  </data>
+  <data name="Security.AdvancedTechnical" xml:space="preserve">
+    <value>Тэхнічныя звесткі</value>
+  </data>
+  <data name="Security.TechnicalDetails" xml:space="preserve">
+    <value>Кантэйнер MONETASE v1 · Профіль 1 · AES-256-GCM · PBKDF2-HMAC-SHA-256 (1 200 000 ітэрацый, соль 32 байты) · HKDF-SHA-256 · SQLite схема 12 у АЗП.</value>
+  </data>
+  <data name="Security.CreateProtectedDestinationTitle" xml:space="preserve">
+    <value>Захаваць новы абаронены файл</value>
+  </data>
+  <data name="Security.CreatingProtected" xml:space="preserve">
+    <value>Стварэнне абароненага файла…</value>
+  </data>
+  <data name="Security.SaveProtectedAsTitle" xml:space="preserve">
+    <value>Захаваць абароненую копію</value>
+  </data>
+  <data name="Security.SaveProtectedAsDescription" xml:space="preserve">
+    <value>Выберыце пароль для новай абароненай копіі.</value>
+  </data>
+  <data name="Security.BackupFileOpenedPrompt" xml:space="preserve">
+    <value>Гэта абароненая рэзервовая копія. Аднавіць у новы файл?</value>
+  </data>
+  <data name="Security.RestoreProtectedTitle" xml:space="preserve">
+    <value>Аднавіць абароненую копію</value>
+  </data>
+  <data name="Security.VerifyBackupTitle" xml:space="preserve">
+    <value>Праверыць абароненую копію</value>
+  </data>
+  <data name="Security.RestoreBackupPasswordDescription" xml:space="preserve">
+    <value>Увядзіце пароль, які дзейнічаў пры стварэнні копіі.</value>
+  </data>
+  <data name="Security.CheckingBackup" xml:space="preserve">
+    <value>Праверка копіі…</value>
+  </data>
+  <data name="Security.ProtectedBackupCreated" xml:space="preserve">
+    <value>Абароненая копія створана і праверана.</value>
+  </data>
+  <data name="Security.BackupProtectedVerified" xml:space="preserve">
+    <value>Абаронена і праверана</value>
+  </data>
+  <data name="Security.BackupRotationIncomplete" xml:space="preserve">
+    <value>Копія захавана, але ратацыя старых версій не завершана.</value>
+  </data>
+  <data name="Security.BackupUnverifiedNotice" xml:space="preserve">
+    <value>Знойдзена неправераных файлаў копій: {0}.</value>
+  </data>
+  <data name="Security.InvalidFileFormat" xml:space="preserve">
+    <value>Несапраўдны або невядомы фармат файла.</value>
+  </data>
+  <data name="Security.PreferencesProtectedNotice" xml:space="preserve">
+    <value>Дзеля канфідэнцыйнасці гэты параметр не захоўваецца па-за файлам.</value>
+  </data>
+  <data name="Security.NotesExternalWarning" xml:space="preserve">
+    <value>Лакальны нататнік захоўваецца ў адкрытым выглядзе (notes.txt). Не запісвайце туды паролі.</value>
   </data>
 </root>

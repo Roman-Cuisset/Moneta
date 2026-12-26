@@ -37,7 +37,9 @@ public sealed partial class MainViewModel
             Anchor = reanchor ? next : existing.Anchor,
             Cursor = reanchor ? 0 : existing.Cursor,
             Automatic = automatic ?? existing.Automatic,
-            End = end
+            End = end,
+            AmountSchedule = reanchor || terms.AmountMinor != existing.Terms.AmountMinor ? null : existing.AmountSchedule,
+            DestinationSchedule = reanchor || terms.DestinationMinor != existing.Terms.DestinationMinor ? null : existing.DestinationSchedule
         };
         changed.Validate(document.Accounts.ToDictionary(account => account.Id));
         var handled = ScheduleHistory.Where(item => item.PlanId == id && item.Step == 1)
@@ -120,7 +122,7 @@ public sealed partial class MainViewModel
         var plan = FindSchedule(occurrence.PlanId);
         if (plan.Suspended) throw new InvalidOperationException(L.Get("MainViewModel.TakeOverTheProgrammingBeforeProcessingItsScheduled"));
         if (occurrence.PreviousStep == 0 && occurrence.Number == plan.NextNumber &&
-            plan.Next == occurrence.Date && occurrence.OriginalDate == occurrence.Date && occurrence.Terms == plan.Terms)
+            plan.Next == occurrence.Date && occurrence.OriginalDate == occurrence.Date && occurrence.Terms == plan.TermsAt(plan.Cursor))
             return plan;
         var last = ScheduleHistory.Where(item => item.PlanId == plan.Id && item.Number == occurrence.Number)
             .MaxBy(item => item.Step);

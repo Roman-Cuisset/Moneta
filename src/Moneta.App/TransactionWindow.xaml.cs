@@ -28,10 +28,13 @@ public partial class TransactionWindow : Window
     private bool _applyingRule;
     private bool _submitting;
 
+    private readonly DocumentWorkspace? _workspace;
+    private readonly AttachmentTempManager? _attachmentTemps;
     internal bool CollectOnly { get; init; }
     internal TransactionDraft? Collected { get; private set; }
 
-    public TransactionWindow(MainViewModel model, Transaction? editing = null)
+    public TransactionWindow(MainViewModel model, Transaction? editing = null,
+        DocumentWorkspace? workspace = null, AttachmentTempManager? attachmentTemps = null)
     {
         ArgumentNullException.ThrowIfNull(model);
         if (model.IsDemo)
@@ -46,6 +49,8 @@ public partial class TransactionWindow : Window
             throw new ArgumentException(L.Get("TransactionWindow.TheModificationOfAValuationTransactionIsNot"), nameof(editing));
 
         _model = model;
+        _workspace = workspace;
+        _attachmentTemps = attachmentTemps;
         _accountId = account.Id;
         _currency = account.Currency;
         _editingId = editing?.Id;
@@ -58,6 +63,7 @@ public partial class TransactionWindow : Window
         Heading.Text = Title;
         TransactionAccount.Text = account.Name;
         NativeCurrency.Text = _currency.Code;
+        UpdateAttachmentsButton();
         AmountHint.Text = L.Format("TransactionWindow.AmountIn0WithoutSignTheMeaningIndicates", (_currency.Code))
             + L.Format("TransactionWindow.Accuracy0DecimalsWithoutRoundingZeroIsAllowed", (_currency.DecimalPlaces));
         EntryDate.Text = (editing?.Date ?? DateOnly.FromDateTime(DateTime.Today)).ToString(L.DatePattern, DisplayCulture);
@@ -262,4 +268,25 @@ public partial class TransactionWindow : Window
         }
     }
 
+    private void UpdateAttachmentsButton()
+    {
+        if (_workspace is null || _attachmentTemps is null || _editingId is null || _workspace.IsLocked)
+        {
+            AttachmentsButton.Visibility = Visibility.Collapsed;
+            return;
+        }
+        AttachmentsButton.Visibility = Visibility.Visible;
+        var count = _workspace.GetAttachmentCount(_editingId.Value);
+        AttachmentsButton.Content = count > 0
+            ? L.Format("Attachments.ButtonCount", count)
+            : L.Get("Attachments.ShortButton");
+    }
+
+    private void Attachments_Click(object sender, RoutedEventArgs e)
+    {
+        if (_workspace is null || _attachmentTemps is null || _editingId is null || _workspace.IsLocked) return;
+        var summary = $"{EntryLabel.Text.Trim()} · {EntryDate.Text.Trim()}";
+        new AttachmentsWindow(_workspace, _attachmentTemps, _editingId.Value, summary, readOnly: false) { Owner = this }.ShowDialog();
+        UpdateAttachmentsButton();
+    }
 }

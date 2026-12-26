@@ -21,6 +21,88 @@ public sealed partial class MainViewModel
     public bool RedoDraft() => ReplayDraftHistory(undo: false);
     public void DiscardDraftHistory() => SetHistoryBoundary(null);
 
+    public string? CaptureDraftHistoryJson()
+    {
+        if (_undo.Count == 0 && _redo.Count == 0 && _historyBoundary is null) return null;
+        var archive = new HistoryArchive(_undo.ToArray(), _redo.ToArray(), _historyBoundary);
+        return System.Text.Json.JsonSerializer.Serialize(archive, HistoryJsonOptions);
+    }
+
+    public void RestoreDraftHistoryJson(string? json)
+    {
+        _undo.Clear();
+        _redo.Clear();
+        _historyBoundary = null;
+        if (string.IsNullOrEmpty(json)) { NotifyDraftHistory(); return; }
+        var archive = System.Text.Json.JsonSerializer.Deserialize<HistoryArchive>(json, HistoryJsonOptions);
+        if (archive is not null)
+        {
+            if (archive.Undo is not null) _undo.AddRange(archive.Undo);
+            if (archive.Redo is not null) _redo.AddRange(archive.Redo);
+            _historyBoundary = archive.Boundary;
+        }
+        NotifyDraftHistory();
+    }
+
+    public void RestoreDraftState(
+        FinancialDocument savedBaseline,
+        FinancialDocument draftDocument,
+        IReadOnlyCollection<TransactionChange> pendingChanges,
+        ReconciliationBatch pendingReconciliations,
+        IReadOnlyCollection<TransferChange> pendingTransfers,
+        Guid? selectedAccountId,
+        Guid? selectedTransactionId,
+        int pageOffset,
+        string? historyJson = null)
+    {
+        ArgumentNullException.ThrowIfNull(savedBaseline);
+        ArgumentNullException.ThrowIfNull(draftDocument);
+        if (IsDemo) throw new InvalidOperationException(L.Get("MainViewModel.TheDemonstrationCannotBeRecordedInADocument"));
+        _savedDocument = savedBaseline;
+        _document = draftDocument;
+        foreach (var currency in draftDocument.Currencies) CurrencyRegistry.Register(currency);
+        _pending = pendingChanges.ToDictionary(c => c.Value.Id);
+        _pendingTransfers = pendingTransfers.ToDictionary(t => t.Value.Id);
+        _pendingReconciliations = pendingReconciliations;
+        RestoreDraftHistoryJson(historyJson);
+        var pages = new Dictionary<Guid, PreparedDraftPage>();
+        var overlay = _pending.Values.ToArray();
+        PublishDraftAccounts(draftDocument.Accounts, pages);
+        foreach (var summary in _accounts)
+        {
+            var visible = summary.Account.Id == selectedAccountId;
+            var page = ReadPage(summary.Account, visible ? Math.Max(0, pageOffset) : 0, overlay, visible ? selectedTransactionId : null);
+            summary.UpdateBalance(page.AccountBalance);
+            if (visible) pages[summary.Account.Id] = new(page, BuildRows(page, _pendingTransfers, draftDocument));
+        }
+        var targetAccount = (selectedAccountId is { } id && _ledgers.TryGetValue(id, out var entry) ? entry.Summary : null)
+            ?? VisibleAccounts.FirstOrDefault();
+        if (targetAccount is not null)
+        {
+            var prepared = pages.GetValueOrDefault(targetAccount.Account.Id);
+            SelectAccount(targetAccount, prepared?.Page, prepared?.Rows);
+            if (selectedTransactionId is { } txId)
+                SelectedRow = Rows.FirstOrDefault(r => r.Transaction.Id == txId);
+        }
+        SynchronizePresentationCurrencies();
+        RefreshDraftDirty();
+        NotifyVisibleAccounts();
+        PropertyChanged?.Invoke(this, new(nameof(PendingChanges)));
+        PropertyChanged?.Invoke(this, new(nameof(PendingTransfers)));
+        PropertyChanged?.Invoke(this, AccountChanged);
+        PropertyChanged?.Invoke(this, StatusChanged);
+        NotifySchedules();
+        NotifyReconciliationChanged();
+    }
+
+    private static readonly System.Text.Json.JsonSerializerOptions HistoryJsonOptions = new()
+    {
+        IncludeFields = true,
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    };
+
+    private sealed record HistoryArchive(DraftHistoryEntry[] Undo, DraftHistoryEntry[] Redo, string? Boundary);
+
     public bool DraftHistoryChangesAccountCurrencyOrRemovesAccount(bool undo, Predicate<Guid> hasUnvalidatedInput)
     {
         var entries = undo ? _undo : _redo;

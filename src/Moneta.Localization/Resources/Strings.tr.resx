@@ -12,8 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
-  
-  
   <data name="AboutWindow.IndependentNotice" xml:space="preserve">
     <value>Moneta, BankPerfect'in bazı özelliklerinden esinlenen bağımsız bir kişisel finans uygulamasıdır. Moneta'nın BankPerfect veya geliştiricisi ile herhangi bir bağlantısı yoktur.</value>
   </data>
@@ -8738,5 +8736,398 @@ Her iki hareket ve ilgili ücretler birlikte kaldırılacaktır. Önceden kayded
   </data>
   <data name="Security.Recovery" xml:space="preserve">
     <value>Parola olmadan veriler kurtarılamaz.</value>
+  </data>
+  <data name="Attachments.Title" xml:space="preserve">
+    <value>Ekler</value>
+  </data>
+  <data name="Attachments.Menu" xml:space="preserve">
+    <value>Ekler…</value>
+  </data>
+  <data name="Attachments.ShortButton" xml:space="preserve">
+    <value>Ekler…</value>
+  </data>
+  <data name="Attachments.ButtonCount" xml:space="preserve">
+    <value>Ekler ({0})…</value>
+  </data>
+  <data name="Attachments.AddFiles" xml:space="preserve">
+    <value>Ekle…</value>
+  </data>
+  <data name="Attachments.Rename" xml:space="preserve">
+    <value>Yeniden adlandır</value>
+  </data>
+  <data name="Attachments.Remove" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="Attachments.UndoEdit" xml:space="preserve">
+    <value>Düzenlemeyi geri al</value>
+  </data>
+  <data name="Attachments.Export" xml:space="preserve">
+    <value>Dışa aktar…</value>
+  </data>
+  <data name="Attachments.OpenExternal" xml:space="preserve">
+    <value>Harici olarak aç…</value>
+  </data>
+  <data name="Attachments.ColumnName" xml:space="preserve">
+    <value>Ad</value>
+  </data>
+  <data name="Attachments.ColumnType" xml:space="preserve">
+    <value>Tür</value>
+  </data>
+  <data name="Attachments.ColumnSize" xml:space="preserve">
+    <value>Boyut</value>
+  </data>
+  <data name="Attachments.ColumnStatus" xml:space="preserve">
+    <value>Durum</value>
+  </data>
+  <data name="Attachments.StatusSaved" xml:space="preserve">
+    <value>Kaydedildi</value>
+  </data>
+  <data name="Attachments.StatusPendingAdd" xml:space="preserve">
+    <value>Ekleme bekliyor</value>
+  </data>
+  <data name="Attachments.StatusPendingRename" xml:space="preserve">
+    <value>Yeniden adlandırma bekliyor</value>
+  </data>
+  <data name="Attachments.StatusPendingRemove" xml:space="preserve">
+    <value>Kaldırma bekliyor</value>
+  </data>
+  <data name="Attachments.CapacitySummary" xml:space="preserve">
+    <value>Ekler: {0} / {1} ({2} / {3})</value>
+  </data>
+  <data name="Attachments.FileEstimate" xml:space="preserve">
+    <value>Tahmini dosya: {0} / {1}</value>
+  </data>
+  <data name="Attachments.MaxSingle" xml:space="preserve">
+    <value>Dosya başına maks.: {0}</value>
+  </data>
+  <data name="Attachments.SaveWithTransactionNotice" xml:space="preserve">
+    <value>Değişiklikler belgeyle birlikte kaydedilir (Ctrl+S).</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>Ekleri seç</value>
+  </data>
+  <data name="Attachments.FileFilter" xml:space="preserve">
+    <value>Desteklenen dosyalar (*.pdf;*.png;*.jpg;*.jpeg;*.webp)|*.pdf;*.png;*.jpg;*.jpeg;*.webp</value>
+  </data>
+  <data name="Attachments.AddedCount" xml:space="preserve">
+    <value>{0} ek taslağa alındı. Ctrl+S ile kaydedin.</value>
+  </data>
+  <data name="Attachments.RenameTitle" xml:space="preserve">
+    <value>Eki yeniden adlandır</value>
+  </data>
+  <data name="Attachments.RenamePrompt" xml:space="preserve">
+    <value>Yeni ad (.pdf, .png, .jpg, .jpeg veya .webp uzantısı gerekli):</value>
+  </data>
+  <data name="Attachments.ExportWarning" xml:space="preserve">
+    <value>Ek, seçilen konuma şifrelenmemiş olarak kaydedilecektir.</value>
+  </data>
+  <data name="Attachments.ExternalOpenWarning" xml:space="preserve">
+    <value>Bu belge güvenilmeyen içeriktir ve harici uygulamada açılmak üzere geçici olarak korunan dosya dışına çıkarılacaktır. Uygulama önbellek veya son dosyalar tutabilir. Devam edilsin mi?</value>
+  </data>
+  <data name="Attachments.DestinationExists" xml:space="preserve">
+    <value>Bu konumda zaten bir dosya var.</value>
+  </data>
+  <data name="Attachments.Exported" xml:space="preserve">
+    <value>Ek dışa aktarıldı.</value>
+  </data>
+  <data name="Attachments.OpenedExternally" xml:space="preserve">
+    <value>Harici olarak açıldı (Moneta tarafından yönetilen geçici kopya).</value>
+  </data>
+  <data name="Attachments.DeleteBlockedMessage" xml:space="preserve">
+    <value>Bu işlemin ekleri var. Silmeden önce ekleri kaldırın veya taşıyın.</value>
+  </data>
+  <data name="Security.CenterTitle" xml:space="preserve">
+    <value>Güvenlik Merkezi</value>
+  </data>
+  <data name="Security.CenterSubtitle" xml:space="preserve">
+    <value>Dosya korumasını, parolayı, kilitlemeyi ve depolama kapasitesini yönetin.</value>
+  </data>
+  <data name="Security.PasswordTitle" xml:space="preserve">
+    <value>Parola</value>
+  </data>
+  <data name="Security.PasswordLabel" xml:space="preserve">
+    <value>Parola veya parola cümlesi:</value>
+  </data>
+  <data name="Security.CurrentPassword" xml:space="preserve">
+    <value>Mevcut parola:</value>
+  </data>
+  <data name="Security.NewPassword" xml:space="preserve">
+    <value>Yeni parola:</value>
+  </data>
+  <data name="Security.ConfirmPassword" xml:space="preserve">
+    <value>Parolayı onayla:</value>
+  </data>
+  <data name="Security.ToggleVisibility" xml:space="preserve">
+    <value>Göster veya gizle</value>
+  </data>
+  <data name="Security.PassphraseHint" xml:space="preserve">
+    <value>Uzun ve benzersiz bir parola cümlesi kullanın (15–256 karakter).</value>
+  </data>
+  <data name="Security.CharCount" xml:space="preserve">
+    <value>{0} karakter (en az {1})</value>
+  </data>
+  <data name="Security.StrengthTooShort" xml:space="preserve">
+    <value>Çok kısa</value>
+  </data>
+  <data name="Security.StrengthWeak" xml:space="preserve">
+    <value>Zayıf</value>
+  </data>
+  <data name="Security.StrengthFair" xml:space="preserve">
+    <value>Orta</value>
+  </data>
+  <data name="Security.StrengthGood" xml:space="preserve">
+    <value>İyi</value>
+  </data>
+  <data name="Security.StrengthStrong" xml:space="preserve">
+    <value>Güçlü</value>
+  </data>
+  <data name="Security.PasswordMismatch" xml:space="preserve">
+    <value>Parolalar eşleşmiyor.</value>
+  </data>
+  <data name="Security.PasswordUnchanged" xml:space="preserve">
+    <value>Yeni parola mevcut paroladan farklı olmalıdır.</value>
+  </data>
+  <data name="Security.ProtectionModeLabel" xml:space="preserve">
+    <value>Dosya koruması</value>
+  </data>
+  <data name="Security.ModeUnprotectedTitle" xml:space="preserve">
+    <value>Korumasız belge</value>
+  </data>
+  <data name="Security.ModeUnprotectedDetail" xml:space="preserve">
+    <value>Parolasız standart yerel SQLite dosyası.</value>
+  </data>
+  <data name="Security.ModeProtectedTitle" xml:space="preserve">
+    <value>Parola korumalı belge</value>
+  </data>
+  <data name="Security.ModeProtectedDetail" xml:space="preserve">
+    <value>Kimlik doğrulamalı yerel şifreleme (AES-256-GCM) ve otomatik kilitleme.</value>
+  </data>
+  <data name="Security.BackupExplanation" xml:space="preserve">
+    <value>Yeni otomatik yedekler de bu parolayla şifrelenecektir.</value>
+  </data>
+  <data name="Security.OldBackupsNotice" xml:space="preserve">
+    <value>Eski yedekler yalnızca oluşturuldukları zamanki parolayla açılabilir.</value>
+  </data>
+  <data name="Security.ProtectTitle" xml:space="preserve">
+    <value>Belgeyi koru</value>
+  </data>
+  <data name="Security.ProtectAction" xml:space="preserve">
+    <value>Kopyayı koru…</value>
+  </data>
+  <data name="Security.ProtectDescription" xml:space="preserve">
+    <value>Yeni bir şifreli kopya oluşturulacaktır. Orijinal dosya şifresiz olarak korunur.</value>
+  </data>
+  <data name="Security.ProtectCopyWarning" xml:space="preserve">
+    <value>Orijinal ve eski yedekler şifresiz kalır. Parola unutulursa veriler kurtarılamaz.</value>
+  </data>
+  <data name="Security.ConfirmProtect" xml:space="preserve">
+    <value>Koru</value>
+  </data>
+  <data name="Security.ProtectDestinationTitle" xml:space="preserve">
+    <value>Korunan dosya konumu</value>
+  </data>
+  <data name="Security.ProtectingCopy" xml:space="preserve">
+    <value>Korunan kopya oluşturuluyor…</value>
+  </data>
+  <data name="Security.ProtectCopyCompleted" xml:space="preserve">
+    <value>Korunan kopya oluşturuldu, doğrulandı ve açıldı. Şifresiz orijinal korundu.</value>
+  </data>
+  <data name="Security.ChooseDistinctDestination" xml:space="preserve">
+    <value>Kaynak dosyadan farklı bir konum seçin.</value>
+  </data>
+  <data name="Security.ProtectionAlreadyActive" xml:space="preserve">
+    <value>Bu belge zaten korunuyor.</value>
+  </data>
+  <data name="Security.SaveBeforeProtect" xml:space="preserve">
+    <value>Korunan kopyayı oluşturmadan önce değişiklikler kaydedilsin mi?</value>
+  </data>
+  <data name="Security.SaveBeforeChangePassword" xml:space="preserve">
+    <value>Parolayı değiştirmeden önce değişiklikleri kaydedin. Devam edilsin mi?</value>
+  </data>
+  <data name="Security.ChangePasswordTitle" xml:space="preserve">
+    <value>Parolayı değiştir</value>
+  </data>
+  <data name="Security.ChangePasswordButton" xml:space="preserve">
+    <value>Parolayı değiştir…</value>
+  </data>
+  <data name="Security.ChangePasswordDescription" xml:space="preserve">
+    <value>Mevcut parolanızı ve ardından yeni parolayı girin.</value>
+  </data>
+  <data name="Security.ChangingPassword" xml:space="preserve">
+    <value>Parola değiştiriliyor…</value>
+  </data>
+  <data name="Security.ChangePasswordCompleted" xml:space="preserve">
+    <value>Parola değiştirildi. Eski yedekler orijinal parolalarını korur.</value>
+  </data>
+  <data name="Security.RemoveProtectionTitle" xml:space="preserve">
+    <value>Korumayı kaldır</value>
+  </data>
+  <data name="Security.RemoveProtectionButton" xml:space="preserve">
+    <value>Korumayı kaldır…</value>
+  </data>
+  <data name="Security.RemoveProtectionDescription" xml:space="preserve">
+    <value>Yeni bir konumda şifresiz SQLite kopyası oluşturmak için parolayı girin.</value>
+  </data>
+  <data name="Security.RemoveProtectionWarning" xml:space="preserve">
+    <value>Oluşturulan kopya parolasız okunabilir. Orijinal korunan dosya silinmez.</value>
+  </data>
+  <data name="Security.RemoveProtectionDestinationTitle" xml:space="preserve">
+    <value>Şifresiz dosya konumu</value>
+  </data>
+  <data name="Security.RemovingProtection" xml:space="preserve">
+    <value>Şifresiz kopya oluşturuluyor…</value>
+  </data>
+  <data name="Security.RemoveProtectionCompleted" xml:space="preserve">
+    <value>Şifresiz kopya oluşturuldu, doğrulandı ve açıldı. Orijinal korunan dosya korundu.</value>
+  </data>
+  <data name="Security.UnlockTitle" xml:space="preserve">
+    <value>Belgenin kilidini aç</value>
+  </data>
+  <data name="Security.UnlockButton" xml:space="preserve">
+    <value>Kilidi aç</value>
+  </data>
+  <data name="Security.UnlockDescription" xml:space="preserve">
+    <value>Devam etmek için belge parolasını girin.</value>
+  </data>
+  <data name="Security.UnlockFileDescription" xml:space="preserve">
+    <value>“{0}” dosyasını açmak için parolayı girin.</value>
+  </data>
+  <data name="Security.Unlocking" xml:space="preserve">
+    <value>Kilit açılıyor…</value>
+  </data>
+  <data name="Security.LockNow" xml:space="preserve">
+    <value>Şimdi kilitle</value>
+  </data>
+  <data name="Security.LockTooltip" xml:space="preserve">
+    <value>Korunan belgeyi kilitle (Ctrl+Shift+L)</value>
+  </data>
+  <data name="Security.LockedTitle" xml:space="preserve">
+    <value>Belge kilitli</value>
+  </data>
+  <data name="Security.LockedManual" xml:space="preserve">
+    <value>Manuel olarak kilitlendi.</value>
+  </data>
+  <data name="Security.LockedInactivity" xml:space="preserve">
+    <value>Etkinlik olmadığı için kilitlendi.</value>
+  </data>
+  <data name="Security.LockedSession" xml:space="preserve">
+    <value>Windows oturumu kilitlendiği için kilitlendi.</value>
+  </data>
+  <data name="Security.LockedSuspended" xml:space="preserve">
+    <value>Sistem uyku modu nedeniyle kilitlendi.</value>
+  </data>
+  <data name="Security.UnlockToResolveDraft" xml:space="preserve">
+    <value>Taslaklar bellekte mühürlü. Kapatmadan önce kaydetmek veya vazgeçmek için kilidi açın.</value>
+  </data>
+  <data name="Security.DraftSealFailedTitle" xml:space="preserve">
+    <value>Taslak mühürlenemedi</value>
+  </data>
+  <data name="Security.DraftRestoredNotice" xml:space="preserve">
+    <value>Taslak korumalı bellekten geri yüklendi (kaydetmek için Ctrl+S).</value>
+  </data>
+  <data name="Security.StatusNoDocument" xml:space="preserve">
+    <value>Açık belge yok</value>
+  </data>
+  <data name="Security.StatusNoDocumentDetail" xml:space="preserve">
+    <value>Korumayı yapılandırmak için bir belge açın veya oluşturun.</value>
+  </data>
+  <data name="Security.StatusProtected" xml:space="preserve">
+    <value>Parola korumalı belge</value>
+  </data>
+  <data name="Security.StatusProtectedDetail" xml:space="preserve">
+    <value>İçerik ve yeni yedekler yerel olarak şifrelenir.</value>
+  </data>
+  <data name="Security.StatusUnprotected" xml:space="preserve">
+    <value>Korumasız belge</value>
+  </data>
+  <data name="Security.StatusUnprotectedDetail" xml:space="preserve">
+    <value>SQLite dosyası bu bilgisayarda parolasız okunabilir.</value>
+  </data>
+  <data name="Security.ActionsHeading" xml:space="preserve">
+    <value>Güvenlik işlemleri</value>
+  </data>
+  <data name="Security.AutoLockHeading" xml:space="preserve">
+    <value>Otomatik kilitleme</value>
+  </data>
+  <data name="Security.AutoLockDelay" xml:space="preserve">
+    <value>Hareketsizlik süresi:</value>
+  </data>
+  <data name="Security.MinutesFormat" xml:space="preserve">
+    <value>{0} dk</value>
+  </data>
+  <data name="Security.AutoLockDisabled" xml:space="preserve">
+    <value>Devre dışı</value>
+  </data>
+  <data name="Security.AutoLockExplanation" xml:space="preserve">
+    <value>Windows oturum kilidi ve uyku modu bu süreden bağımsız olarak belgeyi her zaman kilitler.</value>
+  </data>
+  <data name="Security.CapacityHeading" xml:space="preserve">
+    <value>Kapasite ve sınırlar</value>
+  </data>
+  <data name="Security.CapacityFile" xml:space="preserve">
+    <value>Korunan dosya (maks. 256 MiB)</value>
+  </data>
+  <data name="Security.CapacityAttachments" xml:space="preserve">
+    <value>Ekler (maks. 128 MiB / 4.096)</value>
+  </data>
+  <data name="Security.CapacityNote" xml:space="preserve">
+    <value>Tek ek: maks. 16 MiB. Bellekteki taslaklar: maks. 64 MiB. Tahmini değerlerdir.</value>
+  </data>
+  <data name="Security.CapacityNearLimit" xml:space="preserve">
+    <value>Uyarı: depolama kapasitesi sınıra yaklaşıyor.</value>
+  </data>
+  <data name="Security.AdvancedTechnical" xml:space="preserve">
+    <value>Gelişmiş teknik ayrıntılar</value>
+  </data>
+  <data name="Security.TechnicalDetails" xml:space="preserve">
+    <value>MONETASE v1 doğrulamalı kapsayıcı · Profil 1 · AES-256-GCM · PBKDF2-HMAC-SHA-256 (1.200.000 yineleme, 32 bayt tuz) · HKDF-SHA-256 · Bellek içi SQLite şema 12.</value>
+  </data>
+  <data name="Security.CreateProtectedDestinationTitle" xml:space="preserve">
+    <value>Yeni korunan belgeyi kaydet</value>
+  </data>
+  <data name="Security.CreatingProtected" xml:space="preserve">
+    <value>Korunan belge oluşturuluyor…</value>
+  </data>
+  <data name="Security.SaveProtectedAsTitle" xml:space="preserve">
+    <value>Korunan kopya kaydet</value>
+  </data>
+  <data name="Security.SaveProtectedAsDescription" xml:space="preserve">
+    <value>Yeni korunan kopya için parola belirleyin.</value>
+  </data>
+  <data name="Security.BackupFileOpenedPrompt" xml:space="preserve">
+    <value>Bu korumalı bir yedektir. Yeni bir belgeye geri yüklemek ister misiniz?</value>
+  </data>
+  <data name="Security.RestoreProtectedTitle" xml:space="preserve">
+    <value>Korunan yedeği geri yükle</value>
+  </data>
+  <data name="Security.VerifyBackupTitle" xml:space="preserve">
+    <value>Korunan yedeği doğrula</value>
+  </data>
+  <data name="Security.RestoreBackupPasswordDescription" xml:space="preserve">
+    <value>Bu yedek oluşturulduğunda geçerli olan parolayı girin.</value>
+  </data>
+  <data name="Security.CheckingBackup" xml:space="preserve">
+    <value>Yedek doğrulanıyor…</value>
+  </data>
+  <data name="Security.ProtectedBackupCreated" xml:space="preserve">
+    <value>Korunan yedek oluşturuldu ve doğrulandı.</value>
+  </data>
+  <data name="Security.BackupProtectedVerified" xml:space="preserve">
+    <value>Korumalı ve doğrulandı</value>
+  </data>
+  <data name="Security.BackupRotationIncomplete" xml:space="preserve">
+    <value>Yedek oluşturuldu ancak eski sürümlerin döndürülmesi tamamlanamadı.</value>
+  </data>
+  <data name="Security.BackupUnverifiedNotice" xml:space="preserve">
+    <value>{0} doğrulanmamış yedek dosyası algılandı.</value>
+  </data>
+  <data name="Security.InvalidFileFormat" xml:space="preserve">
+    <value>Geçersiz veya tanınmayan dosya biçimi.</value>
+  </data>
+  <data name="Security.PreferencesProtectedNotice" xml:space="preserve">
+    <value>Gizliliği korumak için bu tercih korunan belgenin dışına kaydedilmez.</value>
+  </data>
+  <data name="Security.NotesExternalWarning" xml:space="preserve">
+    <value>Yerel not defteri ayrı olarak düz metin (notes.txt) şeklinde saklanır. Oraya parola kaydetmeyin.</value>
   </data>
 </root>

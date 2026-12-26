@@ -31,6 +31,12 @@ public partial class MainWindow
         if (!CanEditLedger || _workspace.Model is not { } model) return;
         var rows = TransactionsGrid.SelectedItems.OfType<LedgerRow>().ToArray();
         if (rows.Length == 0) return;
+        if (rows.Any(r => _workspace.GetAttachmentCount(r.Transaction.Id) > 0))
+        {
+            MonetaDialog.Show(this, L.Get("Attachments.DeleteBlockedMessage"),
+                L.Get("MainWindow.MonetaDiscontinuedDeletion"), DialogButtons.Ok, DialogKind.Warning);
+            return;
+        }
         var selection = rows.Select(row => new TransactionSelection(row.Transaction.Id, row.Transaction.Revision)).ToArray();
         try
         {

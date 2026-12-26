@@ -40,10 +40,13 @@ public partial class BackupHistoryWindow : Window
     private readonly Func<Task?> _saveNow;
     private readonly Action _cancelBackup;
     private readonly Func<string> _describeBackup;
+    private readonly Func<CancellationToken, (IReadOnlyList<ProtectedVersion> Versions, int Unverified)>? _loadProtected;
+    private readonly Dictionary<Guid, ProtectedVersion> _protectedMap = new();
     private bool _busy;
 
     public BackupHistoryWindow(BackupLibrary library, BackupPolicy policy, Guid document, string notice,
-        Func<Task?> saveNow, Action cancelBackup, Func<string> describeBackup)
+        Func<Task?> saveNow, Action cancelBackup, Func<string> describeBackup,
+        Func<CancellationToken, (IReadOnlyList<ProtectedVersion> Versions, int Unverified)>? loadProtected = null)
     {
         _library = library;
         _policy = policy;
@@ -51,6 +54,7 @@ public partial class BackupHistoryWindow : Window
         _saveNow = saveNow;
         _cancelBackup = cancelBackup;
         _describeBackup = describeBackup;
+        _loadProtected = loadProtected;
         InitializeComponent();
         Notice.Text = notice;
         DestinationText.Text = policy.Destination;
@@ -60,6 +64,26 @@ public partial class BackupHistoryWindow : Window
 
     private async Task LoadVersionsAsync()
     {
+        if (_loadProtected is not null)
+        {
+            var (versions, unverified) = await Task.Run(() => _loadProtected(CancellationToken.None));
+            _protectedMap.Clear();
+            var rows = versions.Select(v =>
+            {
+                _protectedMap[v.Generation] = v;
+                var info = new BackupVersion(1, v.Generation, _document, v.CreatedUtc, v.Kind, 12,
+                    new FileInfo(v.Path).Exists ? new FileInfo(v.Path).Length : 0, v.Sha256);
+                return new VersionRow(new BackupHistoryEntry(v.Generation, info, v.Path, L.Get("Security.BackupProtectedVerified")));
+            }).ToArray();
+            Versions.ItemsSource = rows;
+            HistoryState.Text = rows.Length == 0
+                ? L.Get("Common.NoVersionPublishedInThisLocation")
+                : unverified > 0
+                    ? L.Format("Security.BackupUnverifiedNotice", unverified)
+                    : L.Format("BackupHistoryWindow.0VersionSCheckAVersionBeforeUsing", rows.Length);
+            if (rows.Length > 0) Versions.SelectedIndex = 0;
+            return;
+        }
         var entries = await Task.Run(() => _library.History(_policy, _document));
         Versions.ItemsSource = entries.Select(entry => new VersionRow(entry)).ToArray();
         HistoryState.Text = entries.Count == 0 ? L.Get("Common.NoVersionPublishedInThisLocation")
@@ -138,6 +162,25 @@ public partial class BackupHistoryWindow : Window
     private async void Verify_Click(object sender, RoutedEventArgs e)
     {
         if (Versions.SelectedItem is not VersionRow row) return;
+        if (_loadProtected is not null && _protectedMap.TryGetValue(row.Entry.SnapshotId, out var version))
+        {
+            var pwdDialog = new PasswordDialog(PasswordDialogMode.Unlock,
+                heading: L.Get("Security.VerifyBackupTitle"),
+                description: L.Get("Security.RestoreBackupPasswordDescription")) { Owner = this };
+            if (pwdDialog.ShowDialog() != true) return;
+            var password = pwdDialog.TakePassword();
+            try
+            {
+                await RunAsync(async () =>
+                {
+                    var checkedVersion = await Task.Run(() => DocumentWorkspace.InspectProtectedBackup(version.Path, password));
+                    row.Report(L.Get("Security.BackupProtectedVerified"));
+                    HistoryState.Text = $"{L.Get("Security.BackupProtectedVerified")} · {checkedVersion.Sha256[..12]}";
+                }, L.Get("BackupHistoryWindow.CheckingTheVersion"));
+            }
+            finally { PasswordPolicy.ZeroChars(password); }
+            return;
+        }
         await RunAsync(async () =>
         {
             var inspection = await VerifyAsync(row);
@@ -149,6 +192,32 @@ public partial class BackupHistoryWindow : Window
     private async void Restore_Click(object sender, RoutedEventArgs e)
     {
         if (Versions.SelectedItem is not VersionRow row) return;
+        if (_loadProtected is not null && _protectedMap.TryGetValue(row.Entry.SnapshotId, out var version))
+        {
+            var pwdDialog = new PasswordDialog(PasswordDialogMode.Unlock,
+                heading: L.Get("Security.RestoreProtectedTitle"),
+                description: L.Get("Security.RestoreBackupPasswordDescription")) { Owner = this };
+            if (pwdDialog.ShowDialog() != true) return;
+            var password = pwdDialog.TakePassword();
+            try
+            {
+                await RunAsync(async () =>
+                {
+                    var verified = await Task.Run(() => DocumentWorkspace.InspectProtectedBackup(version.Path, password));
+                    var dialog = new SaveFileDialog
+                    {
+                        Title = L.Get("BackupHistoryWindow.RestoreToANewFile"), Filter = L.Get("Common.DocumentMonetaMonetaMoneta"),
+                        DefaultExt = ".moneta", AddExtension = true, OverwritePrompt = false,
+                        CheckPathExists = true, FileName = L.Get("Common.DocumentRestoredMoneta")
+                    };
+                    if (dialog.ShowDialog(this) != true) return;
+                    await Task.Run(() => DocumentWorkspace.RestoreProtected(version.Path, dialog.FileName, password, verified));
+                    HistoryState.Text = L.Get("BackupHistoryWindow.NewCopyRestoredAndVerifiedOpenItFrom");
+                }, L.Get("BackupHistoryWindow.RestoringAndReopeningTheCopy"));
+            }
+            finally { PasswordPolicy.ZeroChars(password); }
+            return;
+        }
         await RunAsync(async () =>
         {
             var verified = await VerifyAsync(row);

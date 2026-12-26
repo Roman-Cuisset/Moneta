@@ -12,8 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
-  
-  
   <data name="AboutWindow.IndependentNotice" xml:space="preserve">
     <value>Moneta è un'applicazione indipendente di gestione finanziaria personale, ispirata ad alcune funzionalità di BankPerfect. Moneta non è affiliato a BankPerfect né al suo autore.</value>
   </data>
@@ -8738,5 +8736,398 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
   </data>
   <data name="Security.Recovery" xml:space="preserve">
     <value>Senza la password i dati non sono recuperabili.</value>
+  </data>
+  <data name="Attachments.Title" xml:space="preserve">
+    <value>Allegati</value>
+  </data>
+  <data name="Attachments.Menu" xml:space="preserve">
+    <value>Allegati…</value>
+  </data>
+  <data name="Attachments.ShortButton" xml:space="preserve">
+    <value>Allegati…</value>
+  </data>
+  <data name="Attachments.ButtonCount" xml:space="preserve">
+    <value>Allegati ({0})…</value>
+  </data>
+  <data name="Attachments.AddFiles" xml:space="preserve">
+    <value>Aggiungi…</value>
+  </data>
+  <data name="Attachments.Rename" xml:space="preserve">
+    <value>Rinomina</value>
+  </data>
+  <data name="Attachments.Remove" xml:space="preserve">
+    <value>Rimuovi</value>
+  </data>
+  <data name="Attachments.UndoEdit" xml:space="preserve">
+    <value>Annulla modifica</value>
+  </data>
+  <data name="Attachments.Export" xml:space="preserve">
+    <value>Esporta…</value>
+  </data>
+  <data name="Attachments.OpenExternal" xml:space="preserve">
+    <value>Apri esternamente…</value>
+  </data>
+  <data name="Attachments.ColumnName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="Attachments.ColumnType" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Attachments.ColumnSize" xml:space="preserve">
+    <value>Dimensione</value>
+  </data>
+  <data name="Attachments.ColumnStatus" xml:space="preserve">
+    <value>Stato</value>
+  </data>
+  <data name="Attachments.StatusSaved" xml:space="preserve">
+    <value>Salvato</value>
+  </data>
+  <data name="Attachments.StatusPendingAdd" xml:space="preserve">
+    <value>Aggiunta in sospeso</value>
+  </data>
+  <data name="Attachments.StatusPendingRename" xml:space="preserve">
+    <value>Rinomina in sospeso</value>
+  </data>
+  <data name="Attachments.StatusPendingRemove" xml:space="preserve">
+    <value>Rimozione in sospeso</value>
+  </data>
+  <data name="Attachments.CapacitySummary" xml:space="preserve">
+    <value>Allegati: {0} / {1} ({2} / {3})</value>
+  </data>
+  <data name="Attachments.FileEstimate" xml:space="preserve">
+    <value>File stimato: {0} / {1}</value>
+  </data>
+  <data name="Attachments.MaxSingle" xml:space="preserve">
+    <value>Max per file: {0}</value>
+  </data>
+  <data name="Attachments.SaveWithTransactionNotice" xml:space="preserve">
+    <value>Le modifiche vengono salvate con il documento (Ctrl+S).</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>Scegli allegati</value>
+  </data>
+  <data name="Attachments.FileFilter" xml:space="preserve">
+    <value>File supportati (*.pdf;*.png;*.jpg;*.jpeg;*.webp)|*.pdf;*.png;*.jpg;*.jpeg;*.webp</value>
+  </data>
+  <data name="Attachments.AddedCount" xml:space="preserve">
+    <value>{0} allegato/i in bozza. Salva con Ctrl+S.</value>
+  </data>
+  <data name="Attachments.RenameTitle" xml:space="preserve">
+    <value>Rinomina allegato</value>
+  </data>
+  <data name="Attachments.RenamePrompt" xml:space="preserve">
+    <value>Nuovo nome (estensione .pdf, .png, .jpg, .jpeg o .webp richiesta):</value>
+  </data>
+  <data name="Attachments.ExportWarning" xml:space="preserve">
+    <value>L'allegato verrà salvato in chiaro nella posizione scelta.</value>
+  </data>
+  <data name="Attachments.ExternalOpenWarning" xml:space="preserve">
+    <value>Questo documento non è attendibile e verrà estratto temporaneamente fuori dal file protetto. L'app esterna potrebbe conservare cache o file recenti. Continuare?</value>
+  </data>
+  <data name="Attachments.DestinationExists" xml:space="preserve">
+    <value>Esiste già un file in questa posizione.</value>
+  </data>
+  <data name="Attachments.Exported" xml:space="preserve">
+    <value>Allegato esportato.</value>
+  </data>
+  <data name="Attachments.OpenedExternally" xml:space="preserve">
+    <value>Aperto esternamente (copia temporanea privata di Moneta).</value>
+  </data>
+  <data name="Attachments.DeleteBlockedMessage" xml:space="preserve">
+    <value>Questa operazione ha degli allegati. Rimuovili o spostali prima di eliminarla.</value>
+  </data>
+  <data name="Security.CenterTitle" xml:space="preserve">
+    <value>Centro sicurezza</value>
+  </data>
+  <data name="Security.CenterSubtitle" xml:space="preserve">
+    <value>Gestisci protezione del file, password, blocco e capacità.</value>
+  </data>
+  <data name="Security.PasswordTitle" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Security.PasswordLabel" xml:space="preserve">
+    <value>Password o passphrase:</value>
+  </data>
+  <data name="Security.CurrentPassword" xml:space="preserve">
+    <value>Password attuale:</value>
+  </data>
+  <data name="Security.NewPassword" xml:space="preserve">
+    <value>Nuova password:</value>
+  </data>
+  <data name="Security.ConfirmPassword" xml:space="preserve">
+    <value>Conferma password:</value>
+  </data>
+  <data name="Security.ToggleVisibility" xml:space="preserve">
+    <value>Mostra o nascondi</value>
+  </data>
+  <data name="Security.PassphraseHint" xml:space="preserve">
+    <value>Usa una passphrase lunga e unica (15-256 caratteri).</value>
+  </data>
+  <data name="Security.CharCount" xml:space="preserve">
+    <value>{0} caratteri (min. {1})</value>
+  </data>
+  <data name="Security.StrengthTooShort" xml:space="preserve">
+    <value>Troppo corta</value>
+  </data>
+  <data name="Security.StrengthWeak" xml:space="preserve">
+    <value>Debole</value>
+  </data>
+  <data name="Security.StrengthFair" xml:space="preserve">
+    <value>Accettabile</value>
+  </data>
+  <data name="Security.StrengthGood" xml:space="preserve">
+    <value>Buona</value>
+  </data>
+  <data name="Security.StrengthStrong" xml:space="preserve">
+    <value>Forte</value>
+  </data>
+  <data name="Security.PasswordMismatch" xml:space="preserve">
+    <value>Le password non corrispondono.</value>
+  </data>
+  <data name="Security.PasswordUnchanged" xml:space="preserve">
+    <value>La nuova password deve essere diversa da quella attuale.</value>
+  </data>
+  <data name="Security.ProtectionModeLabel" xml:space="preserve">
+    <value>Protezione file</value>
+  </data>
+  <data name="Security.ModeUnprotectedTitle" xml:space="preserve">
+    <value>File non protetto</value>
+  </data>
+  <data name="Security.ModeUnprotectedDetail" xml:space="preserve">
+    <value>File SQLite locale standard senza password.</value>
+  </data>
+  <data name="Security.ModeProtectedTitle" xml:space="preserve">
+    <value>File protetto da password</value>
+  </data>
+  <data name="Security.ModeProtectedDetail" xml:space="preserve">
+    <value>Crittografia locale autenticata (AES-256-GCM) e blocco automatico.</value>
+  </data>
+  <data name="Security.BackupExplanation" xml:space="preserve">
+    <value>I nuovi backup automatici saranno anch'essi crittografati con questa password.</value>
+  </data>
+  <data name="Security.OldBackupsNotice" xml:space="preserve">
+    <value>I backup precedenti restano accessibili solo con la password usata alla loro creazione.</value>
+  </data>
+  <data name="Security.ProtectTitle" xml:space="preserve">
+    <value>Proteggi file</value>
+  </data>
+  <data name="Security.ProtectAction" xml:space="preserve">
+    <value>Proteggi una copia…</value>
+  </data>
+  <data name="Security.ProtectDescription" xml:space="preserve">
+    <value>Verrà creata una nuova copia crittografata. L'originale resta intatto e in chiaro.</value>
+  </data>
+  <data name="Security.ProtectCopyWarning" xml:space="preserve">
+    <value>Originale e vecchi backup restano in chiaro. Senza password i dati non sono recuperabili.</value>
+  </data>
+  <data name="Security.ConfirmProtect" xml:space="preserve">
+    <value>Proteggi</value>
+  </data>
+  <data name="Security.ProtectDestinationTitle" xml:space="preserve">
+    <value>Destinazione del file protetto</value>
+  </data>
+  <data name="Security.ProtectingCopy" xml:space="preserve">
+    <value>Creazione copia protetta…</value>
+  </data>
+  <data name="Security.ProtectCopyCompleted" xml:space="preserve">
+    <value>Copia protetta creata, verificata e aperta. L'originale in chiaro è stato conservato.</value>
+  </data>
+  <data name="Security.ChooseDistinctDestination" xml:space="preserve">
+    <value>Scegli una destinazione diversa dal file di origine.</value>
+  </data>
+  <data name="Security.ProtectionAlreadyActive" xml:space="preserve">
+    <value>Questo file è già protetto.</value>
+  </data>
+  <data name="Security.SaveBeforeProtect" xml:space="preserve">
+    <value>Salvare le modifiche prima di creare la copia protetta?</value>
+  </data>
+  <data name="Security.SaveBeforeChangePassword" xml:space="preserve">
+    <value>Salva le modifiche prima di cambiare la password. Continuare?</value>
+  </data>
+  <data name="Security.ChangePasswordTitle" xml:space="preserve">
+    <value>Cambia password</value>
+  </data>
+  <data name="Security.ChangePasswordButton" xml:space="preserve">
+    <value>Cambia password…</value>
+  </data>
+  <data name="Security.ChangePasswordDescription" xml:space="preserve">
+    <value>Inserisci la password attuale seguita dalla nuova.</value>
+  </data>
+  <data name="Security.ChangingPassword" xml:space="preserve">
+    <value>Cambio password…</value>
+  </data>
+  <data name="Security.ChangePasswordCompleted" xml:space="preserve">
+    <value>Password modificata. I vecchi backup mantengono la password originale.</value>
+  </data>
+  <data name="Security.RemoveProtectionTitle" xml:space="preserve">
+    <value>Rimuovi protezione</value>
+  </data>
+  <data name="Security.RemoveProtectionButton" xml:space="preserve">
+    <value>Rimuovi protezione…</value>
+  </data>
+  <data name="Security.RemoveProtectionDescription" xml:space="preserve">
+    <value>Inserisci la password per creare una copia SQLite in chiaro.</value>
+  </data>
+  <data name="Security.RemoveProtectionWarning" xml:space="preserve">
+    <value>La copia sarà leggibile senza password. Il file protetto originale non viene eliminato.</value>
+  </data>
+  <data name="Security.RemoveProtectionDestinationTitle" xml:space="preserve">
+    <value>Destinazione file in chiaro</value>
+  </data>
+  <data name="Security.RemovingProtection" xml:space="preserve">
+    <value>Creazione copia in chiaro…</value>
+  </data>
+  <data name="Security.RemoveProtectionCompleted" xml:space="preserve">
+    <value>Copia in chiaro creata, verificata e aperta. L'originale protetto è conservato.</value>
+  </data>
+  <data name="Security.UnlockTitle" xml:space="preserve">
+    <value>Sblocca file</value>
+  </data>
+  <data name="Security.UnlockButton" xml:space="preserve">
+    <value>Sblocca</value>
+  </data>
+  <data name="Security.UnlockDescription" xml:space="preserve">
+    <value>Inserisci la password del file per continuare.</value>
+  </data>
+  <data name="Security.UnlockFileDescription" xml:space="preserve">
+    <value>Inserisci la password per aprire «{0}».</value>
+  </data>
+  <data name="Security.Unlocking" xml:space="preserve">
+    <value>Sblocco…</value>
+  </data>
+  <data name="Security.LockNow" xml:space="preserve">
+    <value>Blocca ora</value>
+  </data>
+  <data name="Security.LockTooltip" xml:space="preserve">
+    <value>Blocca file protetto (Ctrl+Maiusc+L)</value>
+  </data>
+  <data name="Security.LockedTitle" xml:space="preserve">
+    <value>File bloccato</value>
+  </data>
+  <data name="Security.LockedManual" xml:space="preserve">
+    <value>Bloccato manualmente.</value>
+  </data>
+  <data name="Security.LockedInactivity" xml:space="preserve">
+    <value>Bloccato per inattività.</value>
+  </data>
+  <data name="Security.LockedSession" xml:space="preserve">
+    <value>Bloccato al blocco della sessione Windows.</value>
+  </data>
+  <data name="Security.LockedSuspended" xml:space="preserve">
+    <value>Bloccato per sospensione del sistema.</value>
+  </data>
+  <data name="Security.UnlockToResolveDraft" xml:space="preserve">
+    <value>Ci sono bozze sigillate in memoria. Sblocca il file per salvarle o scartarle prima di chiudere.</value>
+  </data>
+  <data name="Security.DraftSealFailedTitle" xml:space="preserve">
+    <value>Impossibile sigillare la bozza</value>
+  </data>
+  <data name="Security.DraftRestoredNotice" xml:space="preserve">
+    <value>Bozza ripristinata dalla memoria protetta (Ctrl+S per salvare).</value>
+  </data>
+  <data name="Security.StatusNoDocument" xml:space="preserve">
+    <value>Nessun file aperto</value>
+  </data>
+  <data name="Security.StatusNoDocumentDetail" xml:space="preserve">
+    <value>Apri o crea un file per configurarne la protezione.</value>
+  </data>
+  <data name="Security.StatusProtected" xml:space="preserve">
+    <value>File protetto da password</value>
+  </data>
+  <data name="Security.StatusProtectedDetail" xml:space="preserve">
+    <value>Contenuti e nuovi backup sono crittografati localmente.</value>
+  </data>
+  <data name="Security.StatusUnprotected" xml:space="preserve">
+    <value>File non protetto</value>
+  </data>
+  <data name="Security.StatusUnprotectedDetail" xml:space="preserve">
+    <value>Il file SQLite è leggibile senza password su questo computer.</value>
+  </data>
+  <data name="Security.ActionsHeading" xml:space="preserve">
+    <value>Azioni di sicurezza</value>
+  </data>
+  <data name="Security.AutoLockHeading" xml:space="preserve">
+    <value>Blocco automatico</value>
+  </data>
+  <data name="Security.AutoLockDelay" xml:space="preserve">
+    <value>Timeout inattività:</value>
+  </data>
+  <data name="Security.MinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Security.AutoLockDisabled" xml:space="preserve">
+    <value>Disattivato</value>
+  </data>
+  <data name="Security.AutoLockExplanation" xml:space="preserve">
+    <value>Il blocco sessione Windows e la sospensione bloccano sempre il file.</value>
+  </data>
+  <data name="Security.CapacityHeading" xml:space="preserve">
+    <value>Capacità e limiti</value>
+  </data>
+  <data name="Security.CapacityFile" xml:space="preserve">
+    <value>File protetto (max 256 MiB)</value>
+  </data>
+  <data name="Security.CapacityAttachments" xml:space="preserve">
+    <value>Allegati (max 128 MiB / 4 096)</value>
+  </data>
+  <data name="Security.CapacityNote" xml:space="preserve">
+    <value>Singolo file: max 16 MiB. Bozze in memoria: max 64 MiB. Valori stimati.</value>
+  </data>
+  <data name="Security.CapacityNearLimit" xml:space="preserve">
+    <value>Avviso: la capacità è vicina al limite.</value>
+  </data>
+  <data name="Security.AdvancedTechnical" xml:space="preserve">
+    <value>Dettagli tecnici avanzati</value>
+  </data>
+  <data name="Security.TechnicalDetails" xml:space="preserve">
+    <value>Contenitore MONETASE v1 · Profilo 1 · AES-256-GCM · PBKDF2-HMAC-SHA-256 (1 200 000 iterazioni, sale 32 byte) · HKDF-SHA-256 · SQLite schema 12 in memoria.</value>
+  </data>
+  <data name="Security.CreateProtectedDestinationTitle" xml:space="preserve">
+    <value>Salva nuovo file protetto</value>
+  </data>
+  <data name="Security.CreatingProtected" xml:space="preserve">
+    <value>Creazione file protetto…</value>
+  </data>
+  <data name="Security.SaveProtectedAsTitle" xml:space="preserve">
+    <value>Salva copia protetta</value>
+  </data>
+  <data name="Security.SaveProtectedAsDescription" xml:space="preserve">
+    <value>Scegli la password per la nuova copia protetta.</value>
+  </data>
+  <data name="Security.BackupFileOpenedPrompt" xml:space="preserve">
+    <value>Questo file è un backup protetto. Ripristinarlo in un nuovo file?</value>
+  </data>
+  <data name="Security.RestoreProtectedTitle" xml:space="preserve">
+    <value>Ripristina backup protetto</value>
+  </data>
+  <data name="Security.VerifyBackupTitle" xml:space="preserve">
+    <value>Verifica backup protetto</value>
+  </data>
+  <data name="Security.RestoreBackupPasswordDescription" xml:space="preserve">
+    <value>Inserisci la password attiva al momento della creazione di questo backup.</value>
+  </data>
+  <data name="Security.CheckingBackup" xml:space="preserve">
+    <value>Verifica backup…</value>
+  </data>
+  <data name="Security.ProtectedBackupCreated" xml:space="preserve">
+    <value>Backup protetto creato e verificato.</value>
+  </data>
+  <data name="Security.BackupProtectedVerified" xml:space="preserve">
+    <value>Protetto e verificato</value>
+  </data>
+  <data name="Security.BackupRotationIncomplete" xml:space="preserve">
+    <value>Backup salvato, ma rotazione delle vecchie versioni incompleta.</value>
+  </data>
+  <data name="Security.BackupUnverifiedNotice" xml:space="preserve">
+    <value>Rilevati {0} file di backup non verificati.</value>
+  </data>
+  <data name="Security.InvalidFileFormat" xml:space="preserve">
+    <value>Formato di file non valido o sconosciuto.</value>
+  </data>
+  <data name="Security.PreferencesProtectedNotice" xml:space="preserve">
+    <value>Per riservatezza, questa preferenza non viene salvata fuori dal file protetto.</value>
+  </data>
+  <data name="Security.NotesExternalWarning" xml:space="preserve">
+    <value>Il blocco note locale è salvato in chiaro (notes.txt). Non inserirvi password.</value>
   </data>
 </root>

@@ -29,11 +29,14 @@ public partial class MainWindow : Window
     {
         _backupLibrary = backupLibrary;
         _readBackupPolicy = backupPolicy;
-        _workspace = workspace ?? new DocumentWorkspace(() => App.Settings.Current.RegisterNewestFirst,
-            () => App.Settings.Current.ActiveCurrencyCodes);
+        _workspace = workspace ?? new DocumentWorkspace(
+            () => App.Settings.Current.RegisterNewestFirst,
+            () => App.Settings.Current.ActiveCurrencyCodes,
+            () => TimeSpan.FromMinutes(App.Settings.Current.AutoLockMinutes));
         _persistWindowPreferences = persistWindowPreferences;
         InitializeComponent();
         InitializeRegisterColumns();
+        InitializeSecurity();
         MonetaCaption.Attach(this);
         if (_persistWindowPreferences) RestoreWindowGeometry();
         WindowWorkArea.Attach(this);
@@ -230,25 +233,48 @@ public partial class MainWindow : Window
     {
         if (!_workspace.CanSave) return false;
         string? path = null;
-        if (saveAs || _workspace.FilePath is null)
+        char[]? newPassword = null;
+        try
         {
-            var dialog = Destination(saveAs ? L.Get("Common.SaveAs") : L.Get("MainWindow.SaveDocument"));
-            if (dialog.ShowDialog(dialogOwner ?? this) != true) return false;
-            path = dialog.FileName;
+            if (saveAs || _workspace.FilePath is null)
+            {
+                var dialog = Destination(saveAs ? L.Get("Common.SaveAs") : L.Get("MainWindow.SaveDocument"));
+                if (dialog.ShowDialog(dialogOwner ?? this) != true) return false;
+                path = dialog.FileName;
+                if (_workspace.IsProtected)
+                {
+                    var pwdDialog = new PasswordDialog(PasswordDialogMode.Create,
+                        heading: L.Get("Security.SaveProtectedAsTitle"),
+                        description: L.Get("Security.SaveProtectedAsDescription")) { Owner = dialogOwner ?? this };
+                    if (pwdDialog.ShowDialog() != true) return false;
+                    newPassword = pwdDialog.TakePassword();
+                }
+            }
+            var saved = await RunIo(() => _workspace.Save(path, newPassword), L.Get("MainWindow.Saving"));
+            if (saved) _ = RequestBackup(BackupKind.AfterSave);
+            return saved;
         }
-        var saved = await RunIo(() => _workspace.Save(path), L.Get("MainWindow.Saving"));
-        if (saved) _ = RequestBackup(BackupKind.AfterSave);
-        return saved;
+        finally { PasswordPolicy.ZeroChars(newPassword); }
     }
 
     private async Task<bool> ConfirmReplacement()
     {
+        if (_workspace.IsLocked && _workspace.HasDraft)
+        {
+            MonetaDialog.Show(this, L.Get("Security.UnlockToResolveDraft"), L.Get("Security.LockedTitle"), DialogButtons.Ok, DialogKind.Warning);
+            return false;
+        }
         if (QuickTransaction.HasUnvalidatedInput && MonetaDialog.Show(this, L.Get("QuickEntry.DiscardBeforeClosing"),
             L.Get("QuickEntry.Name"), DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes)
             return false;
         if (!_workspace.HasUnsavedChanges) return true;
         var answer = MonetaDialog.Show(this, L.Get("MainWindow.ThisDocumentContainsUnrecordedChangesDoYouWant"), L.Get("MainWindow.MonetaPendingChanges"), DialogButtons.SaveDiscardCancel, DialogKind.Question);
-        return answer == DialogChoice.No || (answer == DialogChoice.Yes && await SaveAsync());
+        if (answer == DialogChoice.No)
+        {
+            if (_workspace.IsProtected && !_workspace.IsLocked) _workspace.ConfirmDraftSavedOrDiscarded();
+            return true;
+        }
+        return answer == DialogChoice.Yes && await SaveAsync();
     }
 
     private async void New_Executed(object sender, ExecutedRoutedEventArgs e)
@@ -256,7 +282,20 @@ public partial class MainWindow : Window
         var dialog = new NewDocumentWindow { Owner = this };
         if (dialog.ShowDialog() != true || !await ConfirmReplacement()) return;
         var name = dialog.FolderName;
-        await RunIo(() => _workspace.New(name), L.Get("MainWindow.NewDocument"));
+        if (!dialog.IsProtectedSelected)
+        {
+            await RunIo(() => _workspace.New(name), L.Get("MainWindow.NewDocument"));
+            return;
+        }
+        var password = dialog.TakePassword();
+        try
+        {
+            var target = Destination(L.Get("Security.CreateProtectedDestinationTitle"), name + ".moneta");
+            if (target.ShowDialog(this) != true) return;
+            var ok = await RunIo(() => _workspace.NewProtected(name, target.FileName, password), L.Get("Security.CreatingProtected"));
+            if (ok) _lockedFolderLabel = Path.GetFileName(target.FileName);
+        }
+        finally { PasswordPolicy.ZeroChars(password); }
     }
 
     private async void Open_Executed(object sender, ExecutedRoutedEventArgs e)
@@ -271,7 +310,9 @@ public partial class MainWindow : Window
         await OpenMonetaAsync(dialog.FileName);
     }
 
-    private async Task OpenMonetaAsync(string path)
+    private Task OpenMonetaAsync(string path) => OpenIdentifiedAsync(path);
+
+    private async Task OpenPlainMonetaAsync(string path)
     {
         if (string.Equals(path, _workspace.FilePath, StringComparison.OrdinalIgnoreCase) || !await ConfirmReplacement()) return;
         // Inspect the candidate without closing or merging the current folder.
@@ -310,6 +351,12 @@ public partial class MainWindow : Window
         var dialog = Destination(L.Get("Common.SaveDocument"), L.Get("MainWindow.BackupMoneta"));
         if (dialog.ShowDialog(this) != true) return;
         await _backupWork;
+        if (_workspace.IsProtected)
+        {
+            if (await RunIo(() => _workspace.BackupProtected(dialog.FileName), L.Get("MainWindow.SqliteBackupAndVerification")))
+                MonetaDialog.Show(this, L.Get("Security.ProtectedBackupCreated"), L.Get("MainWindow.MonetaBackup"), kind: DialogKind.Success);
+            return;
+        }
         if (await RunIo(() => _workspace.Backup(dialog.FileName), L.Get("MainWindow.SqliteBackupAndVerification")))
             MonetaDialog.Show(this, L.Get("MainWindow.CheckedConsistentBackupKeepTogetherTheMonetaFile"), L.Get("MainWindow.MonetaBackup"), kind: DialogKind.Success);
     }
@@ -317,6 +364,18 @@ public partial class MainWindow : Window
     {
         var source = new OpenFileDialog { Title = L.Get("MainWindow.ChooseAMonetaBackupWithItsManifest"), Filter = L.Get("MainWindow.MonetaBackupMonetaMoneta"), CheckFileExists = true };
         if (source.ShowDialog(this) != true) return;
+        MonetaFormat format;
+        try { format = MonetaFile.Identify(source.FileName); }
+        catch (Exception ex) when (ex is DocumentException or IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            MonetaDialog.Show(this, ex.Message, L.Get("MainWindow.MonetaTransactionInterrupted"), DialogButtons.Ok, DialogKind.Warning);
+            return;
+        }
+        if (format == MonetaFormat.ProtectedBackup)
+        {
+            await RestoreProtectedAsync(source.FileName);
+            return;
+        }
         var target = Destination(L.Get("MainWindow.RestoreToANewDocument"), L.Get("Common.DocumentRestoredMoneta"));
         if (target.ShowDialog(this) != true) return;
         if (await RunIo(() => DocumentWorkspace.Restore(source.FileName, target.FileName), L.Get("MainWindow.RestorationReopeningAndComparison")))
@@ -393,7 +452,7 @@ public partial class MainWindow : Window
             using (QuickTransaction.SuppressPrefill())
             {
                 if (row.TransferId is { } id) OpenTransfer(id);
-                else new TransactionWindow(model, row.Transaction) { Owner = this }.ShowDialog();
+                else new TransactionWindow(model, row.Transaction, _workspace, _attachmentTemps) { Owner = this }.ShowDialog();
             }
             QuickTransaction.RefreshSuggestions();
         }

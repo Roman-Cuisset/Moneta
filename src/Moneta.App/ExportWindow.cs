@@ -19,6 +19,8 @@ internal sealed class ExportWindow : Window
 
     private readonly string _path;
     private readonly FinancialDocument _saved;
+    private readonly Func<ExportScope, CancellationToken, ExportLedger>? _readExport;
+    private readonly Func<Disclosure, string?>? _disclosureWarning;
     private readonly LedgerSearchCriteria? _filter;
     private readonly IReadOnlySet<Guid>? _page;
     private readonly IReadOnlySet<Guid>? _selected;
@@ -48,10 +50,14 @@ internal sealed class ExportWindow : Window
 
     internal ExportWindow(string path, FinancialDocument saved, ExportFormat format, Guid? account,
         IReadOnlySet<Guid>? page, IReadOnlySet<Guid>? selected, LedgerSearchCriteria? filter = null, bool dirty = false,
-        bool statement = false)
+        bool statement = false,
+        Func<ExportScope, CancellationToken, ExportLedger>? readExport = null,
+        Func<Disclosure, string?>? disclosureWarning = null)
     {
         _path = path;
         _saved = saved;
+        _readExport = readExport;
+        _disclosureWarning = disclosureWarning;
         _page = page;
         _selected = selected;
         _filter = filter;
@@ -181,8 +187,21 @@ internal sealed class ExportWindow : Window
                 Columns = Enum.GetValues<ExportColumn>().Where(column => _columns.Selection?.Contains(ColumnId(column)) ?? true).ToArray()
             };
             var token = request.Token;
-            var ledger = await Task.Run(() => MonetaFile.ReadExport(_path, _saved, scope, token), token);
+            var ledger = await Task.Run(() => _readExport is not null
+                ? _readExport(scope, token)
+                : MonetaFile.ReadExport(_path, _saved, scope, token), token);
             var notices = await Task.Run(() => ExportFiles.Warnings(ledger, format, options, culture), token);
+            var disclosureKind = format switch
+            {
+                ExportFormat.Csv => Disclosure.Csv,
+                ExportFormat.Excel => Disclosure.Excel,
+                ExportFormat.Qif => Disclosure.Qif,
+                ExportFormat.Ofx => Disclosure.Ofx,
+                ExportFormat.Pdf => Disclosure.Pdf,
+                _ => Disclosure.Csv
+            };
+            var disclosure = _disclosureWarning?.Invoke(format == ExportFormat.Pdf ? Disclosure.Preview : disclosureKind);
+            if (!string.IsNullOrWhiteSpace(disclosure)) notices = [disclosure, .. notices];
             token.ThrowIfCancellationRequested();
             _progress.IsIndeterminate = false;
             _progress.Value = 0;

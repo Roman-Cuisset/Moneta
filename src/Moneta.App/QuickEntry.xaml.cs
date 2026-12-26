@@ -345,4 +345,53 @@ public partial class QuickEntry : UserControl
         }
         finally { _staging = false; }
     }
+
+    internal QuickEntryDraftState? CaptureDraftState()
+    {
+        if (_account is null || !HasCurrentDraft()) return null;
+        var fields = ReadFields();
+        return new QuickEntryDraftState(
+            fields.Date,
+            fields.Payee,
+            fields.Category,
+            fields.Subcategory,
+            fields.PaymentMode,
+            fields.Amount,
+            fields.Notes,
+            fields.Direction == 1,
+            _account.Id);
+    }
+
+    internal void RestoreDraftState(QuickEntryDraftState? state)
+    {
+        if (state is null || _account is null) return;
+        if (state.AccountId is { } id && _account.Id != id) return;
+        SetFields(new TransactionEntry(
+            state.DateText ?? _baseline.Date,
+            state.IsIncome ? 1 : 0,
+            state.Amount ?? string.Empty,
+            string.Empty,
+            state.Method ?? string.Empty,
+            state.Payee ?? string.Empty,
+            state.Category ?? string.Empty,
+            state.Subcategory ?? string.Empty,
+            state.Details ?? string.Empty));
+        RefreshLabels();
+    }
+
+    internal void ClearSensitiveState()
+    {
+        _buffers.Clear();
+        _prefilledFrom = null;
+        _prefilledSnapshot = null;
+        _noticeMessage = string.Empty;
+        _account = null;
+        _model = null;
+        EntryMode.ItemsSource = null;
+        EntryPayee.ItemsSource = null;
+        EntryCategory.ItemsSource = null;
+        EntrySubcategory.ItemsSource = null;
+        SetFields(_baseline = BlankEntry());
+        ErrorText.Text = string.Empty;
+    }
 }

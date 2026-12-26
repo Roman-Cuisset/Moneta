@@ -1,0 +1,71 @@
+<Window xmlns:loc="clr-namespace:Moneta.App"
+        x:Class="Moneta.App.AttachmentsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{loc:LocalizedText Attachments.Title}"
+        Width="680" Height="480" MinWidth="540" MinHeight="380"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Style="{StaticResource MonetaDialogWindow}" Language="{loc:LocalizedLanguage}">
+    <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,10">
+            <TextBlock Text="{loc:LocalizedText Attachments.Title}" Style="{StaticResource WindowHeading}" FontSize="19" />
+            <TextBlock x:Name="OperationLabel" Style="{StaticResource BodyMuted}" Margin="0,2,0,0" />
+        </StackPanel>
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+            <Button x:Name="AddBtn" Content="{loc:LocalizedText Attachments.AddFiles}" Style="{StaticResource PrimaryButton}"
+                    Height="29" Padding="12,0" Margin="0,0,6,4" Click="Add_Click"
+                    AutomationProperties.AutomationId="AttachmentsAddBtn" />
+            <Button x:Name="RenameBtn" Content="{loc:LocalizedText Attachments.Rename}" Height="29" Padding="10,0" Margin="0,0,6,4"
+                    Click="Rename_Click" IsEnabled="False" />
+            <Button x:Name="RemoveBtn" Content="{loc:LocalizedText Attachments.Remove}" Height="29" Padding="10,0" Margin="0,0,6,4"
+                    Click="Remove_Click" IsEnabled="False" />
+            <Button x:Name="UndoBtn" Content="{loc:LocalizedText Attachments.UndoEdit}" Height="29" Padding="10,0" Margin="0,0,6,4"
+                    Click="Undo_Click" IsEnabled="False" />
+            <Button x:Name="ExportBtn" Content="{loc:LocalizedText Attachments.Export}" Height="29" Padding="10,0" Margin="0,0,6,4"
+                    Click="Export_Click" IsEnabled="False" />
+            <Button x:Name="OpenBtn" Content="{loc:LocalizedText Attachments.OpenExternal}" Height="29" Padding="10,0" Margin="0,0,0,4"
+                    Click="OpenExternal_Click" IsEnabled="False" />
+        </WrapPanel>
+
+        <DataGrid x:Name="FilesGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single" CanUserAddRows="False" HeadersVisibility="Column"
+                  SelectionChanged="Selection_Changed" AutomationProperties.AutomationId="AttachmentsGrid">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{loc:LocalizedText Attachments.ColumnName}" Binding="{Binding Name}" Width="*" />
+                <DataGridTextColumn Header="{loc:LocalizedText Attachments.ColumnType}" Binding="{Binding Extension}" Width="72" />
+                <DataGridTextColumn Header="{loc:LocalizedText Attachments.ColumnSize}" Binding="{Binding SizeLabel}" Width="92" />
+                <DataGridTextColumn Header="{loc:LocalizedText Attachments.ColumnStatus}" Binding="{Binding StatusText}" Width="140" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Border Grid.Row="3" Style="{StaticResource MetricCard}" Margin="0,10,0,0" Padding="10,7">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Margin="0,0,0,4">
+                    <TextBlock x:Name="CapacityText" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                    <TextBlock x:Name="FileLimitText" FontSize="12" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" />
+                </Grid>
+                <ProgressBar x:Name="CapacityBar" Grid.Row="1" Height="5" Minimum="0" Maximum="100" />
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Row="4" Margin="0,10,0,0">
+            <TextBlock x:Name="StatusText" DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource BodyMuted}"
+                       TextWrapping="Wrap" MaxWidth="470" />
+            <Button Content="{loc:LocalizedText Common.Close}" HorizontalAlignment="Right" IsCancel="True" IsDefault="True"
+                    MinWidth="88" Height="30" />
+        </DockPanel>
+    </Grid>
+</Window>

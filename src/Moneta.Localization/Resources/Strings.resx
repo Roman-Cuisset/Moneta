@@ -12,7 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
-  
   <data name="AboutWindow.IndependentNotice" xml:space="preserve">
     <value>Moneta est un logiciel indépendant de gestion de comptes personnels, inspiré de certaines fonctionnalités de BankPerfect. Moneta n’est pas affilié à BankPerfect ni à son auteur.</value>
   </data>
@@ -8737,5 +8736,398 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   </data>
   <data name="Security.Recovery" xml:space="preserve">
     <value>Sans le mot de passe, les données seront irrécupérables.</value>
+  </data>
+  <data name="Attachments.Title" xml:space="preserve">
+    <value>Pièces jointes</value>
+  </data>
+  <data name="Attachments.Menu" xml:space="preserve">
+    <value>Pièces jointes…</value>
+  </data>
+  <data name="Attachments.ShortButton" xml:space="preserve">
+    <value>Pièces…</value>
+  </data>
+  <data name="Attachments.ButtonCount" xml:space="preserve">
+    <value>Pièces ({0})…</value>
+  </data>
+  <data name="Attachments.AddFiles" xml:space="preserve">
+    <value>Ajouter…</value>
+  </data>
+  <data name="Attachments.Rename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="Attachments.Remove" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="Attachments.UndoEdit" xml:space="preserve">
+    <value>Annuler la modif.</value>
+  </data>
+  <data name="Attachments.Export" xml:space="preserve">
+    <value>Exporter…</value>
+  </data>
+  <data name="Attachments.OpenExternal" xml:space="preserve">
+    <value>Ouvrir en externe…</value>
+  </data>
+  <data name="Attachments.ColumnName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Attachments.ColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Attachments.ColumnSize" xml:space="preserve">
+    <value>Taille</value>
+  </data>
+  <data name="Attachments.ColumnStatus" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="Attachments.StatusSaved" xml:space="preserve">
+    <value>Enregistrée</value>
+  </data>
+  <data name="Attachments.StatusPendingAdd" xml:space="preserve">
+    <value>Ajout en attente</value>
+  </data>
+  <data name="Attachments.StatusPendingRename" xml:space="preserve">
+    <value>Renommage en attente</value>
+  </data>
+  <data name="Attachments.StatusPendingRemove" xml:space="preserve">
+    <value>Retrait en attente</value>
+  </data>
+  <data name="Attachments.CapacitySummary" xml:space="preserve">
+    <value>Pièces : {0} / {1} ({2} / {3})</value>
+  </data>
+  <data name="Attachments.FileEstimate" xml:space="preserve">
+    <value>Dossier estimé : {0} / {1}</value>
+  </data>
+  <data name="Attachments.MaxSingle" xml:space="preserve">
+    <value>Max. par pièce : {0}</value>
+  </data>
+  <data name="Attachments.SaveWithTransactionNotice" xml:space="preserve">
+    <value>Les modifications sont enregistrées avec le dossier (Ctrl+S).</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>Choisir des pièces jointes</value>
+  </data>
+  <data name="Attachments.FileFilter" xml:space="preserve">
+    <value>Documents pris en charge (*.pdf;*.png;*.jpg;*.jpeg;*.webp)|*.pdf;*.png;*.jpg;*.jpeg;*.webp</value>
+  </data>
+  <data name="Attachments.AddedCount" xml:space="preserve">
+    <value>{0} pièce(s) ajoutée(s) en brouillon. Enregistrez avec Ctrl+S.</value>
+  </data>
+  <data name="Attachments.RenameTitle" xml:space="preserve">
+    <value>Renommer la pièce jointe</value>
+  </data>
+  <data name="Attachments.RenamePrompt" xml:space="preserve">
+    <value>Nouveau nom (extension .pdf, .png, .jpg, .jpeg ou .webp requise) :</value>
+  </data>
+  <data name="Attachments.ExportWarning" xml:space="preserve">
+    <value>La pièce jointe sera enregistrée en clair à l'emplacement choisi.</value>
+  </data>
+  <data name="Attachments.ExternalOpenWarning" xml:space="preserve">
+    <value>Ce document provient d'un contenu non fiable et sera temporairement extrait hors du dossier protégé pour être ouvert par une application externe. Cette application peut conserver des caches ou fichiers récents. Continuer ?</value>
+  </data>
+  <data name="Attachments.DestinationExists" xml:space="preserve">
+    <value>Un fichier existe déjà à cet emplacement.</value>
+  </data>
+  <data name="Attachments.Exported" xml:space="preserve">
+    <value>Pièce jointe exportée.</value>
+  </data>
+  <data name="Attachments.OpenedExternally" xml:space="preserve">
+    <value>Ouverture externe demandée (fichier temporaire privé géré par Moneta).</value>
+  </data>
+  <data name="Attachments.DeleteBlockedMessage" xml:space="preserve">
+    <value>Cette opération possède des pièces jointes. Retirez ou déplacez d'abord ses pièces jointes avant de la supprimer.</value>
+  </data>
+  <data name="Security.CenterTitle" xml:space="preserve">
+    <value>Centre de sécurité</value>
+  </data>
+  <data name="Security.CenterSubtitle" xml:space="preserve">
+    <value>Gérez la protection du dossier, le mot de passe, le verrouillage et la capacité de stockage.</value>
+  </data>
+  <data name="Security.PasswordTitle" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="Security.PasswordLabel" xml:space="preserve">
+    <value>Mot de passe ou phrase secrète :</value>
+  </data>
+  <data name="Security.CurrentPassword" xml:space="preserve">
+    <value>Mot de passe actuel :</value>
+  </data>
+  <data name="Security.NewPassword" xml:space="preserve">
+    <value>Nouveau mot de passe :</value>
+  </data>
+  <data name="Security.ConfirmPassword" xml:space="preserve">
+    <value>Confirmer le mot de passe :</value>
+  </data>
+  <data name="Security.ToggleVisibility" xml:space="preserve">
+    <value>Afficher ou masquer</value>
+  </data>
+  <data name="Security.PassphraseHint" xml:space="preserve">
+    <value>Utilisez une longue phrase secrète unique (15 à 256 caractères).</value>
+  </data>
+  <data name="Security.CharCount" xml:space="preserve">
+    <value>{0} caractères (min. {1})</value>
+  </data>
+  <data name="Security.StrengthTooShort" xml:space="preserve">
+    <value>Trop court</value>
+  </data>
+  <data name="Security.StrengthWeak" xml:space="preserve">
+    <value>Faible</value>
+  </data>
+  <data name="Security.StrengthFair" xml:space="preserve">
+    <value>Acceptable</value>
+  </data>
+  <data name="Security.StrengthGood" xml:space="preserve">
+    <value>Robuste</value>
+  </data>
+  <data name="Security.StrengthStrong" xml:space="preserve">
+    <value>Très robuste</value>
+  </data>
+  <data name="Security.PasswordMismatch" xml:space="preserve">
+    <value>Les deux mots de passe ne correspondent pas.</value>
+  </data>
+  <data name="Security.PasswordUnchanged" xml:space="preserve">
+    <value>Le nouveau mot de passe doit être différent de l'ancien.</value>
+  </data>
+  <data name="Security.ProtectionModeLabel" xml:space="preserve">
+    <value>Protection du dossier</value>
+  </data>
+  <data name="Security.ModeUnprotectedTitle" xml:space="preserve">
+    <value>Dossier non protégé</value>
+  </data>
+  <data name="Security.ModeUnprotectedDetail" xml:space="preserve">
+    <value>Stockage SQLite local standard, sans mot de passe.</value>
+  </data>
+  <data name="Security.ModeProtectedTitle" xml:space="preserve">
+    <value>Dossier protégé par mot de passe</value>
+  </data>
+  <data name="Security.ModeProtectedDetail" xml:space="preserve">
+    <value>Chiffrement authentifié local (AES-256-GCM) et verrouillage automatique.</value>
+  </data>
+  <data name="Security.BackupExplanation" xml:space="preserve">
+    <value>Les nouvelles sauvegardes automatiques seront également chiffrées avec ce mot de passe.</value>
+  </data>
+  <data name="Security.OldBackupsNotice" xml:space="preserve">
+    <value>Les sauvegardes antérieures restent accessibles uniquement avec le mot de passe utilisé lors de leur création.</value>
+  </data>
+  <data name="Security.ProtectTitle" xml:space="preserve">
+    <value>Protéger le dossier</value>
+  </data>
+  <data name="Security.ProtectAction" xml:space="preserve">
+    <value>Protéger une copie…</value>
+  </data>
+  <data name="Security.ProtectDescription" xml:space="preserve">
+    <value>Une nouvelle copie chiffrée sera créée. Le fichier original reste intact et non chiffré.</value>
+  </data>
+  <data name="Security.ProtectCopyWarning" xml:space="preserve">
+    <value>L'original et les anciennes sauvegardes restent non chiffrés. Le chiffrement n'est pas rétroactif. Sans le mot de passe, les données seront irrécupérables.</value>
+  </data>
+  <data name="Security.ConfirmProtect" xml:space="preserve">
+    <value>Protéger</value>
+  </data>
+  <data name="Security.ProtectDestinationTitle" xml:space="preserve">
+    <value>Destination du dossier protégé</value>
+  </data>
+  <data name="Security.ProtectingCopy" xml:space="preserve">
+    <value>Création de la copie protégée…</value>
+  </data>
+  <data name="Security.ProtectCopyCompleted" xml:space="preserve">
+    <value>Copie protégée créée, vérifiée et ouverte. L'original non chiffré a été conservé.</value>
+  </data>
+  <data name="Security.ChooseDistinctDestination" xml:space="preserve">
+    <value>Choisissez un chemin différent du fichier source.</value>
+  </data>
+  <data name="Security.ProtectionAlreadyActive" xml:space="preserve">
+    <value>Ce dossier est déjà protégé.</value>
+  </data>
+  <data name="Security.SaveBeforeProtect" xml:space="preserve">
+    <value>Enregistrer les modifications avant de créer la copie protégée ?</value>
+  </data>
+  <data name="Security.SaveBeforeChangePassword" xml:space="preserve">
+    <value>Enregistrez les modifications en attente avant de changer le mot de passe. Continuer ?</value>
+  </data>
+  <data name="Security.ChangePasswordTitle" xml:space="preserve">
+    <value>Changer le mot de passe</value>
+  </data>
+  <data name="Security.ChangePasswordButton" xml:space="preserve">
+    <value>Changer le mot de passe…</value>
+  </data>
+  <data name="Security.ChangePasswordDescription" xml:space="preserve">
+    <value>Saisissez le mot de passe actuel puis le nouveau mot de passe.</value>
+  </data>
+  <data name="Security.ChangingPassword" xml:space="preserve">
+    <value>Changement du mot de passe…</value>
+  </data>
+  <data name="Security.ChangePasswordCompleted" xml:space="preserve">
+    <value>Mot de passe modifié. Les anciennes sauvegardes conservent leur mot de passe d'origine.</value>
+  </data>
+  <data name="Security.RemoveProtectionTitle" xml:space="preserve">
+    <value>Retirer la protection</value>
+  </data>
+  <data name="Security.RemoveProtectionButton" xml:space="preserve">
+    <value>Retirer la protection…</value>
+  </data>
+  <data name="Security.RemoveProtectionDescription" xml:space="preserve">
+    <value>Saisissez le mot de passe pour créer une copie SQLite non chiffrée à un nouvel emplacement.</value>
+  </data>
+  <data name="Security.RemoveProtectionWarning" xml:space="preserve">
+    <value>La copie créée sera lisible sans mot de passe. Le dossier protégé original et ses sauvegardes ne sont pas supprimés.</value>
+  </data>
+  <data name="Security.RemoveProtectionDestinationTitle" xml:space="preserve">
+    <value>Destination du dossier non chiffré</value>
+  </data>
+  <data name="Security.RemovingProtection" xml:space="preserve">
+    <value>Création de la copie non chiffrée…</value>
+  </data>
+  <data name="Security.RemoveProtectionCompleted" xml:space="preserve">
+    <value>Copie non chiffrée créée, vérifiée et ouverte. Le dossier protégé original est conservé.</value>
+  </data>
+  <data name="Security.UnlockTitle" xml:space="preserve">
+    <value>Déverrouiller le dossier</value>
+  </data>
+  <data name="Security.UnlockButton" xml:space="preserve">
+    <value>Déverrouiller</value>
+  </data>
+  <data name="Security.UnlockDescription" xml:space="preserve">
+    <value>Saisissez le mot de passe du dossier pour reprendre.</value>
+  </data>
+  <data name="Security.UnlockFileDescription" xml:space="preserve">
+    <value>Saisissez le mot de passe pour ouvrir « {0} ».</value>
+  </data>
+  <data name="Security.Unlocking" xml:space="preserve">
+    <value>Déverrouillage…</value>
+  </data>
+  <data name="Security.LockNow" xml:space="preserve">
+    <value>Verrouiller</value>
+  </data>
+  <data name="Security.LockTooltip" xml:space="preserve">
+    <value>Verrouiller le dossier protégé (Ctrl+Maj+L)</value>
+  </data>
+  <data name="Security.LockedTitle" xml:space="preserve">
+    <value>Dossier verrouillé</value>
+  </data>
+  <data name="Security.LockedManual" xml:space="preserve">
+    <value>Verrouillé manuellement.</value>
+  </data>
+  <data name="Security.LockedInactivity" xml:space="preserve">
+    <value>Verrouillé après une période d'inactivité.</value>
+  </data>
+  <data name="Security.LockedSession" xml:space="preserve">
+    <value>Verrouillé suite au verrouillage de la session Windows.</value>
+  </data>
+  <data name="Security.LockedSuspended" xml:space="preserve">
+    <value>Verrouillé suite à la mise en veille.</value>
+  </data>
+  <data name="Security.UnlockToResolveDraft" xml:space="preserve">
+    <value>Des brouillons sont scellés en mémoire. Déverrouillez le dossier pour les enregistrer ou les abandonner avant de fermer.</value>
+  </data>
+  <data name="Security.DraftSealFailedTitle" xml:space="preserve">
+    <value>Protection du brouillon impossible</value>
+  </data>
+  <data name="Security.DraftRestoredNotice" xml:space="preserve">
+    <value>Brouillon en attente restauré depuis la mémoire protégée (Ctrl+S pour enregistrer).</value>
+  </data>
+  <data name="Security.StatusNoDocument" xml:space="preserve">
+    <value>Aucun dossier ouvert</value>
+  </data>
+  <data name="Security.StatusNoDocumentDetail" xml:space="preserve">
+    <value>Ouvrez ou créez un dossier pour configurer sa protection.</value>
+  </data>
+  <data name="Security.StatusProtected" xml:space="preserve">
+    <value>Dossier protégé par mot de passe</value>
+  </data>
+  <data name="Security.StatusProtectedDetail" xml:space="preserve">
+    <value>Le contenu et les nouvelles sauvegardes sont chiffrés localement.</value>
+  </data>
+  <data name="Security.StatusUnprotected" xml:space="preserve">
+    <value>Dossier non protégé</value>
+  </data>
+  <data name="Security.StatusUnprotectedDetail" xml:space="preserve">
+    <value>Le fichier SQLite est lisible sans mot de passe sur cet ordinateur.</value>
+  </data>
+  <data name="Security.ActionsHeading" xml:space="preserve">
+    <value>Actions de sécurité</value>
+  </data>
+  <data name="Security.AutoLockHeading" xml:space="preserve">
+    <value>Verrouillage automatique</value>
+  </data>
+  <data name="Security.AutoLockDelay" xml:space="preserve">
+    <value>Délai d'inactivité :</value>
+  </data>
+  <data name="Security.MinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Security.AutoLockDisabled" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="Security.AutoLockExplanation" xml:space="preserve">
+    <value>Le verrouillage de session Windows et la mise en veille verrouillent toujours le dossier, indépendamment de ce délai.</value>
+  </data>
+  <data name="Security.CapacityHeading" xml:space="preserve">
+    <value>Capacité et limites</value>
+  </data>
+  <data name="Security.CapacityFile" xml:space="preserve">
+    <value>Dossier protégé (max. 256 Mio)</value>
+  </data>
+  <data name="Security.CapacityAttachments" xml:space="preserve">
+    <value>Pièces jointes (max. 128 Mio / 4 096)</value>
+  </data>
+  <data name="Security.CapacityNote" xml:space="preserve">
+    <value>Une pièce : 16 Mio max. Brouillons scellés en mémoire : 64 Mio max. Estimations indicatives.</value>
+  </data>
+  <data name="Security.CapacityNearLimit" xml:space="preserve">
+    <value>Attention : la capacité approche de sa limite. Réduisez ou exportez des pièces jointes avant d'en ajouter.</value>
+  </data>
+  <data name="Security.AdvancedTechnical" xml:space="preserve">
+    <value>Informations techniques avancées</value>
+  </data>
+  <data name="Security.TechnicalDetails" xml:space="preserve">
+    <value>Conteneur authentifié MONETASE v1 · Profil 1 · AES-256-GCM · PBKDF2-HMAC-SHA-256 (1 200 000 itérations, sel 32 octets) · HKDF-SHA-256 · Base SQLite schéma 12 en mémoire volatile.</value>
+  </data>
+  <data name="Security.CreateProtectedDestinationTitle" xml:space="preserve">
+    <value>Enregistrer le nouveau dossier protégé</value>
+  </data>
+  <data name="Security.CreatingProtected" xml:space="preserve">
+    <value>Création du dossier protégé…</value>
+  </data>
+  <data name="Security.SaveProtectedAsTitle" xml:space="preserve">
+    <value>Enregistrer une copie protégée</value>
+  </data>
+  <data name="Security.SaveProtectedAsDescription" xml:space="preserve">
+    <value>Choisissez le mot de passe de la nouvelle copie protégée.</value>
+  </data>
+  <data name="Security.BackupFileOpenedPrompt" xml:space="preserve">
+    <value>Ce fichier est une sauvegarde protégée. Souhaitez-vous le restaurer vers un nouveau dossier ?</value>
+  </data>
+  <data name="Security.RestoreProtectedTitle" xml:space="preserve">
+    <value>Restaurer une sauvegarde protégée</value>
+  </data>
+  <data name="Security.VerifyBackupTitle" xml:space="preserve">
+    <value>Vérifier la sauvegarde protégée</value>
+  </data>
+  <data name="Security.RestoreBackupPasswordDescription" xml:space="preserve">
+    <value>Saisissez le mot de passe en vigueur lors de la création de cette sauvegarde.</value>
+  </data>
+  <data name="Security.CheckingBackup" xml:space="preserve">
+    <value>Vérification de la sauvegarde…</value>
+  </data>
+  <data name="Security.ProtectedBackupCreated" xml:space="preserve">
+    <value>Sauvegarde protégée créée et vérifiée.</value>
+  </data>
+  <data name="Security.BackupProtectedVerified" xml:space="preserve">
+    <value>Protégée et vérifiée</value>
+  </data>
+  <data name="Security.BackupRotationIncomplete" xml:space="preserve">
+    <value>Sauvegarde publiée, mais rotation des anciennes versions incomplète.</value>
+  </data>
+  <data name="Security.BackupUnverifiedNotice" xml:space="preserve">
+    <value>{0} fichier(s) de sauvegarde non vérifié(s) détecté(s).</value>
+  </data>
+  <data name="Security.InvalidFileFormat" xml:space="preserve">
+    <value>Format de fichier invalide ou non reconnu.</value>
+  </data>
+  <data name="Security.PreferencesProtectedNotice" xml:space="preserve">
+    <value>Pour préserver la confidentialité du dossier protégé, cette préférence n'est pas enregistrée hors du dossier.</value>
+  </data>
+  <data name="Security.NotesExternalWarning" xml:space="preserve">
+    <value>Le bloc-notes local est indépendant du dossier financier et stocké en clair (notes.txt). Ne pas y saisir de secrets ou mots de passe.</value>
   </data>
 </root>

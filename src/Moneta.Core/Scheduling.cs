@@ -1,8 +1,65 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace Moneta.Core;
 
 public enum ScheduleKind { Expense, Income, Transfer }
 public enum ScheduleUnit { Once, Day, Week, Month, Year }
 public enum ScheduleOutcome { Deferred, Skipped, Posted }
+
+/// <summary>Compact value-equatable list of per-occurrence minor-unit amounts (e.g., exact loan amortization schedules).</summary>
+[JsonConverter(typeof(ScheduleAmountSeriesJsonConverter))]
+public sealed class ScheduleAmountSeries : IEquatable<ScheduleAmountSeries>
+{
+    private readonly long[] _values;
+    public ScheduleAmountSeries(IEnumerable<long> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        _values = values.ToArray();
+    }
+
+    public int Count => _values.Length;
+    public long this[int index] => _values[index];
+    public IReadOnlyList<long> Values => _values;
+    public long Sum() => _values.Aggregate(0L, (acc, v) => checked(acc + v));
+
+    public bool Equals(ScheduleAmountSeries? other) =>
+        other is not null && (ReferenceEquals(this, other) || _values.AsSpan().SequenceEqual(other._values));
+
+    public override bool Equals(object? obj) => obj is ScheduleAmountSeries other && Equals(other);
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(_values.Length);
+        foreach (var v in _values) hash.Add(v);
+        return hash.ToHashCode();
+    }
+}
+
+internal sealed class ScheduleAmountSeriesJsonConverter : JsonConverter<ScheduleAmountSeries>
+{
+    public override ScheduleAmountSeries? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.Null) return null;
+        if (reader.TokenType != JsonTokenType.StartArray) throw new JsonException();
+        var list = new List<long>();
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+        {
+            if (reader.TokenType != JsonTokenType.Number || !reader.TryGetInt64(out var value))
+                throw new JsonException();
+            list.Add(value);
+        }
+        return new ScheduleAmountSeries(list);
+    }
+
+    public override void Write(Utf8JsonWriter writer, ScheduleAmountSeries value, JsonSerializerOptions options)
+    {
+        writer.WriteStartArray();
+        foreach (var item in value.Values) writer.WriteNumberValue(item);
+        writer.WriteEndArray();
+    }
+}
 
 public sealed record ScheduleRule(ScheduleUnit Unit, int Interval = 1, bool EndOfMonth = false)
 {
@@ -106,6 +163,20 @@ public sealed record SchedulePlan(Guid Id, ScheduleTerms Terms, ScheduleRule Rul
     public bool Automatic { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool IsTemplate { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScheduleAmountSeries? AmountSchedule { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ScheduleAmountSeries? DestinationSchedule { get; init; }
+
+    public ScheduleTerms TermsAt(int index)
+    {
+        if (AmountSchedule is null || index < 0 || index >= AmountSchedule.Count) return Terms;
+        var amount = AmountSchedule[index];
+        var destination = Terms.Kind == ScheduleKind.Transfer
+            ? (DestinationSchedule is not null && index < DestinationSchedule.Count ? DestinationSchedule[index] : amount)
+            : (long?)null;
+        return Terms with { AmountMinor = amount, DestinationMinor = destination };
+    }
 
     public DateOnly? At(int index) => Rule.At(Anchor, index) is { } date && (End is null || date <= End) ? date : null;
     [System.Text.Json.Serialization.JsonIgnore]
@@ -116,6 +187,31 @@ public sealed record SchedulePlan(Guid Id, ScheduleTerms Terms, ScheduleRule Rul
         if (Id == Guid.Empty || Anchor == default || End < Anchor || Cursor is < 0 or > 3652059 || NextNumber < 1)
             throw new ArgumentException(L.Get("Scheduling.IdentityPeriodOrInvalidProgrammingPosition"));
         Terms.Validate(accounts);
+        if (AmountSchedule is not null)
+        {
+            if (AmountSchedule.Count is < 1 or > 600 || End is null || IsTemplate)
+                throw new ArgumentException(L.Get("Scheduling.IdentityPeriodOrInvalidProgrammingPosition"));
+            if (AmountSchedule.Values.Any(v => Terms.Kind == ScheduleKind.Transfer ? v <= 0 : v < 0))
+                throw new ArgumentException(L.Get("Scheduling.InvalidScheduledTransactionTypeOrAmount"));
+            if (DestinationSchedule is not null)
+            {
+                if (Terms.Kind != ScheduleKind.Transfer || DestinationSchedule.Count != AmountSchedule.Count ||
+                    DestinationSchedule.Values.Any(v => v <= 0))
+                    throw new ArgumentException(L.Get("Scheduling.InformTwoSeparateAccountsAndPositiveTransferAmounts"));
+                if (accounts[Terms.AccountId].Currency.Code == accounts[Terms.DestinationId!.Value].Currency.Code &&
+                    !DestinationSchedule.Equals(AmountSchedule))
+                    throw new ArgumentException(L.Get("Scheduling.ATransferIntoASingleCurrencyRequiresTwo"));
+            }
+            else if (Terms.Kind == ScheduleKind.Transfer &&
+                     accounts[Terms.AccountId].Currency.Code != accounts[Terms.DestinationId!.Value].Currency.Code)
+            {
+                throw new ArgumentException(L.Get("Scheduling.EnterTheActualAmountReceivedInTheCurrency"));
+            }
+        }
+        else if (DestinationSchedule is not null)
+        {
+            throw new ArgumentException(L.Get("Scheduling.IdentityPeriodOrInvalidProgrammingPosition"));
+        }
         if (IsTemplate && (!Suspended || Automatic || Terms.Kind == ScheduleKind.Transfer) ||
             Automatic && Terms.Kind == ScheduleKind.Transfer && Terms.DestinationMinor == null &&
             accounts[Terms.AccountId].Currency.Code != accounts[Terms.DestinationId!.Value].Currency.Code)
@@ -172,7 +268,7 @@ public sealed class ScheduleCalendar
         {
             if (plan.At(index) is not { } date || date > through) return;
             var number = checked(plan.NextNumber + index - plan.Cursor);
-            Add(new(plan.Id, number, date, date, plan.Terms, 0, index == plan.Cursor), index);
+            Add(new(plan.Id, number, date, date, plan.TermsAt(index), 0, index == plan.Cursor), index);
         }
         foreach (var plan in plans.Where(IsActive)) AddRegular(plan, First(plan, from));
         foreach (var item in deferred)

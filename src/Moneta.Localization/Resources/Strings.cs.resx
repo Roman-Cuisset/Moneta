@@ -12,8 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
-  
-  
   <data name="AboutWindow.IndependentNotice" xml:space="preserve">
     <value>Moneta je nezávislá aplikace pro správu osobních financí inspirovaná některými funkcemi programu BankPerfect. Moneta není spojena s programem BankPerfect ani s jeho autorem.</value>
   </data>
@@ -8738,5 +8736,398 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   </data>
   <data name="Security.Recovery" xml:space="preserve">
     <value>Bez hesla nelze data obnovit.</value>
+  </data>
+  <data name="Attachments.Title" xml:space="preserve">
+    <value>Přílohy</value>
+  </data>
+  <data name="Attachments.Menu" xml:space="preserve">
+    <value>Přílohy…</value>
+  </data>
+  <data name="Attachments.ShortButton" xml:space="preserve">
+    <value>Přílohy…</value>
+  </data>
+  <data name="Attachments.ButtonCount" xml:space="preserve">
+    <value>Přílohy ({0})…</value>
+  </data>
+  <data name="Attachments.AddFiles" xml:space="preserve">
+    <value>Přidat…</value>
+  </data>
+  <data name="Attachments.Rename" xml:space="preserve">
+    <value>Přejmenovat</value>
+  </data>
+  <data name="Attachments.Remove" xml:space="preserve">
+    <value>Odebrat</value>
+  </data>
+  <data name="Attachments.UndoEdit" xml:space="preserve">
+    <value>Vrátit úpravu</value>
+  </data>
+  <data name="Attachments.Export" xml:space="preserve">
+    <value>Exportovat…</value>
+  </data>
+  <data name="Attachments.OpenExternal" xml:space="preserve">
+    <value>Otevřít externě…</value>
+  </data>
+  <data name="Attachments.ColumnName" xml:space="preserve">
+    <value>Název</value>
+  </data>
+  <data name="Attachments.ColumnType" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Attachments.ColumnSize" xml:space="preserve">
+    <value>Velikost</value>
+  </data>
+  <data name="Attachments.ColumnStatus" xml:space="preserve">
+    <value>Stav</value>
+  </data>
+  <data name="Attachments.StatusSaved" xml:space="preserve">
+    <value>Uloženo</value>
+  </data>
+  <data name="Attachments.StatusPendingAdd" xml:space="preserve">
+    <value>Čeká na přidání</value>
+  </data>
+  <data name="Attachments.StatusPendingRename" xml:space="preserve">
+    <value>Čeká na přejmenování</value>
+  </data>
+  <data name="Attachments.StatusPendingRemove" xml:space="preserve">
+    <value>Čeká na odebrání</value>
+  </data>
+  <data name="Attachments.CapacitySummary" xml:space="preserve">
+    <value>Přílohy: {0} / {1} ({2} / {3})</value>
+  </data>
+  <data name="Attachments.FileEstimate" xml:space="preserve">
+    <value>Odhad souboru: {0} / {1}</value>
+  </data>
+  <data name="Attachments.MaxSingle" xml:space="preserve">
+    <value>Max. na soubor: {0}</value>
+  </data>
+  <data name="Attachments.SaveWithTransactionNotice" xml:space="preserve">
+    <value>Změny se ukládají spolu s dokumentem (Ctrl+S).</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>Vybrat přílohy</value>
+  </data>
+  <data name="Attachments.FileFilter" xml:space="preserve">
+    <value>Podporované soubory (*.pdf;*.png;*.jpg;*.jpeg;*.webp)|*.pdf;*.png;*.jpg;*.jpeg;*.webp</value>
+  </data>
+  <data name="Attachments.AddedCount" xml:space="preserve">
+    <value>Připraveno příloh: {0}. Uložte pomocí Ctrl+S.</value>
+  </data>
+  <data name="Attachments.RenameTitle" xml:space="preserve">
+    <value>Přejmenovat přílohu</value>
+  </data>
+  <data name="Attachments.RenamePrompt" xml:space="preserve">
+    <value>Nový název (vyžadována přípona .pdf, .png, .jpg, .jpeg nebo .webp):</value>
+  </data>
+  <data name="Attachments.ExportWarning" xml:space="preserve">
+    <value>Příloha bude uložena nešifrovaně na zvoleném místě.</value>
+  </data>
+  <data name="Attachments.ExternalOpenWarning" xml:space="preserve">
+    <value>Tento dokument je nedůvěryhodný a bude dočasně rozbalen mimo chráněný soubor. Externí aplikace může uchovávat mezipaměť nebo historii. Pokračovat?</value>
+  </data>
+  <data name="Attachments.DestinationExists" xml:space="preserve">
+    <value>Na tomto místě již soubor existuje.</value>
+  </data>
+  <data name="Attachments.Exported" xml:space="preserve">
+    <value>Příloha exportována.</value>
+  </data>
+  <data name="Attachments.OpenedExternally" xml:space="preserve">
+    <value>Otevřeno externě (soukromá dočasná kopie Moneta).</value>
+  </data>
+  <data name="Attachments.DeleteBlockedMessage" xml:space="preserve">
+    <value>Tato transakce má přílohy. Před smazáním je odeberte nebo přesuňte.</value>
+  </data>
+  <data name="Security.CenterTitle" xml:space="preserve">
+    <value>Centrum zabezpečení</value>
+  </data>
+  <data name="Security.CenterSubtitle" xml:space="preserve">
+    <value>Spravujte ochranu souboru, heslo, zamykání a kapacitu.</value>
+  </data>
+  <data name="Security.PasswordTitle" xml:space="preserve">
+    <value>Heslo</value>
+  </data>
+  <data name="Security.PasswordLabel" xml:space="preserve">
+    <value>Heslo nebo přístupová fráze:</value>
+  </data>
+  <data name="Security.CurrentPassword" xml:space="preserve">
+    <value>Aktuální heslo:</value>
+  </data>
+  <data name="Security.NewPassword" xml:space="preserve">
+    <value>Nové heslo:</value>
+  </data>
+  <data name="Security.ConfirmPassword" xml:space="preserve">
+    <value>Potvrďte heslo:</value>
+  </data>
+  <data name="Security.ToggleVisibility" xml:space="preserve">
+    <value>Zobrazit nebo skrýt</value>
+  </data>
+  <data name="Security.PassphraseHint" xml:space="preserve">
+    <value>Použijte dlouhou jedinečnou frázi (15 až 256 znaků).</value>
+  </data>
+  <data name="Security.CharCount" xml:space="preserve">
+    <value>{0} znaků (min. {1})</value>
+  </data>
+  <data name="Security.StrengthTooShort" xml:space="preserve">
+    <value>Příliš krátké</value>
+  </data>
+  <data name="Security.StrengthWeak" xml:space="preserve">
+    <value>Slabé</value>
+  </data>
+  <data name="Security.StrengthFair" xml:space="preserve">
+    <value>Přijatelné</value>
+  </data>
+  <data name="Security.StrengthGood" xml:space="preserve">
+    <value>Dobré</value>
+  </data>
+  <data name="Security.StrengthStrong" xml:space="preserve">
+    <value>Silné</value>
+  </data>
+  <data name="Security.PasswordMismatch" xml:space="preserve">
+    <value>Hesla se neshodují.</value>
+  </data>
+  <data name="Security.PasswordUnchanged" xml:space="preserve">
+    <value>Nové heslo se musí lišit od současného.</value>
+  </data>
+  <data name="Security.ProtectionModeLabel" xml:space="preserve">
+    <value>Ochrana souboru</value>
+  </data>
+  <data name="Security.ModeUnprotectedTitle" xml:space="preserve">
+    <value>Nechráněný soubor</value>
+  </data>
+  <data name="Security.ModeUnprotectedDetail" xml:space="preserve">
+    <value>Standardní místní soubor SQLite bez hesla.</value>
+  </data>
+  <data name="Security.ModeProtectedTitle" xml:space="preserve">
+    <value>Soubor chráněný heslem</value>
+  </data>
+  <data name="Security.ModeProtectedDetail" xml:space="preserve">
+    <value>Ověřené místní šifrování (AES-256-GCM) a automatické zamykání.</value>
+  </data>
+  <data name="Security.BackupExplanation" xml:space="preserve">
+    <value>Nové automatické zálohy budou také šifrovány tímto heslem.</value>
+  </data>
+  <data name="Security.OldBackupsNotice" xml:space="preserve">
+    <value>Starší zálohy zůstávají přístupné pouze s heslem použitým při jejich vytvoření.</value>
+  </data>
+  <data name="Security.ProtectTitle" xml:space="preserve">
+    <value>Chránit soubor</value>
+  </data>
+  <data name="Security.ProtectAction" xml:space="preserve">
+    <value>Chránit kopii…</value>
+  </data>
+  <data name="Security.ProtectDescription" xml:space="preserve">
+    <value>Vytvoří se nová šifrovaná kopie. Původní soubor zůstane nešifrovaný.</value>
+  </data>
+  <data name="Security.ProtectCopyWarning" xml:space="preserve">
+    <value>Originál a staré zálohy zůstávají nešifrované. Bez hesla nelze data obnovit.</value>
+  </data>
+  <data name="Security.ConfirmProtect" xml:space="preserve">
+    <value>Chránit</value>
+  </data>
+  <data name="Security.ProtectDestinationTitle" xml:space="preserve">
+    <value>Cíl chráněného souboru</value>
+  </data>
+  <data name="Security.ProtectingCopy" xml:space="preserve">
+    <value>Vytváření chráněné kopie…</value>
+  </data>
+  <data name="Security.ProtectCopyCompleted" xml:space="preserve">
+    <value>Chráněná kopie vytvořena, ověřena a otevřena. Nešifrovaný originál zůstal zachován.</value>
+  </data>
+  <data name="Security.ChooseDistinctDestination" xml:space="preserve">
+    <value>Zvolte jiný cíl než zdrojový soubor.</value>
+  </data>
+  <data name="Security.ProtectionAlreadyActive" xml:space="preserve">
+    <value>Tento soubor je již chráněn.</value>
+  </data>
+  <data name="Security.SaveBeforeProtect" xml:space="preserve">
+    <value>Uložit změny před vytvořením chráněné kopie?</value>
+  </data>
+  <data name="Security.SaveBeforeChangePassword" xml:space="preserve">
+    <value>Před změnou hesla uložte změny. Pokračovat?</value>
+  </data>
+  <data name="Security.ChangePasswordTitle" xml:space="preserve">
+    <value>Změnit heslo</value>
+  </data>
+  <data name="Security.ChangePasswordButton" xml:space="preserve">
+    <value>Změnit heslo…</value>
+  </data>
+  <data name="Security.ChangePasswordDescription" xml:space="preserve">
+    <value>Zadejte aktuální heslo a poté nové.</value>
+  </data>
+  <data name="Security.ChangingPassword" xml:space="preserve">
+    <value>Změna hesla…</value>
+  </data>
+  <data name="Security.ChangePasswordCompleted" xml:space="preserve">
+    <value>Heslo změněno. Starší zálohy si zachovávají původní heslo.</value>
+  </data>
+  <data name="Security.RemoveProtectionTitle" xml:space="preserve">
+    <value>Odstranit ochranu</value>
+  </data>
+  <data name="Security.RemoveProtectionButton" xml:space="preserve">
+    <value>Odstranit ochranu…</value>
+  </data>
+  <data name="Security.RemoveProtectionDescription" xml:space="preserve">
+    <value>Zadejte heslo pro vytvoření nešifrované kopie SQLite.</value>
+  </data>
+  <data name="Security.RemoveProtectionWarning" xml:space="preserve">
+    <value>Kopie bude čitelná bez hesla. Chráněný originál se nesmaže.</value>
+  </data>
+  <data name="Security.RemoveProtectionDestinationTitle" xml:space="preserve">
+    <value>Cíl nešifrovaného souboru</value>
+  </data>
+  <data name="Security.RemovingProtection" xml:space="preserve">
+    <value>Vytváření nešifrované kopie…</value>
+  </data>
+  <data name="Security.RemoveProtectionCompleted" xml:space="preserve">
+    <value>Nešifrovaná kopie vytvořena, ověřena a otevřena. Chráněný originál je zachován.</value>
+  </data>
+  <data name="Security.UnlockTitle" xml:space="preserve">
+    <value>Odemknout soubor</value>
+  </data>
+  <data name="Security.UnlockButton" xml:space="preserve">
+    <value>Odemknout</value>
+  </data>
+  <data name="Security.UnlockDescription" xml:space="preserve">
+    <value>Zadejte heslo souboru pro pokračování.</value>
+  </data>
+  <data name="Security.UnlockFileDescription" xml:space="preserve">
+    <value>Zadejte heslo pro otevření „{0}“.</value>
+  </data>
+  <data name="Security.Unlocking" xml:space="preserve">
+    <value>Odemykání…</value>
+  </data>
+  <data name="Security.LockNow" xml:space="preserve">
+    <value>Zamknout nyní</value>
+  </data>
+  <data name="Security.LockTooltip" xml:space="preserve">
+    <value>Zamknout chráněný soubor (Ctrl+Shift+L)</value>
+  </data>
+  <data name="Security.LockedTitle" xml:space="preserve">
+    <value>Soubor uzamčen</value>
+  </data>
+  <data name="Security.LockedManual" xml:space="preserve">
+    <value>Uzamčeno ručně.</value>
+  </data>
+  <data name="Security.LockedInactivity" xml:space="preserve">
+    <value>Uzamčeno po nečinnosti.</value>
+  </data>
+  <data name="Security.LockedSession" xml:space="preserve">
+    <value>Uzamčeno po uzamčení relace Windows.</value>
+  </data>
+  <data name="Security.LockedSuspended" xml:space="preserve">
+    <value>Uzamčeno po uspání systému.</value>
+  </data>
+  <data name="Security.UnlockToResolveDraft" xml:space="preserve">
+    <value>Koncepty jsou zapečetěny v paměti. Před zavřením soubor odemkněte.</value>
+  </data>
+  <data name="Security.DraftSealFailedTitle" xml:space="preserve">
+    <value>Koncept nelze zapečetit</value>
+  </data>
+  <data name="Security.DraftRestoredNotice" xml:space="preserve">
+    <value>Koncept obnoven z chráněné paměti (Ctrl+S pro uložení).</value>
+  </data>
+  <data name="Security.StatusNoDocument" xml:space="preserve">
+    <value>Žádný soubor není otevřen</value>
+  </data>
+  <data name="Security.StatusNoDocumentDetail" xml:space="preserve">
+    <value>Otevřete nebo vytvořte soubor pro nastavení ochrany.</value>
+  </data>
+  <data name="Security.StatusProtected" xml:space="preserve">
+    <value>Soubor chráněn heslem</value>
+  </data>
+  <data name="Security.StatusProtectedDetail" xml:space="preserve">
+    <value>Obsah i nové zálohy jsou místně šifrovány.</value>
+  </data>
+  <data name="Security.StatusUnprotected" xml:space="preserve">
+    <value>Nechráněný soubor</value>
+  </data>
+  <data name="Security.StatusUnprotectedDetail" xml:space="preserve">
+    <value>Soubor SQLite je na tomto počítači čitelný bez hesla.</value>
+  </data>
+  <data name="Security.ActionsHeading" xml:space="preserve">
+    <value>Akce zabezpečení</value>
+  </data>
+  <data name="Security.AutoLockHeading" xml:space="preserve">
+    <value>Automatické zamykání</value>
+  </data>
+  <data name="Security.AutoLockDelay" xml:space="preserve">
+    <value>Čas nečinnosti:</value>
+  </data>
+  <data name="Security.MinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Security.AutoLockDisabled" xml:space="preserve">
+    <value>Zakázáno</value>
+  </data>
+  <data name="Security.AutoLockExplanation" xml:space="preserve">
+    <value>Uzamčení relace Windows a spánek soubor vždy uzamknou.</value>
+  </data>
+  <data name="Security.CapacityHeading" xml:space="preserve">
+    <value>Kapacita a limity</value>
+  </data>
+  <data name="Security.CapacityFile" xml:space="preserve">
+    <value>Chráněný soubor (max. 256 MiB)</value>
+  </data>
+  <data name="Security.CapacityAttachments" xml:space="preserve">
+    <value>Přílohy (max. 128 MiB / 4 096)</value>
+  </data>
+  <data name="Security.CapacityNote" xml:space="preserve">
+    <value>Jeden soubor: max. 16 MiB. Koncepty v paměti: max. 64 MiB. Odhady.</value>
+  </data>
+  <data name="Security.CapacityNearLimit" xml:space="preserve">
+    <value>Upozornění: kapacita se blíží limitu.</value>
+  </data>
+  <data name="Security.AdvancedTechnical" xml:space="preserve">
+    <value>Pokročilé technické podrobnosti</value>
+  </data>
+  <data name="Security.TechnicalDetails" xml:space="preserve">
+    <value>Kontejner MONETASE v1 · Profil 1 · AES-256-GCM · PBKDF2-HMAC-SHA-256 (1 200 000 iterací, sůl 32 bajtů) · HKDF-SHA-256 · SQLite schéma 12 v paměti.</value>
+  </data>
+  <data name="Security.CreateProtectedDestinationTitle" xml:space="preserve">
+    <value>Uložit nový chráněný soubor</value>
+  </data>
+  <data name="Security.CreatingProtected" xml:space="preserve">
+    <value>Vytváření chráněného souboru…</value>
+  </data>
+  <data name="Security.SaveProtectedAsTitle" xml:space="preserve">
+    <value>Uložit chráněnou kopii</value>
+  </data>
+  <data name="Security.SaveProtectedAsDescription" xml:space="preserve">
+    <value>Zvolte heslo pro novou chráněnou kopii.</value>
+  </data>
+  <data name="Security.BackupFileOpenedPrompt" xml:space="preserve">
+    <value>Toto je chráněná záloha. Chcete ji obnovit do nového souboru?</value>
+  </data>
+  <data name="Security.RestoreProtectedTitle" xml:space="preserve">
+    <value>Obnovit chráněnou zálohu</value>
+  </data>
+  <data name="Security.VerifyBackupTitle" xml:space="preserve">
+    <value>Ověřit chráněnou zálohu</value>
+  </data>
+  <data name="Security.RestoreBackupPasswordDescription" xml:space="preserve">
+    <value>Zadejte heslo platné při vytvoření této zálohy.</value>
+  </data>
+  <data name="Security.CheckingBackup" xml:space="preserve">
+    <value>Kontrola zálohy…</value>
+  </data>
+  <data name="Security.ProtectedBackupCreated" xml:space="preserve">
+    <value>Chráněná záloha vytvořena a ověřena.</value>
+  </data>
+  <data name="Security.BackupProtectedVerified" xml:space="preserve">
+    <value>Chráněno a ověřeno</value>
+  </data>
+  <data name="Security.BackupRotationIncomplete" xml:space="preserve">
+    <value>Záloha uložena, ale rotace starých verzí nebyla dokončena.</value>
+  </data>
+  <data name="Security.BackupUnverifiedNotice" xml:space="preserve">
+    <value>Zjištěny neověřené záložní soubory: {0}.</value>
+  </data>
+  <data name="Security.InvalidFileFormat" xml:space="preserve">
+    <value>Neplatný nebo nerozpoznaný formát souboru.</value>
+  </data>
+  <data name="Security.PreferencesProtectedNotice" xml:space="preserve">
+    <value>Z důvodu důvěrnosti se tato předvolba neukládá mimo chráněný soubor.</value>
+  </data>
+  <data name="Security.NotesExternalWarning" xml:space="preserve">
+    <value>Místní poznámkový blok je uložen nešifrovaně (notes.txt). Neukládejte do něj hesla.</value>
   </data>
 </root>

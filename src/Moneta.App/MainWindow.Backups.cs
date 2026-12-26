@@ -88,18 +88,49 @@ public partial class MainWindow
             {
                 if (current.Kind is { } kind)
                 {
-                    var result = await Task.Run(() => _backupLibrary.Run(current.Policy, kind, current.Source,
-                        current.Snapshot, cancellation.Token));
-                    notice = notice with
+                    if (_workspace.IsProtected)
                     {
-                        Latest = result.Latest ?? notice.Latest,
-                        Outcome = result.RotationWarning ?? (result.Published is not null ? L.Get("Backups.BackupVerifiedAndPublished") : null)
-                    };
+                        var result = await Task.Run(() => _workspace.RunProtectedBackup(_backupLibrary, current.Policy, kind, cancellation.Token));
+                        var outcome = result.RotationIncomplete
+                            ? L.Get("Security.BackupRotationIncomplete")
+                            : result.Unverified > 0
+                                ? L.Format("Security.BackupUnverifiedNotice", result.Unverified)
+                                : result.Published is not null ? L.Get("Backups.BackupVerifiedAndPublished") : null;
+                        var latest = result.Published is { } p
+                            ? new BackupVersion(1, p.Generation, current.Snapshot.Id, p.CreatedUtc, p.Kind, 12, 0, p.Sha256)
+                            : notice.Latest;
+                        notice = notice with { Latest = latest, Outcome = outcome };
+                    }
+                    else
+                    {
+                        var result = await Task.Run(() => _backupLibrary.Run(current.Policy, kind, current.Source,
+                            current.Snapshot, cancellation.Token));
+                        notice = notice with
+                        {
+                            Latest = result.Latest ?? notice.Latest,
+                            Outcome = result.RotationWarning ?? (result.Published is not null ? L.Get("Backups.BackupVerifiedAndPublished") : null)
+                        };
+                    }
                 }
                 else
                 {
-                    var versions = await Task.Run(() => _backupLibrary.History(current.Policy, current.Snapshot.Id));
-                    notice = notice with { Latest = versions.FirstOrDefault(entry => entry.Version is not null)?.Version };
+                    if (_workspace.IsProtected)
+                    {
+                        var (versions, unverified) = await Task.Run(() => _workspace.GetProtectedHistory(_backupLibrary, current.Policy, cancellation.Token));
+                        var latest = versions.Count > 0
+                            ? new BackupVersion(1, versions[0].Generation, current.Snapshot.Id, versions[0].CreatedUtc, versions[0].Kind, 12, 0, versions[0].Sha256)
+                            : null;
+                        notice = notice with
+                        {
+                            Latest = latest,
+                            Outcome = unverified > 0 ? L.Format("Security.BackupUnverifiedNotice", unverified) : null
+                        };
+                    }
+                    else
+                    {
+                        var versions = await Task.Run(() => _backupLibrary.History(current.Policy, current.Snapshot.Id));
+                        notice = notice with { Latest = versions.FirstOrDefault(entry => entry.Version is not null)?.Version };
+                    }
                 }
             }
             catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
@@ -215,7 +246,10 @@ public partial class MainWindow
         _backupNotices[key] = state with { Failure = null };
         RefreshBackupUi();
         var window = new BackupHistoryWindow(_backupLibrary, _readBackupPolicy(), key.DocumentId, description,
-            () => RequestBackup(BackupKind.Manual), CancelBackup, DescribeBackup)
+            () => RequestBackup(BackupKind.Manual), CancelBackup, DescribeBackup,
+            _workspace.IsProtected
+                ? token => _workspace.GetProtectedHistory(_backupLibrary, _readBackupPolicy(), token)
+                : null)
         {
             Owner = Application.Current.Windows.OfType<SettingsWindow>().FirstOrDefault(window => window.IsActive) ?? (Window)this
         };

@@ -66,6 +66,10 @@
         <CommandBinding Command="{x:Static local:WindowCommands.Calculator}" Executed="Calculator_Executed" CanExecute="Available_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.Notes}" Executed="Notes_Executed" CanExecute="Available_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.CheckNumbering}" Executed="CheckNumbering_Executed" CanExecute="CheckNumbering_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.SecurityCenter}" Executed="SecurityCenter_Executed" CanExecute="SecurityCenter_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.LockDocument}" Executed="LockDocument_Executed" CanExecute="LockDocument_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.ProtectDocument}" Executed="ProtectDocument_Executed" CanExecute="ProtectDocument_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.Attachments}" Executed="Attachments_Executed" CanExecute="Attachments_CanExecute" />
     </Window.CommandBindings>
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="AccountsVisibility" />
@@ -314,7 +318,10 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.DeleteUnusedAccount}" Command="{x:Static local:WindowCommands.DeleteAccount}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.RegisterOfAllAccounts}" Command="{x:Static local:WindowCommands.SearchFilters}" CommandParameter="All" InputGestureText="" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ShowArchivedAccounts}" IsCheckable="True" IsChecked="{Binding ShowArchivedAccounts, Mode=TwoWay}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.Password}" Style="{StaticResource UnavailableMenuItem}" /><Separator />
+                        <MenuItem Header="{loc:LocalizedText Security.CenterTitle}" Command="{x:Static local:WindowCommands.SecurityCenter}" AutomationProperties.AutomationId="SecurityCenterCommand" />
+                        <MenuItem Header="{loc:LocalizedText Security.LockNow}" Command="{x:Static local:WindowCommands.LockDocument}" InputGestureText="Ctrl+Shift+L" AutomationProperties.AutomationId="LockDocumentCommand" />
+                        <MenuItem Header="{loc:LocalizedText Security.ProtectAction}" Command="{x:Static local:WindowCommands.ProtectDocument}" AutomationProperties.AutomationId="ProtectDocumentCommand" />
+                        <Separator />
                         <MenuItem Header="{loc:LocalizedText MainWindow.CategoriesAccessKey}" Command="{x:Static local:WindowCommands.References}" CommandParameter="Category" AutomationProperties.AutomationId="ManageCategoriesCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.PayeesAccessKey}" Command="{x:Static local:WindowCommands.References}" CommandParameter="Payee" InputGestureText="F5" AutomationProperties.AutomationId="ManagePayeesCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.PaymentMethods}" Command="{x:Static local:WindowCommands.References}" CommandParameter="PaymentMethod" AutomationProperties.AutomationId="ManagePaymentMethodsCommand" />
@@ -351,6 +358,8 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.AddToSchedule}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Schedule" />
                         <MenuItem Header="{loc:LocalizedText Advanced.Template}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Template" />
                         <MenuItem Header="{loc:LocalizedText Advanced.Use}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="Use" />
+                        <Separator />
+                        <MenuItem Header="{loc:LocalizedText Attachments.Menu}" Command="{x:Static local:WindowCommands.Attachments}" AutomationProperties.AutomationId="AttachmentsCommand" />
                     </MenuItem>
                     <MenuItem Header="{loc:LocalizedText MainWindow.ReportsAccessKey}">
                         <MenuItem Header="{loc:LocalizedText Reports.Dashboard}" Command="{x:Static local:WindowCommands.Reports}" CommandParameter="Dashboard" AutomationProperties.AutomationId="DashboardReportCommand" />
@@ -428,7 +437,7 @@
                             ToolTip="{Binding RedoDraftDescription}" AutomationProperties.HelpText="{Binding RedoDraftDescription}" ToolTipService.ShowOnDisabled="True">
                         <StackPanel><Path Data="{StaticResource RedoIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText UndoRedo.Redo}" Style="{StaticResource ToolLabel}" /></StackPanel>
                     </Button>
-                    <Button Style="{StaticResource UnavailableButton}" AutomationProperties.Name="{loc:LocalizedText MainWindow.Locking}"><StackPanel><Path Data="{StaticResource LockIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText MainWindow.Lock}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
+                    <Button Command="{x:Static local:WindowCommands.LockDocument}" Style="{StaticResource ToolbarButton}" ToolTip="{loc:LocalizedText Security.LockTooltip}" AutomationProperties.AutomationId="LockDocumentButton" AutomationProperties.Name="{loc:LocalizedText MainWindow.Locking}"><StackPanel><Path Data="{StaticResource LockIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText MainWindow.Lock}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
                     <Separator />
                     <Button Style="{StaticResource ToolbarButton}" Command="{x:Static local:WindowCommands.Budgets}" AutomationProperties.Name="{loc:LocalizedText Common.Budget}"><StackPanel><Path Data="{StaticResource BudgetIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText Common.Budget}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
                     <Button Style="{StaticResource ToolbarButton}" Command="{x:Static local:WindowCommands.CategoryReports}" CommandParameter="Calendar" AutomationProperties.Name="{loc:LocalizedText MainWindow.Total}"><StackPanel><Path Data="{StaticResource TotalsIcon}" Style="{StaticResource ToolIcon}" /><TextBlock Text="{loc:LocalizedText MainWindow.Total}" Style="{StaticResource ToolLabel}" /></StackPanel></Button>
@@ -447,6 +456,30 @@
                 <Button Command="{x:Static local:WindowCommands.Open}" Content="{loc:LocalizedText Common.Open}" Margin="4" />
             </WrapPanel>
         </StackPanel>
+        <Border x:Name="LockedOverlay" Grid.Row="2" Visibility="Collapsed" Background="{DynamicResource CanvasBrush}"
+                AutomationProperties.AutomationId="LockedOverlay">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420" Margin="24">
+                <Border Width="56" Height="56" CornerRadius="14" Background="{DynamicResource AccentSoftBrush}"
+                        HorizontalAlignment="Center" Margin="0,0,0,14">
+                    <Path Width="26" Height="26" Stretch="Uniform" Stroke="{DynamicResource AccentBrush}"
+                          StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Data="{StaticResource LockIcon}" />
+                </Border>
+                <TextBlock Text="{loc:LocalizedText Security.LockedTitle}" Style="{StaticResource WindowHeading}"
+                           HorizontalAlignment="Center" TextAlignment="Center" />
+                <TextBlock x:Name="LockedFolderText" FontWeight="SemiBold" FontSize="14"
+                           HorizontalAlignment="Center" Margin="0,8,0,4" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock x:Name="LockedReasonText" Style="{StaticResource BodyMuted}"
+                           HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,18" />
+                <WrapPanel HorizontalAlignment="Center">
+                    <Button x:Name="UnlockButton" Content="{loc:LocalizedText Security.UnlockButton}"
+                            Style="{StaticResource PrimaryButton}" Height="32" MinWidth="120" Margin="4"
+                            Click="UnlockButton_Click" AutomationProperties.AutomationId="UnlockButton" />
+                    <Button Content="{loc:LocalizedText Export.CloseDocument}" Height="32" MinWidth="100" Margin="4"
+                            Click="LockedCloseButton_Click" AutomationProperties.AutomationId="LockedCloseButton" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
         <Grid x:Name="AccountRegisterLayout" Grid.Row="2" SizeChanged="RegisterLayout_SizeChanged">
             <Grid.Style>
                 <Style TargetType="Grid">
@@ -823,7 +856,9 @@
                                 <Button Content="{loc:LocalizedText MainWindow.New}" Command="{x:Static local:WindowCommands.NewTransaction}" Style="{StaticResource PrimaryButton}" Margin="0,0,5,0" AutomationProperties.AutomationId="NewTransactionButton" />
                                 <Button Content="{loc:LocalizedText MainWindow.Modify}" Command="{x:Static local:WindowCommands.EditTransaction}" Margin="0,0,5,0" AutomationProperties.AutomationId="EditTransactionButton" />
                                 <Button Content="{loc:LocalizedText LedgerDeletion.Delete}" Command="{x:Static local:WindowCommands.DeleteTransaction}"
-                                        Style="{StaticResource DangerButton}" Margin="0,0,8,0" AutomationProperties.AutomationId="DeleteSelectionButton" />
+                                        Style="{StaticResource DangerButton}" Margin="0,0,6,0" AutomationProperties.AutomationId="DeleteSelectionButton" />
+                                <Button Content="{loc:LocalizedText Attachments.ShortButton}" Command="{x:Static local:WindowCommands.Attachments}"
+                                        Margin="0,0,8,0" ToolTip="{loc:LocalizedText Attachments.Title}" AutomationProperties.AutomationId="AttachmentsButton" />
                                 <TextBlock Text="{loc:LocalizedText MainWindow.DraftCtrlS}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,4,6,4">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">

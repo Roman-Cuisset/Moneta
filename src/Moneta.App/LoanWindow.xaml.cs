@@ -217,20 +217,37 @@ public partial class LoanWindow : Window
         {
             var payAccount = _model.Accounts.Single(a => a.Account.Id == payId).Account;
             var debtAccount = _model.Accounts.Single(a => a.Account.Id == debtId).Account;
-            var plans = LoanIntegration.BuildSchedulePlans(_currentTerms, _currentSummary, payAccount, debtAccount);
-            if (plans.Count == 0) return;
-
             var existing = LoanIntegration.FindExistingSchedules(_currentTerms, _model.Schedules);
+            var existingIds = existing.Select(p => p.Id).ToHashSet();
+            DateOnly? lastHandled = null;
+            if (existingIds.Count > 0)
+            {
+                var handledDates = _model.ScheduleHistory
+                    .Where(h => existingIds.Contains(h.PlanId) && h.Outcome is ScheduleOutcome.Posted or ScheduleOutcome.Skipped)
+                    .Select(h => h.OriginalDate)
+                    .ToArray();
+                if (handledDates.Length > 0) lastHandled = handledDates.Max();
+            }
+            var plans = LoanIntegration.BuildSchedulePlans(_currentTerms, _currentSummary, payAccount, debtAccount,
+                excludeOnOrBefore: lastHandled);
+            if (plans.Count == 0)
+            {
+                LoanStatus.Text = L.Get("Loan.SchedulesAlreadyUpToDate");
+                return;
+            }
+
             if (existing.Count > 0 && LoanIntegration.SchedulesMatch(existing, plans))
             {
                 LoanStatus.Text = L.Get("Loan.SchedulesAlreadyUpToDate");
                 return;
             }
 
+            string FormatAmount(long minor) =>
+                $"{ExactMoney.FromMinorUnits(minor, payAccount.Currency).ToString("N" + payAccount.Currency.DecimalPlaces, L.FormatCulture)} {payAccount.Currency.Code}";
             var preview = string.Join("\n", plans.Select(p =>
-                $"• {p.Terms.Label} ({p.Terms.Kind}) — {ExactMoney.FromMinorUnits(p.Terms.AmountMinor, payAccount.Currency).ToString("N" + payAccount.Currency.DecimalPlaces, L.FormatCulture)} {payAccount.Currency.Code}"));
-            if (_currentTerms.Kind != LoanAmortizationKind.ZeroInterest)
-                preview += "\n\n" + L.Get("Loan.FirstInstallmentEstimateNote");
+                p.AmountSchedule is { } series
+                    ? $"• {p.Terms.Label} ({p.Terms.Kind}, {series.Count}) — {FormatAmount(series[0])} → {FormatAmount(series[^1])} (Σ {FormatAmount(series.Sum())})"
+                    : $"• {p.Terms.Label} ({p.Terms.Kind}) — {FormatAmount(p.Terms.AmountMinor)}"));
 
             if (existing.Count > 0)
             {

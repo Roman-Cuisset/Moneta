@@ -11,13 +11,15 @@ internal sealed class BankCoordinatesWindow : Window
 {
     private readonly MainViewModel _model;
     private readonly Account _account;
+    private readonly Func<string?>? _clipboardWarning;
     private readonly Dictionary<string, TextBox> _fields = [];
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new(0, 7, 0, 6) };
 
-    internal BankCoordinatesWindow(MainViewModel model, Account account, bool readOnly = false)
+    internal BankCoordinatesWindow(MainViewModel model, Account account, bool readOnly = false, Func<string?>? clipboardWarning = null)
     {
         _model = model;
         _account = account;
+        _clipboardWarning = clipboardWarning;
         ExportUi.Configure(this, "BankCoordinates.Title", 660, 760);
         var editor = new StackPanel();
         editor.Children.Add(new TextBlock { Text = account.Name, FontSize = 21, FontWeight = FontWeights.SemiBold });
@@ -90,6 +92,9 @@ internal sealed class BankCoordinatesWindow : Window
     private void Copy(string value)
     {
         if (string.IsNullOrWhiteSpace(value)) return;
+        if (_clipboardWarning?.Invoke() is { } warning &&
+            MonetaDialog.Show(this, warning, Title, DialogButtons.ConfirmCancel, DialogKind.Warning) != DialogChoice.Confirm)
+            return;
         try { Clipboard.SetText(value); _status.Text = L.Get("BankCoordinates.Copied"); }
         catch (ExternalException) { _status.Text = L.Get("BankCoordinates.CopyFailed"); }
     }

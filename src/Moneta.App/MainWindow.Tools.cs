@@ -35,6 +35,8 @@ public partial class MainWindow
     private void Notes_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         if (_busy) return;
+        if (_workspace.IsProtected)
+            MonetaDialog.Show(this, L.Get("Security.NotesExternalWarning"), L.Get("Notes.Title"), DialogButtons.Ok, DialogKind.Information);
         new NotesWindow { Owner = this }.ShowDialog();
     }
 
@@ -47,6 +49,11 @@ public partial class MainWindow
     private void CheckNumbering_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         if (_busy || _workspace.Model is not { IsDemo: false, Accounts.Count: > 0 } model) return;
+        if (_workspace.IsProtected)
+        {
+            MonetaDialog.Show(this, L.Get("Security.PreferencesProtectedNotice"), L.Get("CheckNumbering.Title"), DialogButtons.Ok, DialogKind.Information);
+            return;
+        }
         new CheckNumberingWindow(model) { Owner = this }.ShowDialog();
         QuickTransaction.RefreshSuggestions();
         CommandManager.InvalidateRequerySuggested();

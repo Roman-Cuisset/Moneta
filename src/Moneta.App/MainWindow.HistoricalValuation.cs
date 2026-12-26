@@ -26,9 +26,9 @@ public partial class MainWindow
         if (snapshot is not null && path is not null)
         {
             if (e.Command == WindowCommands.HistoricalFlow && model?.SelectedRow?.Transaction.Id is { } operation)
-                flow = token => MonetaFile.ReadHistoricalFlow(path, snapshot, operation, token).Input();
+                flow = token => _workspace.WithReader((reader, ct) => MonetaFile.ReadHistoricalFlow(reader, snapshot, operation, ct), token).Input();
             else if (e.Command == WindowCommands.HistoricalBalance && model?.SelectedAccountId is { } account)
-                balance = (date, token) => MonetaFile.ReadHistoricalBalance(path, snapshot, account, date, token).Input();
+                balance = (date, token) => _workspace.WithReader((reader, ct) => MonetaFile.ReadHistoricalBalance(reader, snapshot, account, date, ct), token).Input();
         }
         new HistoricalValuationWindow(App.HistoricalFx, model?.DisplayCurrencies ??
             (IEnumerable<Currency>)CurrencyCatalog.Choices(App.Settings.Current.ActiveCurrencyCodes),

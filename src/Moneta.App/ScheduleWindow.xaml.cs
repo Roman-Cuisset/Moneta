@@ -95,7 +95,7 @@ public partial class ScheduleWindow : Window
         {
             var next = deferred[plan.Id].Select(item => (DateOnly?)item.Date).Append(plan.Next).Min();
             return new PlanRow(plan, next is { } date ? Date(date) : "—", plan.Terms.Label, Kind(plan.Terms),
-                Accounts(plan.Terms), Amount(plan.Terms), Frequency(plan.Rule), plan.Retired ? L.Get("ScheduleWindow.Deleted") :
+                Accounts(plan.Terms), Amount(plan.TermsAt(plan.Cursor)), Frequency(plan.Rule), plan.Retired ? L.Get("ScheduleWindow.Deleted") :
                 plan.Suspended ? L.Get("ScheduleWindow.Suspended") : next is null ? L.Get("ScheduleWindow.Completed") : L.Get("ScheduleWindow.Active"));
         }).ToArray();
         if (Plans.Items.Count > 0)

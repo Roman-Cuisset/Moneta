@@ -12,8 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
-  
-  
   <data name="AboutWindow.IndependentNotice" xml:space="preserve">
     <value>Moneta is een onafhankelijk programma voor persoonlijk financieel beheer, geïnspireerd op bepaalde functies van BankPerfect. Moneta is niet gelieerd aan BankPerfect of de auteur ervan.</value>
   </data>
@@ -8738,5 +8736,398 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   </data>
   <data name="Security.Recovery" xml:space="preserve">
     <value>Zonder wachtwoord is gegevensherstel onmogelijk.</value>
+  </data>
+  <data name="Attachments.Title" xml:space="preserve">
+    <value>Bijlagen</value>
+  </data>
+  <data name="Attachments.Menu" xml:space="preserve">
+    <value>Bijlagen…</value>
+  </data>
+  <data name="Attachments.ShortButton" xml:space="preserve">
+    <value>Bijlagen…</value>
+  </data>
+  <data name="Attachments.ButtonCount" xml:space="preserve">
+    <value>Bijlagen ({0})…</value>
+  </data>
+  <data name="Attachments.AddFiles" xml:space="preserve">
+    <value>Toevoegen…</value>
+  </data>
+  <data name="Attachments.Rename" xml:space="preserve">
+    <value>Hernoemen</value>
+  </data>
+  <data name="Attachments.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Attachments.UndoEdit" xml:space="preserve">
+    <value>Wijziging ongedaan maken</value>
+  </data>
+  <data name="Attachments.Export" xml:space="preserve">
+    <value>Exporteren…</value>
+  </data>
+  <data name="Attachments.OpenExternal" xml:space="preserve">
+    <value>Extern openen…</value>
+  </data>
+  <data name="Attachments.ColumnName" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="Attachments.ColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Attachments.ColumnSize" xml:space="preserve">
+    <value>Grootte</value>
+  </data>
+  <data name="Attachments.ColumnStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Attachments.StatusSaved" xml:space="preserve">
+    <value>Opgeslagen</value>
+  </data>
+  <data name="Attachments.StatusPendingAdd" xml:space="preserve">
+    <value>Toevoeging in afwachting</value>
+  </data>
+  <data name="Attachments.StatusPendingRename" xml:space="preserve">
+    <value>Hernoemen in afwachting</value>
+  </data>
+  <data name="Attachments.StatusPendingRemove" xml:space="preserve">
+    <value>Verwijdering in afwachting</value>
+  </data>
+  <data name="Attachments.CapacitySummary" xml:space="preserve">
+    <value>Bijlagen: {0} / {1} ({2} / {3})</value>
+  </data>
+  <data name="Attachments.FileEstimate" xml:space="preserve">
+    <value>Geschat bestand: {0} / {1}</value>
+  </data>
+  <data name="Attachments.MaxSingle" xml:space="preserve">
+    <value>Max. per bestand: {0}</value>
+  </data>
+  <data name="Attachments.SaveWithTransactionNotice" xml:space="preserve">
+    <value>Wijzigingen worden opgeslagen met het bestand (Ctrl+S).</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>Bijlagen kiezen</value>
+  </data>
+  <data name="Attachments.FileFilter" xml:space="preserve">
+    <value>Ondersteunde bestanden (*.pdf;*.png;*.jpg;*.jpeg;*.webp)|*.pdf;*.png;*.jpg;*.jpeg;*.webp</value>
+  </data>
+  <data name="Attachments.AddedCount" xml:space="preserve">
+    <value>{0} bijlage(n) klaargezet. Sla op met Ctrl+S.</value>
+  </data>
+  <data name="Attachments.RenameTitle" xml:space="preserve">
+    <value>Bijlage hernoemen</value>
+  </data>
+  <data name="Attachments.RenamePrompt" xml:space="preserve">
+    <value>Nieuwe naam (extensie .pdf, .png, .jpg, .jpeg of .webp vereist):</value>
+  </data>
+  <data name="Attachments.ExportWarning" xml:space="preserve">
+    <value>De bijlage wordt onversleuteld opgeslagen op de gekozen locatie.</value>
+  </data>
+  <data name="Attachments.ExternalOpenWarning" xml:space="preserve">
+    <value>Dit document is niet-vertrouwde inhoud en wordt tijdelijk buiten het beveiligde bestand uitgepakt. De externe app kan caches of recente bestanden bewaren. Doorgaan?</value>
+  </data>
+  <data name="Attachments.DestinationExists" xml:space="preserve">
+    <value>Er bestaat al een bestand op deze locatie.</value>
+  </data>
+  <data name="Attachments.Exported" xml:space="preserve">
+    <value>Bijlage geëxporteerd.</value>
+  </data>
+  <data name="Attachments.OpenedExternally" xml:space="preserve">
+    <value>Extern geopend (tijdelijke privékopie van Moneta).</value>
+  </data>
+  <data name="Attachments.DeleteBlockedMessage" xml:space="preserve">
+    <value>Deze transactie heeft bijlagen. Verwijder of verplaats ze eerst.</value>
+  </data>
+  <data name="Security.CenterTitle" xml:space="preserve">
+    <value>Beveiligingscentrum</value>
+  </data>
+  <data name="Security.CenterSubtitle" xml:space="preserve">
+    <value>Beheer bestandsbeveiliging, wachtwoord, vergrendeling en opslagcapaciteit.</value>
+  </data>
+  <data name="Security.PasswordTitle" xml:space="preserve">
+    <value>Wachtwoord</value>
+  </data>
+  <data name="Security.PasswordLabel" xml:space="preserve">
+    <value>Wachtwoord of wachtwoordzin:</value>
+  </data>
+  <data name="Security.CurrentPassword" xml:space="preserve">
+    <value>Huidig wachtwoord:</value>
+  </data>
+  <data name="Security.NewPassword" xml:space="preserve">
+    <value>Nieuw wachtwoord:</value>
+  </data>
+  <data name="Security.ConfirmPassword" xml:space="preserve">
+    <value>Wachtwoord bevestigen:</value>
+  </data>
+  <data name="Security.ToggleVisibility" xml:space="preserve">
+    <value>Tonen of verbergen</value>
+  </data>
+  <data name="Security.PassphraseHint" xml:space="preserve">
+    <value>Gebruik een lange unieke wachtwoordzin (15 tot 256 tekens).</value>
+  </data>
+  <data name="Security.CharCount" xml:space="preserve">
+    <value>{0} tekens (min. {1})</value>
+  </data>
+  <data name="Security.StrengthTooShort" xml:space="preserve">
+    <value>Te kort</value>
+  </data>
+  <data name="Security.StrengthWeak" xml:space="preserve">
+    <value>Zwak</value>
+  </data>
+  <data name="Security.StrengthFair" xml:space="preserve">
+    <value>Redelijk</value>
+  </data>
+  <data name="Security.StrengthGood" xml:space="preserve">
+    <value>Goed</value>
+  </data>
+  <data name="Security.StrengthStrong" xml:space="preserve">
+    <value>Sterk</value>
+  </data>
+  <data name="Security.PasswordMismatch" xml:space="preserve">
+    <value>De wachtwoorden komen niet overeen.</value>
+  </data>
+  <data name="Security.PasswordUnchanged" xml:space="preserve">
+    <value>Het nieuwe wachtwoord moet afwijken van het huidige.</value>
+  </data>
+  <data name="Security.ProtectionModeLabel" xml:space="preserve">
+    <value>Bestandsbeveiliging</value>
+  </data>
+  <data name="Security.ModeUnprotectedTitle" xml:space="preserve">
+    <value>Onbeveiligd bestand</value>
+  </data>
+  <data name="Security.ModeUnprotectedDetail" xml:space="preserve">
+    <value>Standaard lokaal SQLite-bestand zonder wachtwoord.</value>
+  </data>
+  <data name="Security.ModeProtectedTitle" xml:space="preserve">
+    <value>Met wachtwoord beveiligd bestand</value>
+  </data>
+  <data name="Security.ModeProtectedDetail" xml:space="preserve">
+    <value>Geauthenticeerde lokale versleuteling (AES-256-GCM) en automatische vergrendeling.</value>
+  </data>
+  <data name="Security.BackupExplanation" xml:space="preserve">
+    <value>Nieuwe automatische back-ups worden ook met dit wachtwoord versleuteld.</value>
+  </data>
+  <data name="Security.OldBackupsNotice" xml:space="preserve">
+    <value>Oudere back-ups blijven alleen toegankelijk met het wachtwoord van toen.</value>
+  </data>
+  <data name="Security.ProtectTitle" xml:space="preserve">
+    <value>Bestand beveiligen</value>
+  </data>
+  <data name="Security.ProtectAction" xml:space="preserve">
+    <value>Kopie beveiligen…</value>
+  </data>
+  <data name="Security.ProtectDescription" xml:space="preserve">
+    <value>Er wordt een nieuwe versleutelde kopie gemaakt. Het origineel blijft onversleuteld.</value>
+  </data>
+  <data name="Security.ProtectCopyWarning" xml:space="preserve">
+    <value>Origineel en oude back-ups blijven onversleuteld. Zonder wachtwoord zijn gegevens onherstelbaar.</value>
+  </data>
+  <data name="Security.ConfirmProtect" xml:space="preserve">
+    <value>Beveiligen</value>
+  </data>
+  <data name="Security.ProtectDestinationTitle" xml:space="preserve">
+    <value>Doel voor beveiligd bestand</value>
+  </data>
+  <data name="Security.ProtectingCopy" xml:space="preserve">
+    <value>Beveiligde kopie maken…</value>
+  </data>
+  <data name="Security.ProtectCopyCompleted" xml:space="preserve">
+    <value>Beveiligde kopie gemaakt, gecontroleerd en geopend. Het onversleutelde origineel is behouden.</value>
+  </data>
+  <data name="Security.ChooseDistinctDestination" xml:space="preserve">
+    <value>Kies een andere locatie dan het bronbestand.</value>
+  </data>
+  <data name="Security.ProtectionAlreadyActive" xml:space="preserve">
+    <value>Dit bestand is al beveiligd.</value>
+  </data>
+  <data name="Security.SaveBeforeProtect" xml:space="preserve">
+    <value>Wijzigingen opslaan vóór het maken van de beveiligde kopie?</value>
+  </data>
+  <data name="Security.SaveBeforeChangePassword" xml:space="preserve">
+    <value>Sla wijzigingen op vóór het wijzigen van het wachtwoord. Doorgaan?</value>
+  </data>
+  <data name="Security.ChangePasswordTitle" xml:space="preserve">
+    <value>Wachtwoord wijzigen</value>
+  </data>
+  <data name="Security.ChangePasswordButton" xml:space="preserve">
+    <value>Wachtwoord wijzigen…</value>
+  </data>
+  <data name="Security.ChangePasswordDescription" xml:space="preserve">
+    <value>Voer uw huidige wachtwoord en vervolgens het nieuwe in.</value>
+  </data>
+  <data name="Security.ChangingPassword" xml:space="preserve">
+    <value>Wachtwoord wijzigen…</value>
+  </data>
+  <data name="Security.ChangePasswordCompleted" xml:space="preserve">
+    <value>Wachtwoord gewijzigd. Oudere back-ups behouden hun oorspronkelijke wachtwoord.</value>
+  </data>
+  <data name="Security.RemoveProtectionTitle" xml:space="preserve">
+    <value>Beveiliging verwijderen</value>
+  </data>
+  <data name="Security.RemoveProtectionButton" xml:space="preserve">
+    <value>Beveiliging verwijderen…</value>
+  </data>
+  <data name="Security.RemoveProtectionDescription" xml:space="preserve">
+    <value>Voer het wachtwoord in om een onversleutelde SQLite-kopie te maken.</value>
+  </data>
+  <data name="Security.RemoveProtectionWarning" xml:space="preserve">
+    <value>De kopie is zonder wachtwoord leesbaar. Het beveiligde origineel blijft behouden.</value>
+  </data>
+  <data name="Security.RemoveProtectionDestinationTitle" xml:space="preserve">
+    <value>Doel voor onversleuteld bestand</value>
+  </data>
+  <data name="Security.RemovingProtection" xml:space="preserve">
+    <value>Onversleutelde kopie maken…</value>
+  </data>
+  <data name="Security.RemoveProtectionCompleted" xml:space="preserve">
+    <value>Onversleutelde kopie gemaakt, gecontroleerd en geopend. Het beveiligde origineel is behouden.</value>
+  </data>
+  <data name="Security.UnlockTitle" xml:space="preserve">
+    <value>Bestand ontgrendelen</value>
+  </data>
+  <data name="Security.UnlockButton" xml:space="preserve">
+    <value>Ontgrendelen</value>
+  </data>
+  <data name="Security.UnlockDescription" xml:space="preserve">
+    <value>Voer het bestandswachtwoord in om door te gaan.</value>
+  </data>
+  <data name="Security.UnlockFileDescription" xml:space="preserve">
+    <value>Voer het wachtwoord in om “{0}” te openen.</value>
+  </data>
+  <data name="Security.Unlocking" xml:space="preserve">
+    <value>Ontgrendelen…</value>
+  </data>
+  <data name="Security.LockNow" xml:space="preserve">
+    <value>Nu vergrendelen</value>
+  </data>
+  <data name="Security.LockTooltip" xml:space="preserve">
+    <value>Beveiligd bestand vergrendelen (Ctrl+Shift+L)</value>
+  </data>
+  <data name="Security.LockedTitle" xml:space="preserve">
+    <value>Bestand vergrendeld</value>
+  </data>
+  <data name="Security.LockedManual" xml:space="preserve">
+    <value>Handmatig vergrendeld.</value>
+  </data>
+  <data name="Security.LockedInactivity" xml:space="preserve">
+    <value>Vergrendeld na inactiviteit.</value>
+  </data>
+  <data name="Security.LockedSession" xml:space="preserve">
+    <value>Vergrendeld omdat de Windows-sessie is vergrendeld.</value>
+  </data>
+  <data name="Security.LockedSuspended" xml:space="preserve">
+    <value>Vergrendeld na slaapstand.</value>
+  </data>
+  <data name="Security.UnlockToResolveDraft" xml:space="preserve">
+    <value>Concepten zijn verzegeld in het geheugen. Ontgrendel het bestand om ze op te slaan of te verwerpen.</value>
+  </data>
+  <data name="Security.DraftSealFailedTitle" xml:space="preserve">
+    <value>Concept verzegelen mislukt</value>
+  </data>
+  <data name="Security.DraftRestoredNotice" xml:space="preserve">
+    <value>Concept hersteld uit beveiligd geheugen (Ctrl+S om op te slaan).</value>
+  </data>
+  <data name="Security.StatusNoDocument" xml:space="preserve">
+    <value>Geen bestand geopend</value>
+  </data>
+  <data name="Security.StatusNoDocumentDetail" xml:space="preserve">
+    <value>Open of maak een bestand om de beveiliging in te stellen.</value>
+  </data>
+  <data name="Security.StatusProtected" xml:space="preserve">
+    <value>Met wachtwoord beveiligd bestand</value>
+  </data>
+  <data name="Security.StatusProtectedDetail" xml:space="preserve">
+    <value>Inhoud en nieuwe back-ups worden lokaal versleuteld.</value>
+  </data>
+  <data name="Security.StatusUnprotected" xml:space="preserve">
+    <value>Onbeveiligd bestand</value>
+  </data>
+  <data name="Security.StatusUnprotectedDetail" xml:space="preserve">
+    <value>Het SQLite-bestand is zonder wachtwoord leesbaar op deze computer.</value>
+  </data>
+  <data name="Security.ActionsHeading" xml:space="preserve">
+    <value>Beveiligingsacties</value>
+  </data>
+  <data name="Security.AutoLockHeading" xml:space="preserve">
+    <value>Automatisch vergrendelen</value>
+  </data>
+  <data name="Security.AutoLockDelay" xml:space="preserve">
+    <value>Time-out bij inactiviteit:</value>
+  </data>
+  <data name="Security.MinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Security.AutoLockDisabled" xml:space="preserve">
+    <value>Uitgeschakeld</value>
+  </data>
+  <data name="Security.AutoLockExplanation" xml:space="preserve">
+    <value>Windows-sessievergrendeling en slaapstand vergrendelen het bestand altijd.</value>
+  </data>
+  <data name="Security.CapacityHeading" xml:space="preserve">
+    <value>Capaciteit en limieten</value>
+  </data>
+  <data name="Security.CapacityFile" xml:space="preserve">
+    <value>Beveiligd bestand (max. 256 MiB)</value>
+  </data>
+  <data name="Security.CapacityAttachments" xml:space="preserve">
+    <value>Bijlagen (max. 128 MiB / 4 096)</value>
+  </data>
+  <data name="Security.CapacityNote" xml:space="preserve">
+    <value>Enkel bestand: max. 16 MiB. Concepten in geheugen: max. 64 MiB. Schattingen.</value>
+  </data>
+  <data name="Security.CapacityNearLimit" xml:space="preserve">
+    <value>Waarschuwing: de opslagcapaciteit nadert de limiet.</value>
+  </data>
+  <data name="Security.AdvancedTechnical" xml:space="preserve">
+    <value>Geavanceerde technische details</value>
+  </data>
+  <data name="Security.TechnicalDetails" xml:space="preserve">
+    <value>Container MONETASE v1 · Profiel 1 · AES-256-GCM · PBKDF2-HMAC-SHA-256 (1.200.000 iteraties, 32-byte salt) · HKDF-SHA-256 · SQLite-schema 12 in geheugen.</value>
+  </data>
+  <data name="Security.CreateProtectedDestinationTitle" xml:space="preserve">
+    <value>Nieuw beveiligd bestand opslaan</value>
+  </data>
+  <data name="Security.CreatingProtected" xml:space="preserve">
+    <value>Beveiligd bestand maken…</value>
+  </data>
+  <data name="Security.SaveProtectedAsTitle" xml:space="preserve">
+    <value>Beveiligde kopie opslaan</value>
+  </data>
+  <data name="Security.SaveProtectedAsDescription" xml:space="preserve">
+    <value>Kies het wachtwoord voor de nieuwe beveiligde kopie.</value>
+  </data>
+  <data name="Security.BackupFileOpenedPrompt" xml:space="preserve">
+    <value>Dit is een beveiligde back-up. Wilt u deze herstellen naar een nieuw bestand?</value>
+  </data>
+  <data name="Security.RestoreProtectedTitle" xml:space="preserve">
+    <value>Beveiligde back-up herstellen</value>
+  </data>
+  <data name="Security.VerifyBackupTitle" xml:space="preserve">
+    <value>Beveiligde back-up controleren</value>
+  </data>
+  <data name="Security.RestoreBackupPasswordDescription" xml:space="preserve">
+    <value>Voer het wachtwoord in dat gold bij het maken van deze back-up.</value>
+  </data>
+  <data name="Security.CheckingBackup" xml:space="preserve">
+    <value>Back-up controleren…</value>
+  </data>
+  <data name="Security.ProtectedBackupCreated" xml:space="preserve">
+    <value>Beveiligde back-up gemaakt en gecontroleerd.</value>
+  </data>
+  <data name="Security.BackupProtectedVerified" xml:space="preserve">
+    <value>Beveiligd en gecontroleerd</value>
+  </data>
+  <data name="Security.BackupRotationIncomplete" xml:space="preserve">
+    <value>Back-up opgeslagen, maar rotatie van oude versies is onvolledig.</value>
+  </data>
+  <data name="Security.BackupUnverifiedNotice" xml:space="preserve">
+    <value>{0} niet-gecontroleerde back-upbestand(en) gedetecteerd.</value>
+  </data>
+  <data name="Security.InvalidFileFormat" xml:space="preserve">
+    <value>Ongeldig of onbekend bestandsformaat.</value>
+  </data>
+  <data name="Security.PreferencesProtectedNotice" xml:space="preserve">
+    <value>Voor vertrouwelijkheid wordt deze voorkeur niet buiten het beveiligde bestand opgeslagen.</value>
+  </data>
+  <data name="Security.NotesExternalWarning" xml:space="preserve">
+    <value>Het lokale kladblok wordt in platte tekst opgeslagen (notes.txt). Bewaar daar geen wachtwoorden.</value>
   </data>
 </root>

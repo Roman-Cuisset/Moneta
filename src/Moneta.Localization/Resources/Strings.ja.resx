@@ -12,8 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
-  
-  
   <data name="AboutWindow.IndependentNotice" xml:space="preserve">
     <value>Moneta は、BankPerfect の一部機能に着想を得た独立した個人向け家計・資産管理ソフトウェアです。Moneta は BankPerfect およびその作者とは一切関係ありません。</value>
   </data>
@@ -8738,5 +8736,398 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   </data>
   <data name="Security.Recovery" xml:space="preserve">
     <value>パスワードがないとデータを復元できません。</value>
+  </data>
+  <data name="Attachments.Title" xml:space="preserve">
+    <value>添付ファイル</value>
+  </data>
+  <data name="Attachments.Menu" xml:space="preserve">
+    <value>添付ファイル…</value>
+  </data>
+  <data name="Attachments.ShortButton" xml:space="preserve">
+    <value>添付…</value>
+  </data>
+  <data name="Attachments.ButtonCount" xml:space="preserve">
+    <value>添付 ({0})…</value>
+  </data>
+  <data name="Attachments.AddFiles" xml:space="preserve">
+    <value>追加…</value>
+  </data>
+  <data name="Attachments.Rename" xml:space="preserve">
+    <value>名前変更</value>
+  </data>
+  <data name="Attachments.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Attachments.UndoEdit" xml:space="preserve">
+    <value>変更を取り消す</value>
+  </data>
+  <data name="Attachments.Export" xml:space="preserve">
+    <value>エクスポート…</value>
+  </data>
+  <data name="Attachments.OpenExternal" xml:space="preserve">
+    <value>外部で開く…</value>
+  </data>
+  <data name="Attachments.ColumnName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="Attachments.ColumnType" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="Attachments.ColumnSize" xml:space="preserve">
+    <value>サイズ</value>
+  </data>
+  <data name="Attachments.ColumnStatus" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="Attachments.StatusSaved" xml:space="preserve">
+    <value>保存済み</value>
+  </data>
+  <data name="Attachments.StatusPendingAdd" xml:space="preserve">
+    <value>追加待ち</value>
+  </data>
+  <data name="Attachments.StatusPendingRename" xml:space="preserve">
+    <value>名前変更待ち</value>
+  </data>
+  <data name="Attachments.StatusPendingRemove" xml:space="preserve">
+    <value>削除待ち</value>
+  </data>
+  <data name="Attachments.CapacitySummary" xml:space="preserve">
+    <value>添付: {0} / {1} ({2} / {3})</value>
+  </data>
+  <data name="Attachments.FileEstimate" xml:space="preserve">
+    <value>推定ファイル: {0} / {1}</value>
+  </data>
+  <data name="Attachments.MaxSingle" xml:space="preserve">
+    <value>1ファイル上限: {0}</value>
+  </data>
+  <data name="Attachments.SaveWithTransactionNotice" xml:space="preserve">
+    <value>変更はファイル保存（Ctrl+S）時に反映されます。</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>添付ファイルを選択</value>
+  </data>
+  <data name="Attachments.FileFilter" xml:space="preserve">
+    <value>対応ファイル (*.pdf;*.png;*.jpg;*.jpeg;*.webp)|*.pdf;*.png;*.jpg;*.jpeg;*.webp</value>
+  </data>
+  <data name="Attachments.AddedCount" xml:space="preserve">
+    <value>{0} 件の添付を追加しました。Ctrl+S で保存してください。</value>
+  </data>
+  <data name="Attachments.RenameTitle" xml:space="preserve">
+    <value>添付ファイルの名前変更</value>
+  </data>
+  <data name="Attachments.RenamePrompt" xml:space="preserve">
+    <value>新しい名前（.pdf / .png / .jpg / .jpeg / .webp が必要）：</value>
+  </data>
+  <data name="Attachments.ExportWarning" xml:space="preserve">
+    <value>添付ファイルは選択した場所に暗号化されず保存されます。</value>
+  </data>
+  <data name="Attachments.ExternalOpenWarning" xml:space="preserve">
+    <value>この文書は信頼されないコンテンツであり、外部アプリで開くため一時的に保護ファイル外へ展開されます。外部アプリがキャッシュや履歴を保持する場合があります。続行しますか？</value>
+  </data>
+  <data name="Attachments.DestinationExists" xml:space="preserve">
+    <value>この場所には既にファイルが存在します。</value>
+  </data>
+  <data name="Attachments.Exported" xml:space="preserve">
+    <value>添付ファイルをエクスポートしました。</value>
+  </data>
+  <data name="Attachments.OpenedExternally" xml:space="preserve">
+    <value>外部アプリで開きました（Moneta 管理の一時コピー）。</value>
+  </data>
+  <data name="Attachments.DeleteBlockedMessage" xml:space="preserve">
+    <value>この取引には添付ファイルがあります。先に添付を削除または移動してください。</value>
+  </data>
+  <data name="Security.CenterTitle" xml:space="preserve">
+    <value>セキュリティセンター</value>
+  </data>
+  <data name="Security.CenterSubtitle" xml:space="preserve">
+    <value>ファイルの保護、パスワード、ロック設定、容量を管理します。</value>
+  </data>
+  <data name="Security.PasswordTitle" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="Security.PasswordLabel" xml:space="preserve">
+    <value>パスワードまたはパスフレーズ：</value>
+  </data>
+  <data name="Security.CurrentPassword" xml:space="preserve">
+    <value>現在のパスワード：</value>
+  </data>
+  <data name="Security.NewPassword" xml:space="preserve">
+    <value>新しいパスワード：</value>
+  </data>
+  <data name="Security.ConfirmPassword" xml:space="preserve">
+    <value>パスワードの確認：</value>
+  </data>
+  <data name="Security.ToggleVisibility" xml:space="preserve">
+    <value>表示/非表示</value>
+  </data>
+  <data name="Security.PassphraseHint" xml:space="preserve">
+    <value>長く固有のパスフレーズ（15〜256文字）を使用してください。</value>
+  </data>
+  <data name="Security.CharCount" xml:space="preserve">
+    <value>{0} 文字（最小 {1}）</value>
+  </data>
+  <data name="Security.StrengthTooShort" xml:space="preserve">
+    <value>短すぎます</value>
+  </data>
+  <data name="Security.StrengthWeak" xml:space="preserve">
+    <value>弱い</value>
+  </data>
+  <data name="Security.StrengthFair" xml:space="preserve">
+    <value>普通</value>
+  </data>
+  <data name="Security.StrengthGood" xml:space="preserve">
+    <value>良好</value>
+  </data>
+  <data name="Security.StrengthStrong" xml:space="preserve">
+    <value>強力</value>
+  </data>
+  <data name="Security.PasswordMismatch" xml:space="preserve">
+    <value>パスワードが一致しません。</value>
+  </data>
+  <data name="Security.PasswordUnchanged" xml:space="preserve">
+    <value>新しいパスワードは現在と異なるものにしてください。</value>
+  </data>
+  <data name="Security.ProtectionModeLabel" xml:space="preserve">
+    <value>ファイルの保護</value>
+  </data>
+  <data name="Security.ModeUnprotectedTitle" xml:space="preserve">
+    <value>保護なし</value>
+  </data>
+  <data name="Security.ModeUnprotectedDetail" xml:space="preserve">
+    <value>パスワードなしの標準 SQLite ファイル。</value>
+  </data>
+  <data name="Security.ModeProtectedTitle" xml:space="preserve">
+    <value>パスワードで保護されたファイル</value>
+  </data>
+  <data name="Security.ModeProtectedDetail" xml:space="preserve">
+    <value>ローカル認証付き暗号化（AES-256-GCM）と自動ロック。</value>
+  </data>
+  <data name="Security.BackupExplanation" xml:space="preserve">
+    <value>新しい自動バックアップも同じパスワードで暗号化されます。</value>
+  </data>
+  <data name="Security.OldBackupsNotice" xml:space="preserve">
+    <value>以前のバックアップは作成時のパスワードでのみ開けます。</value>
+  </data>
+  <data name="Security.ProtectTitle" xml:space="preserve">
+    <value>ファイルを保護</value>
+  </data>
+  <data name="Security.ProtectAction" xml:space="preserve">
+    <value>コピーを保護…</value>
+  </data>
+  <data name="Security.ProtectDescription" xml:space="preserve">
+    <value>新しい暗号化コピーを作成します。元のファイルは未暗号化のまま保持されます。</value>
+  </data>
+  <data name="Security.ProtectCopyWarning" xml:space="preserve">
+    <value>元ファイルと旧バックアップは未暗号化のまま残ります。パスワード紛失時は復元できません。</value>
+  </data>
+  <data name="Security.ConfirmProtect" xml:space="preserve">
+    <value>保護</value>
+  </data>
+  <data name="Security.ProtectDestinationTitle" xml:space="preserve">
+    <value>保護ファイルの保存先</value>
+  </data>
+  <data name="Security.ProtectingCopy" xml:space="preserve">
+    <value>保護コピーを作成中…</value>
+  </data>
+  <data name="Security.ProtectCopyCompleted" xml:space="preserve">
+    <value>保護コピーを作成・検証して開きました。元の未暗号化ファイルは保持されています。</value>
+  </data>
+  <data name="Security.ChooseDistinctDestination" xml:space="preserve">
+    <value>元ファイルとは別の保存先を選んでください。</value>
+  </data>
+  <data name="Security.ProtectionAlreadyActive" xml:space="preserve">
+    <value>このファイルは既に保護されています。</value>
+  </data>
+  <data name="Security.SaveBeforeProtect" xml:space="preserve">
+    <value>保護コピーを作成する前に変更を保存しますか？</value>
+  </data>
+  <data name="Security.SaveBeforeChangePassword" xml:space="preserve">
+    <value>パスワード変更前に未保存の変更を保存します。続行しますか？</value>
+  </data>
+  <data name="Security.ChangePasswordTitle" xml:space="preserve">
+    <value>パスワードを変更</value>
+  </data>
+  <data name="Security.ChangePasswordButton" xml:space="preserve">
+    <value>パスワード変更…</value>
+  </data>
+  <data name="Security.ChangePasswordDescription" xml:space="preserve">
+    <value>現在のパスワードと新しいパスワードを入力してください。</value>
+  </data>
+  <data name="Security.ChangingPassword" xml:space="preserve">
+    <value>パスワードを変更中…</value>
+  </data>
+  <data name="Security.ChangePasswordCompleted" xml:space="preserve">
+    <value>パスワードを変更しました。以前のバックアップは元のパスワードのままです。</value>
+  </data>
+  <data name="Security.RemoveProtectionTitle" xml:space="preserve">
+    <value>保護を解除</value>
+  </data>
+  <data name="Security.RemoveProtectionButton" xml:space="preserve">
+    <value>保護解除…</value>
+  </data>
+  <data name="Security.RemoveProtectionDescription" xml:space="preserve">
+    <value>新しい場所に未暗号化の SQLite コピーを作成するためパスワードを入力してください。</value>
+  </data>
+  <data name="Security.RemoveProtectionWarning" xml:space="preserve">
+    <value>作成されたコピーはパスワードなしで読めます。元の保護ファイルは削除されません。</value>
+  </data>
+  <data name="Security.RemoveProtectionDestinationTitle" xml:space="preserve">
+    <value>未暗号化ファイルの保存先</value>
+  </data>
+  <data name="Security.RemovingProtection" xml:space="preserve">
+    <value>未暗号化コピーを作成中…</value>
+  </data>
+  <data name="Security.RemoveProtectionCompleted" xml:space="preserve">
+    <value>未暗号化コピーを作成・検証して開きました。元の保護ファイルは保持されています。</value>
+  </data>
+  <data name="Security.UnlockTitle" xml:space="preserve">
+    <value>ファイルのロック解除</value>
+  </data>
+  <data name="Security.UnlockButton" xml:space="preserve">
+    <value>ロック解除</value>
+  </data>
+  <data name="Security.UnlockDescription" xml:space="preserve">
+    <value>続行するにはファイルのパスワードを入力してください。</value>
+  </data>
+  <data name="Security.UnlockFileDescription" xml:space="preserve">
+    <value>「{0}」を開くにはパスワードを入力してください。</value>
+  </data>
+  <data name="Security.Unlocking" xml:space="preserve">
+    <value>ロック解除中…</value>
+  </data>
+  <data name="Security.LockNow" xml:space="preserve">
+    <value>今すぐロック</value>
+  </data>
+  <data name="Security.LockTooltip" xml:space="preserve">
+    <value>保護ファイルをロック（Ctrl+Shift+L）</value>
+  </data>
+  <data name="Security.LockedTitle" xml:space="preserve">
+    <value>ファイルはロックされています</value>
+  </data>
+  <data name="Security.LockedManual" xml:space="preserve">
+    <value>手動でロックされました。</value>
+  </data>
+  <data name="Security.LockedInactivity" xml:space="preserve">
+    <value>無操作のため自動ロックされました。</value>
+  </data>
+  <data name="Security.LockedSession" xml:space="preserve">
+    <value>Windows セッションのロックに伴いロックされました。</value>
+  </data>
+  <data name="Security.LockedSuspended" xml:space="preserve">
+    <value>スリープ／復帰のためロックされています。</value>
+  </data>
+  <data name="Security.UnlockToResolveDraft" xml:space="preserve">
+    <value>下書きがメモリ内に封印されています。閉じる前にロックを解除してください。</value>
+  </data>
+  <data name="Security.DraftSealFailedTitle" xml:space="preserve">
+    <value>下書きを封印できませんでした</value>
+  </data>
+  <data name="Security.DraftRestoredNotice" xml:space="preserve">
+    <value>保護メモリから下書きを復元しました（Ctrl+S で保存）。</value>
+  </data>
+  <data name="Security.StatusNoDocument" xml:space="preserve">
+    <value>ファイルが開かれていません</value>
+  </data>
+  <data name="Security.StatusNoDocumentDetail" xml:space="preserve">
+    <value>保護を設定するにはファイルを開くか作成してください。</value>
+  </data>
+  <data name="Security.StatusProtected" xml:space="preserve">
+    <value>パスワード保護済み</value>
+  </data>
+  <data name="Security.StatusProtectedDetail" xml:space="preserve">
+    <value>内容と新しいバックアップはローカルで暗号化されます。</value>
+  </data>
+  <data name="Security.StatusUnprotected" xml:space="preserve">
+    <value>未保護</value>
+  </data>
+  <data name="Security.StatusUnprotectedDetail" xml:space="preserve">
+    <value>この SQLite ファイルはこの PC 上でパスワードなしで読めます。</value>
+  </data>
+  <data name="Security.ActionsHeading" xml:space="preserve">
+    <value>セキュリティ操作</value>
+  </data>
+  <data name="Security.AutoLockHeading" xml:space="preserve">
+    <value>自動ロック</value>
+  </data>
+  <data name="Security.AutoLockDelay" xml:space="preserve">
+    <value>無操作タイムアウト：</value>
+  </data>
+  <data name="Security.MinutesFormat" xml:space="preserve">
+    <value>{0} 分</value>
+  </data>
+  <data name="Security.AutoLockDisabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Security.AutoLockExplanation" xml:space="preserve">
+    <value>この設定にかかわらず、Windows のロックやスリープ時は常にロックされます。</value>
+  </data>
+  <data name="Security.CapacityHeading" xml:space="preserve">
+    <value>容量と上限</value>
+  </data>
+  <data name="Security.CapacityFile" xml:space="preserve">
+    <value>保護ファイル（最大 256 MiB）</value>
+  </data>
+  <data name="Security.CapacityAttachments" xml:space="preserve">
+    <value>添付ファイル（最大 128 MiB / 4,096 件）</value>
+  </data>
+  <data name="Security.CapacityNote" xml:space="preserve">
+    <value>1添付あたり最大 16 MiB、メモリ内下書き最大 64 MiB（目安）。</value>
+  </data>
+  <data name="Security.CapacityNearLimit" xml:space="preserve">
+    <value>警告：容量が上限に近づいています。不要な添付を削除またはエクスポートしてください。</value>
+  </data>
+  <data name="Security.AdvancedTechnical" xml:space="preserve">
+    <value>高度な技術情報</value>
+  </data>
+  <data name="Security.TechnicalDetails" xml:space="preserve">
+    <value>MONETASE v1 認証コンテナ · プロファイル 1 · AES-256-GCM · PBKDF2-HMAC-SHA-256（1,200,000 回、32 バイトソルト）· HKDF-SHA-256 · メモリ内 SQLite スキーマ 12。</value>
+  </data>
+  <data name="Security.CreateProtectedDestinationTitle" xml:space="preserve">
+    <value>新しい保護ファイルを保存</value>
+  </data>
+  <data name="Security.CreatingProtected" xml:space="preserve">
+    <value>保護ファイルを作成中…</value>
+  </data>
+  <data name="Security.SaveProtectedAsTitle" xml:space="preserve">
+    <value>保護コピーを保存</value>
+  </data>
+  <data name="Security.SaveProtectedAsDescription" xml:space="preserve">
+    <value>新しい保護コピーのパスワードを設定してください。</value>
+  </data>
+  <data name="Security.BackupFileOpenedPrompt" xml:space="preserve">
+    <value>これは保護されたバックアップです。新しいファイルとして復元しますか？</value>
+  </data>
+  <data name="Security.RestoreProtectedTitle" xml:space="preserve">
+    <value>保護バックアップの復元</value>
+  </data>
+  <data name="Security.VerifyBackupTitle" xml:space="preserve">
+    <value>保護バックアップを検証</value>
+  </data>
+  <data name="Security.RestoreBackupPasswordDescription" xml:space="preserve">
+    <value>このバックアップ作成時のパスワードを入力してください。</value>
+  </data>
+  <data name="Security.CheckingBackup" xml:space="preserve">
+    <value>バックアップを確認中…</value>
+  </data>
+  <data name="Security.ProtectedBackupCreated" xml:space="preserve">
+    <value>保護バックアップを作成・検証しました。</value>
+  </data>
+  <data name="Security.BackupProtectedVerified" xml:space="preserve">
+    <value>保護・検証済み</value>
+  </data>
+  <data name="Security.BackupRotationIncomplete" xml:space="preserve">
+    <value>バックアップは作成されましたが、古いバージョンの整理が未完了です。</value>
+  </data>
+  <data name="Security.BackupUnverifiedNotice" xml:space="preserve">
+    <value>{0} 件の未検証バックアップファイルがあります。</value>
+  </data>
+  <data name="Security.InvalidFileFormat" xml:space="preserve">
+    <value>無効または不明なファイル形式です。</value>
+  </data>
+  <data name="Security.PreferencesProtectedNotice" xml:space="preserve">
+    <value>機密保持のため、この設定は保護ファイル外には保存されません。</value>
+  </data>
+  <data name="Security.NotesExternalWarning" xml:space="preserve">
+    <value>ローカルメモ帳はファイルとは別に平文（notes.txt）で保存されます。パスワード等は記載しないでください。</value>
   </data>
 </root>

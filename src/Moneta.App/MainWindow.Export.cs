@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Moneta.Core.Presentation;
 using Moneta.Infrastructure.Exports;
+using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
 
@@ -28,7 +29,9 @@ public partial class MainWindow
         var selected = TransactionsGrid.SelectedItems.OfType<LedgerRow>().Select(row => row.Transaction.Id).ToHashSet();
         var filter = _searchWindow?.AppliedExportFilter;
         new ExportWindow(path, saved, format, statement ? null : model?.SelectedAccountId, page, selected, filter,
-            dirty: _workspace.HasUnsavedChanges, statement: statement) { Owner = this }.ShowDialog();
+            dirty: _workspace.HasUnsavedChanges, statement: statement,
+            readExport: (scope, token) => _workspace.WithReader((reader, ct) => MonetaFile.ReadExport(reader, saved, scope, ct), token),
+            disclosureWarning: _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
     }
 
     private void BankCoordinates_Click(object sender, RoutedEventArgs e)
@@ -40,8 +43,14 @@ public partial class MainWindow
         }
         var preview = (sender as FrameworkElement)?.Tag as string == "Print";
         if (preview)
+        {
+            if (_workspace.DisclosureWarning(Disclosure.BankDetails) is { } warning &&
+                MonetaDialog.Show(this, warning, L.Get("BankCoordinates.Title"), DialogButtons.ConfirmCancel, DialogKind.Warning) != DialogChoice.Confirm)
+                return;
             new ExportPreviewWindow(PrintableContent.Coordinates(account, L.Culture)) { Owner = this }.ShowDialog();
+        }
         else
-            new BankCoordinatesWindow(model, account, account.IsArchived || !model.PendingReconciliations.IsEmpty) { Owner = this }.ShowDialog();
+            new BankCoordinatesWindow(model, account, account.IsArchived || !model.PendingReconciliations.IsEmpty,
+                () => _workspace.DisclosureWarning(Disclosure.Clipboard)) { Owner = this }.ShowDialog();
     }
 }

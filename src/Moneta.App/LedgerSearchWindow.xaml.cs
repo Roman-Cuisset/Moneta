@@ -46,6 +46,8 @@ public partial class LedgerSearchWindow : Window
     private Guid _accountId;
     private string _accountName = "";
     private bool _periodUpdating;
+    private readonly Func<Func<DocumentReader, CancellationToken, LedgerSearchPage>, CancellationToken, LedgerSearchPage>? _readPage;
+    private readonly bool _isProtected;
     private readonly Func<IEnumerable<Currency>>? _currencyChoices;
     private bool _navigating;
     private bool _refreshOnShow;
@@ -56,7 +58,9 @@ public partial class LedgerSearchWindow : Window
     private Guid? _payeeId, _categoryId, _subcategoryId, _methodId;
 
     public LedgerSearchWindow(string path, FinancialDocument document, Func<LedgerSearchRow, Task<bool>> navigate,
-        Func<(Guid? Id, string? Name)> registerAccount, Func<IEnumerable<Currency>>? currencyChoices = null)
+        Func<(Guid? Id, string? Name)> registerAccount, Func<IEnumerable<Currency>>? currencyChoices = null,
+        Func<Func<DocumentReader, CancellationToken, LedgerSearchPage>, CancellationToken, LedgerSearchPage>? readPage = null,
+        bool isProtected = false)
     {
         _path = path;
         _documentId = document.Id;
@@ -64,6 +68,8 @@ public partial class LedgerSearchWindow : Window
         _navigate = navigate;
         _registerAccount = registerAccount;
         _currencyChoices = currencyChoices;
+        _readPage = readPage;
+        _isProtected = isProtected;
         InitializeComponent();
         AccountPicker.AllSummary = L.Get("LedgerSearchWindow.AllAccounts");
         AccountPicker.NoneSummary = L.Get("LedgerSearchWindow.NoAccountsSelected");
@@ -354,7 +360,9 @@ public partial class LedgerSearchWindow : Window
         SearchStatus.Text = L.Get("LedgerSearchWindow.SearchingRecordedTransactions");
         try
         {
-            var page = await Task.Run(() => MonetaFile.SearchOperations(_path, _documentId, criteria, index, token), token);
+            var page = await Task.Run(() => _readPage is not null
+                ? _readPage((reader, ct) => MonetaFile.SearchOperations(reader, _documentId, criteria, index, ct), token)
+                : MonetaFile.SearchOperations(_path, _documentId, criteria, index, token), token);
             if (_request != request) return;
             _page = page;
             _requestedPage = page.Index;
@@ -495,10 +503,15 @@ public partial class LedgerSearchWindow : Window
     private string DocumentKey => _document.Id.ToString("D");
 
     private IReadOnlyList<SavedLedgerFilter> CurrentSavedFilters() =>
-        App.Settings.Current.SavedLedgerFilters.TryGetValue(DocumentKey, out var list) ? list : [];
+        _isProtected ? [] : (App.Settings.Current.SavedLedgerFilters.TryGetValue(DocumentKey, out var list) ? list : []);
 
     private void PersistSavedFilters(IReadOnlyList<SavedLedgerFilter> list)
     {
+        if (_isProtected)
+        {
+            SearchStatus.Text = L.Get("Security.PreferencesProtectedNotice");
+            return;
+        }
         var updated = new Dictionary<string, IReadOnlyList<SavedLedgerFilter>>(App.Settings.Current.SavedLedgerFilters)
         {
             [DocumentKey] = list.ToArray()

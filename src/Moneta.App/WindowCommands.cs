@@ -64,4 +64,8 @@ public static class WindowCommands
     public static RoutedUICommand Calculator { get; } = new(L.Get("Calculator.Title"), nameof(Calculator), typeof(WindowCommands), new InputGestureCollection { new KeyGesture(Key.C, ModifierKeys.Control | ModifierKeys.Shift) });
     public static RoutedUICommand Notes { get; } = new(L.Get("Notes.Title"), nameof(Notes), typeof(WindowCommands), new InputGestureCollection { new KeyGesture(Key.N, ModifierKeys.Control | ModifierKeys.Shift) });
     public static RoutedUICommand CheckNumbering { get; } = new(L.Get("CheckNumbering.Title"), nameof(CheckNumbering), typeof(WindowCommands));
+    public static RoutedUICommand SecurityCenter { get; } = new(L.Get("Security.CenterTitle"), nameof(SecurityCenter), typeof(WindowCommands));
+    public static RoutedUICommand LockDocument { get; } = new(L.Get("Security.LockNow"), nameof(LockDocument), typeof(WindowCommands), new InputGestureCollection { new KeyGesture(Key.L, ModifierKeys.Control | ModifierKeys.Shift) });
+    public static RoutedUICommand ProtectDocument { get; } = new(L.Get("Security.ProtectAction"), nameof(ProtectDocument), typeof(WindowCommands));
+    public static RoutedUICommand Attachments { get; } = new(L.Get("Attachments.Title"), nameof(Attachments), typeof(WindowCommands));
 }

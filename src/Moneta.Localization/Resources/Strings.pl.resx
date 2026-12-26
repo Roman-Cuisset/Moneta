@@ -12,8 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
-  
-  
   <data name="AboutWindow.IndependentNotice" xml:space="preserve">
     <value>Moneta to niezależna aplikacja do zarządzania finansami osobistymi, inspirowana niektórymi funkcjami programu BankPerfect. Moneta nie jest powiązana z BankPerfect ani jego autorem.</value>
   </data>
@@ -8738,5 +8736,398 @@ Obie operacje i powiązane opłaty zostaną usunięte razem. Zapisane już ślad
   </data>
   <data name="Security.Recovery" xml:space="preserve">
     <value>Bez hasła odzyskanie danych jest niemożliwe.</value>
+  </data>
+  <data name="Attachments.Title" xml:space="preserve">
+    <value>Załączniki</value>
+  </data>
+  <data name="Attachments.Menu" xml:space="preserve">
+    <value>Załączniki…</value>
+  </data>
+  <data name="Attachments.ShortButton" xml:space="preserve">
+    <value>Pliki…</value>
+  </data>
+  <data name="Attachments.ButtonCount" xml:space="preserve">
+    <value>Pliki ({0})…</value>
+  </data>
+  <data name="Attachments.AddFiles" xml:space="preserve">
+    <value>Dodaj…</value>
+  </data>
+  <data name="Attachments.Rename" xml:space="preserve">
+    <value>Zmień nazwę</value>
+  </data>
+  <data name="Attachments.Remove" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="Attachments.UndoEdit" xml:space="preserve">
+    <value>Cofnij zmianę</value>
+  </data>
+  <data name="Attachments.Export" xml:space="preserve">
+    <value>Eksportuj…</value>
+  </data>
+  <data name="Attachments.OpenExternal" xml:space="preserve">
+    <value>Otwórz zewnętrznie…</value>
+  </data>
+  <data name="Attachments.ColumnName" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="Attachments.ColumnType" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Attachments.ColumnSize" xml:space="preserve">
+    <value>Rozmiar</value>
+  </data>
+  <data name="Attachments.ColumnStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Attachments.StatusSaved" xml:space="preserve">
+    <value>Zapisano</value>
+  </data>
+  <data name="Attachments.StatusPendingAdd" xml:space="preserve">
+    <value>Oczekuje na dodanie</value>
+  </data>
+  <data name="Attachments.StatusPendingRename" xml:space="preserve">
+    <value>Oczekuje na zmianę nazwy</value>
+  </data>
+  <data name="Attachments.StatusPendingRemove" xml:space="preserve">
+    <value>Oczekuje na usunięcie</value>
+  </data>
+  <data name="Attachments.CapacitySummary" xml:space="preserve">
+    <value>Załączniki: {0} / {1} ({2} / {3})</value>
+  </data>
+  <data name="Attachments.FileEstimate" xml:space="preserve">
+    <value>Szac. plik: {0} / {1}</value>
+  </data>
+  <data name="Attachments.MaxSingle" xml:space="preserve">
+    <value>Maks. na plik: {0}</value>
+  </data>
+  <data name="Attachments.SaveWithTransactionNotice" xml:space="preserve">
+    <value>Zmiany są zapisywane razem z dokumentem (Ctrl+S).</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>Wybierz załączniki</value>
+  </data>
+  <data name="Attachments.FileFilter" xml:space="preserve">
+    <value>Obsługiwane pliki (*.pdf;*.png;*.jpg;*.jpeg;*.webp)|*.pdf;*.png;*.jpg;*.jpeg;*.webp</value>
+  </data>
+  <data name="Attachments.AddedCount" xml:space="preserve">
+    <value>Dodano załączników: {0}. Zapisz przez Ctrl+S.</value>
+  </data>
+  <data name="Attachments.RenameTitle" xml:space="preserve">
+    <value>Zmień nazwę załącznika</value>
+  </data>
+  <data name="Attachments.RenamePrompt" xml:space="preserve">
+    <value>Nowa nazwa (wymagane rozszerzenie .pdf, .png, .jpg, .jpeg lub .webp):</value>
+  </data>
+  <data name="Attachments.ExportWarning" xml:space="preserve">
+    <value>Załącznik zostanie zapisany bez szyfrowania w wybranym miejscu.</value>
+  </data>
+  <data name="Attachments.ExternalOpenWarning" xml:space="preserve">
+    <value>Ten dokument nie jest zaufany i zostanie tymczasowo wyodrębniony poza chroniony plik. Zewnętrzna aplikacja może zachować pamięć podręczną lub historię. Kontynuować?</value>
+  </data>
+  <data name="Attachments.DestinationExists" xml:space="preserve">
+    <value>Plik już istnieje w tym miejscu.</value>
+  </data>
+  <data name="Attachments.Exported" xml:space="preserve">
+    <value>Załącznik wyeksportowano.</value>
+  </data>
+  <data name="Attachments.OpenedExternally" xml:space="preserve">
+    <value>Otwarto zewnętrznie (prywatna kopia tymczasowa Moneta).</value>
+  </data>
+  <data name="Attachments.DeleteBlockedMessage" xml:space="preserve">
+    <value>Ta operacja ma załączniki. Usuń je lub przenieś przed usunięciem operacji.</value>
+  </data>
+  <data name="Security.CenterTitle" xml:space="preserve">
+    <value>Centrum bezpieczeństwa</value>
+  </data>
+  <data name="Security.CenterSubtitle" xml:space="preserve">
+    <value>Zarządzaj ochroną pliku, hasłem, blokadą i pojemnością.</value>
+  </data>
+  <data name="Security.PasswordTitle" xml:space="preserve">
+    <value>Hasło</value>
+  </data>
+  <data name="Security.PasswordLabel" xml:space="preserve">
+    <value>Hasło lub fraza zabezpieczająca:</value>
+  </data>
+  <data name="Security.CurrentPassword" xml:space="preserve">
+    <value>Aktualne hasło:</value>
+  </data>
+  <data name="Security.NewPassword" xml:space="preserve">
+    <value>Nowe hasło:</value>
+  </data>
+  <data name="Security.ConfirmPassword" xml:space="preserve">
+    <value>Potwierdź hasło:</value>
+  </data>
+  <data name="Security.ToggleVisibility" xml:space="preserve">
+    <value>Pokaż lub ukryj</value>
+  </data>
+  <data name="Security.PassphraseHint" xml:space="preserve">
+    <value>Użyj długiej, unikalnej frazy (15–256 znaków).</value>
+  </data>
+  <data name="Security.CharCount" xml:space="preserve">
+    <value>{0} znaków (min. {1})</value>
+  </data>
+  <data name="Security.StrengthTooShort" xml:space="preserve">
+    <value>Za krótkie</value>
+  </data>
+  <data name="Security.StrengthWeak" xml:space="preserve">
+    <value>Słabe</value>
+  </data>
+  <data name="Security.StrengthFair" xml:space="preserve">
+    <value>Średnie</value>
+  </data>
+  <data name="Security.StrengthGood" xml:space="preserve">
+    <value>Dobre</value>
+  </data>
+  <data name="Security.StrengthStrong" xml:space="preserve">
+    <value>Silne</value>
+  </data>
+  <data name="Security.PasswordMismatch" xml:space="preserve">
+    <value>Hasła nie są identyczne.</value>
+  </data>
+  <data name="Security.PasswordUnchanged" xml:space="preserve">
+    <value>Nowe hasło musi różnić się od obecnego.</value>
+  </data>
+  <data name="Security.ProtectionModeLabel" xml:space="preserve">
+    <value>Ochrona pliku</value>
+  </data>
+  <data name="Security.ModeUnprotectedTitle" xml:space="preserve">
+    <value>Plik niechroniony</value>
+  </data>
+  <data name="Security.ModeUnprotectedDetail" xml:space="preserve">
+    <value>Standardowy lokalny plik SQLite bez hasła.</value>
+  </data>
+  <data name="Security.ModeProtectedTitle" xml:space="preserve">
+    <value>Plik chroniony hasłem</value>
+  </data>
+  <data name="Security.ModeProtectedDetail" xml:space="preserve">
+    <value>Lokalne szyfrowanie uwierzytelnione (AES-256-GCM) i automatyczna blokada.</value>
+  </data>
+  <data name="Security.BackupExplanation" xml:space="preserve">
+    <value>Nowe automatyczne kopie zapasowe będą również szyfrowane tym hasłem.</value>
+  </data>
+  <data name="Security.OldBackupsNotice" xml:space="preserve">
+    <value>Starsze kopie pozostają dostępne tylko z hasłem użytym podczas ich utworzenia.</value>
+  </data>
+  <data name="Security.ProtectTitle" xml:space="preserve">
+    <value>Chroń plik</value>
+  </data>
+  <data name="Security.ProtectAction" xml:space="preserve">
+    <value>Chroń kopię…</value>
+  </data>
+  <data name="Security.ProtectDescription" xml:space="preserve">
+    <value>Zostanie utworzona nowa zaszyfrowana kopia. Oryginał pozostaje niezaszyfrowany.</value>
+  </data>
+  <data name="Security.ProtectCopyWarning" xml:space="preserve">
+    <value>Oryginał i stare kopie pozostają niezaszyfrowane. Bez hasła danych nie można odzyskać.</value>
+  </data>
+  <data name="Security.ConfirmProtect" xml:space="preserve">
+    <value>Chroń</value>
+  </data>
+  <data name="Security.ProtectDestinationTitle" xml:space="preserve">
+    <value>Miejsce chronionego pliku</value>
+  </data>
+  <data name="Security.ProtectingCopy" xml:space="preserve">
+    <value>Tworzenie chronionej kopii…</value>
+  </data>
+  <data name="Security.ProtectCopyCompleted" xml:space="preserve">
+    <value>Chroniona kopia utworzona, zweryfikowana i otwarta. Niezaszyfrowany oryginał zachowano.</value>
+  </data>
+  <data name="Security.ChooseDistinctDestination" xml:space="preserve">
+    <value>Wybierz inną lokalizację niż plik źródłowy.</value>
+  </data>
+  <data name="Security.ProtectionAlreadyActive" xml:space="preserve">
+    <value>Ten plik jest już chroniony.</value>
+  </data>
+  <data name="Security.SaveBeforeProtect" xml:space="preserve">
+    <value>Zapisać zmiany przed utworzeniem chronionej kopii?</value>
+  </data>
+  <data name="Security.SaveBeforeChangePassword" xml:space="preserve">
+    <value>Zapisz zmiany przed zmianą hasła. Kontynuować?</value>
+  </data>
+  <data name="Security.ChangePasswordTitle" xml:space="preserve">
+    <value>Zmień hasło</value>
+  </data>
+  <data name="Security.ChangePasswordButton" xml:space="preserve">
+    <value>Zmień hasło…</value>
+  </data>
+  <data name="Security.ChangePasswordDescription" xml:space="preserve">
+    <value>Wprowadź aktualne hasło, a następnie nowe.</value>
+  </data>
+  <data name="Security.ChangingPassword" xml:space="preserve">
+    <value>Zmiana hasła…</value>
+  </data>
+  <data name="Security.ChangePasswordCompleted" xml:space="preserve">
+    <value>Hasło zmieniono. Starsze kopie zachowują pierwotne hasło.</value>
+  </data>
+  <data name="Security.RemoveProtectionTitle" xml:space="preserve">
+    <value>Usuń ochronę</value>
+  </data>
+  <data name="Security.RemoveProtectionButton" xml:space="preserve">
+    <value>Usuń ochronę…</value>
+  </data>
+  <data name="Security.RemoveProtectionDescription" xml:space="preserve">
+    <value>Wprowadź hasło, aby utworzyć niezaszyfrowaną kopię SQLite.</value>
+  </data>
+  <data name="Security.RemoveProtectionWarning" xml:space="preserve">
+    <value>Utworzona kopia będzie dostępna bez hasła. Oryginał chroniony nie jest usuwany.</value>
+  </data>
+  <data name="Security.RemoveProtectionDestinationTitle" xml:space="preserve">
+    <value>Miejsce niezaszyfrowanego pliku</value>
+  </data>
+  <data name="Security.RemovingProtection" xml:space="preserve">
+    <value>Tworzenie niezaszyfrowanej kopii…</value>
+  </data>
+  <data name="Security.RemoveProtectionCompleted" xml:space="preserve">
+    <value>Niezaszyfrowana kopia utworzona, zweryfikowana i otwarta. Chroniony oryginał zachowano.</value>
+  </data>
+  <data name="Security.UnlockTitle" xml:space="preserve">
+    <value>Odblokuj plik</value>
+  </data>
+  <data name="Security.UnlockButton" xml:space="preserve">
+    <value>Odblokuj</value>
+  </data>
+  <data name="Security.UnlockDescription" xml:space="preserve">
+    <value>Wprowadź hasło pliku, aby kontynuować.</value>
+  </data>
+  <data name="Security.UnlockFileDescription" xml:space="preserve">
+    <value>Wprowadź hasło, aby otworzyć „{0}”.</value>
+  </data>
+  <data name="Security.Unlocking" xml:space="preserve">
+    <value>Odblokowywanie…</value>
+  </data>
+  <data name="Security.LockNow" xml:space="preserve">
+    <value>Zablokuj teraz</value>
+  </data>
+  <data name="Security.LockTooltip" xml:space="preserve">
+    <value>Zablokuj chroniony plik (Ctrl+Shift+L)</value>
+  </data>
+  <data name="Security.LockedTitle" xml:space="preserve">
+    <value>Plik zablokowany</value>
+  </data>
+  <data name="Security.LockedManual" xml:space="preserve">
+    <value>Zablokowano ręcznie.</value>
+  </data>
+  <data name="Security.LockedInactivity" xml:space="preserve">
+    <value>Zablokowano z powodu bezczynności.</value>
+  </data>
+  <data name="Security.LockedSession" xml:space="preserve">
+    <value>Zablokowano po zablokowaniu sesji Windows.</value>
+  </data>
+  <data name="Security.LockedSuspended" xml:space="preserve">
+    <value>Zablokowano po uśpieniu systemu.</value>
+  </data>
+  <data name="Security.UnlockToResolveDraft" xml:space="preserve">
+    <value>Wersje robocze są zapieczętowane w pamięci. Odblokuj plik przed zamknięciem.</value>
+  </data>
+  <data name="Security.DraftSealFailedTitle" xml:space="preserve">
+    <value>Nie udało się zapieczętować wersji roboczej</value>
+  </data>
+  <data name="Security.DraftRestoredNotice" xml:space="preserve">
+    <value>Przywrócono wersję roboczą z chronionej pamięci (Ctrl+S aby zapisać).</value>
+  </data>
+  <data name="Security.StatusNoDocument" xml:space="preserve">
+    <value>Brak otwartego pliku</value>
+  </data>
+  <data name="Security.StatusNoDocumentDetail" xml:space="preserve">
+    <value>Otwórz lub utwórz plik, aby skonfigurować ochronę.</value>
+  </data>
+  <data name="Security.StatusProtected" xml:space="preserve">
+    <value>Plik chroniony hasłem</value>
+  </data>
+  <data name="Security.StatusProtectedDetail" xml:space="preserve">
+    <value>Zawartość i nowe kopie są szyfrowane lokalnie.</value>
+  </data>
+  <data name="Security.StatusUnprotected" xml:space="preserve">
+    <value>Plik niechroniony</value>
+  </data>
+  <data name="Security.StatusUnprotectedDetail" xml:space="preserve">
+    <value>Plik SQLite można odczytać bez hasła na tym komputerze.</value>
+  </data>
+  <data name="Security.ActionsHeading" xml:space="preserve">
+    <value>Działania zabezpieczeń</value>
+  </data>
+  <data name="Security.AutoLockHeading" xml:space="preserve">
+    <value>Automatyczna blokada</value>
+  </data>
+  <data name="Security.AutoLockDelay" xml:space="preserve">
+    <value>Czas bezczynności:</value>
+  </data>
+  <data name="Security.MinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Security.AutoLockDisabled" xml:space="preserve">
+    <value>Wyłączone</value>
+  </data>
+  <data name="Security.AutoLockExplanation" xml:space="preserve">
+    <value>Blokada sesji Windows i uśpienie zawsze blokują plik.</value>
+  </data>
+  <data name="Security.CapacityHeading" xml:space="preserve">
+    <value>Pojemność i limity</value>
+  </data>
+  <data name="Security.CapacityFile" xml:space="preserve">
+    <value>Chroniony plik (maks. 256 MiB)</value>
+  </data>
+  <data name="Security.CapacityAttachments" xml:space="preserve">
+    <value>Załączniki (maks. 128 MiB / 4 096)</value>
+  </data>
+  <data name="Security.CapacityNote" xml:space="preserve">
+    <value>Pojedynczy plik: maks. 16 MiB. Wersje robocze w pamięci: maks. 64 MiB.</value>
+  </data>
+  <data name="Security.CapacityNearLimit" xml:space="preserve">
+    <value>Uwaga: pojemność zbliża się do limitu.</value>
+  </data>
+  <data name="Security.AdvancedTechnical" xml:space="preserve">
+    <value>Zaawansowane szczegóły techniczne</value>
+  </data>
+  <data name="Security.TechnicalDetails" xml:space="preserve">
+    <value>Kontener MONETASE v1 · Profil 1 · AES-256-GCM · PBKDF2-HMAC-SHA-256 (1 200 000 iteracji, sól 32 bajty) · HKDF-SHA-256 · SQLite schemat 12 w pamięci.</value>
+  </data>
+  <data name="Security.CreateProtectedDestinationTitle" xml:space="preserve">
+    <value>Zapisz nowy chroniony plik</value>
+  </data>
+  <data name="Security.CreatingProtected" xml:space="preserve">
+    <value>Tworzenie chronionego pliku…</value>
+  </data>
+  <data name="Security.SaveProtectedAsTitle" xml:space="preserve">
+    <value>Zapisz chronioną kopię</value>
+  </data>
+  <data name="Security.SaveProtectedAsDescription" xml:space="preserve">
+    <value>Wybierz hasło dla nowej chronionej kopii.</value>
+  </data>
+  <data name="Security.BackupFileOpenedPrompt" xml:space="preserve">
+    <value>To jest chroniona kopia zapasowa. Przywrócić ją do nowego pliku?</value>
+  </data>
+  <data name="Security.RestoreProtectedTitle" xml:space="preserve">
+    <value>Przywróć chronioną kopię</value>
+  </data>
+  <data name="Security.VerifyBackupTitle" xml:space="preserve">
+    <value>Sprawdź chronioną kopię</value>
+  </data>
+  <data name="Security.RestoreBackupPasswordDescription" xml:space="preserve">
+    <value>Wprowadź hasło obowiązujące w chwili utworzenia tej kopii.</value>
+  </data>
+  <data name="Security.CheckingBackup" xml:space="preserve">
+    <value>Sprawdzanie kopii…</value>
+  </data>
+  <data name="Security.ProtectedBackupCreated" xml:space="preserve">
+    <value>Chroniona kopia zapasowa utworzona i zweryfikowana.</value>
+  </data>
+  <data name="Security.BackupProtectedVerified" xml:space="preserve">
+    <value>Chroniona i zweryfikowana</value>
+  </data>
+  <data name="Security.BackupRotationIncomplete" xml:space="preserve">
+    <value>Kopia zapisana, ale rotacja starych wersji była niepełna.</value>
+  </data>
+  <data name="Security.BackupUnverifiedNotice" xml:space="preserve">
+    <value>Wykryto niezweryfikowane pliki kopii: {0}.</value>
+  </data>
+  <data name="Security.InvalidFileFormat" xml:space="preserve">
+    <value>Nieprawidłowy lub nieznany format pliku.</value>
+  </data>
+  <data name="Security.PreferencesProtectedNotice" xml:space="preserve">
+    <value>Dla poufności to ustawienie nie jest zapisywane poza chronionym plikiem.</value>
+  </data>
+  <data name="Security.NotesExternalWarning" xml:space="preserve">
+    <value>Lokalny notatnik jest zapisywany jawnie (notes.txt). Nie zapisuj tam haseł.</value>
   </data>
 </root>

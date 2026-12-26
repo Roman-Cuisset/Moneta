@@ -35,6 +35,7 @@ public sealed record LocalSettings
     public IReadOnlyList<string> DisabledRateProviders { get; init; } = [];
     public IReadOnlyList<BankImportProfile> BankImportProfiles { get; init; } = [];
     public BackupPolicy Backups { get; init; } = new();
+    public int AutoLockMinutes { get; init; } = 10;
     public double? WindowLeft { get; init; }
     public double? WindowTop { get; init; }
     public double? WindowWidth { get; init; }
@@ -58,7 +59,7 @@ public sealed class SettingsException : Exception
 /// <summary>Versioned, atomic storage independent of WPF and of financial data.</summary>
 public sealed class SettingsStore
 {
-    private const int SchemaVersion = 7;
+    private const int SchemaVersion = 8;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private bool _loaded;
     private SettingsException? _loadFailure;
@@ -145,6 +146,7 @@ public sealed class SettingsStore
                     DisabledRateProviders = settings.DisabledRateProviders,
                     BankImportProfiles = settings.BankImportProfiles,
                     Backups = settings.Backups,
+                    AutoLockMinutes = settings.AutoLockMinutes,
                     WindowLeft = settings.WindowLeft,
                     WindowTop = settings.WindowTop,
                     WindowWidth = settings.WindowWidth,
@@ -227,6 +229,7 @@ public sealed class SettingsStore
             BankImportProfiles = document.BankImportProfiles ?? [],
             Backups = document.SchemaVersion < 3 ? new() : document.Backups
                 ?? throw new SettingsException(L.Get("SettingsStore.TheSafeguardPolicyIsAbsentFromThePreferences")),
+            AutoLockMinutes = document.SchemaVersion < 8 ? 10 : document.AutoLockMinutes,
             WindowLeft = hasWindow ? left : null,
             WindowTop = hasWindow ? top : null,
             WindowWidth = hasWindow ? width : null,
@@ -303,6 +306,8 @@ public sealed class SettingsStore
         catch (ArgumentException error) { throw new SettingsException(error.Message, error); }
         try { settings.Backups.Validate(); }
         catch (ArgumentException error) { throw new SettingsException(error.Message, error); }
+        if (settings.AutoLockMinutes is not (0 or 1 or 5 or 10 or 15 or 30))
+            throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
         foreach (var (key, value) in settings.ReportCategoryFilters)
         {
             if (string.IsNullOrWhiteSpace(key) || key.Length > 80 || value is null || value.Ids is null || value.Ids.Count > 100_000 ||
@@ -360,6 +365,7 @@ public sealed class SettingsStore
         public IReadOnlyList<string>? DisabledRateProviders { get; init; }
         public IReadOnlyList<BankImportProfile>? BankImportProfiles { get; init; }
         public BackupPolicy? Backups { get; init; }
+        public int AutoLockMinutes { get; init; } = 10;
         public double? WindowLeft { get; init; }
         public double? WindowTop { get; init; }
         public double? WindowWidth { get; init; }

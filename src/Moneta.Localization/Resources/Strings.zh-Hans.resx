@@ -12,8 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
   </resheader>
-  
-  
   <data name="AboutWindow.IndependentNotice" xml:space="preserve">
     <value>Moneta 是一款受 BankPerfect 部分功能启发的独立个人财务管理软件。Moneta 与 BankPerfect 及其作者没有任何关联。</value>
   </data>
@@ -8738,5 +8736,398 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
   </data>
   <data name="Security.Recovery" xml:space="preserve">
     <value>没有密码就无法恢复数据。</value>
+  </data>
+  <data name="Attachments.Title" xml:space="preserve">
+    <value>附件</value>
+  </data>
+  <data name="Attachments.Menu" xml:space="preserve">
+    <value>附件…</value>
+  </data>
+  <data name="Attachments.ShortButton" xml:space="preserve">
+    <value>附件…</value>
+  </data>
+  <data name="Attachments.ButtonCount" xml:space="preserve">
+    <value>附件 ({0})…</value>
+  </data>
+  <data name="Attachments.AddFiles" xml:space="preserve">
+    <value>添加…</value>
+  </data>
+  <data name="Attachments.Rename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="Attachments.Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Attachments.UndoEdit" xml:space="preserve">
+    <value>撤销修改</value>
+  </data>
+  <data name="Attachments.Export" xml:space="preserve">
+    <value>导出…</value>
+  </data>
+  <data name="Attachments.OpenExternal" xml:space="preserve">
+    <value>外部打开…</value>
+  </data>
+  <data name="Attachments.ColumnName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="Attachments.ColumnType" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="Attachments.ColumnSize" xml:space="preserve">
+    <value>大小</value>
+  </data>
+  <data name="Attachments.ColumnStatus" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="Attachments.StatusSaved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
+  <data name="Attachments.StatusPendingAdd" xml:space="preserve">
+    <value>待添加</value>
+  </data>
+  <data name="Attachments.StatusPendingRename" xml:space="preserve">
+    <value>待重命名</value>
+  </data>
+  <data name="Attachments.StatusPendingRemove" xml:space="preserve">
+    <value>待移除</value>
+  </data>
+  <data name="Attachments.CapacitySummary" xml:space="preserve">
+    <value>附件：{0} / {1}（{2} / {3}）</value>
+  </data>
+  <data name="Attachments.FileEstimate" xml:space="preserve">
+    <value>预计文件：{0} / {1}</value>
+  </data>
+  <data name="Attachments.MaxSingle" xml:space="preserve">
+    <value>单文件上限：{0}</value>
+  </data>
+  <data name="Attachments.SaveWithTransactionNotice" xml:space="preserve">
+    <value>修改将随账本文件一并保存（Ctrl+S）。</value>
+  </data>
+  <data name="Attachments.ChooseFiles" xml:space="preserve">
+    <value>选择附件</value>
+  </data>
+  <data name="Attachments.FileFilter" xml:space="preserve">
+    <value>支持的文件 (*.pdf;*.png;*.jpg;*.jpeg;*.webp)|*.pdf;*.png;*.jpg;*.jpeg;*.webp</value>
+  </data>
+  <data name="Attachments.AddedCount" xml:space="preserve">
+    <value>已暂存 {0} 个附件，请按 Ctrl+S 保存。</value>
+  </data>
+  <data name="Attachments.RenameTitle" xml:space="preserve">
+    <value>重命名附件</value>
+  </data>
+  <data name="Attachments.RenamePrompt" xml:space="preserve">
+    <value>新名称（须为 .pdf、.png、.jpg、.jpeg 或 .webp）：</value>
+  </data>
+  <data name="Attachments.ExportWarning" xml:space="preserve">
+    <value>该附件将以明文形式保存到所选位置。</value>
+  </data>
+  <data name="Attachments.ExternalOpenWarning" xml:space="preserve">
+    <value>该文档属于不受信任内容，将临时解压至受保护文件之外并用外部程序打开。外部程序可能保留缓存或最近文件记录。是否继续？</value>
+  </data>
+  <data name="Attachments.DestinationExists" xml:space="preserve">
+    <value>此位置已存在同名文件。</value>
+  </data>
+  <data name="Attachments.Exported" xml:space="preserve">
+    <value>附件已导出。</value>
+  </data>
+  <data name="Attachments.OpenedExternally" xml:space="preserve">
+    <value>已请求外部打开（Moneta 管理的私有临时副本）。</value>
+  </data>
+  <data name="Attachments.DeleteBlockedMessage" xml:space="preserve">
+    <value>此交易包含附件，请先移除或移动附件后再删除交易。</value>
+  </data>
+  <data name="Security.CenterTitle" xml:space="preserve">
+    <value>安全中心</value>
+  </data>
+  <data name="Security.CenterSubtitle" xml:space="preserve">
+    <value>管理账本保护、密码、自动锁定策略及存储容量。</value>
+  </data>
+  <data name="Security.PasswordTitle" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="Security.PasswordLabel" xml:space="preserve">
+    <value>密码或口令：</value>
+  </data>
+  <data name="Security.CurrentPassword" xml:space="preserve">
+    <value>当前密码：</value>
+  </data>
+  <data name="Security.NewPassword" xml:space="preserve">
+    <value>新密码：</value>
+  </data>
+  <data name="Security.ConfirmPassword" xml:space="preserve">
+    <value>确认密码：</value>
+  </data>
+  <data name="Security.ToggleVisibility" xml:space="preserve">
+    <value>显示或隐藏</value>
+  </data>
+  <data name="Security.PassphraseHint" xml:space="preserve">
+    <value>建议使用较长且唯一的口令（15 至 256 个字符）。</value>
+  </data>
+  <data name="Security.CharCount" xml:space="preserve">
+    <value>{0} 个字符（最少 {1}）</value>
+  </data>
+  <data name="Security.StrengthTooShort" xml:space="preserve">
+    <value>过短</value>
+  </data>
+  <data name="Security.StrengthWeak" xml:space="preserve">
+    <value>弱</value>
+  </data>
+  <data name="Security.StrengthFair" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="Security.StrengthGood" xml:space="preserve">
+    <value>较强</value>
+  </data>
+  <data name="Security.StrengthStrong" xml:space="preserve">
+    <value>强</value>
+  </data>
+  <data name="Security.PasswordMismatch" xml:space="preserve">
+    <value>两次输入的密码不一致。</value>
+  </data>
+  <data name="Security.PasswordUnchanged" xml:space="preserve">
+    <value>新密码不能与当前密码相同。</value>
+  </data>
+  <data name="Security.ProtectionModeLabel" xml:space="preserve">
+    <value>文件保护</value>
+  </data>
+  <data name="Security.ModeUnprotectedTitle" xml:space="preserve">
+    <value>不受保护的账本</value>
+  </data>
+  <data name="Security.ModeUnprotectedDetail" xml:space="preserve">
+    <value>标准本地 SQLite 文件，无需密码。</value>
+  </data>
+  <data name="Security.ModeProtectedTitle" xml:space="preserve">
+    <value>密码保护的账本</value>
+  </data>
+  <data name="Security.ModeProtectedDetail" xml:space="preserve">
+    <value>本地认证加密（AES-256-GCM）及自动锁定。</value>
+  </data>
+  <data name="Security.BackupExplanation" xml:space="preserve">
+    <value>新的自动备份也将使用此密码加密。</value>
+  </data>
+  <data name="Security.OldBackupsNotice" xml:space="preserve">
+    <value>旧备份仍需使用创建时的原密码打开。</value>
+  </data>
+  <data name="Security.ProtectTitle" xml:space="preserve">
+    <value>保护账本</value>
+  </data>
+  <data name="Security.ProtectAction" xml:space="preserve">
+    <value>保护副本…</value>
+  </data>
+  <data name="Security.ProtectDescription" xml:space="preserve">
+    <value>将创建新的加密副本，原文件保持不变且未加密。</value>
+  </data>
+  <data name="Security.ProtectCopyWarning" xml:space="preserve">
+    <value>原文件及旧备份仍为明文，加密不具追溯性。忘记密码将无法恢复数据。</value>
+  </data>
+  <data name="Security.ConfirmProtect" xml:space="preserve">
+    <value>保护</value>
+  </data>
+  <data name="Security.ProtectDestinationTitle" xml:space="preserve">
+    <value>受保护文件保存位置</value>
+  </data>
+  <data name="Security.ProtectingCopy" xml:space="preserve">
+    <value>正在创建受保护副本…</value>
+  </data>
+  <data name="Security.ProtectCopyCompleted" xml:space="preserve">
+    <value>已创建、校验并打开受保护副本，原明文文件已保留。</value>
+  </data>
+  <data name="Security.ChooseDistinctDestination" xml:space="preserve">
+    <value>请选择与源文件不同的保存路径。</value>
+  </data>
+  <data name="Security.ProtectionAlreadyActive" xml:space="preserve">
+    <value>此文件已受保护。</value>
+  </data>
+  <data name="Security.SaveBeforeProtect" xml:space="preserve">
+    <value>在创建受保护副本前是否保存修改？</value>
+  </data>
+  <data name="Security.SaveBeforeChangePassword" xml:space="preserve">
+    <value>更改密码前需先保存未保存的修改。是否继续？</value>
+  </data>
+  <data name="Security.ChangePasswordTitle" xml:space="preserve">
+    <value>更改密码</value>
+  </data>
+  <data name="Security.ChangePasswordButton" xml:space="preserve">
+    <value>更改密码…</value>
+  </data>
+  <data name="Security.ChangePasswordDescription" xml:space="preserve">
+    <value>请输入当前密码以及新密码。</value>
+  </data>
+  <data name="Security.ChangingPassword" xml:space="preserve">
+    <value>正在更改密码…</value>
+  </data>
+  <data name="Security.ChangePasswordCompleted" xml:space="preserve">
+    <value>密码已更改。旧备份仍保留原密码。</value>
+  </data>
+  <data name="Security.RemoveProtectionTitle" xml:space="preserve">
+    <value>移除保护</value>
+  </data>
+  <data name="Security.RemoveProtectionButton" xml:space="preserve">
+    <value>移除保护…</value>
+  </data>
+  <data name="Security.RemoveProtectionDescription" xml:space="preserve">
+    <value>请输入密码以在新位置创建未加密的 SQLite 副本。</value>
+  </data>
+  <data name="Security.RemoveProtectionWarning" xml:space="preserve">
+    <value>生成的副本无需密码即可读取，原受保护文件及备份不会被删除。</value>
+  </data>
+  <data name="Security.RemoveProtectionDestinationTitle" xml:space="preserve">
+    <value>未加密副本保存位置</value>
+  </data>
+  <data name="Security.RemovingProtection" xml:space="preserve">
+    <value>正在创建未加密副本…</value>
+  </data>
+  <data name="Security.RemoveProtectionCompleted" xml:space="preserve">
+    <value>未加密副本已创建、校验并打开，原受保护文件已保留。</value>
+  </data>
+  <data name="Security.UnlockTitle" xml:space="preserve">
+    <value>解锁账本</value>
+  </data>
+  <data name="Security.UnlockButton" xml:space="preserve">
+    <value>解锁</value>
+  </data>
+  <data name="Security.UnlockDescription" xml:space="preserve">
+    <value>请输入文件密码以继续。</value>
+  </data>
+  <data name="Security.UnlockFileDescription" xml:space="preserve">
+    <value>请输入密码以打开“{0}”。</value>
+  </data>
+  <data name="Security.Unlocking" xml:space="preserve">
+    <value>正在解锁…</value>
+  </data>
+  <data name="Security.LockNow" xml:space="preserve">
+    <value>立即锁定</value>
+  </data>
+  <data name="Security.LockTooltip" xml:space="preserve">
+    <value>锁定受保护账本（Ctrl+Shift+L）</value>
+  </data>
+  <data name="Security.LockedTitle" xml:space="preserve">
+    <value>账本已锁定</value>
+  </data>
+  <data name="Security.LockedManual" xml:space="preserve">
+    <value>已手动锁定。</value>
+  </data>
+  <data name="Security.LockedInactivity" xml:space="preserve">
+    <value>因长时间未操作已自动锁定。</value>
+  </data>
+  <data name="Security.LockedSession" xml:space="preserve">
+    <value>因 Windows 会话锁定而自动锁定。</value>
+  </data>
+  <data name="Security.LockedSuspended" xml:space="preserve">
+    <value>因系统休眠/恢复已保持锁定。</value>
+  </data>
+  <data name="Security.UnlockToResolveDraft" xml:space="preserve">
+    <value>草稿已加密保存在内存中，请先解锁以保存或放弃后再关闭。</value>
+  </data>
+  <data name="Security.DraftSealFailedTitle" xml:space="preserve">
+    <value>无法加密保护草稿</value>
+  </data>
+  <data name="Security.DraftRestoredNotice" xml:space="preserve">
+    <value>已从受保护内存中恢复未保存草稿（Ctrl+S 保存）。</value>
+  </data>
+  <data name="Security.StatusNoDocument" xml:space="preserve">
+    <value>未打开账本</value>
+  </data>
+  <data name="Security.StatusNoDocumentDetail" xml:space="preserve">
+    <value>打开或新建账本以配置保护选项。</value>
+  </data>
+  <data name="Security.StatusProtected" xml:space="preserve">
+    <value>已受密码保护</value>
+  </data>
+  <data name="Security.StatusProtectedDetail" xml:space="preserve">
+    <value>账本内容及新备份均在本地加密。</value>
+  </data>
+  <data name="Security.StatusUnprotected" xml:space="preserve">
+    <value>未受保护</value>
+  </data>
+  <data name="Security.StatusUnprotectedDetail" xml:space="preserve">
+    <value>此 SQLite 文件在本机无需密码即可读取。</value>
+  </data>
+  <data name="Security.ActionsHeading" xml:space="preserve">
+    <value>安全操作</value>
+  </data>
+  <data name="Security.AutoLockHeading" xml:space="preserve">
+    <value>自动锁定</value>
+  </data>
+  <data name="Security.AutoLockDelay" xml:space="preserve">
+    <value>空闲超时：</value>
+  </data>
+  <data name="Security.MinutesFormat" xml:space="preserve">
+    <value>{0} 分钟</value>
+  </data>
+  <data name="Security.AutoLockDisabled" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="Security.AutoLockExplanation" xml:space="preserve">
+    <value>无论此延迟设置如何，Windows 锁屏及系统休眠始终会锁定账本。</value>
+  </data>
+  <data name="Security.CapacityHeading" xml:space="preserve">
+    <value>容量与上限</value>
+  </data>
+  <data name="Security.CapacityFile" xml:space="preserve">
+    <value>受保护文件（上限 256 MiB）</value>
+  </data>
+  <data name="Security.CapacityAttachments" xml:space="preserve">
+    <value>附件总计（上限 128 MiB / 4,096 个）</value>
+  </data>
+  <data name="Security.CapacityNote" xml:space="preserve">
+    <value>单个附件上限 16 MiB，内存加密草稿上限 64 MiB。容量为估算值。</value>
+  </data>
+  <data name="Security.CapacityNearLimit" xml:space="preserve">
+    <value>警告：容量接近上限，建议先移除或导出部分附件。</value>
+  </data>
+  <data name="Security.AdvancedTechnical" xml:space="preserve">
+    <value>高级技术详情</value>
+  </data>
+  <data name="Security.TechnicalDetails" xml:space="preserve">
+    <value>MONETASE v1 认证容器 · 配置 1 · AES-256-GCM · PBKDF2-HMAC-SHA-256（1,200,000 次迭代，32 字节盐）· HKDF-SHA-256 · 内存 SQLite 架构 12。</value>
+  </data>
+  <data name="Security.CreateProtectedDestinationTitle" xml:space="preserve">
+    <value>保存新受保护账本</value>
+  </data>
+  <data name="Security.CreatingProtected" xml:space="preserve">
+    <value>正在创建受保护账本…</value>
+  </data>
+  <data name="Security.SaveProtectedAsTitle" xml:space="preserve">
+    <value>另存为受保护副本</value>
+  </data>
+  <data name="Security.SaveProtectedAsDescription" xml:space="preserve">
+    <value>请为新的受保护副本设置密码。</value>
+  </data>
+  <data name="Security.BackupFileOpenedPrompt" xml:space="preserve">
+    <value>这是一个受保护的备份文件，是否将其恢复为新账本？</value>
+  </data>
+  <data name="Security.RestoreProtectedTitle" xml:space="preserve">
+    <value>恢复受保护备份</value>
+  </data>
+  <data name="Security.VerifyBackupTitle" xml:space="preserve">
+    <value>校验受保护备份</value>
+  </data>
+  <data name="Security.RestoreBackupPasswordDescription" xml:space="preserve">
+    <value>请输入创建该备份时使用的密码。</value>
+  </data>
+  <data name="Security.CheckingBackup" xml:space="preserve">
+    <value>正在校验备份…</value>
+  </data>
+  <data name="Security.ProtectedBackupCreated" xml:space="preserve">
+    <value>受保护备份已创建并通过校验。</value>
+  </data>
+  <data name="Security.BackupProtectedVerified" xml:space="preserve">
+    <value>已加密并校验</value>
+  </data>
+  <data name="Security.BackupRotationIncomplete" xml:space="preserve">
+    <value>备份已生成，但旧版本轮换未完全完成。</value>
+  </data>
+  <data name="Security.BackupUnverifiedNotice" xml:space="preserve">
+    <value>检测到 {0} 个未校验的备份文件。</value>
+  </data>
+  <data name="Security.InvalidFileFormat" xml:space="preserve">
+    <value>文件格式无效或无法识别。</value>
+  </data>
+  <data name="Security.PreferencesProtectedNotice" xml:space="preserve">
+    <value>为保护隐私，此偏好不会保存在受保护账本之外。</value>
+  </data>
+  <data name="Security.NotesExternalWarning" xml:space="preserve">
+    <value>本地记事本独立于账本文件并以明文（notes.txt）存储，请勿在其中记录密码或机密信息。</value>
   </data>
 </root>

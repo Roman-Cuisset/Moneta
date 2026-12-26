@@ -120,6 +120,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
     public string DocumentName => _document?.Name ?? L.Get("MainViewModel.Demo");
     public Guid DocumentId => _document?.Id ?? Guid.Empty;
     public Guid? SelectedAccountId => _selectedAccount?.Account.Id;
+    public int PageOffset => _pageOffset;
     public IReadOnlyCollection<TransactionChange> PendingChanges => Array.AsReadOnly(_pending.Values.ToArray());
     public IReadOnlyList<LedgerCategory> Categories => _document?.Categories ?? Array.Empty<LedgerCategory>();
     public IReadOnlyList<LedgerPayee> Payees => _document?.Payees ?? Array.Empty<LedgerPayee>();

@@ -159,6 +159,7 @@ public partial class ReportsWindow : Window
 
     private void SaveCategoryFilter()
     {
+        if (_workspace.IsProtected) return;
         var key = CategoryPreferenceKey(Saved.Id);
         var selection = CategoryFilter.Selection;
         var preference = new CategoryFilterPreference(selection is null, selection ?? Array.Empty<Guid>());
@@ -315,7 +316,6 @@ public partial class ReportsWindow : Window
     private async Task GenerateReport(ReportCriteria criteria, HistoricalRateAccess access, Guid? predecessor, CancellationToken token, bool fetchComparison = false)
     {
         var snapshot = Saved;
-        var path = _workspace.FilePath!;
         var observed = Today;
         criteria = criteria with { ObservedThrough = observed };
         var drafts = DraftPostings();
@@ -324,7 +324,8 @@ public partial class ReportsWindow : Window
         var comparisonRange = PeriodRange.ForComparison(criteria.From, criteria.Through, comparisonMode);
         var data = await Task.Run(async () =>
         {
-            var source = MonetaFile.ReadReport(path, snapshot, criteria, cancellationToken: token, includeFutureBookedFlows: true);
+            var source = _workspace.WithReader((reader, ct) =>
+                MonetaFile.ReadReport(reader, snapshot, criteria, cancellationToken: ct, includeFutureBookedFlows: true), token);
             var future = ReportContent.CalendarFutureFlows(source.Flows.Where(row => row.Input.Date > criteria.ObservedThrough), criteria.Target);
             if (future.Length > 0)
                 source = source with { Flows = source.Flows.Where(row => row.Input.Date <= criteria.ObservedThrough).ToArray() };
@@ -335,7 +336,8 @@ public partial class ReportsWindow : Window
             NetWorthSeries? netWorth = null;
             if (snapDates.Length > 0)
             {
-                var nativeHistory = MonetaFile.ReadNetWorthHistory(path, snapshot, criteria.Accounts, criteria.IncludeArchived, snapDates, token);
+                var nativeHistory = _workspace.WithReader((reader, ct) =>
+                    MonetaFile.ReadNetWorthHistory(reader, snapshot, criteria.Accounts, criteria.IncludeArchived, snapDates, ct), token);
                 netWorth = await _netWorthEngine.ComputeAsync(nativeHistory, criteria.Target, criteria.Provider,
                     report.Criteria.RatePairs, access == HistoricalRateAccess.Refresh ? HistoricalRateAccess.FetchMissing : access, token)
                     .ConfigureAwait(false);
@@ -349,12 +351,14 @@ public partial class ReportsWindow : Window
             {
                 var compAccess = fetchComparison ? HistoricalRateAccess.FetchMissing : HistoricalRateAccess.CacheOnly;
                 var compCriteria = criteria with { From = comparisonRange.Start, Through = comparisonRange.End, ObservedThrough = observed };
-                var compSource = MonetaFile.ReadReport(path, snapshot, compCriteria, cancellationToken: token);
+                var compSource = _workspace.WithReader((reader, ct) =>
+                    MonetaFile.ReadReport(reader, snapshot, compCriteria, cancellationToken: ct), token);
                 comparisonReport = await _engine.GenerateAsync(compCriteria, compSource, compAccess, token).ConfigureAwait(false);
                 var compDates = NetWorthSeries.BuildSnapshotDates(comparisonRange.Start, comparisonRange.End, observed);
                 if (compDates.Length > 0)
                 {
-                    var compHistory = MonetaFile.ReadNetWorthHistory(path, snapshot, criteria.Accounts, criteria.IncludeArchived, compDates, token);
+                    var compHistory = _workspace.WithReader((reader, ct) =>
+                        MonetaFile.ReadNetWorthHistory(reader, snapshot, criteria.Accounts, criteria.IncludeArchived, compDates, ct), token);
                     comparisonNetWorth = await _netWorthEngine.ComputeAsync(compHistory, criteria.Target, criteria.Provider,
                         report.Criteria.RatePairs, compAccess, token).ConfigureAwait(false);
                 }
@@ -815,7 +819,6 @@ public partial class ReportsWindow : Window
     private Task<IReadOnlyList<AnnualBudgetRow>> CalculateAnnualBudgets(int year, HistoricalRateAccess access, CancellationToken token)
     {
         var snapshot = Saved;
-        var path = _workspace.FilePath!;
         var today = Today;
         var provider = SelectedProvider;
         var plans = _model.Budgets.Where(b => b.Month.Year == year && b.Accounts.All(id => snapshot.Accounts.Any(a => a.Id == id))).ToArray();
@@ -828,7 +831,8 @@ public partial class ReportsWindow : Window
                 var start = new DateOnly(year, 1, 1);
                 var end = new DateOnly(year, 12, 31);
                 var criterion = new ReportCriteria(start, end, group.SelectMany(p => p.Accounts).Distinct().Order().ToArray(), true, null, currency, provider, today);
-                var source = start > today ? new ReportSource([], []) : MonetaFile.ReadReport(path, snapshot, criterion, balances: false, cancellationToken: token);
+                var source = start > today ? new ReportSource([], []) : _workspace.WithReader((reader, ct) =>
+                    MonetaFile.ReadReport(reader, snapshot, criterion, balances: false, cancellationToken: ct), token);
                 var report = await _engine.GenerateAsync(criterion, source, access, token).ConfigureAwait(false);
                 foreach (var plan in group)
                     result.Add(BudgetAllocation.EvaluateAnnual(plan, report, today));
@@ -841,7 +845,6 @@ public partial class ReportsWindow : Window
         ReportContent? shared = null)
     {
         var snapshot = Saved;
-        var path = _workspace.FilePath!;
         var today = Today;
         var provider = SelectedProvider;
         var plans = _model.Budgets.Where(item => item.Month == month && item.Accounts.All(id => snapshot.Accounts.Any(account => account.Id == id))).ToArray();
@@ -860,7 +863,8 @@ public partial class ReportsWindow : Window
                     report = shared with { Flows = shared.Flows.Where(row => row.Input.Date >= month && row.Input.Date <= criterion.Through).ToArray() };
                 else
                 {
-                    var source = month > today ? new ReportSource([], []) : MonetaFile.ReadReport(path, snapshot, criterion, balances: false, cancellationToken: token);
+                    var source = month > today ? new ReportSource([], []) : _workspace.WithReader((reader, ct) =>
+                        MonetaFile.ReadReport(reader, snapshot, criterion, balances: false, cancellationToken: ct), token);
                     report = await _engine.GenerateAsync(criterion, source, access, token).ConfigureAwait(false);
                 }
                 foreach (var plan in currencyGroup)
@@ -960,8 +964,9 @@ public partial class ReportsWindow : Window
     private Task<ReportContent> LoadArchive(FrozenReport entry, CancellationToken token)
     {
         var snapshot = Saved;
-        var path = _workspace.FilePath!;
-        return Task.Run(() => entry.DraftPayload is { } draft ? entry.Reproduce(draft) : MonetaFile.ReadFrozenReport(path, snapshot.Id, entry.Id, token), token);
+        return Task.Run(() => entry.DraftPayload is { } draft
+            ? entry.Reproduce(draft)
+            : _workspace.WithReader((reader, ct) => MonetaFile.ReadFrozenReport(reader, snapshot.Id, entry.Id, ct), token), token);
     }
 
     private void UpdateArchives(Guid? select = null)

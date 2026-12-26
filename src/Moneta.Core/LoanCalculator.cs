@@ -384,9 +384,9 @@ public static class LoanIntegration
         IReadOnlyList<SchedulePlan> proposed)
     {
         if (existing.Count != proposed.Count) return false;
-        static (ScheduleKind, Guid, Guid?, long, long?, ScheduleRule, DateOnly, DateOnly?, string) Key(SchedulePlan p) =>
+        static (ScheduleKind, Guid, Guid?, long, long?, ScheduleRule, DateOnly, DateOnly?, string, ScheduleAmountSeries?, ScheduleAmountSeries?) Key(SchedulePlan p) =>
             (p.Terms.Kind, p.Terms.AccountId, p.Terms.DestinationId, p.Terms.AmountMinor, p.Terms.DestinationMinor,
-             p.Rule, p.Anchor, p.End, p.Terms.Label);
+             p.Rule, p.Anchor, p.End, p.Terms.Label, p.AmountSchedule, p.DestinationSchedule);
         return existing.Select(Key).OrderBy(k => k.Item1).ThenBy(k => k.Item9, StringComparer.Ordinal)
             .SequenceEqual(proposed.Select(Key).OrderBy(k => k.Item1).ThenBy(k => k.Item9, StringComparer.Ordinal));
     }
@@ -396,6 +396,8 @@ public static class LoanIntegration
     /// payment account and a debt account. Principal repayments are modeled as internal
     /// transfers (neutral in consolidated expense flows), while interest, fees, and insurance
     /// are modeled as expenses in their respective categories.
+    /// Each generated schedule stores exact per-installment amounts matching the amortization
+    /// table rather than repeating the first installment.
     /// Never writes directly to the document without explicit user confirmation.
     /// </summary>
     public static IReadOnlyList<SchedulePlan> BuildSchedulePlans(
@@ -405,7 +407,8 @@ public static class LoanIntegration
         Account debtAccount,
         string? interestCategory = null,
         string? insuranceCategory = null,
-        string? feesCategory = null)
+        string? feesCategory = null,
+        DateOnly? excludeOnOrBefore = null)
     {
         ArgumentNullException.ThrowIfNull(terms);
         ArgumentNullException.ThrowIfNull(summary);
@@ -415,7 +418,11 @@ public static class LoanIntegration
             throw new ArgumentException(L.Get("Loan.CurrencyMismatchError"));
         if (summary.Rows.Count == 0) return [];
 
-        var first = summary.Rows[0];
+        var rows = excludeOnOrBefore is { } cutoff
+            ? summary.Rows.Where(r => r.Date > cutoff).ToArray()
+            : summary.Rows.ToArray();
+        if (rows.Length == 0) return [];
+
         var marker = LoanNoteMarker(terms.Id);
         var rule = terms.Frequency switch
         {
@@ -426,57 +433,141 @@ public static class LoanIntegration
         };
         var plans = new List<SchedulePlan>();
 
-        var principalMinor = ExactMoney.ToMinorUnits(first.Principal, paymentAccount.Currency);
-        if (principalMinor > 0)
+        // Helper: returns null when every occurrence has the exact same amount (compact constant plan),
+        // or the full exact per-installment series when any installment differs.
+        static ScheduleAmountSeries? SeriesIfVariable(long[] amounts) =>
+            amounts.Length > 1 && amounts.Any(a => a != amounts[0]) ? new ScheduleAmountSeries(amounts) : null;
+
+        var principalAmounts = rows.Select(r => ExactMoney.ToMinorUnits(r.Principal, paymentAccount.Currency)).ToArray();
+        if (principalAmounts.Any(a => a > 0))
         {
-            var transferTerms = new ScheduleTerms(
-                ScheduleKind.Transfer,
-                paymentAccount.Id,
-                principalMinor,
-                L.Format("Loan.SchedulePrincipalLabel", terms.Name),
-                Notes: marker,
-                DestinationId: debtAccount.Id,
-                DestinationMinor: principalMinor);
-            plans.Add(new SchedulePlan(Guid.NewGuid(), transferTerms, rule, first.Date, summary.EstimatedEndDate));
+            // Keep transfer schedule contiguous from first positive principal row through last positive row.
+            var startIdx = Array.FindIndex(principalAmounts, a => a > 0);
+            var endIdx = Array.FindLastIndex(principalAmounts, a => a > 0);
+            var slice = principalAmounts[startIdx..(endIdx + 1)];
+            if (slice.All(a => a > 0))
+            {
+                var series = SeriesIfVariable(slice);
+                var transferTerms = new ScheduleTerms(
+                    ScheduleKind.Transfer,
+                    paymentAccount.Id,
+                    slice[0],
+                    L.Format("Loan.SchedulePrincipalLabel", terms.Name),
+                    Notes: marker,
+                    DestinationId: debtAccount.Id,
+                    DestinationMinor: slice[0]);
+                plans.Add(new SchedulePlan(Guid.NewGuid(), transferTerms, rule, rows[startIdx].Date, rows[endIdx].Date)
+                {
+                    AmountSchedule = series,
+                    DestinationSchedule = series
+                });
+            }
+            else
+            {
+                // Non-contiguous positive principal installments: emit one exact plan per contiguous segment.
+                var idx = startIdx;
+                while (idx <= endIdx)
+                {
+                    while (idx <= endIdx && principalAmounts[idx] <= 0) idx++;
+                    if (idx > endIdx) break;
+                    var segStart = idx;
+                    while (idx <= endIdx && principalAmounts[idx] > 0) idx++;
+                    var segEnd = idx - 1;
+                    var seg = principalAmounts[segStart..(segEnd + 1)];
+                    var series = SeriesIfVariable(seg);
+                    var transferTerms = new ScheduleTerms(
+                        ScheduleKind.Transfer,
+                        paymentAccount.Id,
+                        seg[0],
+                        L.Format("Loan.SchedulePrincipalLabel", terms.Name),
+                        Notes: marker,
+                        DestinationId: debtAccount.Id,
+                        DestinationMinor: seg[0]);
+                    plans.Add(new SchedulePlan(Guid.NewGuid(), transferTerms, seg.Length == 1 ? new ScheduleRule(ScheduleUnit.Once) : rule,
+                        rows[segStart].Date, rows[segEnd].Date)
+                    {
+                        AmountSchedule = series,
+                        DestinationSchedule = series
+                    });
+                }
+            }
         }
 
-        var interestMinor = ExactMoney.ToMinorUnits(first.Interest, paymentAccount.Currency);
-        if (interestMinor > 0)
+        var interestAmounts = rows.Select(r => ExactMoney.ToMinorUnits(r.Interest, paymentAccount.Currency)).ToArray();
+        if (interestAmounts.Any(a => a > 0))
         {
+            var startIdx = Array.FindIndex(interestAmounts, a => a > 0);
+            var endIdx = Array.FindLastIndex(interestAmounts, a => a > 0);
+            var slice = interestAmounts[startIdx..(endIdx + 1)];
+            var series = SeriesIfVariable(slice);
             var interestTerms = new ScheduleTerms(
                 ScheduleKind.Expense,
                 paymentAccount.Id,
-                interestMinor,
+                slice[0],
                 L.Format("Loan.ScheduleInterestLabel", terms.Name),
                 Notes: marker,
                 Category: interestCategory);
-            plans.Add(new SchedulePlan(Guid.NewGuid(), interestTerms, rule, first.Date, summary.EstimatedEndDate));
+            plans.Add(new SchedulePlan(Guid.NewGuid(), interestTerms, slice.Length == 1 ? new ScheduleRule(ScheduleUnit.Once) : rule,
+                rows[startIdx].Date, rows[endIdx].Date)
+            {
+                AmountSchedule = series
+            });
         }
 
-        var insuranceMinor = ExactMoney.ToMinorUnits(first.Insurance, paymentAccount.Currency);
-        if (insuranceMinor > 0)
+        var insuranceAmounts = rows.Select(r => ExactMoney.ToMinorUnits(r.Insurance, paymentAccount.Currency)).ToArray();
+        if (insuranceAmounts.Any(a => a > 0))
         {
+            var startIdx = Array.FindIndex(insuranceAmounts, a => a > 0);
+            var endIdx = Array.FindLastIndex(insuranceAmounts, a => a > 0);
+            var slice = insuranceAmounts[startIdx..(endIdx + 1)];
+            var series = SeriesIfVariable(slice);
             var insTerms = new ScheduleTerms(
                 ScheduleKind.Expense,
                 paymentAccount.Id,
-                insuranceMinor,
+                slice[0],
                 L.Format("Loan.ScheduleInsuranceLabel", terms.Name),
                 Notes: marker,
                 Category: insuranceCategory);
-            plans.Add(new SchedulePlan(Guid.NewGuid(), insTerms, rule, first.Date, summary.EstimatedEndDate));
+            plans.Add(new SchedulePlan(Guid.NewGuid(), insTerms, slice.Length == 1 ? new ScheduleRule(ScheduleUnit.Once) : rule,
+                rows[startIdx].Date, rows[endIdx].Date)
+            {
+                AmountSchedule = series
+            });
         }
 
-        var feesMinor = ExactMoney.ToMinorUnits(first.Fees, paymentAccount.Currency);
-        if (feesMinor > 0)
+        var feeAmounts = rows.Select(r => ExactMoney.ToMinorUnits(r.Fees, paymentAccount.Currency)).ToArray();
+        if (feeAmounts.Any(a => a > 0))
         {
-            var feeTerms = new ScheduleTerms(
-                ScheduleKind.Expense,
-                paymentAccount.Id,
-                feesMinor,
-                L.Format("Loan.ScheduleFeesLabel", terms.Name),
-                Notes: marker,
-                Category: feesCategory);
-            plans.Add(new SchedulePlan(Guid.NewGuid(), feeTerms, rule, first.Date, first.Date));
+            var startIdx = Array.FindIndex(feeAmounts, a => a > 0);
+            var endIdx = Array.FindLastIndex(feeAmounts, a => a > 0);
+            if (startIdx == endIdx)
+            {
+                var feeTerms = new ScheduleTerms(
+                    ScheduleKind.Expense,
+                    paymentAccount.Id,
+                    feeAmounts[startIdx],
+                    L.Format("Loan.ScheduleFeesLabel", terms.Name),
+                    Notes: marker,
+                    Category: feesCategory);
+                plans.Add(new SchedulePlan(Guid.NewGuid(), feeTerms, new ScheduleRule(ScheduleUnit.Once),
+                    rows[startIdx].Date, rows[startIdx].Date));
+            }
+            else
+            {
+                var slice = feeAmounts[startIdx..(endIdx + 1)];
+                var series = SeriesIfVariable(slice);
+                var feeTerms = new ScheduleTerms(
+                    ScheduleKind.Expense,
+                    paymentAccount.Id,
+                    slice[0],
+                    L.Format("Loan.ScheduleFeesLabel", terms.Name),
+                    Notes: marker,
+                    Category: feesCategory);
+                plans.Add(new SchedulePlan(Guid.NewGuid(), feeTerms, rule, rows[startIdx].Date, rows[endIdx].Date)
+                {
+                    AmountSchedule = series
+                });
+            }
         }
 
         return plans.AsReadOnly();
