@@ -14,6 +14,9 @@
     <ProjectReference Include="../../src/Moneta.Infrastructure/Moneta.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Moneta.Updates/Moneta.Updates.csproj" />
     <Compile Include="../../src/Moneta.App/SettingsStore.cs" Link="SettingsStore.cs" />
+    <Compile Include="../../src/Moneta.App/AttachmentDrafts.cs" Link="AttachmentDrafts.cs" />
+    <Compile Include="../../src/Moneta.App/DraftSnapshot.cs" Link="DraftSnapshot.cs" />
+    <Compile Include="../../src/Moneta.App/PasswordStrength.cs" Link="PasswordStrength.cs" />
     <Compile Include="../../src/Moneta.App/DocumentWorkspace.cs" Link="DocumentWorkspace.cs" />
     <Compile Include="../../src/Moneta.App/ExchangeRateSession.cs" Link="ExchangeRateSession.cs" />
     <Compile Include="../../src/Moneta.App/TransactionEntry.cs" Link="TransactionEntry.cs" />

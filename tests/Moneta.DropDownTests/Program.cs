@@ -42,6 +42,11 @@ internal static partial class Program
             Mission41Matrix.RunVisualMatrix(m41Visual);
             return 0;
         }
+        if (args is ["--mission43-visual", var m43Visual])
+        {
+            Mission43Matrix.RunVisualMatrix(m43Visual);
+            return 0;
+        }
         var dictionaries = app.Resources.MergedDictionaries;
         ResourceDictionary Theme(string name) => new()
         {
