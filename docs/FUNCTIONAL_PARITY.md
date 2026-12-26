@@ -6,10 +6,10 @@
 
 | Capacité | État à la fin des fondations M42 | À intégrer et qualifier |
 |---|---|---|
-| Mot de passe et protection locale facultative | Création, ouverture, changement et transformations sur copie dans les services | Dialogues, choix utilisateur, ouverture depuis Windows |
-| Sauvegardes protégées | Manifeste authentifié, vérification, cadence, rotation par génération de clé et restauration | Historique, sélection des anciennes familles, messages |
-| Verrouillage | Session, minuteur, annulation, fermeture et brouillon chiffré en RAM | Événements Windows, sérialisation des vues et de l’historique, reprise WPF |
-| Pièces jointes | BLOB internes au schéma 12, références, empreintes et mutations transactionnelles | Gestion graphique, confirmations et extraction explicite |
+| Mot de passe et protection locale facultative | Création, ouverture, changement et transformations sur copie dans les services | Intégré en M43 (`NewDocumentWindow`, `PasswordDialog`, `SecurityCenterWindow`, `MonetaFile.Identify`) ; audit indépendant et qualification finale en M44 |
+| Sauvegardes protégées | Manifeste authentifié, vérification, cadence, rotation par génération de clé et restauration | Intégré en M43 (`MainWindow.Backups.cs`, `BackupHistoryWindow`, `Unverified` / `RotationIncomplete`) |
+| Verrouillage | Session, minuteur, annulation, fermeture et brouillon chiffré en RAM | Intégré en M43 (`ProtectedSession`, `WindowsSessionWatcher`, `ApplyLockedVisualState`, `DraftSnapshot` v1 avec Undo/Redo) |
+| Pièces jointes | BLOB internes au schéma 12, références, empreintes et mutations transactionnelles | Intégré en M43 (`AttachmentsWindow`, `TransactionWindow`, renommage, export averti, temporaire privé nettoyé) |
 
 Aucune équivalence du format protégé avec BankPerfect n’est revendiquée. [Contrats M43](MISSION_43_HANDOFF.md) · [Limites](THREAT_MODEL.md)
 
