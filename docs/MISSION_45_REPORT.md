@@ -94,7 +94,17 @@
 - **Traductions non relues intégralement par des locuteurs natifs** pour les 13 langues ajoutées en 0.6.0.
 - **Observation mineure de message `WriteFailed`** : `Strings.resx:4125` affiche `Impossible de traiter le dossier Moneta : ` sans message système concaténé dans `dex.Message` pour les `DocumentException` levées sans détail texte ; aucun impact sur l’intégrité ni la récupération.
 
-## 9. Publication, vérification publique, sites et transmission
+## 9. Publication, vérification publique, sites, nettoyage et transmission
 
-- **Publication GitHub `v0.7.1`, vérification anonyme, test public `0.7.0 → 0.7.1`, `moneta-site` (15 langues) et `roman-cuisset` (9 langues)** : complétés à l’étape suivante de clôture M45 et consignés en mise à jour documentaire finale.
+- **Commit & tag `v0.7.1`** : `56c5a233a3f7e467dbe1240f0736d8cae8a892ad` (`origin/main`, tag annoté `v0.7.1` intact). Tag `v0.7.0` (`3a9f6987a3141aa5e2face713322f178eb15854b`) et ses 5 artefacts inchangés.
+- **Release GitHub publique (prerelease Alpha)** : `https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.1` (`2026-12-26T20:18:30Z`, `prerelease=true`, `draft=false`).
+  - `Moneta-0.7.1-win-x64.exe` (`62 385 214` o, SHA-256 `56c63ded33fed3fa53ddb50653ecefc731bd43a77c0971b75e7d3bb52bb1f97a`, Authenticode `NotSigned`) — HTTP 200 anonyme OK.
+  - `moneta-update.json` (`9 541` o, SHA-256 `2eb10ac5f6fe8aa9c52ec9bbb577f03999413a219ba192c1d9b2220dec6058b2`, ECDSA P-256 valide, altération rejetée) — HTTP 200 anonyme OK.
+  - `NOTES-DE-VERSION.md` (`6 829` o, SHA-256 `bfc170fc507af80203a48be931f415e56ae9284c13d5e3f8d477e3dcf89205ca`) — HTTP 200 anonyme OK.
+  - `GUIDE-DE-PREMIERE-UTILISATION.md` (`10 911` o, SHA-256 `fa585822012f44ee194f3a3bb4c504adb849998f66a7159756b80d74f41b1311`) — HTTP 200 anonyme OK.
+  - `SHA256SUMS.txt` (`360` o, SHA-256 `12cc2571af94ddb86d32ce4df292a51e8268ee773d7ea2d79d9db282c1a413cb`) — HTTP 200 anonyme OK.
+- **Vérification réelle `UpdateClient` `0.7.0 → 0.7.1` & `0.6.0 → 0.7.1`** (`Moneta.Updates.dll` publié en 0.7.0 contre GitHub en direct) : `CHECK_070_FOUND=True`, `OFFER_070_VERSION=0.7.1`, `TAMPER_REJECTED=True`, `DOWNLOAD_OK=True` (`62 385 214` o, SHA-256 et version Windows vérifiés), `STAGE_ENVELOPE_OK=True`, `STAGE_CLEANED=True`, `CHECK_060_FOUND=True` (`0.7.1`). *(Note : l’exécution physique d’`UpdateHost` en session vierge Sandbox reste reportée à `0.9.0 Beta`.)*
+- **Site officiel `moneta-site` (`65d4069`, 15 langues, 90 pages)** : mis à jour vers `0.7.1 Alpha` (`45 300` chaînes, lien `GUIDE-DE-PREMIERE-UTILISATION.md` ajouté dans les 15 langues), build 92 pages + `tests/site.test.mjs` **9/9 PASS**. Vérification en direct : **90/90 HTTP 200**, **0 échec**, lien `GUIDE-DE-PREMIERE-UTILISATION.md` présent **15/15**, `0.7.1` présent sur téléchargement/nouveautés **30/30**.
+- **Site personnel `roman-cuisset` (`696dc6f`, 9 langues, fiche Moneta uniquement)** : `catalog.ts` + `currentState` des 9 langues mis à jour (aucun autre projet modifié), build 92 pages + `astro check` **0 erreur / 0 avertissement / 0 indice**. Vérification en direct : **9/9 HTTP 200**, `0.7.1` présent **9/9**.
+- **Nettoyage & espace disque final** : ~399 Mio de doublons temporaires supprimés (`private/m45-anon-verify`, `private/m45-release`, `private/m45-candidate/app`, `private/m45-sandbox/input/Moneta-0.7.1-win-x64.exe`, `D:\MonetaQA\m45-candidate\dist`), aucun `.vhdx` résiduel. Preuves (`private/m45-qual/results/`) et scripts reproductibles (`Test-M45VhdxSaturation.ps1`, `QualRunner`) conservés. Espace libre final : **`C:\` 26,34 Gio**, **`D:\` 277,52 Gio**, **`E:\` 133,51 Gio**.
 - **Transmission vers 0.8.0** : voir [VERSION_0_8_0_HANDOFF.md](VERSION_0_8_0_HANDOFF.md). Aucune fonctionnalité `0.8.0` commencée.
