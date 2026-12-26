@@ -3,7 +3,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <VersionPrefix>0.6.0</VersionPrefix>
+    <VersionPrefix>0.7.0</VersionPrefix>
     <Product>Moneta</Product>
     <Copyright>Copyright (c) 2026 Roman Cuisset</Copyright>
     <Nullable>enable</Nullable>

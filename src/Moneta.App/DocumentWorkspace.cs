@@ -17,6 +17,7 @@ public sealed class DocumentWorkspace : IDisposable
     private readonly Func<IReadOnlyList<string>>? _activeCurrencyCodes;
     private readonly Func<TimeSpan>? _autoLockTimeout;
     private readonly Action<LockReason>? _onSessionLocked;
+    private readonly Action<LockReason>? _beforeInactivityLock;
     private readonly object _stateSync = new();
 
     private MonetaFile? _file;
@@ -49,12 +50,14 @@ public sealed class DocumentWorkspace : IDisposable
         Func<bool> newestFirst,
         Func<IReadOnlyList<string>>? activeCurrencyCodes = null,
         Func<TimeSpan>? autoLockTimeout = null,
-        Action<LockReason>? onSessionLocked = null)
+        Action<LockReason>? onSessionLocked = null,
+        Action<LockReason>? beforeInactivityLock = null)
     {
         _newestFirst = newestFirst;
         _activeCurrencyCodes = activeCurrencyCodes;
         _autoLockTimeout = autoLockTimeout;
         _onSessionLocked = onSessionLocked;
+        _beforeInactivityLock = beforeInactivityLock;
     }
 
     private TimeSpan CurrentAutoLockTimeout()
@@ -200,7 +203,7 @@ public sealed class DocumentWorkspace : IDisposable
         ProtectedSession? session = null;
         try
         {
-            session = new ProtectedSession(candidate, CurrentAutoLockTimeout(), HandleSessionInvalidated);
+            session = new ProtectedSession(candidate, CurrentAutoLockTimeout(), HandleSessionInvalidated, beforeInactivityLock: _beforeInactivityLock);
             var proxy = new SessionLedgerProxy(session);
             var model = new MainViewModel(snapshot, proxy, _newestFirst());
             model.SelectedAccount ??= model.VisibleAccounts.FirstOrDefault();
@@ -218,6 +221,7 @@ public sealed class DocumentWorkspace : IDisposable
     private void HandleSessionInvalidated(LockReason reason)
     {
         Interlocked.Increment(ref _sessionGeneration);
+        ClearViewStateAfterLock();
         _onSessionLocked?.Invoke(reason);
         SessionLocked?.Invoke(this, reason);
         Changed?.Invoke(this, EventArgs.Empty);
@@ -244,14 +248,17 @@ public sealed class DocumentWorkspace : IDisposable
 
     public void ClearViewStateAfterLock()
     {
-        ClearPendingAttachments();
-        _committedAttachmentCounts = new();
-        _savedSnapshot = null;
-        if (Model is not null)
+        lock (_stateSync)
         {
-            Model.PropertyChanged -= ModelChanged;
-            Model.DiscardDraftHistory();
-            Model = null;
+            ClearPendingAttachments();
+            _committedAttachmentCounts = new();
+            _savedSnapshot = null;
+            if (Model is not null)
+            {
+                Model.PropertyChanged -= ModelChanged;
+                Model.DiscardDraftHistory();
+                Model = null;
+            }
         }
     }
 

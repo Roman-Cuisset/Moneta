@@ -11,7 +11,8 @@ public partial class MainWindow
 {
     private WindowsSessionWatcher? _sessionWatcher;
     private readonly AttachmentTempManager _attachmentTemps = new();
-    private bool _lockingInProgress;
+    private int _lockingInProgress;
+    private bool _draftSealFailed;
     private string? _lockedFolderLabel;
 
     private void InitializeSecurity()
@@ -24,8 +25,19 @@ public partial class MainWindow
         });
         _workspace.SessionLocked += (_, reason) =>
         {
-            if (Dispatcher.CheckAccess()) ApplyLockedVisualState(reason);
-            else Dispatcher.BeginInvoke(() => ApplyLockedVisualState(reason));
+            if (Dispatcher.CheckAccess())
+            {
+                ApplyLockedVisualState(reason);
+                _workspace.ConfirmUiCleared();
+            }
+            else
+            {
+                Dispatcher.BeginInvoke(() =>
+                {
+                    ApplyLockedVisualState(reason);
+                    _workspace.ConfirmUiCleared();
+                });
+            }
         };
         PreviewMouseDown += (_, _) => _workspace.NotifyActivity();
         PreviewKeyDown += (_, _) => _workspace.NotifyActivity();
@@ -110,27 +122,48 @@ public partial class MainWindow
         }
     }
 
-    internal async Task LockNowAsync(LockReason reason = LockReason.Manual)
+    internal void CaptureAndStageDraftOnDispatcher()
     {
-        if (_lockingInProgress || !_workspace.IsProtected) return;
-        _lockingInProgress = true;
+        if (!_workspace.IsProtected || _workspace.IsLocked) return;
         try
         {
-            if (!_workspace.IsLocked && _workspace.Model is not null)
+            if (Dispatcher.CheckAccess()) CaptureAndStageDraftCore();
+            else Dispatcher.Invoke(CaptureAndStageDraftCore, System.Windows.Threading.DispatcherPriority.Send,
+                new CancellationTokenSource(TimeSpan.FromSeconds(2)).Token);
+        }
+        catch
+        {
+            _draftSealFailed = true;
+        }
+    }
+
+    private void CaptureAndStageDraftCore()
+    {
+        if (_workspace.IsLocked || _workspace.Model is null) return;
+        _lockedFolderLabel = Path.GetFileName(_workspace.FilePath ?? _workspace.Model.DocumentName);
+        var draft = _workspace.CaptureCurrentDraft(
+            QuickTransaction.CaptureDraftState(),
+            _workspace.Model.SelectedRow?.Transaction.Id,
+            _workspace.Model.PageOffset);
+        if (draft is not null) _workspace.StageDraft(draft);
+    }
+
+    internal async Task LockNowAsync(LockReason reason = LockReason.Manual)
+    {
+        if (!_workspace.IsProtected || Interlocked.CompareExchange(ref _lockingInProgress, 1, 0) != 0) return;
+        try
+        {
+            if (!_workspace.IsLocked)
             {
-                _lockedFolderLabel = Path.GetFileName(_workspace.FilePath ?? _workspace.Model.DocumentName);
-                // Best-effort seal of unsaved edits before clearing views.
+                _draftSealFailed = false;
                 try
                 {
-                    var draft = _workspace.CaptureCurrentDraft(
-                        QuickTransaction.CaptureDraftState(),
-                        _workspace.Model.SelectedRow?.Transaction.Id,
-                        _workspace.Model.PageOffset);
-                    if (draft is not null) _workspace.StageDraft(draft);
+                    if (Dispatcher.CheckAccess()) CaptureAndStageDraftCore();
+                    else await Dispatcher.InvokeAsync(CaptureAndStageDraftCore);
                 }
                 catch
                 {
-                    // Draft could not be sealed (e.g., > 64 MiB or session already expiring); continue locking immediately.
+                    _draftSealFailed = true;
                 }
             }
 
@@ -147,8 +180,9 @@ public partial class MainWindow
         }
         finally
         {
-            _lockingInProgress = false;
-            CommandManager.InvalidateRequerySuggested();
+            Interlocked.Exchange(ref _lockingInProgress, 0);
+            if (Dispatcher.CheckAccess()) CommandManager.InvalidateRequerySuggested();
+            else _ = Dispatcher.BeginInvoke(CommandManager.InvalidateRequerySuggested);
         }
     }
 
@@ -196,6 +230,8 @@ public partial class MainWindow
                 LockReason.Suspending or LockReason.Resuming => L.Get("Security.LockedSuspended"),
                 _ => L.Get("Security.LockedManual")
             };
+            if (_draftSealFailed)
+                LockedReasonText.Text += Environment.NewLine + L.Get("Security.DraftSealFailedTitle");
             Title = "Moneta — " + L.Get("Security.LockedTitle");
             UnlockButton.Focus();
         }
@@ -229,7 +265,12 @@ public partial class MainWindow
             UpdateDocumentState();
             if (restoredDraft?.QuickEntry is { } qe)
                 QuickTransaction.RestoreDraftState(qe);
-            if (_workspace.HasDraft)
+            if (_draftSealFailed)
+            {
+                _draftSealFailed = false;
+                MonetaDialog.Show(this, L.Get("Security.DraftSealFailedTitle"), L.Get("Security.LockedTitle"), DialogButtons.Ok, DialogKind.Warning);
+            }
+            else if (_workspace.HasDraft)
                 DevelopmentNotice.Text = L.Get("Security.DraftRestoredNotice");
         }
         finally { PasswordPolicy.ZeroChars(password); }
@@ -353,6 +394,12 @@ public partial class MainWindow
     private async Task RemoveProtectionAsync()
     {
         if (!_workspace.IsProtected || _workspace.FilePath is not { } source) return;
+        if (_workspace.HasUnsavedChanges || _workspace.HasDraft)
+        {
+            var answer = MonetaDialog.Show(this, L.Get("Security.SaveBeforeChangePassword"),
+                L.Get("Security.RemoveProtectionTitle"), DialogButtons.YesNo, DialogKind.Question);
+            if (answer != DialogChoice.Yes || !await SaveAsync()) return;
+        }
         var dialog = new PasswordDialog(PasswordDialogMode.ConfirmRemove) { Owner = this };
         if (dialog.ShowDialog() != true) return;
         var password = dialog.TakePassword();

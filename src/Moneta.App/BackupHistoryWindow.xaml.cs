@@ -71,7 +71,7 @@ public partial class BackupHistoryWindow : Window
             var rows = versions.Select(v =>
             {
                 _protectedMap[v.Generation] = v;
-                var info = new BackupVersion(1, v.Generation, _document, v.CreatedUtc, v.Kind, 12,
+                var info = new BackupVersion(1, v.Generation, _document, v.CreatedUtc, v.Kind, MonetaFile.CurrentSchemaVersion,
                     new FileInfo(v.Path).Exists ? new FileInfo(v.Path).Length : 0, v.Sha256);
                 return new VersionRow(new BackupHistoryEntry(v.Generation, info, v.Path, L.Get("Security.BackupProtectedVerified")));
             }).ToArray();

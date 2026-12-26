@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.6.0/Moneta-0.6.0-win-x64.exe"><strong>Download Moneta 0.6.0 Alpha for Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.0/Moneta-0.7.0-win-x64.exe"><strong>Download Moneta 0.7.0 Alpha for Windows</strong></a><br>
   <sub>Windows 11 x64 · standalone installer · .NET runtime included · no SDK required</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.6.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Latest public version" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
   <img alt="Platform: Windows 11 x64" src="https://img.shields.io/badge/platform-Windows%2011%20x64-0b1f3a?style=flat-square">
@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Official website</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">All releases</a> ·
-  <a href="docs/releases/0.6.0.md">What’s new</a> ·
+  <a href="docs/releases/0.7.0.md">What’s new</a> ·
   <a href="docs/ALPHA_GUIDE.md">Alpha guide</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
@@ -35,6 +35,17 @@
 Moneta brings your accounts, operations, currencies, budgets, and backups together in one desktop application. Your financial documents remain local files that you choose and control — no online account is required.
 
 The downloads badge counts GitHub release assets across all versions, including technical assets. One person may download several assets.
+
+## New in 0.7.0 Alpha
+
+- **Optional local encryption (`MONETASE v1`).** Protect folders at creation or on a copy (`Accounts → Security Center`) using standard .NET primitives: `AES-256-GCM` (16-byte tag), `PBKDF2-HMAC-SHA-256` (1,200,000 iterations, 32-byte salt), and `HKDF-SHA-256` with fresh keys and nonces per write. SQLite runs strictly in volatile memory with no plaintext WAL, SHM, or journal on disk. **There is no password recovery.**
+- **True locking & sealed in-memory drafts.** Manual lock (`Ctrl+Shift+L`), configurable inactivity timeout (10 minutes default), Windows session lock (`Win+L`), and suspend. Views, secondary windows, and workspace plaintext references are purged on lock. Pending edits (including quick entry, attachments, and full Undo/Redo history) are sealed in RAM before locking (64 MiB limit; volatile on hard crash or power loss).
+- **Authenticated protected backups.** Integrated `AES-256-GCM`-authenticated manifest, salt-family history, verified rotation, explicit `Unverified` / `RotationIncomplete` alerts, and verified restore to a new copy. Old backups keep their original password across password changes.
+- **Internal attachments (SQLite schema 12).** `STRICT` `Attachments` table with `SHA-256` verification, add/rename/remove, warned export, and voluntary external open via a private temporary directory cleaned on lock, exit, and next startup (PDF, PNG, JPEG, WebP; 16 MiB/file, 128 MiB total, 4,096 max; 256 MiB protected folder limit).
+- **Exact loan schedules & release notes.** Per-installment exact principal/interest/insurance/fee amounts (`ScheduleAmountSeries` / `TermsAt`), sans-serif `ReleaseNotesDocument` font stack with CJK fallbacks, 131 new localized keys across all 15 languages, and `en-US` typo fix (`The original is retained.`).
+- **Schema 12 & preferences 8 migration.** Opening a 0.6.0 (schema 11) file creates a migrated copy and a verified pre-migration backup while preserving the original bit-for-bit.
+
+[Release notes](docs/releases/0.7.0.md) · [Security architecture](docs/SECURITY_ARCHITECTURE.md) · [Threat model](docs/THREAT_MODEL.md) · [Encrypted storage](docs/ENCRYPTED_STORAGE.md)
 
 ## New in 0.6.0 Alpha
 
@@ -117,7 +128,7 @@ Moneta does not require an online account and does not send your financial docum
 
 ## Install, first steps and upgrade
 
-1. Download **[Moneta-0.5.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.5.0/Moneta-0.5.0-win-x64.exe)** and run it. It installs for your Windows user account with the .NET runtime included.
+1. Download **[Moneta-0.7.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.0/Moneta-0.7.0-win-x64.exe)** and run it. It installs for your Windows user account with the .NET runtime included.
 2. Open **Moneta** from the Start menu.
 3. To explore without creating a document, choose **Fichier → Mode démonstration**. The demo uses fictional data and cannot save financial changes.
 4. To start your own document, choose **Fichier → Nouveau dossier**, then **Comptes → Ajouter un compte**.
@@ -129,15 +140,15 @@ The application is available in French and US English; the menu names above are 
 
 From Alpha 0.3.0, choose **Help → Check for updates**, or close Moneta and run the official installer. Alpha 0.1.0 must first follow the [manual upgrade to 0.2.0](docs/releases/0.2.0.md). Make a verified backup before upgrading.
 
-**Schema 10 and migration from 0.4.0.** Opening a schema 9 document creates a separate schema 10 copy after a verified pre-migration backup and an integrity check. Keep the original to reopen it in 0.4.0. Local preferences move to schema 6 and include active currencies, rate sources, and import profiles.
+**Schema 12 and migration from 0.6.0.** Opening a schema 11 document creates a separate schema 12 copy after a verified pre-migration backup and an integrity check. Keep the original to reopen it in 0.6.0. Local preferences move to schema 8 and add `AutoLockMinutes` (default `10`).
 
-The 0.5.0 installer has Authenticode status `NotSigned`. Windows may show a SmartScreen warning about an unknown publisher. Moneta verifies the signed update catalogue (ECDSA P-256) and checks the installer digest. For manual installation, compare the file with the published [SHA-256 checksum](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.5.0/SHA256SUMS.txt).
+The 0.7.0 installer has Authenticode status `NotSigned`. Windows may show a SmartScreen warning about an unknown publisher. Moneta verifies the signed update catalogue (ECDSA P-256) and checks the installer digest. For manual installation, compare the file with the published [SHA-256 checksum](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.0/SHA256SUMS.txt).
 
-## 0.5.0 Alpha
+## 0.7.0 Alpha
 
-Moneta is usable, but still in Alpha. **Windows 11 x64** is the only qualified target, and its interface is available in **French and US English**. Some features may still change. BankPerfect import covers only the supported V5 scope and refuses unsupported files. Conversions need an official rate or a valid local cache, and a few historical amounts below the smallest currency unit are rejected rather than rounded. Documents and backups are stored unencrypted, and the installer is not yet Authenticode-signed.
+Moneta is usable, but still in Alpha. **Windows 11 x64** is the only qualified target, and its interface is available in **15 offline languages**. Encryption is optional and has no password recovery. Capacity limits in v1: 256 MiB protected folder, 16 MiB per attachment, 128 MiB total attachments, 4,096 attachments max, 64 MiB sealed in-memory drafts. Some features may still change. The installer is not yet Authenticode-signed, and no external third-party cryptographic certification has been performed.
 
-Planned for later versions: import/export CSV, QIF and OFX, spreadsheet exchange and printing (0.5.0); annual budgets, advanced reports and credit simulator (0.6.0); password protection and locking (0.7.0); BankPerfect extra fields and further functional parity (0.8.0). [Roadmap](docs/ROADMAP.md) (French).
+Planned for 0.8.0: portfolio tracking, further BankPerfect functional parity, and storage architecture review for larger folders. [Roadmap](docs/ROADMAP.md) (French).
 
 Try Moneta with a fictional document first, keep independent backups, and verify a restore before using it with important data.
 

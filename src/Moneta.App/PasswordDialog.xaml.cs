@@ -241,5 +241,12 @@ public partial class PasswordDialog : Window
         PasswordRevealBox.Clear();
         ConfirmBox.Clear();
         ConfirmRevealBox.Clear();
+        if (DialogResult != true)
+        {
+            PasswordPolicy.ZeroChars(_current);
+            _current = null;
+            PasswordPolicy.ZeroChars(_password);
+            _password = null;
+        }
     }
 }

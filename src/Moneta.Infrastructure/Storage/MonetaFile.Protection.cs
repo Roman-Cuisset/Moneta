@@ -85,6 +85,7 @@ public sealed partial class MonetaFile
     {
         source = ValidatePath(source, true);
         destination = ValidatePath(destination, false);
+        if ((File.GetAttributes(source) & FileAttributes.ReparsePoint) != 0) throw ProtectedEnvelope.Failure();
         using var gate = AcquireOwnership(source);
         using var file = File.OpenRead(source);
         ValidateSignature(source);

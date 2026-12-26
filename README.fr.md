@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.6.0/Moneta-0.6.0-win-x64.exe"><strong>Télécharger Moneta 0.6.0 Alpha pour Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.0/Moneta-0.7.0-win-x64.exe"><strong>Télécharger Moneta 0.7.0 Alpha pour Windows</strong></a><br>
   <sub>Windows 11 x64 · installateur autonome · runtime .NET inclus · aucun SDK requis</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.6.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Dernière version publique" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/licence-MIT-2ea44f?style=flat-square"></a>
   <img alt="Plateforme : Windows 11 x64" src="https://img.shields.io/badge/plateforme-Windows%2011%20x64-0b1f3a?style=flat-square">
@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Site officiel</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">Toutes les versions</a> ·
-  <a href="docs/releases/0.6.0.md">Nouveautés</a> ·
+  <a href="docs/releases/0.7.0.md">Nouveautés</a> ·
   <a href="docs/ALPHA_GUIDE.md">Guide Alpha</a> ·
   <a href="CHANGELOG.md">Journal des versions</a>
 </p>
@@ -35,6 +35,17 @@
 Moneta réunit vos comptes, vos opérations, vos devises, vos budgets et vos sauvegardes dans une application de bureau. Vos dossiers financiers restent des fichiers locaux que vous choisissez et maîtrisez. Aucun compte en ligne n’est nécessaire.
 
 Le badge de téléchargements compte les fichiers distribués par GitHub pour toutes les versions, y compris les fichiers techniques. Une même personne peut télécharger plusieurs fichiers.
+
+## Nouveautés de la 0.7.0 Alpha
+
+- **Chiffrement local facultatif (`MONETASE v1`).** Protégez un dossier à la création ou sur une copie (`Comptes → Centre de sécurité`) avec les primitives .NET standard : `AES-256-GCM` (tag 16 octets), `PBKDF2-HMAC-SHA-256` (1 200 000 itérations, sel 32 octets) et `HKDF-SHA-256` avec clés et nonces renouvelés à chaque écriture. La base SQLite fonctionne exclusivement en mémoire volatile (aucun WAL, SHM ou journal en clair sur disque). **Aucune récupération n’est possible sans mot de passe.**
+- **Verrouillage réel et brouillons scellés.** Verrouillage manuel (`Ctrl+Shift+L`), par inactivité (10 min par défaut, configurable), verrouillage de session Windows (`Win+L`) et mise en veille. Les vues, fenêtres secondaires et références en clair sont purgées. Les brouillons (saisie rapide, pièces jointes, historique Annuler/Refaire complet) sont scellés en RAM avant verrouillage (plafond 64 Mio ; volatils en cas de coupure brutale).
+- **Sauvegardes protégées authentifiées.** Manifeste intégré authentifié par `AES-256-GCM`, historique par famille de sel, rotation vérifiée, alertes explicites (`Unverified`, `RotationIncomplete`) et restauration vérifiée vers une nouvelle copie. Les anciennes sauvegardes conservent leur mot de passe d’époque.
+- **Pièces jointes internes (schéma SQLite 12).** Table `STRICT` `Attachments` avec contrôle `SHA-256`, ajout, renommage, retrait, export averti et ouverture externe volontaire via un répertoire temporaire privé nettoyé au verrouillage, à la fermeture et au démarrage suivant (PDF, PNG, JPEG, WebP ; 16 Mio/pièce, 128 Mio cumulés, 4 096 max ; 256 Mio max pour le dossier protégé).
+- **Échéanciers d’emprunt exacts et notes de mise à jour.** Montants exacts par échéance (`ScheduleAmountSeries` / `TermsAt`), police sans-serif harmonisée (`Segoe UI Variable Text` + secours CJK) dans `ReleaseNotesDocument`, 131 nouvelles clés dans les 15 langues et correction de la coquille `en-US` (`The original is retained.`).
+- **Migration schéma 12 et préférences 8.** L’ouverture d’un dossier 0.6.0 (schéma 11) crée une copie migrée et une sauvegarde vérifiée préalable en conservant l’original bit à bit intact.
+
+[Notes de version](docs/releases/0.7.0.md) · [Architecture de sécurité](docs/SECURITY_ARCHITECTURE.md) · [Modèle de menaces](docs/THREAT_MODEL.md) · [Stockage chiffré](docs/ENCRYPTED_STORAGE.md)
 
 ## Nouveautés de la 0.6.0 Alpha
 

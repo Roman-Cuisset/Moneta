@@ -97,7 +97,7 @@ public partial class MainWindow
                                 ? L.Format("Security.BackupUnverifiedNotice", result.Unverified)
                                 : result.Published is not null ? L.Get("Backups.BackupVerifiedAndPublished") : null;
                         var latest = result.Published is { } p
-                            ? new BackupVersion(1, p.Generation, current.Snapshot.Id, p.CreatedUtc, p.Kind, 12, 0, p.Sha256)
+                            ? new BackupVersion(1, p.Generation, current.Snapshot.Id, p.CreatedUtc, p.Kind, MonetaFile.CurrentSchemaVersion, 0, p.Sha256)
                             : notice.Latest;
                         notice = notice with { Latest = latest, Outcome = outcome };
                     }
@@ -118,7 +118,7 @@ public partial class MainWindow
                     {
                         var (versions, unverified) = await Task.Run(() => _workspace.GetProtectedHistory(_backupLibrary, current.Policy, cancellation.Token));
                         var latest = versions.Count > 0
-                            ? new BackupVersion(1, versions[0].Generation, current.Snapshot.Id, versions[0].CreatedUtc, versions[0].Kind, 12, 0, versions[0].Sha256)
+                            ? new BackupVersion(1, versions[0].Generation, current.Snapshot.Id, versions[0].CreatedUtc, versions[0].Kind, MonetaFile.CurrentSchemaVersion, 0, versions[0].Sha256)
                             : null;
                         notice = notice with
                         {
@@ -194,6 +194,13 @@ public partial class MainWindow
 
     private void RefreshBackupUi()
     {
+        if (_workspace.IsLocked)
+        {
+            BackupActivityProgress.Visibility = Visibility.Collapsed;
+            BackupCancel.Visibility = Visibility.Collapsed;
+            BackupStatus.Visibility = Visibility.Collapsed;
+            return;
+        }
         var key = CurrentBackupKey();
         var state = key is null ? new BackupNotice() : Notice(key);
         var running = _runningBackup?.Kind is BackupKind && _runningBackup.Key == key;

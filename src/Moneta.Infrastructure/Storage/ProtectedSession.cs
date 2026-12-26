@@ -48,6 +48,7 @@ public sealed class ProtectedSession : IDisposable
 {
     private readonly object sync = new();
     private readonly Action<LockReason> invalidate;
+    private readonly Action<LockReason>? beforeInactivityLock;
     private readonly string path;
     private readonly TimeProvider clock;
     private readonly TimeSpan timeout;
@@ -61,8 +62,10 @@ public sealed class ProtectedSession : IDisposable
     private bool closingSession;
     private int locking;
     private bool busy;
+    private bool invalidationFailed;
+    private bool allowInactivityDraftStage;
 
-    public ProtectedSession(MonetaFile opened, TimeSpan timeout, Action<LockReason> invalidate, TimeProvider? clock = null)
+    public ProtectedSession(MonetaFile opened, TimeSpan timeout, Action<LockReason> invalidate, TimeProvider? clock = null, Action<LockReason>? beforeInactivityLock = null)
     {
         ArgumentNullException.ThrowIfNull(invalidate);
         if (timeout <= TimeSpan.Zero || timeout > TimeSpan.FromDays(1)) throw new ArgumentOutOfRangeException(nameof(timeout));
@@ -71,6 +74,7 @@ public sealed class ProtectedSession : IDisposable
         path = opened.FilePath;
         this.timeout = timeout;
         this.invalidate = invalidate;
+        this.beforeInactivityLock = beforeInactivityLock;
         this.clock = clock ?? TimeProvider.System;
         file = opened;
         activity = this.clock.GetTimestamp();
@@ -79,7 +83,7 @@ public sealed class ProtectedSession : IDisposable
 
     public bool Locked { get { lock (sync) return file is null || locking != 0 || clock.GetElapsedTime(activity) >= timeout; } }
     public bool HasDraft { get { lock (sync) return draft is not null; } }
-    public bool InvalidationFailed { get; private set; }
+    public bool InvalidationFailed { get => Volatile.Read(ref invalidationFailed); private set => Volatile.Write(ref invalidationFailed, value); }
     public void ConfirmUiCleared() { lock (sync) InvalidationFailed = false; }
 
     private MonetaFile RequireOpen()
@@ -116,7 +120,10 @@ public sealed class ProtectedSession : IDisposable
     {
         lock (sync)
         {
-            var pending = RequireOpen().ProtectDraft(serialized);
+            ObjectDisposedException.ThrowIf(disposed, this);
+            if (closingSession || file is null || locking != 0 || (!Volatile.Read(ref allowInactivityDraftStage) && clock.GetElapsedTime(activity) >= timeout))
+                throw new DocumentException(DocumentError.Locked, L.Get("Security.Authentication"));
+            var pending = file.ProtectDraft(serialized);
             ClearDraft();
             draft = pending;
         }
@@ -141,7 +148,17 @@ public sealed class ProtectedSession : IDisposable
     public void CheckInactivity()
     {
         var remaining = timeout - clock.GetElapsedTime(Interlocked.Read(ref activity));
-        if (remaining <= TimeSpan.Zero) Lock(LockReason.Inactivity);
+        if (remaining <= TimeSpan.Zero)
+        {
+            if (beforeInactivityLock is not null && !disposed && Volatile.Read(ref locking) == 0)
+            {
+                Volatile.Write(ref allowInactivityDraftStage, true);
+                try { beforeInactivityLock(LockReason.Inactivity); }
+                catch (Exception) { }
+                finally { Volatile.Write(ref allowInactivityDraftStage, false); }
+            }
+            Lock(LockReason.Inactivity);
+        }
         else lock (sync) { if (!disposed && file is not null) timer.Change(remaining, Timeout.InfiniteTimeSpan); }
     }
 

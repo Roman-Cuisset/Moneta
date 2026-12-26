@@ -32,7 +32,8 @@ public partial class MainWindow : Window
         _workspace = workspace ?? new DocumentWorkspace(
             () => App.Settings.Current.RegisterNewestFirst,
             () => App.Settings.Current.ActiveCurrencyCodes,
-            () => TimeSpan.FromMinutes(App.Settings.Current.AutoLockMinutes));
+            () => TimeSpan.FromMinutes(App.Settings.Current.AutoLockMinutes),
+            beforeInactivityLock: _ => CaptureAndStageDraftOnDispatcher());
         _persistWindowPreferences = persistWindowPreferences;
         InitializeComponent();
         InitializeRegisterColumns();

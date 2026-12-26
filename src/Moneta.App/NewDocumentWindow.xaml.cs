@@ -29,6 +29,11 @@ public partial class NewDocumentWindow : Window
             PasswordRevealBox.Clear();
             ConfirmBox.Clear();
             ConfirmRevealBox.Clear();
+            if (DialogResult != true)
+            {
+                PasswordPolicy.ZeroChars(_password);
+                _password = null;
+            }
         };
     }
 

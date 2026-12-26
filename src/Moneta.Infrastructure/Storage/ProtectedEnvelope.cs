@@ -103,15 +103,17 @@ internal sealed class ProtectedEnvelope
     internal static ProtectedEnvelope Read(string path, bool backup = false)
     {
         using var stream = File.OpenRead(path);
+        var length = stream.Length;
         Span<byte> header = stackalloc byte[HeaderSize];
         var count = stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false);
-        var format = Inspect(header[..count], stream.Length);
+        var format = Inspect(header[..count], length);
         if (format == MonetaFormat.FutureProtected)
             throw new DocumentException(DocumentError.UnsupportedVersion, L.Get("MonetaFile.VersionOfTheFileUnknownOrMoreRecent"));
         if (format != (backup ? MonetaFormat.ProtectedBackup : MonetaFormat.Protected)) throw Failure();
-        var result = new ProtectedEnvelope((int)stream.Length);
+        var result = new ProtectedEnvelope(checked((int)length));
         header.CopyTo(result.Header);
         stream.ReadExactly(result.Bytes.AsSpan(HeaderSize));
+        if (stream.ReadByte() != -1) throw Failure();
         return result;
     }
 
