@@ -1,0 +1,150 @@
+# Moneta 0.7.0 Alpha — Guide de première utilisation
+
+*26 décembre 2026 · Windows 11 x64 · Logiciel libre et gratuit (licence MIT), 100 % local*
+
+---
+
+## 1. Statut de la version et sécurité de téléchargement
+
+- **Statut Alpha** : Moneta 0.7.0 est une préversion publique de qualification. Testez-la d’abord avec des données synthétiques et conservez des sauvegardes indépendantes sur un autre support.
+- **Absence de signature Authenticode Windows** : l’installateur `Moneta-0.7.0-win-x64.exe` a le statut **`NotSigned`**. Windows SmartScreen peut afficher un avertissement « éditeur inconnu ». Ne désactivez pas Microsoft Defender ou SmartScreen. Vérifiez toujours l’empreinte **SHA-256** avant une installation manuelle :
+  ```powershell
+  Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.7.0-win-x64.exe'
+  ```
+  Empreinte officielle 0.7.0 :
+  `38a051335c9348bd711031ecdb6b95920199503b24acbbfe084ecde0122d0b24`
+- **Signature du catalogue de mise à jour** : le canal intégré vérifie une signature **ECDSA P-256** sur `moneta-update.json` (distincte d’Authenticode).
+- **Absence de certification cryptographique professionnelle externe** : l’architecture de chiffrement et son intégration ont fait l’objet d’audits et de tests automatisés assistés par IA, sans certification ni audit tiers indépendant.
+
+---
+
+## 2. Installation
+
+1. Téléchargez `Moneta-0.7.0-win-x64.exe` depuis la [release officielle v0.7.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.0).
+2. Vérifiez son SHA-256 (voir ci-dessus).
+3. Lancez l’installateur. Il s’installe dans votre profil Windows (`%LOCALAPPDATA%\Programs\Moneta`) avec le runtime .NET 10 inclus (aucun SDK requis).
+4. Ouvrez **Moneta** depuis le menu Démarrer.
+5. La désinstallation supprime uniquement l’application : **vos dossiers `.moneta` et vos sauvegardes sont conservés**.
+
+---
+
+## 3. Mise à jour depuis 0.6.0 Alpha
+
+- **Canal intégré (recommandé)** : ouvrez **Aide → Rechercher les mises à jour…**. Moneta détecte la 0.7.0, vérifie la signature ECDSA P-256 du catalogue, télécharge l’installateur depuis GitHub, contrôle son SHA-256, puis installe et redémarre via `Moneta.UpdateHost.exe` après votre confirmation.
+- **Mise à jour manuelle** : fermez Moneta, vérifiez le SHA-256 de l’installateur officiel et exécutez-le.
+- **Préférences locales** : vos réglages passent automatiquement du schéma **7** au schéma **8** (`AutoLockMinutes`, défaut **10 minutes**). Langue, thème, format régional, devises actives et sources de taux sont conservés.
+
+---
+
+## 4. Migration d’un dossier 0.6.0 (schéma 11 → schéma 12)
+
+À l’ouverture d’un dossier existant au schéma 11 :
+
+1. Moneta **refuse de modifier l’original en place**.
+2. Moneta propose de créer une **copie migrée** au schéma **12** (ajout de la table `Attachments`).
+3. Une sauvegarde préalable vérifiée `<copie>.avant-migration.moneta` (et son manifeste `.manifest.json`) est créée.
+4. **Le dossier original au schéma 11 reste intact bit à bit** et non chiffré ; il demeure ouvrable avec Moneta 0.6.0.
+
+---
+
+## 5. Créer un dossier protégé (chiffrement local facultatif)
+
+1. Choisissez **Fichier → Nouveau dossier** (ou **Comptes → Nouveau fichier de comptes**).
+2. Saisissez le nom du dossier et sélectionnez **Dossier protégé par mot de passe**.
+3. Entrez une **phrase de passe longue et unique** de **15 à 256 caractères Unicode** (utilisez le bouton œil pour vérifier la saisie) et confirmez-la.
+4. Choisissez l’emplacement du fichier `.moneta`.
+5. **Protections techniques (`MONETASE v1`)** : `AES-256-GCM` (tag 16 octets), `PBKDF2-HMAC-SHA-256` (1 200 000 itérations, sel 32 octets), `HKDF-SHA-256` avec clé et nonce renouvelés à chaque écriture. La base SQLite fonctionne exclusivement en mémoire vive (aucun WAL, SHM ou journal en clair sur disque).
+
+---
+
+## 6. Protéger un dossier existant (sur copie)
+
+1. Ouvrez le dossier non protégé et enregistrez vos modifications (`Ctrl+S`).
+2. Ouvrez **Comptes → Centre de sécurité → Protéger une copie…**.
+3. Choisissez une phrase de passe (15–256 caractères) et une **destination distincte** de l’original.
+4. **Important** : l’original non chiffré est **conservé tel quel sur le disque**. Si vous ne souhaitez plus garder de copie en clair, archivez-la ou supprimez-la vous-même de manière réfléchie (l’effacement logique ne garantit pas un effacement physique sur SSD/NTFS).
+
+---
+
+## 7. Choix et conservation du mot de passe — aucune récupération
+
+- Utilisez un **gestionnaire de mots de passe** fiable et conservez une copie hors ligne sécurisée.
+- **Moneta est 100 % local** : il n’existe **aucun compte distant, aucune question secrète, aucune clé universelle et aucun moyen de récupération**.
+- **En cas d’oubli du mot de passe, l’accès au dossier protégé et à ses sauvegardes chiffrées est définitivement perdu.**
+
+---
+
+## 8. Verrouillage automatique, manuel et brouillons scellés
+
+- **Verrouillage manuel** : `Ctrl+Shift+L` ou **Comptes → Verrouiller maintenant**.
+- **Inactivité** : **10 minutes par défaut**, configurable dans le Centre de sécurité (`1`, `5`, `10`, `15`, `30` min ou désactivé).
+- **Événements Windows** : le verrouillage de session (`Win+L`) et la mise en veille verrouillent automatiquement le dossier. La reprise Windows **ne déverrouille jamais automatiquement**.
+- **Effacement réel de l’interface** : les fenêtres secondaires sont fermées, les liaisons WPF, le registre et les références en clair en mémoire sont purgés.
+- **Brouillons scellés en mémoire** : les modifications validées en brouillon (opérations, ventilations, rapprochements, virements, pièces jointes en attente, historique Annuler/Refaire) et la **saisie rapide partielle** sont scellées en RAM avant verrouillage (plafond **64 Mio**).
+  - *Attention aux fenêtres modales* : la saisie non validée encore ouverte dans une fenêtre secondaire (ex. saisie détaillée) est fermée au verrouillage.
+  - *Attention aux arrêts brutaux* : les brouillons scellés en RAM restent **volatils** ; enregistrez régulièrement avec **`Ctrl+S`**.
+  - *Attention en cas d’échec de scellement* : si le brouillon dépasse la limite (ou si les pièces jointes en attente dépassent ~47,9 Mio bruts en raison de l’encodage Base64 dans le brouillon), Moneta verrouille néanmoins la session et affiche un avertissement explicite — seul le dernier état enregistré (ou le dernier brouillon scellé avec succès) est conservé.
+
+---
+
+## 9. Sauvegardes protégées et restauration
+
+- **Sauvegardes manuelles** : **Fichier → Sauvegarder le dossier**. Sur un dossier protégé, l’archive produite est chiffrée et authentifiée par `AES-256-GCM` (manifeste intégré, aucun JSON en clair à côté).
+- **Sauvegardes automatiques** : **Outils → Options → Sauvegardes** (après `Ctrl+S` et/ou quotidienne, conservation de 1 à 100 versions). Une sauvegarde valide n’est jamais supprimée avant la validation complète de sa remplaçante. Les alertes `Unverified` ou `RotationIncomplete` signalent toute anomalie.
+- **Restauration** : **Fichier → Restaurer une sauvegarde** (ou depuis l’historique des sauvegardes). La restauration crée une **nouvelle copie vérifiée** à un emplacement libre sans écraser l’existant.
+- **Anciennes sauvegardes non chiffrées** : les sauvegardes créées avant la protection restent lisibles en clair et doivent être conservées ou protégées séparément.
+
+---
+
+## 10. Changement de mot de passe
+
+1. Enregistrez vos modifications (`Ctrl+S`).
+2. Ouvrez **Comptes → Centre de sécurité → Changer le mot de passe…**.
+3. Saisissez l’ancien mot de passe, puis le nouveau (15–256 caractères) et sa confirmation.
+4. Moneta génère un **nouveau sel** et vérifie intégralement la nouvelle image avant de remplacer le fichier.
+5. **Les sauvegardes et copies créées avant ce changement conservent leur mot de passe d’époque** : notez quel mot de passe correspond à chaque génération d’archive.
+
+---
+
+## 11. Pièces jointes internes
+
+- Sélectionnez une opération et cliquez sur **Pièces jointes** (ou depuis `TransactionWindow`).
+- Formats acceptés : **PDF, PNG, JPEG, WebP** (noms Unicode NFC valides ; aucun script ou exécutable).
+- Actions : ajout simple ou multiple, renommage (conserve l’UUID et le SHA-256), retrait, annulation de brouillon. **Les modifications sont enregistrées avec `Ctrl+S`**.
+- **Export explicite** : crée un fichier **en clair** après avertissement, sans écrasement de fichier existant.
+- **Ouverture externe volontaire** : extrait temporairement la pièce dans `%LOCALAPPDATA%\Moneta\temp-attachments` sous un nom GUID aléatoire, nettoyé au verrouillage, à la fermeture et au démarrage suivant. Moneta ne peut pas supprimer les copies ou historiques conservés par des applications externes (lecteur PDF, visionneuse, antivirus, fichiers récents Windows).
+
+---
+
+## 12. Limites de capacité v1
+
+| Élément | Limite v1 |
+|---|---:|
+| Dossier protégé complet | **256 Mio** |
+| Une pièce jointe | **16 Mio** |
+| Cumul des pièces jointes | **128 Mio** |
+| Nombre maximal de pièces jointes | **4 096** |
+| Brouillon scellé en mémoire (JSON sérialisé) | **64 Mio** *(~47,9 Mio de pièces en attente à cause du Base64)* |
+
+En cas de dépassement imminent, Moneta refuse proprement l’ajout sans corrompre ni perdre les données déjà enregistrées.
+
+---
+
+## 13. Limites des exports, préférences et données externes
+
+Sortent **explicitement** du périmètre chiffré :
+
+- Exports **CSV, Excel (.xlsx), QIF, OFX, PDF** et fichiers produits pour l’aperçu ou le spouleur d’impression.
+- Informations copiées volontairement dans le **presse-papiers Windows**.
+- **Bloc-notes global** (`%LOCALAPPDATA%\Moneta\notes.txt`), non lié au dossier chiffré.
+- **Retrait volontaire de protection** (produit une copie non chiffrée à un emplacement distinct).
+- Pagination Windows, veille prolongée (hibernation), vidages mémoire et système d’exploitation compromis.
+- En mode protégé, Moneta refuse d’enregistrer vos filtres de recherche nommés, sélections de catégories de rapports et numérotations de chèques dans les préférences locales en clair (`settings.json`).
+
+---
+
+## 14. Assistance et signalement
+
+- Code source et suivi des anomalies : [GitHub Roman-Cuisset/Moneta](https://github.com/Roman-Cuisset/Moneta/issues)
+- Site officiel : [moneta-site.pages.dev](https://moneta-site.pages.dev/)
+- **Ne joignez jamais** de véritables dossiers financiers, mots de passe, coordonnées bancaires ou pièces jointes personnelles à un ticket public. Utilisez exclusivement des exemples fictifs.

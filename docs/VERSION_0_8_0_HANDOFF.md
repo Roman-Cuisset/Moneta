@@ -11,6 +11,15 @@
 - Échéanciers d’emprunt exacts (`ScheduleAmountSeries` / `TermsAt`) et notes de mise à jour sans-serif avec secours CJK.
 - Audit indépendant M44 + **913/913 tests Debug & Release** (0 erreur, 0 avertissement) + **58/58 captures visuelles** + qualification réelle Windows Sandbox `0.6.0 → 0.7.0`.
 
+## Candidats de correctif ciblé `0.7.1` identifiés par le complément M44
+
+*Ne pas modifier silencieusement `v0.7.0` ; attendre une validation explicite avant toute publication `0.7.1`.*
+
+1. **`DocumentWorkspace.Save()` / `Lock()` (Moyen–Élevé — concurrence post-commit / UX)** : déplacer la mise à jour d’état (`_savedSnapshot`, `_committedAttachmentCounts`, `ClearPendingAttachments`, `SetLedgerSource`, `AcceptSaved`, `ConfirmSavedOrDiscarded`) et le cas `newPath is not null` sous la cohérence de session afin d’éviter la fausse erreur `DocumentError.Locked` (« Authentification impossible ou fichier endommagé. ») et la réaffectation transitoire de `_savedSnapshot` quand le verrouillage survient après la validation disque.
+2. **`Security.DraftSealFailedTitle` (Faible–Moyen — UX)** : préciser explicitement que les modifications non enregistrées depuis le dernier `Ctrl+S` (ou dernier scellement valide) ont été abandonnées au verrouillage, et documenter clairement dans l’UI la limite effective de **~47,9 Mio** de pièces jointes en attente due à l’encodage Base64 dans `DraftSnapshot`.
+3. **`MainWindow.Security.cs` (`CaptureAndStageDraftOnDispatcher`) (Mineur)** : `using` sur `CancellationTokenSource(TimeSpan.FromSeconds(2))`.
+4. **Lien documentaire `moneta-site`** : ajouter si souhaité un lien vers `docs/GUIDE-DE-PREMIERE-UTILISATION.md` à côté de `docs/ALPHA_GUIDE.md` sur `/documentation/`.
+
 ## Axes prévus pour 0.8.0 (non commencés dans M44)
 
 1. **Gestion de portefeuille, cotations et valorisation d’actifs** : séparation stricte entre transactions et valorisations, sans jamais écraser les prix d’acquisition.
