@@ -1,10 +1,10 @@
 # Moneta — feuille de route vers la v1.0.0
 
-**0.5.0 Alpha (version publique actuelle) · 0.6.0 Alpha en préparation (mission 38).** La version publique 0.5.0 réunit les missions 35 à 37 (catalogue ISO 4217, six fournisseurs, imports bancaires, exports/impression, coordonnées bancaires). Sur la branche de développement de la 0.6.0, la mission 38 étend Moneta à **15 langues**, sépare langue et formats régionaux, et porte la couverture officielle de change à **32 fournisseurs vérifiés en direct** (154/154 devises couvertes). [Localisation](LOCALIZATION.md) · [Fournisseurs officiels](OFFICIAL_RATE_PROVIDERS.md) · [Devises et sources](CURRENCIES_AND_SETTINGS.md) · [Imports](BANK_STATEMENT_IMPORT.md) · [Exports et impression](EXPORTS_AND_PRINTING.md)
+**0.6.0 Alpha publique, 0.7.0 en développement.** La mission 42 implémente le stockage protégé facultatif, les archives authentifiées, les services de verrouillage et le stockage des pièces jointes. Les parcours utilisateur attendent M43. [Architecture](SECURITY_ARCHITECTURE.md) · [Transmission](MISSION_43_HANDOFF.md)
 
 ## Versions et périmètre validés
 
-Les versions 0.1.0 à 0.5.0 sont des préversions Alpha publiques. La 0.4.0 utilise le schéma SQLite 9 et la 0.3.0 le schéma 8. La 0.5.0 introduit le schéma 10 pour les coordonnées bancaires structurées.
+Les versions 0.1.0 à 0.6.0 sont des préversions Alpha publiques. La 0.4.0 utilise le schéma SQLite 9 et la 0.3.0 le schéma 8. La 0.5.0 introduit le schéma 10 pour les coordonnées bancaires structurées.
 
 | Version | État | Périmètre |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Les versions 0.1.0 à 0.5.0 sont des préversions Alpha publiques. La 0.4.0 util
 | **0.4.0** | **Publiée** le 16 décembre 2026 | Mission 32 · interface Windows, change par paire et total des comptes. Mission 33A · opérations avancées, ventilation, conversion, échéances et services des référentiels. Mission 33B · interfaces des référentiels, relevé multicomptes, filtres enregistrés, colonnes personnalisables, sélection multicatégorie des rapports et graphiques, calculatrice, bloc-notes local et numérotation des chèques. Mission 34 · finitions de la saisie rapide, de la calculatrice et des sélecteurs multiples, qualification complète et publication. [Release v0.4.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.4.0) · [Notes de version](releases/0.4.0.md) · [Transmission 34](MISSION_34_HANDOFF.md) |
 | **0.5.0** | **Publiée** | Catalogue de 154 devises, six fournisseurs officiels, import et échange CSV, QIF et OFX, classeur XLSX, PDF, impression, RIB et autocomplétion. [Release v0.5.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.5.0) · [Notes de version](releases/0.5.0.md) |
 | **0.6.0** | **Publiée** le 24 décembre 2026 (préversion Alpha) | Missions 38 à 41 · 15 langues hors ligne (2 877 clés), formats régionaux dissociés, 32 sources officielles de change (154/154 devises, garde-fous `CurrencyHistory`), tableau de bord financier, 6 graphiques, patrimoine historique multidevise, décomposition FX, duplication rapide BankPerfect, budgets avancés, prévisions combinées sans correspondance inventée, simulateur de scénarios isolé, calculateur d’emprunts/amortissement/remboursement anticipé, règles de catégorisation automatique locales stables entre langues, schéma SQLite 11, préférences schéma 7. [Release v0.6.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.6.0) · [Notes de version](releases/0.6.0.md) |
-| **0.7.0** | Prévue | Protection par mot de passe et fonctionnalités avancées. |
+| **0.7.0** | Développement | M42, schéma 12 et conteneur 1. M43, interface, intégration et corrections fonctionnelles. M44, audit indépendant, qualification et publication éventuelle. |
 | **0.8.0** | Prévue | Consolidation de la compatibilité fonctionnelle et de l’import BankPerfect. |
 | **0.9.0** | Prévue | Stabilisation, performances, qualification et passage en bêta. |
 | **1.0.0** | Prévue | Première version stable. |

@@ -1,6 +1,17 @@
 # Fidélité fonctionnelle à BankPerfect
 
-**0.5.0 Alpha (publiée) · 0.6.0 en préparation (mission 38).** En 0.5.0, l’import CSV, QIF et OFX/QFX propose la correspondance des comptes, des profils et une validation en brouillon ; Moneta exporte en CSV, XLSX, QIF, OFX et PDF, propose l’aperçu avant impression, les coordonnées bancaires par compte et l’autocomplétion des référentiels. Sur la branche de développement 0.6.0, la mission 38 étend l’application à **15 langues** avec formats régionaux dissociés, recherche sensible à la culture (y compris casse turque, cyrillique et CJK), polices PDF système Windows pour les 15 écritures et **32 fournisseurs officiels de change** (couverture 154/154 devises, 152 multi-sources, schéma SQLite 10 conservé). [Notes de version 0.5.0](releases/0.5.0.md) · [Localisation](LOCALIZATION.md) · [Fournisseurs officiels](OFFICIAL_RATE_PROVIDERS.md) · [Contrat des relevés](BANK_STATEMENT_IMPORT.md) · [Exports et impression](EXPORTS_AND_PRINTING.md)
+**0.6.0 Alpha publique.** Cette version comprend 15 langues, 32 fournisseurs, outils d’analyse, budgets, emprunts et règles. [Version 0.6.0](releases/0.6.0.md) · [Imports](BANK_STATEMENT_IMPORT.md) · [Exports](EXPORTS_AND_PRINTING.md)
+
+### Développement 0.7.0
+
+| Capacité | État à la fin des fondations M42 | À intégrer et qualifier |
+|---|---|---|
+| Mot de passe et protection locale facultative | Création, ouverture, changement et transformations sur copie dans les services | Dialogues, choix utilisateur, ouverture depuis Windows |
+| Sauvegardes protégées | Manifeste authentifié, vérification, cadence, rotation par génération de clé et restauration | Historique, sélection des anciennes familles, messages |
+| Verrouillage | Session, minuteur, annulation, fermeture et brouillon chiffré en RAM | Événements Windows, sérialisation des vues et de l’historique, reprise WPF |
+| Pièces jointes | BLOB internes au schéma 12, références, empreintes et mutations transactionnelles | Gestion graphique, confirmations et extraction explicite |
+
+Aucune équivalence du format protégé avec BankPerfect n’est revendiquée. [Contrats M43](MISSION_43_HANDOFF.md) · [Limites](THREAT_MODEL.md)
 
 L’Alpha 0.4.0 livre l’interface Windows modernisée, la saisie rapide et la calculatrice harmonisées, les comptes et le total multidevise, les opérations avancées (copier/coller, modification et remplacement groupés, ventilation, conversion en virement, échéances), les référentiels protégés, le relevé multicomptes, les filtres enregistrés, les colonnes personnalisables, la sélection multicatégorie des rapports et graphiques, le bloc-notes, la numérotation des chèques et le schéma SQLite 9. [Notes de version](releases/0.4.0.md) · [Transmission 34](MISSION_34_HANDOFF.md)
 

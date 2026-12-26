@@ -1,5 +1,7 @@
 # Sauvegardes automatiques et récupération
 
+Le mode protégé en développement suit un [contrat distinct](SECURE_BACKUPS.md). Les manifestes JSON et sauvegardes SQLite en clair décrits ici ne doivent jamais être utilisés pour un dossier protégé.
+
 ## Qualification de l’Alpha 0.3.0
 
 Un dossier fictif au schéma 8 a été sauvegardé puis restauré dans un nouveau fichier avec SQLite 3.55.0. Les empreintes, les comptes et leurs soldes, le virement lié, le rapprochement et les échéances concordent. Les répétitions de la mission 30 ont réussi lors de la rotation. La cause du blocage historique signalé reste indéterminée. [Qualification de l’Alpha](ALPHA_QUALIFICATION.md)
