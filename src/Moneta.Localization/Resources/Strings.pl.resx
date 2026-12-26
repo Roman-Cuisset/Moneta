@@ -8721,4 +8721,22 @@ Obie operacje i powiązane opłaty zostaną usunięte razem. Zapisane już ślad
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Pobierz brakujące kursy</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Błąd uwierzytelnienia lub uszkodzony plik.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Nieprawidłowy załącznik lub powiązanie z usuniętą operacją.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Wybierz hasło o długości od 15 do 256 znaków.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>Przekroczono rozmiar chronionego pliku.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>Dane opuszczą chroniony plik. Kontynuować?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Bez hasła odzyskanie danych jest niemożliwe.</value>
+  </data>
 </root>

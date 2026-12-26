@@ -8,14 +8,14 @@ namespace Moneta.Infrastructure.Storage;
 /// <summary>A local, exclusively opened Moneta document. Financial changes are committed only by Save.</summary>
 public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline
 {
-    public const int CurrentSchemaVersion = 11;
+    public const int CurrentSchemaVersion = 12;
     public const int ApplicationId = 0x4D4E5441;
     private const int TimeoutSeconds = 3;
     private readonly FileStream ownership;
     private bool closed;
     private LedgerLookup ledgerLookup;
     private long draftDataVersion;
-    internal SqliteConnection Connection { get; }
+    internal SqliteConnection Connection { get; private set; }
     public string FilePath { get; }
     public FinancialDocument Snapshot { get; private set; }
 
@@ -69,24 +69,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             using (new FileStream(temporary, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None)) { }
             using (var connection = OpenConnection(temporary, false))
             {
-                using var transaction = connection.BeginTransaction();
-                Execute(connection, SchemaSql(CurrentSchemaVersion), transaction);
-                Execute(connection, $"PRAGMA application_id={ApplicationId}; PRAGMA user_version={CurrentSchemaVersion};", transaction);
-                ValidateReconciliationChanges(connection, snapshot, changes, ReconciliationBatch.Empty, transaction, creating: true);
-                ValidateTransferChanges(connection, snapshot, changes, transfers, transaction, creating: true);
-                WriteSnapshot(connection, snapshot, transaction);
-                WriteCatalog(connection, snapshot, transaction);
-                ApplyChanges(connection, snapshot, changes, transaction, creating: true);
-                WriteTransferChanges(connection, transfers, transaction);
-                WriteSchedule(connection, transaction, snapshot, null, changes, transfers);
-                WriteAnalysis(connection, transaction, snapshot, null);
-                WritePlanning(connection, transaction, snapshot, null);
-                WriteAllocations(connection, transaction, snapshot, null, changes);
-                if (provenance is not null) WriteBankPerfectProvenance(connection, transaction, provenance);
-                InsertHistory(connection, transaction, CurrentSchemaVersion, 0, $"create-v{CurrentSchemaVersion}",
-                    $"native-accounts-v{CurrentSchemaVersion}" + (provenance is null ? "" : "+bankperfect-v1"));
-                snapshot = ReadWithinTransaction(connection, false, transaction);
-                transaction.Commit();
+                snapshot = Initialize(connection, snapshot, changes, transfers, provenance);
                 Checkpoint(connection);
                 // Read-only verification must not recreate WAL companions under the unpublished name.
                 if (!string.Equals(Scalar(connection, "PRAGMA journal_mode=DELETE;")?.ToString(), "delete", StringComparison.OrdinalIgnoreCase))
@@ -116,6 +99,31 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             // Only our unpublished principal is disposable; SQLite alone manages recovery journals.
             if (File.Exists(temporary)) File.Delete(temporary);
         }
+    }
+
+    private static FinancialDocument Initialize(SqliteConnection connection, FinancialDocument snapshot,
+        IReadOnlyCollection<TransactionChange> changes, IReadOnlyCollection<TransferChange> transfers, byte[]? provenance)
+    {
+        using var transaction = connection.BeginTransaction();
+        if (snapshot.AttachmentDigest is not null) throw BadAttachment();
+        Execute(connection, SchemaSql(CurrentSchemaVersion), transaction);
+        Execute(connection, $"PRAGMA application_id={ApplicationId}; PRAGMA user_version={CurrentSchemaVersion};", transaction);
+        ValidateReconciliationChanges(connection, snapshot, changes, ReconciliationBatch.Empty, transaction, creating: true);
+        ValidateTransferChanges(connection, snapshot, changes, transfers, transaction, creating: true);
+        WriteSnapshot(connection, snapshot, transaction);
+        WriteCatalog(connection, snapshot, transaction);
+        ApplyChanges(connection, snapshot, changes, transaction, creating: true);
+        WriteTransferChanges(connection, transfers, transaction);
+        WriteSchedule(connection, transaction, snapshot, null, changes, transfers);
+        WriteAnalysis(connection, transaction, snapshot, null);
+        WritePlanning(connection, transaction, snapshot, null);
+        WriteAllocations(connection, transaction, snapshot, null, changes);
+        if (provenance is not null) WriteBankPerfectProvenance(connection, transaction, provenance);
+        InsertHistory(connection, transaction, CurrentSchemaVersion, 0, $"create-v{CurrentSchemaVersion}",
+            $"native-accounts-v{CurrentSchemaVersion}" + (provenance is null ? "" : "+bankperfect-v1"));
+        snapshot = ReadWithinTransaction(connection, false, transaction);
+        transaction.Commit();
+        return snapshot;
     }
 
     public static MonetaFile Open(string path)
@@ -150,7 +158,16 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception); }
     }
 
-    public void Save(FinancialDocument snapshot, IReadOnlyCollection<TransactionChange>? changes = null, ReconciliationBatch? reconciliation = null, IReadOnlyCollection<TransferChange>? transfers = null)
+    public void Save(FinancialDocument snapshot, IReadOnlyCollection<TransactionChange>? changes = null, ReconciliationBatch? reconciliation = null, IReadOnlyCollection<TransferChange>? transfers = null,
+        IReadOnlyCollection<AttachmentEdit>? attachments = null)
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        if (protection is null) SaveCore(snapshot, changes, reconciliation, transfers, attachments);
+        else SaveProtected(snapshot, changes, reconciliation, transfers, attachments);
+    }
+
+    private void SaveCore(FinancialDocument snapshot, IReadOnlyCollection<TransactionChange>? changes = null, ReconciliationBatch? reconciliation = null, IReadOnlyCollection<TransferChange>? transfers = null,
+        IReadOnlyCollection<AttachmentEdit>? attachments = null)
     {
         ObjectDisposedException.ThrowIf(closed, this);
         ValidateSnapshot(snapshot);
@@ -208,6 +225,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             Execute(Connection, $"DELETE FROM Categories WHERE ordinal>={snapshot.Categories.Count};" +
                 $"DELETE FROM Payees WHERE ordinal>={snapshot.Payees.Count};" +
                 $"DELETE FROM PaymentMethods WHERE ordinal>={snapshot.PaymentMethods.Count};", transaction);
+            ApplyAttachments(Connection, transaction, attachments);
             var saved = ReadWithinTransaction(Connection, false, transaction);
             var savedLookup = new LedgerLookup(saved);
             var savedDataVersion = ReadDataVersion(transaction);
@@ -222,6 +240,21 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
     public void Close()
     {
         if (closed) return;
+        if (protection is not null)
+        {
+            lock (protectedWriter)
+            {
+                if (closed) return;
+                if (publishing) throw Error(DocumentError.InUse, L.Get("MonetaFile.ThisDocumentIsAlreadyOpenOrItsLock"));
+                closed = true;
+                protection.Dispose();
+                Snapshot = null!;
+                ledgerLookup = null!;
+                try { Connection.Dispose(); }
+                finally { ownership.Dispose(); }
+            }
+            return;
+        }
         try { Checkpoint(Connection); }
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception, DocumentError.WriteFailed); }
         Connection.Dispose();
@@ -246,7 +279,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         expected.Categories.OrderBy(value => value.Id).SequenceEqual(actual.Categories.OrderBy(value => value.Id)) &&
         expected.Payees.OrderBy(value => value.Id).SequenceEqual(actual.Payees.OrderBy(value => value.Id)) &&
         expected.PaymentMethods.OrderBy(value => value.Id).SequenceEqual(actual.PaymentMethods.OrderBy(value => value.Id)) &&
-        expected.LedgerDigest == actual.LedgerDigest && expected.OperationCount == actual.OperationCount &&
+        expected.AttachmentDigest == actual.AttachmentDigest && expected.LedgerDigest == actual.LedgerDigest && expected.OperationCount == actual.OperationCount &&
         expected.ReconciliationCount == actual.ReconciliationCount && expected.ReconciliationEventCount == actual.ReconciliationEventCount &&
         expected.TransferCount == actual.TransferCount &&
         expected.BankPerfectProvenanceHash == actual.BankPerfectProvenanceHash &&

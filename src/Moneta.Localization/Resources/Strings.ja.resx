@@ -8721,4 +8721,22 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>不足レートを取得</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>認証に失敗したか、ファイルが破損しています。</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>添付ファイルが無効か、削除済みの取引に関連付けられています。</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>15～256 文字のパスフレーズを選んでください。</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>保護ファイルのサイズが上限を超えています。</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>データが保護ファイルの外に出ます。続けますか？</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>パスワードがないとデータを復元できません。</value>
+  </data>
 </root>

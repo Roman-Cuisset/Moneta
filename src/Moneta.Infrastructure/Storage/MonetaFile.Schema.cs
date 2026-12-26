@@ -66,7 +66,7 @@ public sealed partial class MonetaFile
         return string.Join(";\n", DocumentSql, CurrenciesSql, AccountsSql(version), HistorySql) + ";" +
             (version >= 4 ? LedgerSchemaSql4 : version == 3 ? LedgerSchemaSql : "") + (version >= 5 ? TransferSchemaSql : "") +
             (version >= 7 ? SchedulingSql : "") + (version >= 8 ? AnalysisSql : "") + (version >= 9 ? AllocationSql + ";" : "") +
-            (version >= 11 ? PlanningSql : "");
+            (version >= 11 ? PlanningSql : "") + (version >= 12 ? AttachmentSql + ";" : "");
     }
 
     internal static FinancialDocument ReadValidated(SqliteConnection connection, bool allowVersion1 = false)
@@ -119,7 +119,8 @@ public sealed partial class MonetaFile
                  !(version >= 8 && reader.GetString(7) == "Moneta-8") &&
                  !(version >= 9 && reader.GetString(7) == "Moneta-9") &&
                  !(version >= 10 && reader.GetString(7) == "Moneta-10") &&
-                 !(version >= 11 && reader.GetString(7) == "Moneta-11")))
+                 !(version >= 11 && reader.GetString(7) == "Moneta-11") &&
+                 !(version >= 12 && reader.GetString(7) == "Moneta-12")))
                 throw Error(DocumentError.InvalidFormat, L.Get("MonetaFile.IncoherentMonetaMetadata"));
             id = ReadGuid(reader.GetString(2));
             name = reader.GetString(3);
@@ -186,6 +187,7 @@ public sealed partial class MonetaFile
         if (version >= 8) document = ReadAnalysis(connection, document, transaction);
         if (version >= 9) document = ReadAllocations(connection, document, transaction);
         if (version >= 11) document = ReadPlanning(connection, document, transaction);
+        if (version >= 12) document = document with { AttachmentDigest = VerifyAttachments(connection, transaction) };
         if (version < CurrentSchemaVersion && !allowVersion1) throw Error(DocumentError.MigrationRequired, L.Get("MonetaFile.ThisFileMustBeMigratedToANew"));
         return Freeze(document);
     }
@@ -239,6 +241,11 @@ public sealed partial class MonetaFile
             indexes.Add("sqlite_autoindex_Allocations_1", "Allocations");
         }
         if (version >= 11) AddPlanningSchema(expected, indexes);
+        if (version >= 12)
+        {
+            expected.Add("Attachments", AttachmentSql);
+            indexes.Add("sqlite_autoindex_Attachments_1", "Attachments");
+        }
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name;";
@@ -444,6 +451,12 @@ public sealed partial class MonetaFile
         if (first <= 10 && version >= 11)
         {
             if (!reader.Read() || reader.GetInt64(0) != 11 || reader.GetInt64(1) != 10 || reader.GetString(2) != "v10-to-v11" || reader.GetString(3) != "planning-rules-loans-v11")
+                throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
+            _ = ReadTimestamp(reader.GetString(4));
+        }
+        if (first <= 11 && version >= 12)
+        {
+            if (!reader.Read() || reader.GetInt64(0) != 12 || reader.GetInt64(1) != 11 || reader.GetString(2) != "v11-to-v12" || reader.GetString(3) != "attachments-v12")
                 throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
             _ = ReadTimestamp(reader.GetString(4));
         }

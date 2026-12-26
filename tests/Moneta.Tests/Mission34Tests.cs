@@ -191,7 +191,7 @@ public sealed class Mission34Tests
             sql.Open();
             using var command = sql.CreateCommand();
             command.CommandText = """
-                DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations;
+                DROP TABLE Attachments; DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations;
                 ALTER TABLE Accounts DROP COLUMN bank_coordinates;
                 UPDATE Document SET schema_version=8,min_reader=8,min_writer=8,creator_version='Moneta-8';
                 UPDATE MigrationHistory SET version=8,migration_id='create-v8',definition='native-accounts-v8';
@@ -258,6 +258,12 @@ public sealed class Mission34Tests
             Assert.AreEqual(after.LedgerDigest, restored.LedgerDigest);
             Assert.AreEqual(after.OperationCount, restored.OperationCount);
             CollectionAssert.AreEquivalent(after.AccountBalances!.ToArray(), restored.AccountBalances!.ToArray());
+            using var secure = MonetaFile.ProtectCopy(restoredPath, Path.Combine(_folder, "secured.moneta"),
+                Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)));
+            Assert.AreEqual(MonetaBackup.Digest(restored), MonetaBackup.Digest(secure.Snapshot));
+            Assert.AreEqual(savedTransfer, secure.ReadTransfer(savedTransfer.Value.Id));
+            Assert.AreEqual(1L, secure.Snapshot.ReconciliationCount);
+            CollectionAssert.AreEquivalent(after.AccountPointedBalances!.ToArray(), secure.Snapshot.AccountPointedBalances!.ToArray());
             AssertBudgets(after.Budgets, restored.Budgets);
             CollectionAssert.AreEqual(after.FrozenReports.ToArray(), restored.FrozenReports.ToArray());
             CollectionAssert.AreEqual(after.Schedules.ToArray(), restored.Schedules.ToArray());

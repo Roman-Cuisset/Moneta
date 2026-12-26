@@ -9,7 +9,7 @@ namespace Moneta.Infrastructure.Storage;
 
 public sealed partial class MonetaFile
 {
-    public static HistoricalFlow ReadHistoricalFlow(string path, FinancialDocument snapshot, Guid id,
+    public static HistoricalFlow ReadHistoricalFlow(DocumentReader path, FinancialDocument snapshot, Guid id,
         CancellationToken cancellationToken = default) => ReadHistorical(path, snapshot.Id, (connection, transaction) =>
     {
         var entry = FindTransaction(connection, id, new LedgerLookup(snapshot), transaction);
@@ -30,7 +30,7 @@ public sealed partial class MonetaFile
 
     // The register already carries net balances including drafts. Read only the future
     // portion, ignoring stored versions replaced or deleted by a pending change.
-    public static Dictionary<Guid, decimal> ReadFutureAmounts(string path, FinancialDocument snapshot,
+    public static Dictionary<Guid, decimal> ReadFutureAmounts(DocumentReader path, FinancialDocument snapshot,
         DateOnly cutoff, IReadOnlySet<Guid> replaced, CancellationToken token = default) =>
         ReadHistorical(path, snapshot.Id, (connection, transaction) =>
         {
@@ -60,7 +60,7 @@ public sealed partial class MonetaFile
             return totals;
         }, token);
 
-    public static HistoricalBalance ReadHistoricalBalance(string path, FinancialDocument snapshot, Guid accountId, DateOnly cutoff,
+    public static HistoricalBalance ReadHistoricalBalance(DocumentReader path, FinancialDocument snapshot, Guid accountId, DateOnly cutoff,
         CancellationToken cancellationToken = default)
     {
         if (cutoff == default) throw new ArgumentException(L.Get("MonetaFile.ChooseAValidOrderDate"), nameof(cutoff));
@@ -122,7 +122,7 @@ public sealed partial class MonetaFile
         return new HistoricalBalance(account.Id, cutoff, account.Currency, amountAtDate, count, Convert.ToHexString(digest.GetHashAndReset()));
     }
 
-    private static T ReadHistorical<T>(string path, Guid documentId, Func<SqliteConnection, SqliteTransaction, T> read,
+    private static T ReadHistorical<T>(DocumentReader path, Guid documentId, Func<SqliteConnection, SqliteTransaction, T> read,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

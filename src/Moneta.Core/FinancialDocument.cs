@@ -8,7 +8,8 @@ public sealed record FinancialDocument(
     IReadOnlyList<Currency> Currencies,
     IReadOnlyList<Account> Accounts)
 {
-    public int SchemaVersion { get; init; } = 11;
+    public int SchemaVersion { get; init; } = 12;
+    public string? AttachmentDigest { get; init; }
     public IReadOnlyList<Guid> RemovedCategories { get; internal init; } = [];
     public IReadOnlyList<Guid> RemovedPayees { get; internal init; } = [];
     public IReadOnlyList<Guid> RemovedMethods { get; internal init; } = [];
@@ -45,7 +46,8 @@ public sealed record FinancialDocument(
 public enum DocumentError
 {
     MissingFile, InvalidFormat, Corrupt, UnsupportedVersion, MigrationRequired,
-    AccessDenied, InUse, Locked, WriteFailed, DestinationExists, InvalidData, VerificationFailed
+    AccessDenied, InUse, Locked, WriteFailed, DestinationExists, InvalidData, VerificationFailed,
+    AuthenticationFailed, ProtectionRequired, SizeLimit, InvalidAttachment, InvalidPassword
 }
 
 public sealed class DocumentException : Exception

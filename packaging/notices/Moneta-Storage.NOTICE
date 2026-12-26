@@ -1,0 +1,18 @@
+Moneta storage and cryptography
+
+The protected format uses the .NET runtime cryptography APIs (AES-GCM,
+PBKDF2, HKDF, SHA-256, RandomNumberGenerator). No separate encryption
+provider or modified SQLite binary is distributed.
+
+.NET runtime and Microsoft.Data.Sqlite 10.0.16
+Copyright (c) .NET Foundation and Contributors. MIT license.
+See DotNet-export-dependencies.LICENSE and Microsoft.Data.Sqlite.LICENSE.
+https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
+
+SQLitePCLRaw bundle, config, core and provider.e_sqlite3 3.0.5
+See SQLitePCLRaw.LICENSE and SQLitePCLRaw.NOTICE (Apache License 2.0).
+https://github.com/ericsink/SQLitePCL.raw/blob/main/LICENSE.TXT
+
+SQLite 3.55.0 (e_sqlite3)
+Public domain, as stated in the LICENSE.txt of the SQLite NuGet package.
+https://www.sqlite.org/copyright.html

@@ -8,9 +8,9 @@ namespace Moneta.Infrastructure.Storage;
 
 public sealed partial class MonetaFile
 {
-    public static IBankImportLedger ImportLedger(string path, FinancialDocument snapshot) => new ImportReader(path, snapshot);
+    public static IBankImportLedger ImportLedger(DocumentReader path, FinancialDocument snapshot) => new ImportReader(path, snapshot);
 
-    private sealed class ImportReader(string path, FinancialDocument snapshot) : IBankImportLedger
+    private sealed class ImportReader(DocumentReader path, FinancialDocument snapshot) : IBankImportLedger
     {
         public IReadOnlyList<Transaction> ReadImportCandidates(IReadOnlyCollection<Guid> ids, IReadOnlySet<Guid> accountIds,
             DateOnly from, DateOnly through, CancellationToken token)

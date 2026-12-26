@@ -8721,4 +8721,22 @@ Ambos os movimentos e as taxas associadas serão removidos em conjunto. Os regis
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Obter taxas em falta</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Falha na autenticação ou ficheiro danificado.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Anexo inválido ou ligado a uma operação eliminada.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Escolha uma frase de 15 a 256 caracteres.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>O ficheiro protegido excede o limite de tamanho.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>Os dados sairão do ficheiro protegido. Continuar?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Sem a palavra-passe não é possível recuperar os dados.</value>
+  </data>
 </root>

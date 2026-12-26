@@ -170,7 +170,7 @@ public sealed class Mission40BudgetTests
     }
 
     [TestMethod]
-    public void AnnualBudgetRoundTripsThroughSchema11AndExport()
+    public void AnnualBudgetRoundTripsThroughCurrentSchemaAndExport()
     {
         var dir = Directory.CreateTempSubdirectory("MonetaBudgetM40-").FullName;
         try
@@ -193,7 +193,7 @@ public sealed class Mission40BudgetTests
 
             using (var file = MonetaFile.Create(path, doc))
             {
-                Assert.AreEqual(11, file.Snapshot.SchemaVersion);
+                Assert.AreEqual(MonetaFile.CurrentSchemaVersion, file.Snapshot.SchemaVersion);
                 Assert.AreEqual(1, file.Snapshot.Budgets.Count);
                 var loaded = file.Snapshot.Budgets[0];
                 Assert.AreEqual(BudgetPeriodKind.Annual, loaded.PeriodKind);
@@ -203,7 +203,7 @@ public sealed class Mission40BudgetTests
 
             using (var restored = MonetaBackup.Restore(backupPath, restoredPath))
             {
-                Assert.AreEqual(11, restored.Snapshot.SchemaVersion);
+                Assert.AreEqual(MonetaFile.CurrentSchemaVersion, restored.Snapshot.SchemaVersion);
                 Assert.AreEqual(BudgetPeriodKind.Annual, restored.Snapshot.Budgets[0].PeriodKind);
                 CollectionAssert.AreEqual(budget.MonthlyAllocationsMinor!.ToArray(), restored.Snapshot.Budgets[0].MonthlyAllocationsMinor!.ToArray());
             }

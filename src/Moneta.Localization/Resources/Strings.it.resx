@@ -8721,4 +8721,22 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Recupera tassi mancanti</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Autenticazione non riuscita o file danneggiato.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Allegato non valido o associato a una transazione eliminata.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Scegliere una frase da 15 a 256 caratteri.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>Il file protetto supera il limite di dimensione.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>I dati usciranno dal file protetto. Continuare?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Senza la password i dati non sono recuperabili.</value>
+  </data>
 </root>

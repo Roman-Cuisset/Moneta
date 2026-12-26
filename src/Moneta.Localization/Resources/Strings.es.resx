@@ -8721,4 +8721,22 @@ Ambos movimientos y las comisiones asociadas se eliminarán juntos. Se conservar
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Obtener tipos faltantes</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Autenticación fallida o archivo dañado.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Adjunto no válido o vinculado a una operación eliminada.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Elija una frase de 15 a 256 caracteres.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>El archivo protegido supera el límite de tamaño.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>Los datos saldrán del archivo protegido. ¿Continuar?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Sin contraseña no se pueden recuperar los datos.</value>
+  </data>
 </root>

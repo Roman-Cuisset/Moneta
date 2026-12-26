@@ -6,7 +6,7 @@ namespace Moneta.Infrastructure.Storage;
 
 public sealed partial class MonetaFile
 {
-    public static ReportSource ReadReport(string path, FinancialDocument snapshot, ReportCriteria criteria,
+    public static ReportSource ReadReport(DocumentReader path, FinancialDocument snapshot, ReportCriteria criteria,
         bool balances = true, CancellationToken cancellationToken = default, bool includeFutureBookedFlows = false)
     {
         criteria.Validate();

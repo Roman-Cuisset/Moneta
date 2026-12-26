@@ -41,7 +41,7 @@ public sealed record BackupHistoryEntry(Guid SnapshotId, BackupVersion? Version,
 public sealed record LibraryBackupResult(BackupVersion? Published, BackupVersion? Latest, string? RotationWarning);
 
 /// <summary>Local generations of the certified SQLite backup format.</summary>
-public sealed class BackupLibrary(TimeProvider? clock = null)
+public sealed partial class BackupLibrary(TimeProvider? clock = null)
 {
     private const int Format = 1;
     private const string LibraryName = "versions-moneta";
@@ -169,9 +169,15 @@ public sealed class BackupLibrary(TimeProvider? clock = null)
     private bool IsDue(BackupPolicy policy, BackupKind kind, DateTimeOffset now, BackupVersion? latest)
     {
         if (kind == BackupKind.Manual || latest is null) return true;
-        if (kind == BackupKind.AfterSave) return now - latest.CreatedUtc >= TimeSpan.FromMinutes(policy.IntervalMinutes);
+        return IsDue(policy, kind, now, latest.CreatedUtc);
+    }
+
+    private bool IsDue(BackupPolicy policy, BackupKind kind, DateTimeOffset now, DateTimeOffset created)
+    {
+        if (kind == BackupKind.Manual) return true;
+        if (kind == BackupKind.AfterSave) return now - created >= TimeSpan.FromMinutes(policy.IntervalMinutes);
         DateOnly Day(DateTimeOffset utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(utc, time.LocalTimeZone).DateTime);
-        return Day(now) != Day(latest.CreatedUtc);
+        return Day(now) != Day(created);
     }
 
     private static List<BackupHistoryEntry> Enumerate(string folder, Guid documentId)

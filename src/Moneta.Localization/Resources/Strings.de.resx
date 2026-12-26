@@ -8721,4 +8721,22 @@ Beide Buchungen und die zugehörigen Gebühren werden zusammen entfernt. Bereits
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Fehlende Kurse abrufen</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Anmeldung fehlgeschlagen oder Datei beschädigt.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Anhang ungültig oder mit gelöschter Buchung verknüpft.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Wählen Sie eine Passphrase mit 15 bis 256 Zeichen.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>Die geschützte Datei ist zu groß.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>Die Daten verlassen die geschützte Datei. Fortfahren?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Ohne Passwort lassen sich die Daten nicht wiederherstellen.</value>
+  </data>
 </root>

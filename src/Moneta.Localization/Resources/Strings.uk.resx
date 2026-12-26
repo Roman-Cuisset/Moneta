@@ -8721,4 +8721,22 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Завантажити відсутні курси</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Помилка автентифікації або файл пошкоджено.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Неприпустиме вкладення або зв’язок із видаленою операцією.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Виберіть пароль від 15 до 256 символів.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>Перевищено розмір захищеного файлу.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>Дані залишать захищений файл. Продовжити?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Без пароля неможливо відновити дані.</value>
+  </data>
 </root>

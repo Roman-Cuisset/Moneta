@@ -13,6 +13,7 @@
     <Project Path="tests/Moneta.Tests/Moneta.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/Moneta.SecurityLab/Moneta.SecurityLab.csproj" />
     <Project Path="tools/Moneta.BankPerfect.Diagnose/Moneta.BankPerfect.Diagnose.csproj" />
   </Folder>
 </Solution>

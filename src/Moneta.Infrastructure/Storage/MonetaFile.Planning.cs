@@ -69,7 +69,7 @@ public sealed partial class MonetaFile
             PlanningSql + "UPDATE Document SET schema_version=11,min_reader=11,min_writer=11; PRAGMA user_version=11;",
             transaction);
         InsertHistory(connection, transaction, 11, 10, "v10-to-v11", "planning-rules-loans-v11");
-        VerifySnapshot(original with { SchemaVersion = 11 }, ReadWithinTransaction(connection, false, transaction));
+        VerifySnapshot(original with { SchemaVersion = 11 }, ReadWithinTransaction(connection, true, transaction));
         transaction.Commit();
     }
 

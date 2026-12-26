@@ -27,6 +27,7 @@ public static class MonetaBackup
     public static BackupResult Create(MonetaFile source, string destination)
     {
         ArgumentNullException.ThrowIfNull(source);
+        source.RequirePlainStorage();
         return Execute(() => CreateCore(source.Connection, source.Snapshot, destination, default, null),
             L.Get("MonetaBackup.CreatingTheImpossibleBackup"));
     }
@@ -169,6 +170,7 @@ public static class MonetaBackup
         IReadOnlyCollection<TransferChange>? transfers = null) => Execute(() =>
     {
         ArgumentNullException.ThrowIfNull(source);
+        source.RequirePlainStorage();
         ArgumentNullException.ThrowIfNull(metadata);
         ArgumentNullException.ThrowIfNull(changes);
         var target = NewDestination(destination, requireManifest: false);
@@ -200,6 +202,14 @@ public static class MonetaBackup
     {
         if (original.SchemaVersion == MonetaFile.CurrentSchemaVersion) return original;
         using var connection = MonetaFile.OpenConnection(path, readOnly: false);
+        var result = Upgrade(connection, original);
+        MakeStandalone(connection);
+        return result;
+    }
+
+    internal static FinancialDocument Upgrade(SqliteConnection connection, FinancialDocument original)
+    {
+        if (original.SchemaVersion == MonetaFile.CurrentSchemaVersion) return original;
         if (original.SchemaVersion == 1) MonetaFile.UpgradeV1(connection);
         if (original.SchemaVersion <= 2) MonetaFile.UpgradeV2(connection);
         if (original.SchemaVersion <= 3) MonetaFile.UpgradeV3(connection);
@@ -209,7 +219,8 @@ public static class MonetaBackup
         if (original.SchemaVersion <= 7) MonetaFile.UpgradeV7(connection);
         if (original.SchemaVersion <= 8) MonetaFile.UpgradeV8(connection);
         if (original.SchemaVersion <= 9) MonetaFile.UpgradeV9(connection);
-        MonetaFile.UpgradeV10(connection);
+        if (original.SchemaVersion <= 10) MonetaFile.UpgradeV10(connection);
+        MonetaFile.UpgradeV11(connection);
         var upgraded = MonetaFile.ReadValidated(connection);
         // Compare historical ledgers through their original canonical projection;
         // newer digests additionally certify reconciliation history and transfer links.
@@ -224,7 +235,6 @@ public static class MonetaBackup
         if (original.SchemaVersion <= 2 && (upgraded.OperationCount != 0 || upgraded.Categories.Count != 0 ||
             upgraded.Payees.Count != 0 || upgraded.PaymentMethods.Count != 0))
             throw new DocumentException(DocumentError.VerificationFailed, L.Get("MonetaBackup.MigrationHasAddedFinancialData"));
-        MakeStandalone(connection);
         return upgraded;
     }
 
@@ -434,6 +444,7 @@ public static class MonetaBackup
                 writer.WritePropertyName("allocations");
                 JsonSerializer.Serialize(writer, snapshot.Allocations.OrderBy(value => value.TransactionId));
             }
+            if (snapshot.SchemaVersion >= 12) writer.WriteString("attachments", snapshot.AttachmentDigest);
             if (snapshot.SchemaVersion >= 11)
             {
                 writer.WritePropertyName("categoryRules");

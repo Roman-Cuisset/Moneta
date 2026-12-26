@@ -23,7 +23,7 @@ public sealed partial class MonetaFile
     private static readonly decimal[] SearchScales = Enumerable.Range(0, 29)
         .Select(places => 1m / ExactMoney.FromMinorUnits(1, new Currency("XXX", "Recherche", places))).ToArray();
 
-    public static LedgerSearchPage SearchOperations(string path, Guid documentId, LedgerSearchCriteria criteria, int index,
+    public static LedgerSearchPage SearchOperations(DocumentReader path, Guid documentId, LedgerSearchCriteria criteria, int index,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(criteria);
@@ -99,9 +99,9 @@ public sealed partial class MonetaFile
         finally { raw.sqlite3_progress_handler(connection.Handle!, 0, null, null); }
     }
 
-    private static SqliteConnection OpenSearchConnection(string path, CancellationToken cancellationToken)
+    private static SqliteConnection OpenSearchConnection(DocumentReader path, CancellationToken cancellationToken)
     {
-        try { return OpenConnection(ValidatePath(path, true), true); }
+        try { return path.Open(); }
         catch (SqliteException error)
         {
             cancellationToken.ThrowIfCancellationRequested();

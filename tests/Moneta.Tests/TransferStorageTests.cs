@@ -338,7 +338,7 @@ public sealed class TransferStorageTests
         }
         // A real v4 schema: additive v5 tables absent, exact v4 DDL and all 7B data retained.
         using (var raw = Raw(FileName)) Execute(raw, """
-            DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations; DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
+            DROP TABLE Attachments; DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations; DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
             DROP TABLE ScheduleDecisions; DROP TABLE SchedulePlans;
             DROP TABLE TransferLegs; DROP TABLE Transfers;
             ALTER TABLE Accounts DROP COLUMN holder;

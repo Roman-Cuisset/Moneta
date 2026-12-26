@@ -8721,4 +8721,22 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Загрузіць адсутныя курсы</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Памылка праверкі пароля або файл пашкоджаны.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Няправільнае ўкладанне або сувязь з выдаленай аперацыяй.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Выберыце пароль ад 15 да 256 сімвалаў.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>Перавышаны памер абароненага файла.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>Даныя пакінуць абаронены файл. Працягнуць?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Без пароля немагчыма аднавіць даныя.</value>
+  </data>
 </root>

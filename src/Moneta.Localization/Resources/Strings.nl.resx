@@ -8721,4 +8721,22 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Ontbrekende koersen ophalen</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Verificatie mislukt of bestand beschadigd.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Ongeldige bijlage of koppeling aan een verwijderde transactie.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Kies een wachtzin van 15 tot 256 tekens.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>Het beveiligde bestand is te groot.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>De gegevens verlaten het beveiligde bestand. Doorgaan?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Zonder wachtwoord is gegevensherstel onmogelijk.</value>
+  </data>
 </root>

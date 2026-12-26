@@ -8721,4 +8721,22 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>获取缺失汇率</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>身份验证失败或文件已损坏。</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>附件无效或仍关联已删除的交易。</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>请选择长度为 15 至 256 个字符的密码。</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>受保护的文件超出大小限制。</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>数据将离开受保护的文件。是否继续？</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>没有密码就无法恢复数据。</value>
+  </data>
 </root>

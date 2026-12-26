@@ -8721,4 +8721,22 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Načíst chybějící kurzy</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Ověření selhalo nebo je soubor poškozen.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Neplatná příloha nebo vazba na odstraněnou transakci.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Zvolte heslo o délce 15 až 256 znaků.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>Chráněný soubor je příliš velký.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>Data opustí chráněný soubor. Pokračovat?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Bez hesla nelze data obnovit.</value>
+  </data>
 </root>

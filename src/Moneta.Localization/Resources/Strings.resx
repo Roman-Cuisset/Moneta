@@ -8720,4 +8720,22 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Compléter les cours manquants</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Authentification impossible ou fichier endommagé.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Pièce jointe invalide ou encore liée à une opération supprimée.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Choisissez une phrase secrète de 15 à 256 caractères.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>La taille maximale du dossier protégé est dépassée.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>Ces données quitteront le dossier protégé. Continuer ?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Sans le mot de passe, les données seront irrécupérables.</value>
+  </data>
 </root>

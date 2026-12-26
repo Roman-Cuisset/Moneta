@@ -8720,4 +8720,22 @@ Cost: - {0} on {1}</value>
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Fetch missing rates</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Authentication failed or file damaged.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Invalid attachment or attachment still linked to a deleted transaction.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Choose a passphrase of 15 to 256 characters.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>The protected file exceeds the size limit.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>This data will leave the protected file. Continue?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Without the password, the data cannot be recovered.</value>
+  </data>
 </root>

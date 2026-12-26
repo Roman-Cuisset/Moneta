@@ -135,7 +135,7 @@ public sealed class Mission40RulesTests
     }
 
     [TestMethod]
-    public void RulesPersistThroughSchema11AndApplyInBankImportWithoutOverwriting()
+    public void RulesPersistThroughCurrentSchemaAndApplyInBankImportWithoutOverwriting()
     {
         var (doc, acc, food, _, _, payee, card) = Seed();
         var rule = new CategoryRule(Guid.NewGuid(), "Courses", 0, true, new(LabelValue: "Supermarket"), food.Id, null, payee.Id, card.Id);
@@ -147,7 +147,7 @@ public sealed class Mission40RulesTests
             var path = Path.Combine(dir, "rules.moneta");
             using (var file = MonetaFile.Create(path, doc))
             {
-                Assert.AreEqual(11, file.Snapshot.SchemaVersion);
+                Assert.AreEqual(MonetaFile.CurrentSchemaVersion, file.Snapshot.SchemaVersion);
                 Assert.AreEqual(1, file.Snapshot.CategoryRules.Count);
                 Assert.AreEqual("Courses", file.Snapshot.CategoryRules[0].Name);
             }
@@ -194,7 +194,7 @@ public sealed class Mission40RulesTests
                 var res = MonetaBackup.Create(file, bak);
                 Assert.IsFalse(string.IsNullOrWhiteSpace(res.Sha256));
                 var insp = MonetaBackup.Inspect(bak);
-                Assert.AreEqual(11, insp.Snapshot.SchemaVersion);
+                Assert.AreEqual(MonetaFile.CurrentSchemaVersion, insp.Snapshot.SchemaVersion);
                 using var restored = MonetaBackup.Restore(bak, v11Path);
                 Assert.AreEqual(1234.56m, restored.Snapshot.Accounts[0].OpeningBalance);
             }

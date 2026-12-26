@@ -290,7 +290,7 @@ public sealed class SchedulingTests
             sql.Open();
             using var command = sql.CreateCommand();
             command.CommandText = """
-                DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations; DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
+                DROP TABLE Attachments; DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations; DROP TABLE BudgetCategories; DROP TABLE BudgetAccounts; DROP TABLE Budgets; DROP TABLE FrozenReports;
                 ALTER TABLE Accounts DROP COLUMN bank_coordinates;
                 DROP TABLE ScheduleDecisions; DROP TABLE SchedulePlans;
                 UPDATE Document SET schema_version=6,min_reader=6,min_writer=6,creator_version='Moneta-6'; PRAGMA user_version=6;

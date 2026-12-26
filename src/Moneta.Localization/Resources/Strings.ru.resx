@@ -8721,4 +8721,22 @@ EUR ↔ BYN · Национальный банк Республики Белар
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Загрузить недостающие курсы</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Ошибка проверки пароля или файл повреждён.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Вложение недопустимо или связано с удалённой операцией.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>Выберите парольную фразу от 15 до 256 символов.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>Превышен размер защищённого файла.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>Данные покинут защищённый файл. Продолжить?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Без пароля восстановить данные невозможно.</value>
+  </data>
 </root>

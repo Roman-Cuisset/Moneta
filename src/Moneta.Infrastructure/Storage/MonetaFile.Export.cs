@@ -9,7 +9,7 @@ public sealed partial class MonetaFile
     private static readonly string ExportTransactionColumns =
         string.Join(",", TransactionColumns.Split(',').Select(column => "t." + column));
 
-    public static ExportLedger ReadExport(string path, FinancialDocument saved, ExportScope scope, CancellationToken token = default)
+    public static ExportLedger ReadExport(DocumentReader path, FinancialDocument saved, ExportScope scope, CancellationToken token = default)
     {
         var criteria = scope.Criteria;
         criteria.Validate();

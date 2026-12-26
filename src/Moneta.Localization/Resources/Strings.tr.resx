@@ -8721,4 +8721,22 @@ Her iki hareket ve ilgili ücretler birlikte kaldırılacaktır. Önceden kayded
   <data name="Reports.FetchMissingComparisonRates" xml:space="preserve">
     <value>Eksik kurları al</value>
   </data>
+  <data name="Security.Authentication" xml:space="preserve">
+    <value>Kimlik doğrulanamadı veya dosya hasarlı.</value>
+  </data>
+  <data name="Security.Attachment" xml:space="preserve">
+    <value>Geçersiz ek veya silinen işleme bağlı ek.</value>
+  </data>
+  <data name="Security.Password" xml:space="preserve">
+    <value>15 ile 256 karakter arasında bir parola seçin.</value>
+  </data>
+  <data name="Security.Size" xml:space="preserve">
+    <value>Korumalı dosyanın boyut sınırı aşıldı.</value>
+  </data>
+  <data name="Security.Export" xml:space="preserve">
+    <value>Veriler korumalı dosyadan çıkacak. Devam edilsin mi?</value>
+  </data>
+  <data name="Security.Recovery" xml:space="preserve">
+    <value>Parola olmadan veriler kurtarılamaz.</value>
+  </data>
 </root>

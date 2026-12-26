@@ -118,7 +118,7 @@ public sealed partial class MonetaFile
     private static FrozenReport ReadFrozenReportHeader(SqliteDataReader reader) => new(ReadGuid(reader.GetString(0)),
         reader.IsDBNull(1) ? null : ReadGuid(reader.GetString(1)), reader.GetString(2), ReadTimestamp(reader.GetString(3)), reader.GetString(4));
 
-    public static ReportContent ReadFrozenReport(string path, Guid documentId, Guid reportId, CancellationToken token = default) =>
+    public static ReportContent ReadFrozenReport(DocumentReader path, Guid documentId, Guid reportId, CancellationToken token = default) =>
         ReadHistorical(path, documentId, (connection, transaction) =>
         {
             using var query = connection.CreateCommand();

@@ -12,7 +12,7 @@ public sealed partial class MonetaFile
     /// Never invents account opening or closing dates absent from the document.
     /// </summary>
     public static NetWorthNativeHistory ReadNetWorthHistory(
-        string path,
+        DocumentReader path,
         FinancialDocument snapshot,
         IReadOnlyList<Guid> accountIds,
         bool includeArchived,
