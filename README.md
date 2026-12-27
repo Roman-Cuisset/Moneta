@@ -1,22 +1,22 @@
+<div align="center">
+
 <p align="right"><sub><a href="README.fr.md">Français</a></sub></p>
 
-<p align="center">
-  <img src="assets/branding/moneta-128.png" width="96" height="96" alt="Moneta logo">
-</p>
+<img src="assets/branding/moneta-128.png" width="88" height="88" alt="Moneta logo">
 
-<h1 align="center">Moneta</h1>
+# Moneta
 
-<p align="center">
-  <strong>Your accounts, spending, and budgets — simply.</strong><br>
-  A local-first Windows application for personal finances.
-</p>
+**Your accounts, spending, budgets, and investments — local and private.**
 
-<p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.0/Moneta-0.8.0-win-x64.exe"><strong>Download Moneta 0.8.0 Alpha for Windows</strong></a><br>
-  <sub>Windows 11 x64 · standalone installer · .NET runtime included · no SDK required</sub>
-</p>
+A free, offline-first Windows application for personal finances.<br>
+Your financial documents stay local `.moneta` files that you control — no online account required.
 
-<p align="center">
+<br>
+
+**[⬇ Download Moneta 0.8.0 Alpha for Windows](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.0/Moneta-0.8.0-win-x64.exe)**<br>
+<sub>Windows 11 x64 · standalone installer · .NET 10 runtime included · no SDK required</sub>
+
+<p>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Latest public version" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
@@ -24,177 +24,157 @@
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Total GitHub release asset downloads" src="https://img.shields.io/github/downloads/Roman-Cuisset/Moneta/total?label=downloads&amp;style=flat-square&amp;color=475569"></a>
 </p>
 
-<p align="center">
-  <a href="https://moneta-site.pages.dev">Official website</a> ·
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases">All releases</a> ·
-  <a href="docs/releases/0.8.0.md">What’s new</a> ·
-  <a href="docs/GUIDE-DE-PREMIERE-UTILISATION.md">First-use guide</a> ·
-  <a href="docs/ALPHA_GUIDE.md">Alpha guide</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
-</p>
+**[Website](https://moneta-site.pages.dev)** &nbsp;·&nbsp; **[All Releases](https://github.com/Roman-Cuisset/Moneta/releases)** &nbsp;·&nbsp; **[What’s New](docs/releases/0.8.0.md)** &nbsp;·&nbsp; **[First-Use Guide](docs/GUIDE-DE-PREMIERE-UTILISATION.md)** &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
 
-Moneta brings your accounts, operations, currencies, budgets, and backups together in one desktop application. Your financial documents remain local files that you choose and control — no online account is required.
+<sub>The downloads badge counts GitHub release assets across all versions, including technical assets — not distinct users.</sub>
 
-The downloads badge counts GitHub release assets across all versions, including technical assets. One person may download several assets.
+<br>
 
-## New in 0.8.0 Alpha
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/moneta-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/moneta-light.png">
+  <img src="docs/screenshots/moneta-light.png" width="900" alt="Moneta account register displaying a fictional demonstration document">
+</picture>
 
-- **Extra fields & decimal expressions (SQLite schema 14).** Per-folder ordered definitions (text, number, date, boolean, stable UUIDs), `F3` entry, optional register columns, previewed batch edits, optional JSON export in CSV/XLSX, and safe bounded decimal formulas (`abs`, cycle/division-by-zero rejection).
-- **Payee templates & category workflows.** `F10` quick load combining templates and recent account history, reordering/moving unreferenced categories, confirmed subcategory promotion, and previewed UTF-8 exchange.
-- **Investment portfolios & net worth.** Multiple portfolios, 7 instrument types, buys, sells, dividends, fees, deposits/withdrawals, same-currency transfers, splits, **FIFO** & **weighted average cost**, linked bank settlement with no double counting, manual/CSV quotes, historical valuation, and dashboard integration.
-- **Manual FX rate per transfer.** Dedicated dialog with exact decimal conversion, inverse rate preview, explicit confirmation, and declared manual source separate from official estimates.
-- **Advanced search, register layouts & charts.** Inclusive Extra filters (`≥`, `≤`, **Contains**), matching split category/subcategory, shared export predicates, Debit/Credit or signed-amount columns, optional running native balance, `F4` compact/detailed toggle, named report chart templates (ordinary documents), and print preview/PDF export for all 6 report chart modes and both investment overview charts.
-- **Save activity & SQLite technical-file lifecycle.** Indeterminate save indicator, clarified `WriteFailed` message, Windows `Hidden` attribute on active `-wal`/`-shm` files, empty `.lock` cleanup on close with legacy non-empty marker and ACL compatibility, safe release with concurrent readers, recovery WAL preservation, and same-directory `File.Move(overwrite: true)` atomic export replacement. 15 languages × **3,156 keys**.
+<sub>Account register adapting automatically to GitHub light and dark themes. Shown with fictional demonstration data (French interface).</sub>
 
-[Release notes](docs/releases/0.8.0.md) · [Investments guide](docs/INVESTMENTS.md) · [Additional fields](docs/ADDITIONAL_FIELDS.md) · [Manual FX rates](docs/MANUAL_EXCHANGE_RATES.md) · [Mission 49 report](docs/MISSION_49_REPORT.md)
+</div>
 
-## New in 0.7.1 Alpha
+<br>
 
-- **Save/lock race fixed (`UseCommit` / `CommitEpoch` / `SaveOutcome`).** Eliminates false authentication/corruption errors when locking occurs after a durable disk save, prevents plaintext retention after lock, clears obsolete pre-save drafts, and refuses stale pre-save drafts from overwriting committed saves.
-- **Binary draft format v2 (`MONETADR`).** Eliminates Base64 overhead from sealed in-memory drafts (~47.9 MiB → ~64 MiB effective raw capacity within the 64 MiB ceiling), with strict truncation/length validation and pre-checks before admitting oversized attachments.
-- **Recoverable financial modals (`IRecoverableModal`).** Preserves unvalidated edits across 7 financial modal dialogs (`TransactionWindow`, `TransferWindow`, `ReconciliationWindow`, `BudgetEditorWindow`, `ScheduleEditorWindow`, `RulesWindow`, `LoanWindow`) without ever capturing secrets or auto-submitting on unlock.
-- **Reliability & 15-language messages.** Disposes `CancellationTokenSource` properly in `MainWindow.Security.cs`, cancels/closes `BackupHistoryWindow` immediately on lock, snapshots `IsProtected`/`SessionGeneration` in `MainWindow.Backups.cs`, and adds 7 NFC-normalized security messages across all 15 languages.
+> Personal finance software shouldn't require a cloud account, a subscription, or sending your bank history to a third party.
+>
+> **Moneta** brings everyday accounting, multi-currency balances, budgets, investments, and encrypted local backups together in a native Windows desktop app.
 
-[Release notes](docs/releases/0.7.1.md) · [First-use guide](docs/GUIDE-DE-PREMIERE-UTILISATION.md) · [Mission 45 report](docs/MISSION_45_REPORT.md)
+<br>
 
-## New in 0.7.0 Alpha
+## Key Features
 
-- **Optional local encryption (`MONETASE v1`).** Protect folders at creation or on a copy (`Accounts → Security Center`) using standard .NET primitives: `AES-256-GCM` (16-byte tag), `PBKDF2-HMAC-SHA-256` (1,200,000 iterations, 32-byte salt), and `HKDF-SHA-256` with fresh keys and nonces per write. SQLite runs strictly in volatile memory with no plaintext WAL, SHM, or journal on disk. **There is no password recovery.**
-- **True locking & sealed in-memory drafts.** Manual lock (`Ctrl+Shift+L`), configurable inactivity timeout (10 minutes default), Windows session lock (`Win+L`), and suspend. Views, secondary windows, and workspace plaintext references are purged on lock. Pending edits (including quick entry, attachments, and full Undo/Redo history) are sealed in RAM before locking (64 MiB limit; volatile on hard crash or power loss).
-- **Authenticated protected backups.** Integrated `AES-256-GCM`-authenticated manifest, salt-family history, verified rotation, explicit `Unverified` / `RotationIncomplete` alerts, and verified restore to a new copy. Old backups keep their original password across password changes.
-- **Internal attachments (SQLite schema 12).** `STRICT` `Attachments` table with `SHA-256` verification, add/rename/remove, warned export, and voluntary external open via a private temporary directory cleaned on lock, exit, and next startup (PDF, PNG, JPEG, WebP; 16 MiB/file, 128 MiB total, 4,096 max; 256 MiB protected folder limit).
-- **Exact loan schedules & release notes.** Per-installment exact principal/interest/insurance/fee amounts (`ScheduleAmountSeries` / `TermsAt`), sans-serif `ReleaseNotesDocument` font stack with CJK fallbacks, 131 new localized keys across all 15 languages, and `en-US` typo fix (`The original is retained.`).
-- **Schema 12 & preferences 8 migration.** Opening a 0.6.0 (schema 11) file creates a migrated copy and a verified pre-migration backup while preserving the original bit-for-bit.
+| Area | What Moneta gives you |
+| --- | --- |
+| **Accounts & Operations** | Multiple accounts in one document, quick entry with calculator and `F10` payee templates, linked transfers, reconciliation, exact category splits, recurring schedules, batch edit/replace, custom extra fields (`F3`), decimal formulas, compact/detailed register toggle (`F4`), and Undo/Redo before `Ctrl+S`. |
+| **Multi-Currency & Official Rates** | **154 ISO 4217 currencies** with **32 live-verified official FX providers** (strict single-provider conversion — never chained across sources). Rates are cached for offline use, and transfers support an explicit manual FX rate with inverse preview. Original amounts are never rewritten. |
+| **Budgets, Reports & Charts** | Monthly, annual, and custom budgets with income targets and alerts; cash-flow and category breakdowns; forecasts and isolated what-if scenarios; loan simulator (`Ctrl+L`); net-worth dashboard; **6 native WPF chart modes**, named chart templates (ordinary documents), print preview, and PDF export. |
+| **Investments & Portfolios** | Multiple portfolios per document with **7 instrument types**, buys, sells, dividends, fees, deposits/withdrawals, splits, and same-currency transfers. **FIFO** and **weighted average cost**, linked bank settlement with no double counting, manual or previewed CSV quotes, and historical valuation. |
+| **Import & Export** | Preview bank statements (**CSV, QIF, OFX/QFX**) with duplicate checks and reusable profiles. Export registers, reports, and investments to **CSV, XLSX, QIF, OFX, or PDF**. Partial **BankPerfect V5** import for supported EUR documents (leaves the original untouched). |
+| **Optional Local Encryption** | Protect folders at creation or on a copy with **`MONETASE v1`** (`AES-256-GCM`, `PBKDF2-HMAC-SHA-256` with 1,200,000 iterations, `HKDF-SHA-256`). SQLite runs strictly in memory when protected — no plaintext WAL/SHM on disk. Manual/inactivity/`Win+L`/suspend locking with sealed in-memory drafts (`MONETADR v2`). **No password recovery.** |
+| **Backups & Recovery** | Manual and automatic versioned backups with integrity manifests (authenticated `AES-256-GCM` manifests for protected folders). Verified restore always writes to a new copy. Schema upgrades migrate to a separate copy and keep the original bit-for-bit intact. |
+| **Local & Offline** | No account, no cloud sync, no telemetry. Network access is limited to official FX endpoints and the signed update channel. Everything works offline with cached rates. |
+| **15 Offline Languages** | **Français, English, Русский, Deutsch, Español, Italiano, Português, Polski, Беларуская, Українська, Nederlands, Čeština, 简体中文, 日本語, Türkçe** — 3,156 keys each, fully embedded, with independent regional number and date formats. |
 
-[Release notes](docs/releases/0.7.0.md) · [Security architecture](docs/SECURITY_ARCHITECTURE.md) · [Threat model](docs/THREAT_MODEL.md) · [Encrypted storage](docs/ENCRYPTED_STORAGE.md)
+<br>
 
-## New in 0.6.0 Alpha
+## Visual Tour
 
-- **15 offline languages & independent regional formats.** French, English, Russian, German, Spanish, Italian, Portuguese, Polish, Belarusian, Ukrainian, Dutch, Czech, Simplified Chinese, Japanese, and Turkish (2,877 keys per language, 43,155 strings). Interface language is separate from number/date formatting, native currencies, and FX providers.
-- **154 currencies & 32 official FX sources.** 152 multi-source currencies, 11,714 theoretically convertible single-provider pairs out of 11,781, and `CurrencyHistory` guards on official introduction dates (`ZWG`, `XCG`, `SLE`, `VES`, `MRU`, `STN`, `BYN`…).
-- **Financial dashboard & advanced reports.** Net worth, assets, liabilities, income, expenses, savings rate, monthly averages, FX decomposition, 6 native WPF chart modes, payee/method groupings, and explicit completion of missing cache-only comparison rates.
-- **BankPerfect quick duplication.** Single-clicking an ordinary transaction prefills all seven quick-entry fields without modifying the original.
-- **Advanced budgets, forecasts & scenarios.** Monthly, annual (exact Jan–Dec split), and custom budgets, income targets, configurable alerts, explicit gross vs credit/refund handling, combined forecasts without unverified deductions, and isolated what-if scenario simulation.
-- **Loan simulator (`Ctrl+L`) & local categorization rules.** Constant payment, constant principal, and zero-interest amortization, early repayments, duplicate-safe schedule generation, and a 100% local language-independent rule engine integrated into quick entry, detailed entry, bank import, and atomic batch apply.
-- **Schema 11 migration.** Opening a 0.5.0 (schema 10) file creates a migrated copy and a verified pre-migration backup while keeping the original file untouched.
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/moneta-reports.png" alt="Moneta reports and charts window with fictional data"><br>
+      <sub>Reports, budgets, and charts</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/moneta-totals.png" alt="Moneta multi-currency account total window with fictional data"><br>
+      <sub>Multi-currency account total</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/currencies-en.png" alt="Moneta active currencies selector in English"><br>
+      <sub>Active currencies selector (154 codes)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/statement-import-en.png" alt="Moneta bank statement import preview in English"><br>
+      <sub>Bank statement import preview</sub>
+    </td>
+  </tr>
+</table>
 
-[Release notes](docs/releases/0.6.0.md) · [Planning, loans & rules](docs/PLANNING_LOANS_RULES.md) · [Financial analytics](docs/FINANCIAL_ANALYTICS.md)
+<p align="center"><sub>All screenshots use fictional test data. See the full <a href="docs/screenshots/README.md">screenshot gallery</a> for additional views (calculator, split, references, search, print preview).</sub></p>
 
-## New in 0.5.0 Alpha
+<br>
 
-- **Currencies and rates.** Select active currencies from 154 codes. Choose a primary source and an optional fallback per pair from six official providers.
-- **Bank imports.** Preview CSV, QIF, and OFX/QFX records, check duplicates, and reuse import profiles.
-- **Export and print.** Export the saved register to CSV, Excel, QIF, OFX, or PDF. Check the print preview before printing.
-- **Bank details and quick entry.** Store, copy, and print structured bank details. Autocomplete matches references across case and accents and supports repeated selections.
+## Quick Start
 
-[Release notes](docs/releases/0.5.0.md) · [New screenshots](docs/screenshots/README.md)
+**Target platform:** Windows 11 x64.
 
-## New in Alpha 0.4.0
+1. **Download** **[Moneta-0.8.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.0/Moneta-0.8.0-win-x64.exe)** from the [v0.8.0 release](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.0).
+2. **Verify the checksum** against the published [SHA256SUMS.txt](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.0/SHA256SUMS.txt):
+   ```powershell
+   Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.8.0-win-x64.exe'
+   ```
+   Expected SHA-256: `63d7fd640145829992b62987a46d6165763a4a41c819ca1fe84294ca492ddc7d`
+3. **Install & launch.** Run the installer (per-user install in `%LOCALAPPDATA%\Programs\Moneta`, .NET 10 runtime included), then open **Moneta** from the Start menu.
+4. **Explore safely (Demo mode).** Choose **File → Demo mode** (*Fichier → Mode démonstration*) to browse fictional data without saving changes.
+5. **Create your document.** Choose **File → New folder**, add an account via **Accounts → Add account**, and save with **`Ctrl+S`**.
 
-- **Modern Windows interface and quick entry.** Rounded windows, harmonised drop-down lists and folders. The empty **Subcategory** field stays clean and subdued until a category offers subcategories, then enables itself automatically. The amount calculator button uses a vector icon matching the calendar button.
-- **Modernised calculator.** Compact four-column keypad, × ÷ − + symbols, comma or point according to the language, right-aligned results, long expressions and keyboard support. `=` uses the accent colour; **Use this result** only appears when the calculator is opened from an amount field.
-- **Accounts and multiple currencies.** Protected account properties, archiving and reactivation. Official rates apply per pair: CBR for EUR/RUB, NBRB for EUR/BYN and NBRB or CBR for RUB/BYN. **Account total** consolidates native balances with the actual rate date. Automatic startup refresh is enabled by default; a stored opt-out is preserved.
-- **Advanced operations.** Copy, cut, paste, duplicate and move; edit or replace a field over a selection with preview; batch entry; exact split across categories and subcategories; convert to a linked transfer with fees; multicurrency transfers; schedules and templates; undo and redo before **Ctrl+S**.
-- **Reference catalogues.** One window manages categories, subcategories, payees and payment methods with usage counters, merge with consequences and protected deletion.
-- **Search, register and reports.** Multi-account statement with checkbox selection, saved named filters, customisable columns, and a hierarchical **Flow categories** multi-selector that filters tables, calendars and charts without changing account balances.
-- **Tools.** Standalone or integrated calculator, local notes, optional per-account cheque numbering and backup history.
+For a full walkthrough, see the [First-use guide](docs/GUIDE-DE-PREMIERE-UTILISATION.md) (French).
 
-## A look at Moneta
+> [!WARNING]
+> **SmartScreen & installer signing.** The 0.8.0 Alpha installer is currently **not Authenticode-signed** (`NotSigned`). Windows SmartScreen may display an unknown-publisher warning. Do **not** disable SmartScreen or Microsoft Defender — verify the SHA-256 checksum above before installing manually. The built-in updater (**Help → Check for updates…**) verifies an **ECDSA P-256** signed catalog (`moneta-update.json`) and checks the installer digest.
 
-<p align="center">
-  <img src="docs/screenshots/moneta-light.png" alt="Moneta account register in the light theme" width="900">
-</p>
-<p align="center"><sub>The account register in the light theme, with the corrected quick entry and modernised calculator button. The screenshot uses a fictional demonstration document; the interface is in French.</sub></p>
+> [!NOTE]
+> **Alpha status & important limits.** Moneta **0.8.0 Alpha** is usable, but still pre-1.0. Try it with fictional data first and keep independent backups.
+> - **No password recovery:** forgetting the passphrase of a protected folder or encrypted backup results in permanent loss of access.
+> - **v1 capacity limits:** 256 MiB protected folder, 16 MiB per attachment, 128 MiB total attachments, 4,096 attachments max, 64 MiB sealed in-memory drafts.
+> - **No external security certification:** encryption uses standard .NET primitives and automated testing, with no independent third-party audit.
+> - **Partial BankPerfect import:** supports a qualified subset of EUR BankPerfect V5 files (8.0.0.373); unsupported files are refused rather than approximated.
+> - **Schema migration (0.7.x → 0.8.0):** opening a schema 12/13 file creates a **migrated schema 14 copy** with a verified pre-migration backup while keeping the original intact bit-for-bit.
+> - **Deferred to Beta (0.9.x):** in-place transparent migration, automatic online stock quotes, cross-currency security transfers, OR/NOT search operators, virtual BankPerfect accounts, and exhaustive native linguistic/multi-DPI review.
 
-<p align="center">
-  <img src="docs/screenshots/moneta-dark.png" alt="Moneta account register in the dark theme" width="900">
-</p>
-<p align="center"><sub>The same register in the dark theme.</sub></p>
+<br>
 
-See the [screenshot gallery](docs/screenshots/README.md) for account properties, multicurrency totals, references, multi-account search, reports with category selection, split, find and replace, and the calculator.
+## Technical Overview
 
-## What Moneta helps you do
+```mermaid
+flowchart LR
+    UI["WPF UI (15 languages)"] --> Domain["Exact Decimal Engine & Rules"]
+    Domain --> FX["FX Engine (32 Official Sources)"]
+    Domain --> Storage["SQLite Schema 14"]
+    Storage --> Plain["Ordinary .moneta + WAL/Manifest"]
+    Storage --> Enc["Protected MONETASE v1 (In-Memory SQLite + AES-256-GCM)"]
+    UI --> Update["ECDSA P-256 Update Check"]
+```
 
-### Accounts and everyday operations
+<details>
+<summary><b>Architecture & security details</b></summary>
 
-Keep several accounts in one document, record income and expenses, organise entries by category and payee, and link transfers between accounts. Mark operations as cleared and reconcile an account against its statement when you close a period. Manage categories, subcategories, payees and payment methods in a dedicated window; search across several accounts; save named filters and customise register columns. Copy, cut, paste, duplicate, edit or replace fields in batch, split an entry across categories, convert an entry into a linked transfer and schedule recurring operations.
+<br>
 
-### Several currencies, one clear view
+- **Runtime & UI:** C# / .NET 10, native WPF desktop application (no Electron, no WebView shell).
+- **Local database:** SQLite **schema 14** (`STRICT` tables where applicable, internal attachments with `SHA-256` verification, investment portfolios, extra fields). Active `-wal`/`-shm` files receive the Windows `Hidden` attribute when permissions allow; empty `.lock` markers are cleaned up on close (legacy non-empty markers and ACL fallbacks preserved).
+- **Exact financial arithmetic:** Amounts are stored in native integer minor units and computed with exact decimal operands and explicit rounding rules — no binary floating-point drift.
+- **Optional encryption (`MONETASE v1`):** `AES-256-GCM` (16-byte tag), `PBKDF2-HMAC-SHA-256` (1,200,000 iterations, 32-byte salt), and `HKDF-SHA-256` with fresh keys and nonces on every write. When protected, SQLite operates strictly in volatile memory (no plaintext WAL, SHM, or journal on disk). Sealed drafts use binary format **`MONETADR v2`** (64 MiB ceiling, volatile on hard crash/power loss).
+- **Exchange rates:** 32 live-verified official central-bank/institutional providers, single-provider cross calculation only (no chaining across providers or dates), `CurrencyHistory` guards on official ISO 4217 introduction dates.
+- **Backups & atomic writes:** Versioned backups with `.manifest.json` (ordinary) or embedded `AES-256-GCM` authenticated manifests (protected). Atomic export replacement uses same-directory `File.Move(overwrite: true)`.
+- **Signed updates:** In-app updater verifies an ECDSA P-256 signature on `moneta-update.json` and the installer SHA-256 before launching `Moneta.UpdateHost.exe` after user confirmation.
 
-Hold accounts in **EUR**, **BYN**, and **RUB**, and keep every amount in its native currency. Official NBRB and CBR rates can be looked up by date and cached for offline use. Converted balances and report values are estimates; the original operations are never rewritten. The account total converts exact values and rounds once.
+</details>
 
-### Budgets and reports
+<br>
 
-Set monthly budgets by account and category, then compare planned and actual amounts. Reports cover cash flow, category breakdowns, charts, balances at a date, forecasts, and frozen snapshots that can be replayed later. The multi-category selector filters flows without altering account balances.
+## Documentation & Releases
 
-### Tools
+| Topic | Resources |
+| --- | --- |
+| **Releases & History** | [0.8.0 Alpha release notes](docs/releases/0.8.0.md) · [All releases](https://github.com/Roman-Cuisset/Moneta/releases) · [CHANGELOG.md](CHANGELOG.md) · [Archive README](README_ARCHIVE.md) |
+| **Getting Started** | [First-use guide](docs/GUIDE-DE-PREMIERE-UTILISATION.md) (FR) · [Alpha guide](docs/ALPHA_GUIDE.md) (FR) · [Roadmap](docs/ROADMAP.md) (FR) |
+| **Features** | [Investments](docs/INVESTMENTS.md) · [Extra fields](docs/ADDITIONAL_FIELDS.md) · [Manual FX rates](docs/MANUAL_EXCHANGE_RATES.md) · [Planning, loans & rules](docs/PLANNING_LOANS_RULES.md) · [Analytics](docs/FINANCIAL_ANALYTICS.md) |
+| **Import, Export & Search** | [Bank statements](docs/BANK_STATEMENT_IMPORT.md) · [Exports & printing](docs/EXPORTS_AND_PRINTING.md) · [Search & filters](docs/SEARCH_AND_FILTERS.md) · [BankPerfect scope](docs/BANKPERFECT_QUALIFICATION_10E.md) |
+| **Security & Architecture** | [Security architecture](docs/SECURITY_ARCHITECTURE.md) · [Threat model](docs/THREAT_MODEL.md) · [Encrypted storage](docs/ENCRYPTED_STORAGE.md) · [Automatic backups](docs/AUTOMATIC_BACKUPS.md) · [Architecture](docs/ARCHITECTURE.md) · [File formats](docs/FILE_FORMATS.md) |
+| **Languages & Rates** | [Localization (15 languages)](docs/LOCALIZATION.md) · [Official FX providers (32)](docs/OFFICIAL_RATE_PROVIDERS.md) |
 
-Open **Tools → Calculator** (`Ctrl+Shift+C`) for standalone calculations, or use the calculator button beside any amount field. Keep local notes in **Tools → Notes** (`Ctrl+Shift+N`). Configure optional cheque numbering per account; existing operations are never renumbered.
+<br>
 
-### Backups, recovery and migration
+## Project, License & Feedback
 
-Create a manual backup with its manifest, enable versioned automatic backups after saving or once a day, and restore to a new file after verification. Keep the backup and its manifest together. Backups are not encrypted, so store them on a protected drive.
+Moneta is an independent open-source project inspired by [BankPerfect](https://chelly.net/bankperfect/). It is not an official BankPerfect release and is not affiliated with or endorsed by BankPerfect or its author.
 
-### BankPerfect import
+- **License:** [MIT License](LICENSE) — Copyright © 2026 Roman Cuisset.
+- **Third-party notices:** Third-party components retain their own licenses and notices. See [src/Moneta.BankPerfect/THIRD-PARTY-NOTICE.md](src/Moneta.BankPerfect/THIRD-PARTY-NOTICE.md) for the BankPerfect V5 codec notice; other notices ship with the installer.
+- **Bug reports & feedback:** [Open an issue](https://github.com/Roman-Cuisset/Moneta/issues). **Never attach real financial documents or personal data to an issue.**
 
-Open BankPerfect V5 documents that fall within the supported scope and convert them into a new `.moneta` file. The original is left untouched. Compatibility is deliberately partial: the current scope covers a tested subset of EUR documents written by BankPerfect 8.0.0.373, and unsupported files are refused rather than approximated. [Qualified scope and limits](docs/BANKPERFECT_QUALIFICATION_10E.md) (French).
+<br>
 
-### Updates without leaving the app
-
-**Help → Check for updates…** displays the signed release notes and can download and install a new version from inside Moneta. You decide when to install. The automatic check at startup can be disabled in the options.
-
-### Your data stays with you
-
-Moneta does not require an online account and does not send your financial documents to a server. Network access is limited to the official exchange-rate endpoints and the signed update channel. You can work offline; rates already cached remain available.
-
-## Install, first steps and upgrade
-
-1. Download **[Moneta-0.7.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.0/Moneta-0.7.0-win-x64.exe)** and run it. It installs for your Windows user account with the .NET runtime included.
-2. Open **Moneta** from the Start menu.
-3. To explore without creating a document, choose **Fichier → Mode démonstration**. The demo uses fictional data and cannot save financial changes.
-4. To start your own document, choose **Fichier → Nouveau dossier**, then **Comptes → Ajouter un compte**.
-5. Press **Ctrl+S** to save and choose where the `.moneta` file will live.
-
-To import a compatible BankPerfect document, use **Fichier → Importer → BankPerfect (.bp)…**.
-
-The application is available in French and US English; the menu names above are shown in French.
-
-From Alpha 0.3.0, choose **Help → Check for updates**, or close Moneta and run the official installer. Alpha 0.1.0 must first follow the [manual upgrade to 0.2.0](docs/releases/0.2.0.md). Make a verified backup before upgrading.
-
-**Schema 12 and migration from 0.6.0.** Opening a schema 11 document creates a separate schema 12 copy after a verified pre-migration backup and an integrity check. Keep the original to reopen it in 0.6.0. Local preferences move to schema 8 and add `AutoLockMinutes` (default `10`).
-
-The 0.7.0 installer has Authenticode status `NotSigned`. Windows may show a SmartScreen warning about an unknown publisher. Moneta verifies the signed update catalogue (ECDSA P-256) and checks the installer digest. For manual installation, compare the file with the published [SHA-256 checksum](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.0/SHA256SUMS.txt).
-
-## 0.7.0 Alpha
-
-Moneta is usable, but still in Alpha. **Windows 11 x64** is the only qualified target, and its interface is available in **15 offline languages**. Encryption is optional and has no password recovery. Capacity limits in v1: 256 MiB protected folder, 16 MiB per attachment, 128 MiB total attachments, 4,096 attachments max, 64 MiB sealed in-memory drafts. Some features may still change. The installer is not yet Authenticode-signed, and no external third-party cryptographic certification has been performed.
-
-Planned for 0.8.0: portfolio tracking, further BankPerfect functional parity, and storage architecture review for larger folders. [Roadmap](docs/ROADMAP.md) (French).
-
-Try Moneta with a fictional document first, keep independent backups, and verify a restore before using it with important data.
-
-## Languages
-
-The current public release (**0.5.0 Alpha**) is available in **French** and **US English**. Choose **Tools → Options → Language** in English or **Outils → Options → Langue** in French to switch immediately, then save to keep your preference on the next launch.
-
-**In preparation for 0.6.0 Alpha (on `main`):** Moneta expands to **15 embedded offline languages** — Français, English, Русский, Deutsch, Español, Italiano, Português, Polski, Беларуская, Українська, Nederlands, Čeština, 简体中文, 日本語, and Türkçe — with independent regional number/date formats and **32 verified official exchange-rate providers** covering all 154 ISO 4217 currencies. These additions are not yet part of the published 0.5.0 installer. [Languages, regional formats & translation guide](docs/LOCALIZATION.md) · [Official rate providers](docs/OFFICIAL_RATE_PROVIDERS.md)
-
-## Documentation and feedback
-
-- [Alpha guide](docs/ALPHA_GUIDE.md) — installation, first steps, migration and recovery (French).
-- [Technical documentation](docs/) — architecture, file formats, BankPerfect import and reports (French).
-- [Changelog](CHANGELOG.md) and [release notes](docs/releases/0.5.0.md).
-- [Report an issue](https://github.com/Roman-Cuisset/Moneta/issues).
-- [Earlier technical README](README_ARCHIVE.md) — detailed mission-by-mission verification record (French).
-
-Bug reports and precise feedback are welcome. Please do not attach real financial documents or personal data to an issue.
-
-## License
-
-Moneta is released under the [MIT License](LICENSE). Copyright © 2026 Roman Cuisset.
-
-Third-party components retain their own licenses and notices. The BankPerfect V5 codec notice is in [src/Moneta.BankPerfect/THIRD-PARTY-NOTICE.md](src/Moneta.BankPerfect/THIRD-PARTY-NOTICE.md); other notices ship with the installer.
-
-Moneta is an independent project inspired by [BankPerfect](https://chelly.net/bankperfect/). It is not an official BankPerfect release and is not affiliated with or endorsed by BankPerfect or its author.
-
-<p align="center"><sub><a href="README.fr.md">Français</a> · <a href="https://github.com/Roman-Cuisset/Moneta/releases">All releases</a> · <a href="LICENSE">MIT License</a></sub></p>
+<div align="center">
+<sub><a href="README.fr.md">Français</a> · <a href="https://moneta-site.pages.dev">Website</a> · <a href="https://github.com/Roman-Cuisset/Moneta/releases">Releases</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="LICENSE">MIT License</a></sub>
+</div>
