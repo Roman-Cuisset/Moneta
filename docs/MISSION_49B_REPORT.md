@@ -99,17 +99,23 @@ Les installations préexistantes de la VM (`Moneta 0.1.0` et `Moneta Lab 0.1.2`,
 
 ---
 
-## 6. Préparation de publication (en attente d’autorisation explicite)
+## 6. Publication effectuée et vérifications publiques
 
-Lors de votre autorisation finale de publication `0.8.1 Alpha`, il faudra :
-1. Committer les changements M49B et créer/pousser le tag annoté `v0.8.1` (sans modifier `v0.7.1` ni `v0.8.0`).
-2. Publier la release GitHub préversion `v0.8.1` avec les 5 artefacts (`Moneta-0.8.1-win-x64.exe`, `moneta-update.json`, `NOTES-DE-VERSION.md`, `GUIDE-DE-PREMIERE-UTILISATION.md`, `SHA256SUMS.txt`).
-3. Actualiser `README.md` et `README.fr.md` en conservant leur nouveau design et leurs badges.
-4. Actualiser le site officiel **`moneta-site.pages.dev`** dans ses **15 langues** (en préservant intégralement sa refonte `795b05b`, avec la mention de mise à jour manuelle unique pour `0.7.1`).
-5. Actualiser le site personnel **`roman-cuisset.pages.dev`** dans ses **9 langues** (remplacer `0.8.0` par `0.8.1` uniquement, sans modifier les autres projets).
+- **Commit & tag annoté `v0.8.1`** : `4fcc375542cdb58ca83104c9a2afe2221e4f599f` (`origin/main`, tag `v0.8.1` créé et poussé ; tags `v0.7.1` et `v0.8.0` inchangés).
+  - *Note transparente de provenance* : l’installateur qualifié et publié (`a842a01a8cf708b3cd56c26f8bd8b0b5c00633857425acb20852e13d7a0ad90b`) a été compilé sans reconstruction ultérieure à partir du commit de base `66fc52d5449f5faebd2592ca6073ea6a8ed51479` + les modifications M49B committées dans `4fcc375` (`FileVersion: 0.8.1.0`, `ProductVersion: 0.8.1+66fc52d5449f5faebd2592ca6073ea6a8ed51479`).
+- **Release GitHub publique (préversion Alpha)** : `https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.1` (`2026-12-27T13:27:16Z`, `isPrerelease=true`, `isDraft=false`).
+  - `Moneta-0.8.1-win-x64.exe` (`69 646 335 o`, HTTP 200, SHA-256 `a842a01a8cf708b3cd56c26f8bd8b0b5c00633857425acb20852e13d7a0ad90b`, `NotSigned`) — vérifié.
+  - `moneta-update.json` (`10 385 o`, HTTP 200, SHA-256 `d3a9d3e68479f6a3fb76694a0752d2c35d400c53a3ec13674a027b2cda6569ca`, ECDSA P-256 `Valid=True`, altération rejetée `True`) — vérifié.
+  - `NOTES-DE-VERSION.md` (`7 456 o`, HTTP 200, SHA-256 `0ba0d12df230eeda34d282812175ac90b5a7e2825cf32504cd184b8656a3ce80`) — vérifié.
+  - `GUIDE-DE-PREMIERE-UTILISATION.md` (`11 704 o`, HTTP 200, SHA-256 `3c56b109ac4c859dfa7d05a68bb248f553f6759914f78b499635688c2d0a6641`) — vérifié.
+  - `SHA256SUMS.txt` (`361 o`, HTTP 200, SHA-256 `026cdb5cb2c8e4915cf85f7ccbfa5628799513b8741415c96ad292b7b6edc380`) — vérifié.
+- **Détection & téléchargement réel `UpdateClient` (`0.8.0 → 0.8.1` contre GitHub en direct)** : `API_TOP_ALPHA=v0.8.1`, `CHECK_080_OFFER_FOUND=True`, `OFFER_VERSION=0.8.1`, `CHECK_081_UP_TO_DATE=True`, `DOWNLOAD_VERIFIED_OK=True` (`69 646 335 o`), `ENVELOPE_PRESENT=True`, `STAGE_CLEANED=True`.
+- **`README.md` & `README.fr.md`** : actualisés vers `0.8.1 Alpha` (design, badges et captures conservés, appel à mise à jour manuelle unique sans désinstallation pour `0.7.1`, `3 158` clés par langue).
+- **Site officiel `moneta-site.pages.dev`** (commit `eb1033516e4862b47d9bc5140fc9b46e2b944a08`, refonte `795b05b` conservée) : `astro check` 0 erreur/avertissement/indice, **92 pages**, **10/10 tests**, **15 langues** (`47 370` chaînes, `953` tests, avis de mise à jour manuelle unique `0.7.1` sans désinstallation). En direct : **45/45 HTTP 200**, `0.8.1` présent **45/45**, contrôle visuel OK (`/fr/telecharger/`, `/fr/nouveautes/`).
+- **Site personnel `roman-cuisset.pages.dev`** (commit `3ce433f3fd59e33e62c912a6f0b2ebc9323bb9d4`, aucun autre projet ni design modifié) : `astro check` 0 erreur/avertissement/indice, **92 pages**, **9 langues** (`0.8.0 → 0.8.1`, `47 370` chaînes). En direct : **9/9 HTTP 200**, `0.8.1` présent **9/9**, contrôle visuel OK (`/fr/projects/moneta/`).
 
 ---
 
-## 7. Verdict
+## 7. Verdict final
 
-**GO** pour la publication de **Moneta `0.8.1 Alpha`**, sous réserve de votre autorisation finale explicite. Aucune publication ni M50 lancée.
+**MISSION M49B CLÔTURÉE — `Moneta 0.8.1 Alpha` publiée et vérifiée en direct.** Aucune donnée privée/clé/fixture publiée, installation personnelle intacte, aucune VM redémarrée, M50 non commencée.
