@@ -8,7 +8,7 @@ namespace Moneta.Infrastructure.Storage;
 /// <summary>A local, exclusively opened Moneta document. Financial changes are committed only by Save.</summary>
 public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline
 {
-    public const int CurrentSchemaVersion = 13;
+    public const int CurrentSchemaVersion = 14;
     public const int ApplicationId = 0x4D4E5441;
     private const int TimeoutSeconds = 3;
     private readonly FileStream ownership;
@@ -115,6 +115,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         WriteExtraDefinitions(connection, transaction, snapshot);
         ApplyChanges(connection, snapshot, changes, transaction, creating: true);
         WriteTransferChanges(connection, transfers, transaction);
+        WriteInvestments(connection, transaction, snapshot.Investments, InvestmentBook.Empty);
         WriteSchedule(connection, transaction, snapshot, null, changes, transfers);
         WriteAnalysis(connection, transaction, snapshot, null);
         WritePlanning(connection, transaction, snapshot, null);
@@ -214,12 +215,14 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             ValidateAccountChanges(persisted, snapshot, accounts, changes, reconciliation, transaction);
             ValidateReconciliationChanges(Connection, snapshot, changes, reconciliation, transaction, creating: false, baseline: persisted);
             ValidateTransferChanges(Connection, snapshot, changes, transfers, transaction, creating: false, baseline: persisted);
+            ValidateInvestmentEdit(Connection, transaction, persisted, snapshot.Investments);
             WriteSnapshot(Connection, snapshot, transaction);
             WriteCatalog(Connection, snapshot, transaction);
             WriteExtraDefinitions(Connection, transaction, snapshot, persisted);
             WriteReconciliationChanges(Connection, snapshot, reconciliation, transaction);
             ApplyChanges(Connection, snapshot, changes, transaction, creating: false, persisted);
             WriteTransferChanges(Connection, transfers, transaction);
+            WriteInvestments(Connection, transaction, snapshot.Investments, persisted.Investments);
             WriteSchedule(Connection, transaction, snapshot, persisted, changes, transfers);
             WriteAnalysis(Connection, transaction, snapshot, persisted);
             WritePlanning(Connection, transaction, snapshot, persisted);
@@ -282,6 +285,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         expected.Currencies.SequenceEqual(actual.Currencies) && expected.Accounts.SequenceEqual(actual.Accounts) &&
         expected.Categories.SequenceEqual(actual.Categories) &&
         expected.ExtraFieldDefinitions.SequenceEqual(actual.ExtraFieldDefinitions) &&
+        expected.Investments.ContentEquals(actual.Investments) &&
         expected.Payees.OrderBy(value => value.Id).SequenceEqual(actual.Payees.OrderBy(value => value.Id)) &&
         expected.PaymentMethods.OrderBy(value => value.Id).SequenceEqual(actual.PaymentMethods.OrderBy(value => value.Id)) &&
         expected.AttachmentDigest == actual.AttachmentDigest && expected.LedgerDigest == actual.LedgerDigest && expected.OperationCount == actual.OperationCount &&
@@ -381,6 +385,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
 
     private static FinancialDocument Freeze(FinancialDocument snapshot) => snapshot with
     {
+        Investments = snapshot.Investments.Freeze(),
         Allocations = Array.AsReadOnly(snapshot.Allocations.ToArray()),
         Currencies = Array.AsReadOnly(snapshot.Currencies.ToArray()),
         Accounts = Array.AsReadOnly(snapshot.Accounts.ToArray()),

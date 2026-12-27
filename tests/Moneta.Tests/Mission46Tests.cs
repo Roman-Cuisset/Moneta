@@ -116,6 +116,7 @@ public sealed partial class FinancialReportsTests
             using var downgrade = db.CreateCommand();
             downgrade.CommandText = """
                 ALTER TABLE Transactions DROP COLUMN extra_values;
+                DROP TABLE InvestmentTrades; DROP TABLE InvestmentQuotes; DROP TABLE InvestmentAssets; DROP TABLE InvestmentPortfolios;
                 DROP TABLE ExtraFieldDefinitions;
                 UPDATE Document SET schema_version=12,min_reader=12,min_writer=12,creator_version='Moneta-12';
                 UPDATE MigrationHistory SET version=12,migration_id='create-v12',definition='native-accounts-v12';
@@ -128,7 +129,7 @@ public sealed partial class FinancialReportsTests
         var destination = Path.Combine(_folder, "converted.moneta");
         var backup = Path.Combine(_folder, "before.moneta");
         using var converted = MonetaBackup.Migrate(PathToDocument, destination, backup);
-        Assert.AreEqual(13, converted.Snapshot.SchemaVersion);
+        Assert.AreEqual(MonetaFile.CurrentSchemaVersion, converted.Snapshot.SchemaVersion);
         Assert.AreEqual(0, converted.Snapshot.ExtraFieldDefinitions.Count);
         Assert.AreEqual(1.23m, converted.GetTransaction(rowId)!.Amount);
         Assert.IsNull(converted.GetTransaction(rowId)!.ExtraValues);
@@ -143,7 +144,7 @@ public sealed partial class FinancialReportsTests
             File.WriteAllBytes(protectedSource, ProtectedEnvelope.Seal(key, File.ReadAllBytes(PathToDocument)).Bytes);
         var originalEnvelope = File.ReadAllBytes(protectedSource);
         using var protectedCopy = MonetaFile.MigrateProtectedCopy(protectedSource, protectedDestination, protectedRecovery, password);
-        Assert.AreEqual(13, protectedCopy.Snapshot.SchemaVersion);
+        Assert.AreEqual(MonetaFile.CurrentSchemaVersion, protectedCopy.Snapshot.SchemaVersion);
         Assert.AreEqual(1.23m, protectedCopy.GetTransaction(rowId)!.Amount);
         CollectionAssert.AreEqual(originalEnvelope, File.ReadAllBytes(protectedSource));
         CollectionAssert.AreEqual(originalEnvelope, File.ReadAllBytes(protectedRecovery));

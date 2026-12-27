@@ -128,9 +128,10 @@
                             <TextBlock x:Name="DashboardPeriodBadge" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" Visibility="Collapsed" />
                             <TextBlock x:Name="DashboardScope" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
                         </DockPanel>
-                        <UniformGrid Columns="4" Margin="0,0,0,8">
+                        <UniformGrid Columns="5" Margin="0,0,0,8">
                             <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Reports.NetWorth}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashNetWorth" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashNetWorthDelta" Style="{StaticResource MutedText}" /></StackPanel></Border>
-                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Reports.Assets}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashAssets" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashAssetsNote" Style="{StaticResource MutedText}" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Investments.Cash}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashAssets" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashAssetsNote" Style="{StaticResource MutedText}" /></StackPanel></Border>
+                            <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Investments.Title}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashInvestments" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /></StackPanel></Border>
                             <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0"><StackPanel><TextBlock Text="{loc:LocalizedText Reports.Liabilities}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashLiabilities" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashLiabilitiesNote" Style="{StaticResource MutedText}" /></StackPanel></Border>
                             <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="{loc:LocalizedText Reports.ConsolidatedBalance}" Style="{StaticResource BodyMuted}" /><TextBlock x:Name="DashConsolidated" Style="{StaticResource MetricValue}" FontSize="19" Text="—" /><TextBlock x:Name="DashBalanceWarning" Style="{StaticResource MutedText}" /></StackPanel></Border>
                         </UniformGrid>
@@ -179,6 +180,15 @@
                                             <DataGridTextColumn Header="{loc:LocalizedText Common.Accounts}" Binding="{Binding AccountCount}" ElementStyle="{StaticResource NumberCell}" Width="75" />
                                         </DataGrid.Columns>
                                     </DataGrid>
+                                    <StackPanel x:Name="DashPortfolioBreakdown" Visibility="Collapsed" Margin="0,8,0,0">
+                                        <TextBlock Text="{loc:LocalizedText Investments.Portfolios}" Style="{StaticResource SectionHeading}" Margin="0,0,0,5" />
+                                        <DataGrid x:Name="DashPortfolioGrid" Style="{StaticResource ReportGrid}" MaxHeight="130">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="{loc:LocalizedText Investments.Portfolio}" Binding="{Binding Name}" Width="*" />
+                                                <DataGridTextColumn Header="{loc:LocalizedText Investments.Value}" Binding="{Binding Value}" ElementStyle="{StaticResource NumberCell}" Width="125" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
                         </Grid>

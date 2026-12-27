@@ -22,6 +22,16 @@ internal static partial class Program
             Mission38Matrix.RunBenchmarks(m38BenchOut);
             return 0;
         }
+        if (args is ["--mission47-benchmark", var m47BenchOut])
+        {
+            Mission47Matrix.Benchmark(m47BenchOut);
+            return 0;
+        }
+        if (args is ["--mission47-benchmark-pages", var m47PagesOut])
+        {
+            Mission47Matrix.BenchmarkPages(m47PagesOut);
+            return 0;
+        }
         if (args is ["--generate-coverage-matrix", var repoRoot])
         {
             Mission39Matrix.GenerateCoverageMatrix(repoRoot);
@@ -84,6 +94,12 @@ internal static partial class Program
             if (args is ["--mission46", var m46Destination])
             {
                 Mission46Matrix.Run(theme, m46Destination);
+                dictionaries.RemoveAt(1);
+                continue;
+            }
+            if (args is ["--mission47", var m47Destination])
+            {
+                Mission47Matrix.Run(theme, m47Destination);
                 dictionaries.RemoveAt(1);
                 continue;
             }
@@ -166,7 +182,7 @@ internal static partial class Program
             window.Close();
             dictionaries.RemoveAt(1);
         }
-        if (args is ["--advanced", _] or ["--mission33b", _] or ["--mission34", _] or ["--mission35", _] or ["--mission36", _] or ["--mission36-entry"] or ["--mission38", _] or ["--mission46", _]) return 0;
+        if (args is ["--advanced", _] or ["--mission33b", _] or ["--mission34", _] or ["--mission35", _] or ["--mission36", _] or ["--mission36-entry"] or ["--mission38", _] or ["--mission46", _] or ["--mission47", _]) return 0;
         Console.WriteLine($"Failed {failures}/{cases}");
         return failures == 0 ? 0 : 1;
     }

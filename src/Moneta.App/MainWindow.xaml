@@ -44,6 +44,8 @@
         <CommandBinding Command="{x:Static local:WindowCommands.HistoricalFlow}" Executed="HistoricalFx_Executed" CanExecute="HistoricalFx_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.HistoricalBalance}" Executed="HistoricalFx_Executed" CanExecute="HistoricalFx_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.Reports}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.Investments}" Executed="Investments_Executed" CanExecute="Investments_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.LinkedInvestment}" Executed="LinkedInvestment_Executed" CanExecute="LinkedInvestment_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.Budgets}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.AnnualBudget}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.PayeeReports}" Executed="Reports_Executed" CanExecute="Reports_CanExecute" />
@@ -369,6 +371,7 @@
                     </MenuItem>
                     <MenuItem Header="{loc:LocalizedText MainWindow.ReportsAccessKey}">
                         <MenuItem Header="{loc:LocalizedText Reports.Dashboard}" Command="{x:Static local:WindowCommands.Reports}" CommandParameter="Dashboard" AutomationProperties.AutomationId="DashboardReportCommand" />
+                        <MenuItem Header="{loc:LocalizedText Investments.Title}" Command="{x:Static local:WindowCommands.Investments}" AutomationProperties.AutomationId="InvestmentsCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.OverviewAccessKey}" Command="{x:Static local:WindowCommands.Reports}" CommandParameter="0" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.IncomeAndExpenses}" Command="{x:Static local:WindowCommands.Reports}" CommandParameter="1" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ByCategoryAccessKey}" Command="{x:Static local:WindowCommands.CategoryReports}" />
@@ -717,6 +720,7 @@
                             <Separator />
                             <MenuItem Header="{loc:LocalizedText MainWindow.OpenTheLinkedTransfer}" Command="{x:Static local:WindowCommands.OpenTransfer}" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                             <MenuItem Header="{loc:LocalizedText Common.OtherSideOfTransfer}" Command="{x:Static local:WindowCommands.NavigateTransfer}" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="{loc:LocalizedText Investments.Title}" Command="{x:Static local:WindowCommands.LinkedInvestment}" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                             <MenuItem Header="{loc:LocalizedText MainWindow.DeleteTheEntireTransfer}" Command="{x:Static local:WindowCommands.DeleteTransfer}" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                             <Separator />
                             <MenuItem Header="{loc:LocalizedText MainWindow.PointSelection}" Command="{x:Static local:WindowCommands.MarkTransactions}" CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />

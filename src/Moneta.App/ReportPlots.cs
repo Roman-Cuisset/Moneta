@@ -43,6 +43,8 @@ public sealed class ReportPlots : FrameworkElement
     private readonly List<(Rect Bounds, string Tip)> _hitRegions = [];
     private Currency? _currency;
     private int _mode;
+    private string? _lineLabel;
+    private string? _comparisonLabel;
     private readonly ToolTip _hoverTip = new();
 
     private static readonly DependencyProperty PaletteTextProperty = DependencyProperty.Register(
@@ -75,12 +77,15 @@ public sealed class ReportPlots : FrameworkElement
         InvalidateVisual();
     }
 
-    public void SetNetWorthData(IReadOnlyList<NetWorthPoint> points, Currency currency, IReadOnlyList<NetWorthPoint>? comparison = null)
+    public void SetNetWorthData(IReadOnlyList<NetWorthPoint> points, Currency currency, IReadOnlyList<NetWorthPoint>? comparison = null,
+        string? lineLabel = null, string? comparisonLabel = null)
     {
         _netWorth = points;
         _comparisonNetWorth = comparison ?? [];
         _currency = currency;
         _mode = ModeNetWorthLine;
+        _lineLabel = lineLabel;
+        _comparisonLabel = comparisonLabel;
         MinWidth = IsCompact ? 320 : Math.Max(520, 120 + Math.Min(points.Count, 40) * 18);
         Height = IsCompact ? 225 : 310;
         InvalidateVisual();
@@ -258,7 +263,7 @@ public sealed class ReportPlots : FrameworkElement
         if (_netWorth.Count == 0) { Write(drawing, L.Get("ReportPlots.NoAmountToBeRepresented"), 12, 24, text); return; }
         var valued = _netWorth.Where(p => p.NetWorth.HasValue).Select(p => p.NetWorth!.Value)
             .Concat(_comparisonNetWorth.Where(p => p.NetWorth.HasValue).Select(p => p.NetWorth!.Value)).ToList();
-        if (valued.Count == 0) { Write(drawing, L.Get("Reports.NetWorthUnavailable"), 12, 24, muted, Math.Max(200, ActualWidth - 24)); return; }
+        if (valued.Count == 0) { Write(drawing, L.Get(_lineLabel is null ? "Reports.NetWorthUnavailable" : "Investments.Unavailable"), 12, 24, muted, Math.Max(200, ActualWidth - 24)); return; }
 
         var minVal = Math.Min(0m, valued.Min());
         var maxVal = Math.Max(0m, valued.Max());
@@ -296,12 +301,12 @@ public sealed class ReportPlots : FrameworkElement
 
         // Legend
         drawing.DrawLine(new Pen(lineBrush, 2.2), new Point(origin, 22), new Point(origin + 18, 22));
-        Write(drawing, L.Get("Reports.NetWorth"), origin + 24, 13, text, 180);
+        Write(drawing, _lineLabel ?? L.Get("Reports.NetWorth"), origin + 24, 13, text, 180);
         if (_comparisonNetWorth.Count > 0)
         {
             var compX = origin + (IsCompact ? 150 : 190);
             drawing.DrawLine(new Pen(compBrush, 1.8) { DashStyle = DashStyles.Dash }, new Point(compX, 22), new Point(compX + 18, 22));
-            Write(drawing, L.Get("Reports.ComparisonSeries"), compX + 24, 13, text, 180);
+            Write(drawing, _comparisonLabel ?? L.Get("Reports.ComparisonSeries"), compX + 24, 13, text, Math.Max(40, ActualWidth - compX - 25));
         }
 
         // Comparison dashed line

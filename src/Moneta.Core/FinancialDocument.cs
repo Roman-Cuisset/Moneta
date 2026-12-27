@@ -8,7 +8,8 @@ public sealed record FinancialDocument(
     IReadOnlyList<Currency> Currencies,
     IReadOnlyList<Account> Accounts)
 {
-    public int SchemaVersion { get; init; } = 13;
+    public int SchemaVersion { get; init; } = 14;
+    public InvestmentBook Investments { get; init; } = InvestmentBook.Empty;
     public IReadOnlyList<ExtraFieldDefinition> ExtraFieldDefinitions { get; init; } = [];
     public string? AttachmentDigest { get; init; }
     public IReadOnlyList<Guid> RemovedCategories { get; internal init; } = [];

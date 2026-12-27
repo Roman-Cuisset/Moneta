@@ -9223,4 +9223,322 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   <data name="CategoriesText.Move" xml:space="preserve">
     <value>カテゴリーを移動…</value>
   </data>
+  <data name="Investments.Add" xml:space="preserve">
+    <value>新規…</value>
+  </data>
+  <data name="Investments.All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Investments.Allocation" xml:space="preserve">
+    <value>資産配分</value>
+  </data>
+  <data name="Investments.Asset" xml:space="preserve">
+    <value>銘柄</value>
+  </data>
+  <data name="Investments.AssetId" xml:space="preserve">
+    <value>銘柄ID</value>
+  </data>
+  <data name="Investments.AssetKind.Bond" xml:space="preserve">
+    <value>債券</value>
+  </data>
+  <data name="Investments.AssetKind.Crypto" xml:space="preserve">
+    <value>暗号資産</value>
+  </data>
+  <data name="Investments.AssetKind.Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Investments.AssetKind.Fund" xml:space="preserve">
+    <value>投資信託</value>
+  </data>
+  <data name="Investments.AssetKind.Other" xml:space="preserve">
+    <value>その他の資産</value>
+  </data>
+  <data name="Investments.AssetKind.PreciousMetal" xml:space="preserve">
+    <value>貴金属</value>
+  </data>
+  <data name="Investments.AssetKind.Stock" xml:space="preserve">
+    <value>株式</value>
+  </data>
+  <data name="Investments.Assets" xml:space="preserve">
+    <value>銘柄一覧</value>
+  </data>
+  <data name="Investments.Available" xml:space="preserve">
+    <value>利用可</value>
+  </data>
+  <data name="Investments.Average" xml:space="preserve">
+    <value>平均取得単価</value>
+  </data>
+  <data name="Investments.BankEntry" xml:space="preserve">
+    <value>銀行取引</value>
+  </data>
+  <data name="Investments.CachedFx" xml:space="preserve">
+    <value>保存済み為替レート</value>
+  </data>
+  <data name="Investments.Calculating" xml:space="preserve">
+    <value>保有銘柄を評価中…</value>
+  </data>
+  <data name="Investments.Cash" xml:space="preserve">
+    <value>現金残高</value>
+  </data>
+  <data name="Investments.CashAccount" xml:space="preserve">
+    <value>決済口座</value>
+  </data>
+  <data name="Investments.ConfirmDelete" xml:space="preserve">
+    <value>この投資項目を下書きから削除しますか？</value>
+  </data>
+  <data name="Investments.Cost" xml:space="preserve">
+    <value>取得原価</value>
+  </data>
+  <data name="Investments.CostMethod" xml:space="preserve">
+    <value>取得原価の計算方法</value>
+  </data>
+  <data name="Investments.CreateBank" xml:space="preserve">
+    <value>取引を作成する口座</value>
+  </data>
+  <data name="Investments.CsvInvalid" xml:space="preserve">
+    <value>CSVが空か、大きすぎるか、形式が異なります。</value>
+  </data>
+  <data name="Investments.CsvLine" xml:space="preserve">
+    <value>CSVの{0}行目が無効か既存価格と重複しています。</value>
+  </data>
+  <data name="Investments.Currency" xml:space="preserve">
+    <value>通貨</value>
+  </data>
+  <data name="Investments.Delete" xml:space="preserve">
+    <value>削除…</value>
+  </data>
+  <data name="Investments.Draft" xml:space="preserve">
+    <value>下書き · Ctrl+Sで保存</value>
+  </data>
+  <data name="Investments.Edit" xml:space="preserve">
+    <value>編集(E)…</value>
+  </data>
+  <data name="Investments.Empty" xml:space="preserve">
+    <value>まずポートフォリオを作成してください。</value>
+  </data>
+  <data name="Investments.Exchange" xml:space="preserve">
+    <value>取引所</value>
+  </data>
+  <data name="Investments.Export" xml:space="preserve">
+    <value>エクスポート</value>
+  </data>
+  <data name="Investments.Fees" xml:space="preserve">
+    <value>手数料</value>
+  </data>
+  <data name="Investments.FxEffect" xml:space="preserve">
+    <value>為替評価差額</value>
+  </data>
+  <data name="Investments.Gross" xml:space="preserve">
+    <value>総額</value>
+  </data>
+  <data name="Investments.History" xml:space="preserve">
+    <value>推移</value>
+  </data>
+  <data name="Investments.IdentityLocked" xml:space="preserve">
+    <value>履歴で使用された通貨と精度は保護されています。</value>
+  </data>
+  <data name="Investments.ImportCsv" xml:space="preserve">
+    <value>CSVを取り込む</value>
+  </data>
+  <data name="Investments.ImportPreview" xml:space="preserve">
+    <value>{0}件の価格を下書きに追加しますか？</value>
+  </data>
+  <data name="Investments.Include" xml:space="preserve">
+    <value>純資産に含める</value>
+  </data>
+  <data name="Investments.Invalid" xml:space="preserve">
+    <value>投資項目と履歴を確認してください。</value>
+  </data>
+  <data name="Investments.Kind.Buy" xml:space="preserve">
+    <value>買付</value>
+  </data>
+  <data name="Investments.Kind.Coupon" xml:space="preserve">
+    <value>利払い</value>
+  </data>
+  <data name="Investments.Kind.Deposit" xml:space="preserve">
+    <value>入金</value>
+  </data>
+  <data name="Investments.Kind.Dividend" xml:space="preserve">
+    <value>配当</value>
+  </data>
+  <data name="Investments.Kind.Fee" xml:space="preserve">
+    <value>手数料</value>
+  </data>
+  <data name="Investments.Kind.Income" xml:space="preserve">
+    <value>その他の収益</value>
+  </data>
+  <data name="Investments.Kind.Opening" xml:space="preserve">
+    <value>期首残高</value>
+  </data>
+  <data name="Investments.Kind.Sell" xml:space="preserve">
+    <value>売却</value>
+  </data>
+  <data name="Investments.Kind.Split" xml:space="preserve">
+    <value>分割・併合</value>
+  </data>
+  <data name="Investments.Kind.Transfer" xml:space="preserve">
+    <value>証券移管</value>
+  </data>
+  <data name="Investments.Kind.Withdrawal" xml:space="preserve">
+    <value>出金</value>
+  </data>
+  <data name="Investments.Linked" xml:space="preserve">
+    <value>リンク済み</value>
+  </data>
+  <data name="Investments.LinkInvalid" xml:space="preserve">
+    <value>リンクする銀行取引は資金移動、日付、通貨が一致する必要があります。</value>
+  </data>
+  <data name="Investments.Manage" xml:space="preserve">
+    <value>管理</value>
+  </data>
+  <data name="Investments.MatchBank" xml:space="preserve">
+    <value>一致する取引を検索</value>
+  </data>
+  <data name="Investments.MatchCount" xml:space="preserve">
+    <value>一致する取引数：{0}</value>
+  </data>
+  <data name="Investments.Method.Fifo" xml:space="preserve">
+    <value>FIFO</value>
+  </data>
+  <data name="Investments.Method.WeightedAverage" xml:space="preserve">
+    <value>加重平均法</value>
+  </data>
+  <data name="Investments.MissingFx" xml:space="preserve">
+    <value>必要な過去の為替レートがありません。</value>
+  </data>
+  <data name="Investments.MissingPositions" xml:space="preserve">
+    <value>評価できない銘柄数：{0}</value>
+  </data>
+  <data name="Investments.Month" xml:space="preserve">
+    <value>月</value>
+  </data>
+  <data name="Investments.NegativePosition" xml:space="preserve">
+    <value>その日の保有数量が不足しています。</value>
+  </data>
+  <data name="Investments.Net" xml:space="preserve">
+    <value>純額</value>
+  </data>
+  <data name="Investments.NetIncome" xml:space="preserve">
+    <value>投資純収益</value>
+  </data>
+  <data name="Investments.Notes" xml:space="preserve">
+    <value>メモ</value>
+  </data>
+  <data name="Investments.ObservedAt" xml:space="preserve">
+    <value>価格時刻</value>
+  </data>
+  <data name="Investments.Overview" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="Investments.PartialAllocation" xml:space="preserve">
+    <value>評価可能な銘柄のみの配分です。</value>
+  </data>
+  <data name="Investments.Performance" xml:space="preserve">
+    <value>運用成績</value>
+  </data>
+  <data name="Investments.PerformanceNote" xml:space="preserve">
+    <value>金額はポートフォリオの基準通貨です。期間損益には評価損益の変動を含みます。計算は参考値であり、税務上の認定はありません。</value>
+  </data>
+  <data name="Investments.Period" xml:space="preserve">
+    <value>期間(P)</value>
+  </data>
+  <data name="Investments.Portfolio" xml:space="preserve">
+    <value>ポートフォリオ</value>
+  </data>
+  <data name="Investments.Portfolios" xml:space="preserve">
+    <value>ポートフォリオ一覧</value>
+  </data>
+  <data name="Investments.Positions" xml:space="preserve">
+    <value>保有銘柄</value>
+  </data>
+  <data name="Investments.Precision" xml:space="preserve">
+    <value>数量の小数桁数</value>
+  </data>
+  <data name="Investments.Price" xml:space="preserve">
+    <value>単価</value>
+  </data>
+  <data name="Investments.Quantity" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="Investments.Quarter" xml:space="preserve">
+    <value>四半期</value>
+  </data>
+  <data name="Investments.QuoteInvalid" xml:space="preserve">
+    <value>価格データが無効か矛盾しています。</value>
+  </data>
+  <data name="Investments.Quotes" xml:space="preserve">
+    <value>価格</value>
+  </data>
+  <data name="Investments.QuoteStatus" xml:space="preserve">
+    <value>価格の状態</value>
+  </data>
+  <data name="Investments.RateSource" xml:space="preserve">
+    <value>過去の為替レートの出典</value>
+  </data>
+  <data name="Investments.Realized" xml:space="preserve">
+    <value>実現損益</value>
+  </data>
+  <data name="Investments.Reconciled" xml:space="preserve">
+    <value>照合済みのため銀行取引とのリンクは保護されています。</value>
+  </data>
+  <data name="Investments.ReferenceRate" xml:space="preserve">
+    <value>決済通貨 → 基準通貨</value>
+  </data>
+  <data name="Investments.Result" xml:space="preserve">
+    <value>総合損益</value>
+  </data>
+  <data name="Investments.RetrievedAt" xml:space="preserve">
+    <value>更新日時</value>
+  </data>
+  <data name="Investments.Settlement" xml:space="preserve">
+    <value>決済通貨</value>
+  </data>
+  <data name="Investments.SettlementRate" xml:space="preserve">
+    <value>価格通貨 → 決済通貨</value>
+  </data>
+  <data name="Investments.Source" xml:space="preserve">
+    <value>出典</value>
+  </data>
+  <data name="Investments.SplitDenominator" xml:space="preserve">
+    <value>分割前の口数</value>
+  </data>
+  <data name="Investments.SplitNumerator" xml:space="preserve">
+    <value>分割後の口数</value>
+  </data>
+  <data name="Investments.SplitPrecision" xml:space="preserve">
+    <value>指定の比率では銘柄の精度内で数量を表せません。</value>
+  </data>
+  <data name="Investments.Stale" xml:space="preserve">
+    <value>古い価格</value>
+  </data>
+  <data name="Investments.Symbol" xml:space="preserve">
+    <value>ティッカー</value>
+  </data>
+  <data name="Investments.Target" xml:space="preserve">
+    <value>移管先ポートフォリオ</value>
+  </data>
+  <data name="Investments.Title" xml:space="preserve">
+    <value>投資</value>
+  </data>
+  <data name="Investments.TooManyMatches" xml:space="preserve">
+    <value>一致する取引が多すぎます。決済口座を選んで絞り込んでください。</value>
+  </data>
+  <data name="Investments.Trades" xml:space="preserve">
+    <value>取引</value>
+  </data>
+  <data name="Investments.Unavailable" xml:space="preserve">
+    <value>利用不可</value>
+  </data>
+  <data name="Investments.Unrealized" xml:space="preserve">
+    <value>評価損益</value>
+  </data>
+  <data name="Investments.UpdateFx" xml:space="preserve">
+    <value>為替レートを補完</value>
+  </data>
+  <data name="Investments.Value" xml:space="preserve">
+    <value>時価</value>
+  </data>
+  <data name="Investments.Year" xml:space="preserve">
+    <value>年</value>
+  </data>
 </root>

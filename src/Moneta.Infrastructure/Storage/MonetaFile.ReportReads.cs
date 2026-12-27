@@ -64,7 +64,9 @@ public sealed partial class MonetaFile
                 LEFT JOIN Transfers v ON v.transfer_id=l.transfer_id
                 WHERE t.is_deleted=0 AND t.date BETWEEN $from AND $through
                   AND (l.transfer_id IS NULL OR (l.role=2 AND v.is_deleted=0))
-                """ + categoryFilter + " AND t.account_id IN (" + string.Join(',', accountParameters) + ") ORDER BY t.date,t.transaction_id,b.ordinal LIMIT $limit;";
+                """ + (snapshot.SchemaVersion >= 14
+                    ? " AND NOT EXISTS (SELECT 1 FROM InvestmentTrades i WHERE i.ledger_id=t.transaction_id AND i.capital=1)"
+                    : "") + categoryFilter + " AND t.account_id IN (" + string.Join(',', accountParameters) + ") ORDER BY t.date,t.transaction_id,b.ordinal LIMIT $limit;";
             var rows = new List<ReportInput>();
             using (var reader = query.ExecuteReader())
                 while (reader.Read())

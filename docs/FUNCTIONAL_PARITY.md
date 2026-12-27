@@ -1,5 +1,7 @@
 # Fidélité fonctionnelle à BankPerfect
 
+**Mission 47, développement 0.8.0 Alpha.** Moneta ajoute une gestion indépendante des investissements, intégrée aux écritures de règlement et au patrimoine. Le rapprochement avec BankPerfect conserve le périmètre décrit par la M46. [Guide des investissements](INVESTMENTS.md) · [Rapport M47](MISSION_47_REPORT.md)
+
 **Mission 46, développement 0.8.0 Alpha.** Moneta dispose de champs supplémentaires typés, de calculs décimaux, du chargement F10 avec préremplissage et d’une gestion des catégories avec import texte, ordre, déplacement et promotion sous conditions. La recherche avancée filtre et trie les champs supplémentaires sur le registre enregistré. Les formats V5 et texte natif BankPerfect conservent les limites décrites dans le [rapport M46](MISSION_46_REPORT.md). [Guide M46](ADDITIONAL_FIELDS.md)
 
 **0.7.1 Alpha publique.** Correctifs de fiabilité (`Save`/`Lock`, brouillons binaires v2 `MONETADR`, conservation des 7 fenêtres modales financières `IRecoverableModal`, 7 messages localisés dans les 15 langues). [Version 0.7.1](releases/0.7.1.md) · [Guide de première utilisation](GUIDE-DE-PREMIERE-UTILISATION.md) · [Rapport M45](MISSION_45_REPORT.md) · [Imports](BANK_STATEMENT_IMPORT.md) · [Exports](EXPORTS_AND_PRINTING.md)

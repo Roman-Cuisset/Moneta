@@ -107,20 +107,32 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
         if (indicators is not null)
         {
             var savingsRate = indicators.SavingsRate is { } sr ? sr.ToString("N1", fmt) + " %" : Key("Unavailable");
-            var assets = indicators.TotalAssets is { } a ? amount(a) : Key("Unavailable");
-            var liab = indicators.TotalLiabilities is { } l ? amount(l) : Key("Unavailable");
-            var nw = indicators.NetWorth is { } w ? amount(w) : Key("Unavailable");
+            var latest = netWorth?.Latest;
+            var hasInvestments = latest is { Portfolios.Count: > 0 };
+            var liquid = hasInvestments ? latest!.LiquidAssets : indicators.TotalAssets;
+            var liabilities = hasInvestments ? latest!.Liabilities : indicators.TotalLiabilities;
+            var net = hasInvestments ? latest!.NetWorth : indicators.NetWorth;
+            var assets = liquid is { } a ? amount(a) : Key("Unavailable");
+            var liab = liabilities is { } l ? amount(l) : Key("Unavailable");
+            var nw = net is { } w ? amount(w) : Key("Unavailable");
             sections.Add(new(L.Get("Reports.Dashboard", culture),
-                [L.Get("Reports.Assets", culture), L.Get("Reports.Liabilities", culture),
+                [L.Get(hasInvestments ? "Investments.Cash" : "Reports.Assets", culture), L.Get("Reports.Liabilities", culture),
                  L.Get("Reports.NetWorth", culture), L.Get("Reports.SavingsRate", culture)],
                 [1, 1, 1, 1],
                 [new[] { assets, liab, nw, savingsRate }])
             {
-                TypedRows = [new ExportCell[] { new(indicators.TotalAssets, target.DecimalPlaces),
-                    new(indicators.TotalLiabilities, target.DecimalPlaces),
-                    new(indicators.NetWorth, target.DecimalPlaces),
+                TypedRows = [new ExportCell[] { new(liquid, target.DecimalPlaces),
+                    new(liabilities, target.DecimalPlaces),
+                    new(net, target.DecimalPlaces),
                     new(indicators.SavingsRate, 1) }]
             });
+            if (hasInvestments)
+                sections.Add(new(L.Get("Investments.Title", culture),
+                    [L.Get("Investments.Portfolio", culture), L.Get("Investments.Value", culture)], [2, 1],
+                    latest!.Portfolios.Select(item => new[] { item.Name, item.Value is { } val ? amount(val) : Key("Unavailable") }))
+                {
+                    TypedRows = latest.Portfolios.Select(item => new ExportCell[] { new(item.Name), new(item.Value, target.DecimalPlaces) })
+                });
         }
 
         if (netWorth is { Points.Count: > 0 })
@@ -135,7 +147,7 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
                     p.Assets is { } a ? amount(a) : Key("Unavailable"),
                     p.Liabilities is { } l ? amount(l) : Key("Unavailable"),
                     p.NetWorth is { } w ? amount(w) : Key("Unavailable"),
-                    string.Join(", ", p.MissingCurrencies)
+                    Missing(p)
                 }))
             {
                 TypedRows = netWorth.Points.Select(p => new ExportCell[]
@@ -144,9 +156,16 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
                     new(p.Assets, target.DecimalPlaces),
                     new(p.Liabilities, target.DecimalPlaces),
                     new(p.NetWorth, target.DecimalPlaces),
-                    new(string.Join(", ", p.MissingCurrencies))
+                    new(Missing(p))
                 })
             });
+            string Missing(NetWorthPoint point)
+            {
+                var missing = string.Join(", ", point.MissingCurrencies);
+                if (point.MissingInvestmentCount == 0) return missing;
+                var positions = string.Format(fmt, L.Get("Investments.MissingPositions", culture), point.MissingInvestmentCount);
+                return missing.Length == 0 ? positions : missing + " · " + positions;
+            }
         }
 
         if (netWorth?.Decomposition is { } dec)

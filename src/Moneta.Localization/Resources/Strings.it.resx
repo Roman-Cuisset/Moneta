@@ -9223,4 +9223,322 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
   <data name="CategoriesText.Move" xml:space="preserve">
     <value>Sposta categoria…</value>
   </data>
+  <data name="Investments.Add" xml:space="preserve">
+    <value>Nuovo…</value>
+  </data>
+  <data name="Investments.All" xml:space="preserve">
+    <value>Tutti</value>
+  </data>
+  <data name="Investments.Allocation" xml:space="preserve">
+    <value>Ripartizione</value>
+  </data>
+  <data name="Investments.Asset" xml:space="preserve">
+    <value>Strumento</value>
+  </data>
+  <data name="Investments.AssetId" xml:space="preserve">
+    <value>ID strumento</value>
+  </data>
+  <data name="Investments.AssetKind.Bond" xml:space="preserve">
+    <value>Obbligazione</value>
+  </data>
+  <data name="Investments.AssetKind.Crypto" xml:space="preserve">
+    <value>Criptovaluta</value>
+  </data>
+  <data name="Investments.AssetKind.Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Investments.AssetKind.Fund" xml:space="preserve">
+    <value>Fondo</value>
+  </data>
+  <data name="Investments.AssetKind.Other" xml:space="preserve">
+    <value>Altro attivo</value>
+  </data>
+  <data name="Investments.AssetKind.PreciousMetal" xml:space="preserve">
+    <value>Metallo prezioso</value>
+  </data>
+  <data name="Investments.AssetKind.Stock" xml:space="preserve">
+    <value>Azione</value>
+  </data>
+  <data name="Investments.Assets" xml:space="preserve">
+    <value>Strumenti</value>
+  </data>
+  <data name="Investments.Available" xml:space="preserve">
+    <value>Disponibile</value>
+  </data>
+  <data name="Investments.Average" xml:space="preserve">
+    <value>Prezzo medio</value>
+  </data>
+  <data name="Investments.BankEntry" xml:space="preserve">
+    <value>Movimento bancario</value>
+  </data>
+  <data name="Investments.CachedFx" xml:space="preserve">
+    <value>Cambi in cache</value>
+  </data>
+  <data name="Investments.Calculating" xml:space="preserve">
+    <value>Valutazione delle posizioni…</value>
+  </data>
+  <data name="Investments.Cash" xml:space="preserve">
+    <value>Liquidità</value>
+  </data>
+  <data name="Investments.CashAccount" xml:space="preserve">
+    <value>Conto di regolamento</value>
+  </data>
+  <data name="Investments.ConfirmDelete" xml:space="preserve">
+    <value>Rimuovere questo elemento di investimento dalla bozza?</value>
+  </data>
+  <data name="Investments.Cost" xml:space="preserve">
+    <value>Costo a portafoglio</value>
+  </data>
+  <data name="Investments.CostMethod" xml:space="preserve">
+    <value>Metodo del costo</value>
+  </data>
+  <data name="Investments.CreateBank" xml:space="preserve">
+    <value>Crea movimento in</value>
+  </data>
+  <data name="Investments.CsvInvalid" xml:space="preserve">
+    <value>Il CSV è vuoto, troppo grande o in un formato inatteso.</value>
+  </data>
+  <data name="Investments.CsvLine" xml:space="preserve">
+    <value>La riga CSV {0} non è valida o è in conflitto con una quotazione esistente.</value>
+  </data>
+  <data name="Investments.Currency" xml:space="preserve">
+    <value>Valuta</value>
+  </data>
+  <data name="Investments.Delete" xml:space="preserve">
+    <value>Elimina…</value>
+  </data>
+  <data name="Investments.Draft" xml:space="preserve">
+    <value>Bozza · Ctrl+S per salvare</value>
+  </data>
+  <data name="Investments.Edit" xml:space="preserve">
+    <value>Modifica…</value>
+  </data>
+  <data name="Investments.Empty" xml:space="preserve">
+    <value>Crea un portafoglio per iniziare.</value>
+  </data>
+  <data name="Investments.Exchange" xml:space="preserve">
+    <value>Mercato</value>
+  </data>
+  <data name="Investments.Export" xml:space="preserve">
+    <value>Esporta</value>
+  </data>
+  <data name="Investments.Fees" xml:space="preserve">
+    <value>Commissioni</value>
+  </data>
+  <data name="Investments.FxEffect" xml:space="preserve">
+    <value>Effetto cambio non realizzato</value>
+  </data>
+  <data name="Investments.Gross" xml:space="preserve">
+    <value>Lordo</value>
+  </data>
+  <data name="Investments.History" xml:space="preserve">
+    <value>Andamento storico</value>
+  </data>
+  <data name="Investments.IdentityLocked" xml:space="preserve">
+    <value>La valuta e la precisione utilizzate nello storico sono protette.</value>
+  </data>
+  <data name="Investments.ImportCsv" xml:space="preserve">
+    <value>Importa CSV</value>
+  </data>
+  <data name="Investments.ImportPreview" xml:space="preserve">
+    <value>Aggiungere {0} quotazioni alla bozza?</value>
+  </data>
+  <data name="Investments.Include" xml:space="preserve">
+    <value>Includi nel patrimonio</value>
+  </data>
+  <data name="Investments.Invalid" xml:space="preserve">
+    <value>Controlla i campi e la cronologia dell’investimento.</value>
+  </data>
+  <data name="Investments.Kind.Buy" xml:space="preserve">
+    <value>Acquisto</value>
+  </data>
+  <data name="Investments.Kind.Coupon" xml:space="preserve">
+    <value>Cedola</value>
+  </data>
+  <data name="Investments.Kind.Deposit" xml:space="preserve">
+    <value>Versamento di liquidità</value>
+  </data>
+  <data name="Investments.Kind.Dividend" xml:space="preserve">
+    <value>Dividendo</value>
+  </data>
+  <data name="Investments.Kind.Fee" xml:space="preserve">
+    <value>Commissione</value>
+  </data>
+  <data name="Investments.Kind.Income" xml:space="preserve">
+    <value>Altro provento</value>
+  </data>
+  <data name="Investments.Kind.Opening" xml:space="preserve">
+    <value>Posizione iniziale</value>
+  </data>
+  <data name="Investments.Kind.Sell" xml:space="preserve">
+    <value>Vendita</value>
+  </data>
+  <data name="Investments.Kind.Split" xml:space="preserve">
+    <value>Frazionamento / raggruppamento</value>
+  </data>
+  <data name="Investments.Kind.Transfer" xml:space="preserve">
+    <value>Trasferimento titoli</value>
+  </data>
+  <data name="Investments.Kind.Withdrawal" xml:space="preserve">
+    <value>Prelievo di liquidità</value>
+  </data>
+  <data name="Investments.Linked" xml:space="preserve">
+    <value>Collegato</value>
+  </data>
+  <data name="Investments.LinkInvalid" xml:space="preserve">
+    <value>Il movimento collegato deve corrispondere a flusso, data e valuta.</value>
+  </data>
+  <data name="Investments.Manage" xml:space="preserve">
+    <value>Gestisci</value>
+  </data>
+  <data name="Investments.MatchBank" xml:space="preserve">
+    <value>Cerca movimento corrispondente</value>
+  </data>
+  <data name="Investments.MatchCount" xml:space="preserve">
+    <value>Movimenti compatibili: {0}</value>
+  </data>
+  <data name="Investments.Method.Fifo" xml:space="preserve">
+    <value>FIFO</value>
+  </data>
+  <data name="Investments.Method.WeightedAverage" xml:space="preserve">
+    <value>Costo medio ponderato</value>
+  </data>
+  <data name="Investments.MissingFx" xml:space="preserve">
+    <value>Un cambio storico necessario non è disponibile.</value>
+  </data>
+  <data name="Investments.MissingPositions" xml:space="preserve">
+    <value>Posizioni non valorizzate: {0}</value>
+  </data>
+  <data name="Investments.Month" xml:space="preserve">
+    <value>Mese</value>
+  </data>
+  <data name="Investments.NegativePosition" xml:space="preserve">
+    <value>La quantità disponibile in quella data è insufficiente.</value>
+  </data>
+  <data name="Investments.Net" xml:space="preserve">
+    <value>Netto</value>
+  </data>
+  <data name="Investments.NetIncome" xml:space="preserve">
+    <value>Proventi netti</value>
+  </data>
+  <data name="Investments.Notes" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Investments.ObservedAt" xml:space="preserve">
+    <value>Ora di quotazione</value>
+  </data>
+  <data name="Investments.Overview" xml:space="preserve">
+    <value>Panoramica</value>
+  </data>
+  <data name="Investments.PartialAllocation" xml:space="preserve">
+    <value>Ripartizione delle sole posizioni valorizzate.</value>
+  </data>
+  <data name="Investments.Performance" xml:space="preserve">
+    <value>Rendimento</value>
+  </data>
+  <data name="Investments.PerformanceNote" xml:space="preserve">
+    <value>Importi nella valuta del portafoglio. Il risultato del periodo include la variazione del non realizzato. Valori indicativi senza certificazione fiscale.</value>
+  </data>
+  <data name="Investments.Period" xml:space="preserve">
+    <value>Periodo</value>
+  </data>
+  <data name="Investments.Portfolio" xml:space="preserve">
+    <value>Portafoglio</value>
+  </data>
+  <data name="Investments.Portfolios" xml:space="preserve">
+    <value>Portafogli</value>
+  </data>
+  <data name="Investments.Positions" xml:space="preserve">
+    <value>Posizioni</value>
+  </data>
+  <data name="Investments.Precision" xml:space="preserve">
+    <value>Decimali della quantità</value>
+  </data>
+  <data name="Investments.Price" xml:space="preserve">
+    <value>Prezzo unitario</value>
+  </data>
+  <data name="Investments.Quantity" xml:space="preserve">
+    <value>Quantità</value>
+  </data>
+  <data name="Investments.Quarter" xml:space="preserve">
+    <value>Trimestre</value>
+  </data>
+  <data name="Investments.QuoteInvalid" xml:space="preserve">
+    <value>La quotazione è non valida o incoerente.</value>
+  </data>
+  <data name="Investments.Quotes" xml:space="preserve">
+    <value>Quotazioni</value>
+  </data>
+  <data name="Investments.QuoteStatus" xml:space="preserve">
+    <value>Stato quotazione</value>
+  </data>
+  <data name="Investments.RateSource" xml:space="preserve">
+    <value>Fonte del cambio storico</value>
+  </data>
+  <data name="Investments.Realized" xml:space="preserve">
+    <value>Risultato realizzato</value>
+  </data>
+  <data name="Investments.Reconciled" xml:space="preserve">
+    <value>La riconciliazione protegge il collegamento bancario.</value>
+  </data>
+  <data name="Investments.ReferenceRate" xml:space="preserve">
+    <value>Cambio regolamento → portafoglio</value>
+  </data>
+  <data name="Investments.Result" xml:space="preserve">
+    <value>Risultato complessivo</value>
+  </data>
+  <data name="Investments.RetrievedAt" xml:space="preserve">
+    <value>Aggiornata il</value>
+  </data>
+  <data name="Investments.Settlement" xml:space="preserve">
+    <value>Valuta di regolamento</value>
+  </data>
+  <data name="Investments.SettlementRate" xml:space="preserve">
+    <value>Cambio quotazione → regolamento</value>
+  </data>
+  <data name="Investments.Source" xml:space="preserve">
+    <value>Fonte</value>
+  </data>
+  <data name="Investments.SplitDenominator" xml:space="preserve">
+    <value>Titoli prima</value>
+  </data>
+  <data name="Investments.SplitNumerator" xml:space="preserve">
+    <value>Titoli dopo</value>
+  </data>
+  <data name="Investments.SplitPrecision" xml:space="preserve">
+    <value>Il rapporto produce una quantità oltre la precisione dello strumento.</value>
+  </data>
+  <data name="Investments.Stale" xml:space="preserve">
+    <value>Quotazione datata</value>
+  </data>
+  <data name="Investments.Symbol" xml:space="preserve">
+    <value>Simbolo</value>
+  </data>
+  <data name="Investments.Target" xml:space="preserve">
+    <value>Portafoglio di destinazione</value>
+  </data>
+  <data name="Investments.Title" xml:space="preserve">
+    <value>Investimenti</value>
+  </data>
+  <data name="Investments.TooManyMatches" xml:space="preserve">
+    <value>Troppi movimenti corrispondenti. Seleziona un conto di regolamento per restringere la ricerca.</value>
+  </data>
+  <data name="Investments.Trades" xml:space="preserve">
+    <value>Operazioni</value>
+  </data>
+  <data name="Investments.Unavailable" xml:space="preserve">
+    <value>Non disponibile</value>
+  </data>
+  <data name="Investments.Unrealized" xml:space="preserve">
+    <value>Risultato non realizzato</value>
+  </data>
+  <data name="Investments.UpdateFx" xml:space="preserve">
+    <value>Completa i cambi</value>
+  </data>
+  <data name="Investments.Value" xml:space="preserve">
+    <value>Valore di mercato</value>
+  </data>
+  <data name="Investments.Year" xml:space="preserve">
+    <value>Anno</value>
+  </data>
 </root>

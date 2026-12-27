@@ -67,7 +67,8 @@ public sealed partial class MonetaFile
             (version >= 4 ? LedgerSchemaSqlFor(version) : version == 3 ? LedgerSchemaSql : "") + (version >= 5 ? TransferSchemaSql : "") +
             (version >= 7 ? SchedulingSql : "") + (version >= 8 ? AnalysisSql : "") + (version >= 9 ? AllocationSql + ";" : "") +
             (version >= 11 ? PlanningSql : "") + (version >= 12 ? AttachmentSql + ";" : "") +
-            (version >= 13 ? ExtraDefinitionsSql + ";" : "");
+            (version >= 13 ? ExtraDefinitionsSql + ";" : "") +
+            (version >= 14 ? InvestmentSchemaSql : "");
     }
 
     internal static FinancialDocument ReadValidated(SqliteConnection connection, bool allowVersion1 = false)
@@ -122,7 +123,8 @@ public sealed partial class MonetaFile
                  !(version >= 10 && reader.GetString(7) == "Moneta-10") &&
                  !(version >= 11 && reader.GetString(7) == "Moneta-11") &&
                  !(version >= 12 && reader.GetString(7) == "Moneta-12") &&
-                 !(version >= 13 && reader.GetString(7) == "Moneta-13")))
+                 !(version >= 13 && reader.GetString(7) == "Moneta-13") &&
+                 !(version >= 14 && reader.GetString(7) == "Moneta-14")))
                 throw Error(DocumentError.InvalidFormat, L.Get("MonetaFile.IncoherentMonetaMetadata"));
             id = ReadGuid(reader.GetString(2));
             name = reader.GetString(3);
@@ -178,12 +180,14 @@ public sealed partial class MonetaFile
         var document = new FinancialDocument(id, name, created, modified, currencies.AsReadOnly(), accounts.AsReadOnly()) { SchemaVersion = (int)version, SelectedAccountId = selected };
         if (version >= 3) document = ReadCatalog(connection, document, transaction);
         if (version >= 13) document = document with { ExtraFieldDefinitions = ReadExtraDefinitions(connection, transaction) };
+        if (version >= 14) document = document with { Investments = ReadInvestments(connection, transaction) };
         try { ValidateSnapshot(document, allowLegacy: true); }
         catch (DocumentException exception) when (exception.Error == DocumentError.InvalidData)
         {
             throw new DocumentException(DocumentError.Corrupt, L.Get("MonetaFile.TheRecordedDataViolatesTheFileSInvariants"), exception);
         }
         if (version >= 3) document = ReadLedgerMetadata(connection, document, transaction);
+        if (version >= 14) ValidateInvestmentLinks(connection, transaction, document);
         if (hasProvenance)
             document = document with { BankPerfectProvenanceHash = VerifyBankPerfectProvenance(connection, transaction) };
         if (version >= 7) document = ReadSchedule(connection, document, transaction);
@@ -256,6 +260,7 @@ public sealed partial class MonetaFile
             indexes.Add("sqlite_autoindex_ExtraFieldDefinitions_1", "ExtraFieldDefinitions");
             indexes.Add("sqlite_autoindex_ExtraFieldDefinitions_2", "ExtraFieldDefinitions");
         }
+        if (version >= 14) AddInvestmentSchema(expected, indexes);
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name;";
@@ -340,6 +345,8 @@ public sealed partial class MonetaFile
             }
             if (snapshot.SelectedAccountId is { } selected && !ids.Contains(selected)) throw new ArgumentException(L.Get("MonetaFile.SelectedAccountMissing"));
             FinancialRules.ValidateCatalog(snapshot);
+            if (snapshot.SchemaVersion >= 14) new InvestmentEngine(snapshot).ValidateHistory();
+            else if (!snapshot.Investments.ContentEquals(InvestmentBook.Empty)) throw InvestmentRules.Invalid();
         }
         catch (Exception exception) when (exception is ArgumentException or OverflowException or NullReferenceException)
         {
@@ -473,6 +480,13 @@ public sealed partial class MonetaFile
         if (first <= 12 && version >= 13)
         {
             if (!reader.Read() || reader.GetInt64(0) != 13 || reader.GetInt64(1) != 12 || reader.GetString(2) != "v12-to-v13" || reader.GetString(3) != "extra-fields-v13")
+                throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
+            _ = ReadTimestamp(reader.GetString(4));
+        }
+        if (first <= 13 && version >= 14)
+        {
+            if (!reader.Read() || reader.GetInt64(0) != 14 || reader.GetInt64(1) != 13 ||
+                reader.GetString(2) != "v13-to-v14" || reader.GetString(3) != "investments-v14")
                 throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
             _ = ReadTimestamp(reader.GetString(4));
         }

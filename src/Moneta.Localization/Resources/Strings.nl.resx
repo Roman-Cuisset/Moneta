@@ -9223,4 +9223,322 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   <data name="CategoriesText.Move" xml:space="preserve">
     <value>Categorie verplaatsen…</value>
   </data>
+  <data name="Investments.Add" xml:space="preserve">
+    <value>Nieuw…</value>
+  </data>
+  <data name="Investments.All" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="Investments.Allocation" xml:space="preserve">
+    <value>Verdeling</value>
+  </data>
+  <data name="Investments.Asset" xml:space="preserve">
+    <value>Instrument</value>
+  </data>
+  <data name="Investments.AssetId" xml:space="preserve">
+    <value>Instrument-ID</value>
+  </data>
+  <data name="Investments.AssetKind.Bond" xml:space="preserve">
+    <value>Obligatie</value>
+  </data>
+  <data name="Investments.AssetKind.Crypto" xml:space="preserve">
+    <value>Cryptovaluta</value>
+  </data>
+  <data name="Investments.AssetKind.Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Investments.AssetKind.Fund" xml:space="preserve">
+    <value>Fonds</value>
+  </data>
+  <data name="Investments.AssetKind.Other" xml:space="preserve">
+    <value>Overig actief</value>
+  </data>
+  <data name="Investments.AssetKind.PreciousMetal" xml:space="preserve">
+    <value>Edelmetaal</value>
+  </data>
+  <data name="Investments.AssetKind.Stock" xml:space="preserve">
+    <value>Aandeel</value>
+  </data>
+  <data name="Investments.Assets" xml:space="preserve">
+    <value>Instrumenten</value>
+  </data>
+  <data name="Investments.Available" xml:space="preserve">
+    <value>Beschikbaar</value>
+  </data>
+  <data name="Investments.Average" xml:space="preserve">
+    <value>Gemiddelde prijs</value>
+  </data>
+  <data name="Investments.BankEntry" xml:space="preserve">
+    <value>Bankboeking</value>
+  </data>
+  <data name="Investments.CachedFx" xml:space="preserve">
+    <value>Valutakoersen uit cache</value>
+  </data>
+  <data name="Investments.Calculating" xml:space="preserve">
+    <value>Posities worden gewaardeerd…</value>
+  </data>
+  <data name="Investments.Cash" xml:space="preserve">
+    <value>Liquide middelen</value>
+  </data>
+  <data name="Investments.CashAccount" xml:space="preserve">
+    <value>Afwikkelingsrekening</value>
+  </data>
+  <data name="Investments.ConfirmDelete" xml:space="preserve">
+    <value>Dit beleggingsitem uit het concept verwijderen?</value>
+  </data>
+  <data name="Investments.Cost" xml:space="preserve">
+    <value>Positiekosten</value>
+  </data>
+  <data name="Investments.CostMethod" xml:space="preserve">
+    <value>Kostprijsmethode</value>
+  </data>
+  <data name="Investments.CreateBank" xml:space="preserve">
+    <value>Boeking aanmaken in</value>
+  </data>
+  <data name="Investments.CsvInvalid" xml:space="preserve">
+    <value>Het CSV-bestand is leeg, te groot of heeft een onverwacht formaat.</value>
+  </data>
+  <data name="Investments.CsvLine" xml:space="preserve">
+    <value>CSV-regel {0} is ongeldig of conflicteert met een bestaande koers.</value>
+  </data>
+  <data name="Investments.Currency" xml:space="preserve">
+    <value>Valuta</value>
+  </data>
+  <data name="Investments.Delete" xml:space="preserve">
+    <value>Verwijderen…</value>
+  </data>
+  <data name="Investments.Draft" xml:space="preserve">
+    <value>Concept · Ctrl+S om op te slaan</value>
+  </data>
+  <data name="Investments.Edit" xml:space="preserve">
+    <value>Bewerken…</value>
+  </data>
+  <data name="Investments.Empty" xml:space="preserve">
+    <value>Maak een portefeuille om te beginnen.</value>
+  </data>
+  <data name="Investments.Exchange" xml:space="preserve">
+    <value>Beurs</value>
+  </data>
+  <data name="Investments.Export" xml:space="preserve">
+    <value>Exporteren</value>
+  </data>
+  <data name="Investments.Fees" xml:space="preserve">
+    <value>Kosten</value>
+  </data>
+  <data name="Investments.FxEffect" xml:space="preserve">
+    <value>Ongerealiseerd valuta-effect</value>
+  </data>
+  <data name="Investments.Gross" xml:space="preserve">
+    <value>Bruto</value>
+  </data>
+  <data name="Investments.History" xml:space="preserve">
+    <value>Historisch verloop</value>
+  </data>
+  <data name="Investments.IdentityLocked" xml:space="preserve">
+    <value>Valuta en precisie uit de historie zijn beschermd.</value>
+  </data>
+  <data name="Investments.ImportCsv" xml:space="preserve">
+    <value>CSV importeren</value>
+  </data>
+  <data name="Investments.ImportPreview" xml:space="preserve">
+    <value>{0} koersen toevoegen aan het concept?</value>
+  </data>
+  <data name="Investments.Include" xml:space="preserve">
+    <value>Opnemen in vermogen</value>
+  </data>
+  <data name="Investments.Invalid" xml:space="preserve">
+    <value>Controleer de beleggingsvelden en de historie.</value>
+  </data>
+  <data name="Investments.Kind.Buy" xml:space="preserve">
+    <value>Aankoop</value>
+  </data>
+  <data name="Investments.Kind.Coupon" xml:space="preserve">
+    <value>Coupon</value>
+  </data>
+  <data name="Investments.Kind.Deposit" xml:space="preserve">
+    <value>Geldstorting</value>
+  </data>
+  <data name="Investments.Kind.Dividend" xml:space="preserve">
+    <value>Dividend</value>
+  </data>
+  <data name="Investments.Kind.Fee" xml:space="preserve">
+    <value>Kosten</value>
+  </data>
+  <data name="Investments.Kind.Income" xml:space="preserve">
+    <value>Overige inkomsten</value>
+  </data>
+  <data name="Investments.Kind.Opening" xml:space="preserve">
+    <value>Openingspositie</value>
+  </data>
+  <data name="Investments.Kind.Sell" xml:space="preserve">
+    <value>Verkoop</value>
+  </data>
+  <data name="Investments.Kind.Split" xml:space="preserve">
+    <value>Splitsing / omgekeerde splitsing</value>
+  </data>
+  <data name="Investments.Kind.Transfer" xml:space="preserve">
+    <value>Effectenoverdracht</value>
+  </data>
+  <data name="Investments.Kind.Withdrawal" xml:space="preserve">
+    <value>Geldopname</value>
+  </data>
+  <data name="Investments.Linked" xml:space="preserve">
+    <value>Gekoppeld</value>
+  </data>
+  <data name="Investments.LinkInvalid" xml:space="preserve">
+    <value>De gekoppelde boeking moet overeenkomen met de kasstroom, datum en valuta.</value>
+  </data>
+  <data name="Investments.Manage" xml:space="preserve">
+    <value>Beheren</value>
+  </data>
+  <data name="Investments.MatchBank" xml:space="preserve">
+    <value>Overeenkomende boeking zoeken</value>
+  </data>
+  <data name="Investments.MatchCount" xml:space="preserve">
+    <value>Overeenkomende boekingen: {0}</value>
+  </data>
+  <data name="Investments.Method.Fifo" xml:space="preserve">
+    <value>FIFO</value>
+  </data>
+  <data name="Investments.Method.WeightedAverage" xml:space="preserve">
+    <value>Gewogen gemiddelde</value>
+  </data>
+  <data name="Investments.MissingFx" xml:space="preserve">
+    <value>Een vereiste historische valutakoers ontbreekt.</value>
+  </data>
+  <data name="Investments.MissingPositions" xml:space="preserve">
+    <value>Niet gewaardeerde posities: {0}</value>
+  </data>
+  <data name="Investments.Month" xml:space="preserve">
+    <value>Maand</value>
+  </data>
+  <data name="Investments.NegativePosition" xml:space="preserve">
+    <value>Op die datum is onvoldoende hoeveelheid beschikbaar.</value>
+  </data>
+  <data name="Investments.Net" xml:space="preserve">
+    <value>Netto</value>
+  </data>
+  <data name="Investments.NetIncome" xml:space="preserve">
+    <value>Netto beleggingsinkomsten</value>
+  </data>
+  <data name="Investments.Notes" xml:space="preserve">
+    <value>Notities</value>
+  </data>
+  <data name="Investments.ObservedAt" xml:space="preserve">
+    <value>Koerstijd</value>
+  </data>
+  <data name="Investments.Overview" xml:space="preserve">
+    <value>Overzicht</value>
+  </data>
+  <data name="Investments.PartialAllocation" xml:space="preserve">
+    <value>Verdeling van gewaardeerde posities.</value>
+  </data>
+  <data name="Investments.Performance" xml:space="preserve">
+    <value>Rendement</value>
+  </data>
+  <data name="Investments.PerformanceNote" xml:space="preserve">
+    <value>Bedragen in portefeuillevaluta. Het perioderesultaat omvat de verandering in het ongerealiseerde resultaat. Indicatief en fiscaal niet gecertificeerd.</value>
+  </data>
+  <data name="Investments.Period" xml:space="preserve">
+    <value>Periode</value>
+  </data>
+  <data name="Investments.Portfolio" xml:space="preserve">
+    <value>Portefeuille</value>
+  </data>
+  <data name="Investments.Portfolios" xml:space="preserve">
+    <value>Portefeuilles</value>
+  </data>
+  <data name="Investments.Positions" xml:space="preserve">
+    <value>Posities</value>
+  </data>
+  <data name="Investments.Precision" xml:space="preserve">
+    <value>Decimalen van aantal</value>
+  </data>
+  <data name="Investments.Price" xml:space="preserve">
+    <value>Eenheidsprijs</value>
+  </data>
+  <data name="Investments.Quantity" xml:space="preserve">
+    <value>Aantal</value>
+  </data>
+  <data name="Investments.Quarter" xml:space="preserve">
+    <value>Kwartaal</value>
+  </data>
+  <data name="Investments.QuoteInvalid" xml:space="preserve">
+    <value>De koers is ongeldig of inconsistent.</value>
+  </data>
+  <data name="Investments.Quotes" xml:space="preserve">
+    <value>Koersen</value>
+  </data>
+  <data name="Investments.QuoteStatus" xml:space="preserve">
+    <value>Koersstatus</value>
+  </data>
+  <data name="Investments.RateSource" xml:space="preserve">
+    <value>Bron historische valutakoers</value>
+  </data>
+  <data name="Investments.Realized" xml:space="preserve">
+    <value>Gerealiseerd resultaat</value>
+  </data>
+  <data name="Investments.Reconciled" xml:space="preserve">
+    <value>Afstemming beschermt deze bankkoppeling.</value>
+  </data>
+  <data name="Investments.ReferenceRate" xml:space="preserve">
+    <value>Afwikkelingsvaluta → portefeuillevaluta</value>
+  </data>
+  <data name="Investments.Result" xml:space="preserve">
+    <value>Totaalresultaat</value>
+  </data>
+  <data name="Investments.RetrievedAt" xml:space="preserve">
+    <value>Bijgewerkt op</value>
+  </data>
+  <data name="Investments.Settlement" xml:space="preserve">
+    <value>Afwikkelingsvaluta</value>
+  </data>
+  <data name="Investments.SettlementRate" xml:space="preserve">
+    <value>Koersvaluta → afwikkelingsvaluta</value>
+  </data>
+  <data name="Investments.Source" xml:space="preserve">
+    <value>Bron</value>
+  </data>
+  <data name="Investments.SplitDenominator" xml:space="preserve">
+    <value>Stuks vóór splitsing</value>
+  </data>
+  <data name="Investments.SplitNumerator" xml:space="preserve">
+    <value>Stuks na splitsing</value>
+  </data>
+  <data name="Investments.SplitPrecision" xml:space="preserve">
+    <value>De verhouding levert een hoeveelheid buiten de instrumentprecisie op.</value>
+  </data>
+  <data name="Investments.Stale" xml:space="preserve">
+    <value>Verouderde koers</value>
+  </data>
+  <data name="Investments.Symbol" xml:space="preserve">
+    <value>Symbool</value>
+  </data>
+  <data name="Investments.Target" xml:space="preserve">
+    <value>Doelportefeuille</value>
+  </data>
+  <data name="Investments.Title" xml:space="preserve">
+    <value>Beleggingen</value>
+  </data>
+  <data name="Investments.TooManyMatches" xml:space="preserve">
+    <value>Te veel overeenkomende boekingen. Kies een afwikkelingsrekening om de zoekopdracht te verfijnen.</value>
+  </data>
+  <data name="Investments.Trades" xml:space="preserve">
+    <value>Transacties</value>
+  </data>
+  <data name="Investments.Unavailable" xml:space="preserve">
+    <value>Niet beschikbaar</value>
+  </data>
+  <data name="Investments.Unrealized" xml:space="preserve">
+    <value>Ongerealiseerd resultaat</value>
+  </data>
+  <data name="Investments.UpdateFx" xml:space="preserve">
+    <value>Valutakoersen aanvullen</value>
+  </data>
+  <data name="Investments.Value" xml:space="preserve">
+    <value>Marktwaarde</value>
+  </data>
+  <data name="Investments.Year" xml:space="preserve">
+    <value>Jaar</value>
+  </data>
 </root>

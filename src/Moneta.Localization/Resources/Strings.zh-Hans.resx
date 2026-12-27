@@ -9223,4 +9223,322 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
   <data name="CategoriesText.Move" xml:space="preserve">
     <value>移动类别…</value>
   </data>
+  <data name="Investments.Add" xml:space="preserve">
+    <value>新建…</value>
+  </data>
+  <data name="Investments.All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Investments.Allocation" xml:space="preserve">
+    <value>资产配置</value>
+  </data>
+  <data name="Investments.Asset" xml:space="preserve">
+    <value>投资品种</value>
+  </data>
+  <data name="Investments.AssetId" xml:space="preserve">
+    <value>品种标识</value>
+  </data>
+  <data name="Investments.AssetKind.Bond" xml:space="preserve">
+    <value>债券</value>
+  </data>
+  <data name="Investments.AssetKind.Crypto" xml:space="preserve">
+    <value>加密货币</value>
+  </data>
+  <data name="Investments.AssetKind.Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Investments.AssetKind.Fund" xml:space="preserve">
+    <value>基金</value>
+  </data>
+  <data name="Investments.AssetKind.Other" xml:space="preserve">
+    <value>其他资产</value>
+  </data>
+  <data name="Investments.AssetKind.PreciousMetal" xml:space="preserve">
+    <value>贵金属</value>
+  </data>
+  <data name="Investments.AssetKind.Stock" xml:space="preserve">
+    <value>股票</value>
+  </data>
+  <data name="Investments.Assets" xml:space="preserve">
+    <value>投资品种</value>
+  </data>
+  <data name="Investments.Available" xml:space="preserve">
+    <value>可用</value>
+  </data>
+  <data name="Investments.Average" xml:space="preserve">
+    <value>平均成本</value>
+  </data>
+  <data name="Investments.BankEntry" xml:space="preserve">
+    <value>银行流水</value>
+  </data>
+  <data name="Investments.CachedFx" xml:space="preserve">
+    <value>缓存汇率</value>
+  </data>
+  <data name="Investments.Calculating" xml:space="preserve">
+    <value>正在估值…</value>
+  </data>
+  <data name="Investments.Cash" xml:space="preserve">
+    <value>现金资产</value>
+  </data>
+  <data name="Investments.CashAccount" xml:space="preserve">
+    <value>结算账户</value>
+  </data>
+  <data name="Investments.ConfirmDelete" xml:space="preserve">
+    <value>从草稿中删除此投资条目？</value>
+  </data>
+  <data name="Investments.Cost" xml:space="preserve">
+    <value>持仓成本</value>
+  </data>
+  <data name="Investments.CostMethod" xml:space="preserve">
+    <value>成本计算方法</value>
+  </data>
+  <data name="Investments.CreateBank" xml:space="preserve">
+    <value>创建流水的账户</value>
+  </data>
+  <data name="Investments.CsvInvalid" xml:space="preserve">
+    <value>CSV 为空、过大或格式不符。</value>
+  </data>
+  <data name="Investments.CsvLine" xml:space="preserve">
+    <value>CSV 第 {0} 行无效或与已有行情冲突。</value>
+  </data>
+  <data name="Investments.Currency" xml:space="preserve">
+    <value>货币</value>
+  </data>
+  <data name="Investments.Delete" xml:space="preserve">
+    <value>删除…</value>
+  </data>
+  <data name="Investments.Draft" xml:space="preserve">
+    <value>草稿 · 按 Ctrl+S 保存</value>
+  </data>
+  <data name="Investments.Edit" xml:space="preserve">
+    <value>编辑(E)…</value>
+  </data>
+  <data name="Investments.Empty" xml:space="preserve">
+    <value>请先创建投资组合。</value>
+  </data>
+  <data name="Investments.Exchange" xml:space="preserve">
+    <value>交易所</value>
+  </data>
+  <data name="Investments.Export" xml:space="preserve">
+    <value>导出</value>
+  </data>
+  <data name="Investments.Fees" xml:space="preserve">
+    <value>费用</value>
+  </data>
+  <data name="Investments.FxEffect" xml:space="preserve">
+    <value>未实现汇率影响</value>
+  </data>
+  <data name="Investments.Gross" xml:space="preserve">
+    <value>总额</value>
+  </data>
+  <data name="Investments.History" xml:space="preserve">
+    <value>历史走势</value>
+  </data>
+  <data name="Investments.IdentityLocked" xml:space="preserve">
+    <value>历史记录中使用的币种和精度受保护。</value>
+  </data>
+  <data name="Investments.ImportCsv" xml:space="preserve">
+    <value>导入 CSV</value>
+  </data>
+  <data name="Investments.ImportPreview" xml:space="preserve">
+    <value>将 {0} 条行情添加到草稿？</value>
+  </data>
+  <data name="Investments.Include" xml:space="preserve">
+    <value>计入净资产</value>
+  </data>
+  <data name="Investments.Invalid" xml:space="preserve">
+    <value>请检查投资字段和历史记录。</value>
+  </data>
+  <data name="Investments.Kind.Buy" xml:space="preserve">
+    <value>买入</value>
+  </data>
+  <data name="Investments.Kind.Coupon" xml:space="preserve">
+    <value>债券利息</value>
+  </data>
+  <data name="Investments.Kind.Deposit" xml:space="preserve">
+    <value>资金转入</value>
+  </data>
+  <data name="Investments.Kind.Dividend" xml:space="preserve">
+    <value>股息</value>
+  </data>
+  <data name="Investments.Kind.Fee" xml:space="preserve">
+    <value>费用</value>
+  </data>
+  <data name="Investments.Kind.Income" xml:space="preserve">
+    <value>其他收入</value>
+  </data>
+  <data name="Investments.Kind.Opening" xml:space="preserve">
+    <value>期初持仓</value>
+  </data>
+  <data name="Investments.Kind.Sell" xml:space="preserve">
+    <value>卖出</value>
+  </data>
+  <data name="Investments.Kind.Split" xml:space="preserve">
+    <value>拆分／合并</value>
+  </data>
+  <data name="Investments.Kind.Transfer" xml:space="preserve">
+    <value>证券划转</value>
+  </data>
+  <data name="Investments.Kind.Withdrawal" xml:space="preserve">
+    <value>资金转出</value>
+  </data>
+  <data name="Investments.Linked" xml:space="preserve">
+    <value>已关联</value>
+  </data>
+  <data name="Investments.LinkInvalid" xml:space="preserve">
+    <value>关联的银行流水必须匹配现金流、日期和币种。</value>
+  </data>
+  <data name="Investments.Manage" xml:space="preserve">
+    <value>管理</value>
+  </data>
+  <data name="Investments.MatchBank" xml:space="preserve">
+    <value>查找匹配流水</value>
+  </data>
+  <data name="Investments.MatchCount" xml:space="preserve">
+    <value>匹配的流水：{0}</value>
+  </data>
+  <data name="Investments.Method.Fifo" xml:space="preserve">
+    <value>FIFO</value>
+  </data>
+  <data name="Investments.Method.WeightedAverage" xml:space="preserve">
+    <value>加权平均成本</value>
+  </data>
+  <data name="Investments.MissingFx" xml:space="preserve">
+    <value>缺少必要的历史汇率。</value>
+  </data>
+  <data name="Investments.MissingPositions" xml:space="preserve">
+    <value>无法估值的持仓：{0}</value>
+  </data>
+  <data name="Investments.Month" xml:space="preserve">
+    <value>月</value>
+  </data>
+  <data name="Investments.NegativePosition" xml:space="preserve">
+    <value>该日期的可用数量不足。</value>
+  </data>
+  <data name="Investments.Net" xml:space="preserve">
+    <value>净额</value>
+  </data>
+  <data name="Investments.NetIncome" xml:space="preserve">
+    <value>投资净收入</value>
+  </data>
+  <data name="Investments.Notes" xml:space="preserve">
+    <value>备注</value>
+  </data>
+  <data name="Investments.ObservedAt" xml:space="preserve">
+    <value>行情时间</value>
+  </data>
+  <data name="Investments.Overview" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="Investments.PartialAllocation" xml:space="preserve">
+    <value>仅展示可估值持仓的配置。</value>
+  </data>
+  <data name="Investments.Performance" xml:space="preserve">
+    <value>投资表现</value>
+  </data>
+  <data name="Investments.PerformanceNote" xml:space="preserve">
+    <value>金额以组合币种计。期间损益包含未实现损益的变动。结果仅供参考，未经税务认证。</value>
+  </data>
+  <data name="Investments.Period" xml:space="preserve">
+    <value>期间(P)</value>
+  </data>
+  <data name="Investments.Portfolio" xml:space="preserve">
+    <value>投资组合</value>
+  </data>
+  <data name="Investments.Portfolios" xml:space="preserve">
+    <value>投资组合列表</value>
+  </data>
+  <data name="Investments.Positions" xml:space="preserve">
+    <value>持仓</value>
+  </data>
+  <data name="Investments.Precision" xml:space="preserve">
+    <value>数量小数位数</value>
+  </data>
+  <data name="Investments.Price" xml:space="preserve">
+    <value>单价</value>
+  </data>
+  <data name="Investments.Quantity" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="Investments.Quarter" xml:space="preserve">
+    <value>季度</value>
+  </data>
+  <data name="Investments.QuoteInvalid" xml:space="preserve">
+    <value>行情无效或不一致。</value>
+  </data>
+  <data name="Investments.Quotes" xml:space="preserve">
+    <value>行情</value>
+  </data>
+  <data name="Investments.QuoteStatus" xml:space="preserve">
+    <value>行情状态</value>
+  </data>
+  <data name="Investments.RateSource" xml:space="preserve">
+    <value>历史汇率来源</value>
+  </data>
+  <data name="Investments.Realized" xml:space="preserve">
+    <value>已实现损益</value>
+  </data>
+  <data name="Investments.Reconciled" xml:space="preserve">
+    <value>该银行关联受对账保护。</value>
+  </data>
+  <data name="Investments.ReferenceRate" xml:space="preserve">
+    <value>结算币种 → 组合币种</value>
+  </data>
+  <data name="Investments.Result" xml:space="preserve">
+    <value>总损益</value>
+  </data>
+  <data name="Investments.RetrievedAt" xml:space="preserve">
+    <value>更新时间</value>
+  </data>
+  <data name="Investments.Settlement" xml:space="preserve">
+    <value>结算币种</value>
+  </data>
+  <data name="Investments.SettlementRate" xml:space="preserve">
+    <value>报价币种 → 结算币种</value>
+  </data>
+  <data name="Investments.Source" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="Investments.SplitDenominator" xml:space="preserve">
+    <value>拆分前份数</value>
+  </data>
+  <data name="Investments.SplitNumerator" xml:space="preserve">
+    <value>拆分后份数</value>
+  </data>
+  <data name="Investments.SplitPrecision" xml:space="preserve">
+    <value>该比例产生的数量超出品种精度。</value>
+  </data>
+  <data name="Investments.Stale" xml:space="preserve">
+    <value>行情已过时</value>
+  </data>
+  <data name="Investments.Symbol" xml:space="preserve">
+    <value>交易代码</value>
+  </data>
+  <data name="Investments.Target" xml:space="preserve">
+    <value>转入组合</value>
+  </data>
+  <data name="Investments.Title" xml:space="preserve">
+    <value>投资</value>
+  </data>
+  <data name="Investments.TooManyMatches" xml:space="preserve">
+    <value>匹配流水过多。请选择结算账户以缩小搜索范围。</value>
+  </data>
+  <data name="Investments.Trades" xml:space="preserve">
+    <value>交易</value>
+  </data>
+  <data name="Investments.Unavailable" xml:space="preserve">
+    <value>不可用</value>
+  </data>
+  <data name="Investments.Unrealized" xml:space="preserve">
+    <value>未实现损益</value>
+  </data>
+  <data name="Investments.UpdateFx" xml:space="preserve">
+    <value>补全汇率</value>
+  </data>
+  <data name="Investments.Value" xml:space="preserve">
+    <value>市值</value>
+  </data>
+  <data name="Investments.Year" xml:space="preserve">
+    <value>年份</value>
+  </data>
 </root>

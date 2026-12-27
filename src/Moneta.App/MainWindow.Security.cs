@@ -232,6 +232,9 @@ public partial class MainWindow
                     case ModalDraftState.LoanKind:
                         window = new LoanWindow(model) { Owner = this };
                         break;
+                    case ModalDraftState.InvestmentsKind:
+                        window = CreateInvestmentsWindow();
+                        break;
                 }
                 if (window is IRecoverableModal target)
                 {

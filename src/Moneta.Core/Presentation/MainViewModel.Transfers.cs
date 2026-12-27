@@ -219,6 +219,7 @@ public sealed partial class MainViewModel
         Func<Guid, Guid?> anchorForAccount, Guid? selectedId, string historyAction, int? count = null, IReadOnlyList<Account>? newAccounts = null)
     {
         var incoming = newAccounts?.ToDictionary(account => account.Id);
+        ValidateChangedInvestmentCash(metadata, proposed, transfers);
         var pending = proposed.Values.ToArray();
         var pages = new Dictionary<Guid, (LedgerPage Page, IReadOnlyList<LedgerRow> Rows)>();
         foreach (var id in affected.Append(selected.Account.Id).Distinct())

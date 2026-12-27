@@ -341,6 +341,9 @@ public partial class ReportsWindow : Window
                 netWorth = await _netWorthEngine.ComputeAsync(nativeHistory, criteria.Target, criteria.Provider,
                     report.Criteria.RatePairs, access == HistoricalRateAccess.Refresh ? HistoricalRateAccess.FetchMissing : access, token)
                     .ConfigureAwait(false);
+                netWorth = await new InvestmentValuation(App.HistoricalFx).IncludeInNetWorthAsync(snapshot, netWorth, snapDates,
+                    criteria.Target, criteria.Provider, access == HistoricalRateAccess.Refresh ? HistoricalRateAccess.FetchMissing : access, token)
+                    .ConfigureAwait(false);
             }
 
             // Optional period comparison (cached rates only by default to avoid doubling network requests;
@@ -361,6 +364,8 @@ public partial class ReportsWindow : Window
                         MonetaFile.ReadNetWorthHistory(reader, snapshot, criteria.Accounts, criteria.IncludeArchived, compDates, ct), token);
                     comparisonNetWorth = await _netWorthEngine.ComputeAsync(compHistory, criteria.Target, criteria.Provider,
                         report.Criteria.RatePairs, compAccess, token).ConfigureAwait(false);
+                    comparisonNetWorth = await new InvestmentValuation(App.HistoricalFx).IncludeInNetWorthAsync(snapshot, comparisonNetWorth,
+                        compDates, criteria.Target, criteria.Provider, compAccess, token).ConfigureAwait(false);
                 }
             }
 
@@ -437,23 +442,27 @@ public partial class ReportsWindow : Window
         var na = L.Get("ReportsWindow.NotAvailable");
         // For an in-progress period (Through > ObservedThrough), display the latest observed historical net worth (as of today)
         // instead of failing on the future end date; missing real rates still strictly show Not Available.
-        var useObservedSnapshot = !frozen && ind.PeriodIncomplete && value.NetWorth?.Latest is not null;
+        var latest = value.NetWorth?.Latest;
+        var useObservedSnapshot = !frozen && latest is not null && (ind.PeriodIncomplete || latest.Portfolios.Count != 0);
         var nwValue = useObservedSnapshot ? value.NetWorth!.Latest!.NetWorth : ind.NetWorth;
-        var assetsValue = useObservedSnapshot ? value.NetWorth!.Latest!.Assets : ind.TotalAssets;
+        var assetsValue = useObservedSnapshot ? latest!.Portfolios.Count != 0 ? latest.LiquidAssets : latest.Assets : ind.TotalAssets;
         var liabilitiesValue = useObservedSnapshot ? value.NetWorth!.Latest!.Liabilities : ind.TotalLiabilities;
         var consolidatedValue = useObservedSnapshot ? value.NetWorth!.Latest!.NetWorth : value.Consolidated;
         var balancesComplete = useObservedSnapshot ? value.NetWorth!.Latest!.IsComplete : ind.BalancesComplete;
-        var missingBalanceCount = useObservedSnapshot ? value.NetWorth!.Latest!.MissingCurrencies.Count : ind.MissingBalanceCount;
+        var missingBalanceCount = useObservedSnapshot ? latest!.MissingCurrencies.Count : ind.MissingBalanceCount;
         var balanceAsOf = useObservedSnapshot ? value.NetWorth!.Latest!.Date : criteria.Through;
 
         DashNetWorth.Text = nwValue is { } nw ? Money(nw, target) : na;
         DashAssets.Text = assetsValue is { } assets ? Money(assets, target) : na;
+        DashInvestments.Text = frozen ? na : latest?.Investments is { } investments ? Money(investments, target) : na;
         DashLiabilities.Text = liabilitiesValue is { } liab ? Money(liab, target) : na;
         DashConsolidated.Text = consolidatedValue is { } cons ? Money(cons, target) : na;
 
-        DashAssetsNote.Text = balancesComplete ? L.Get("Reports.PositiveBalances") : L.Format("Reports.MissingBalancesCount", missingBalanceCount);
-        DashLiabilitiesNote.Text = balancesComplete ? L.Get("Reports.NegativeBalances") : na;
+        DashAssetsNote.Text = assetsValue.HasValue ? L.Get("Reports.PositiveBalances") : L.Format("Reports.MissingBalancesCount", missingBalanceCount);
+        DashLiabilitiesNote.Text = liabilitiesValue.HasValue ? L.Get("Reports.NegativeBalances") : na;
         DashBalanceWarning.Text = balancesComplete ? L.Format("Reports.AsOfDate", balanceAsOf.ToString("d", DisplayCulture)) : L.Format("Reports.MissingBalancesCount", missingBalanceCount);
+        if (latest is { MissingInvestmentCount: > 0 })
+            DashBalanceWarning.Text = L.Format("Investments.MissingPositions", latest.MissingInvestmentCount);
 
         DashIncome.Text = Money(ind.Income, target);
         DashExpense.Text = Money(ind.Expenses, target);
@@ -539,6 +548,13 @@ public partial class ReportsWindow : Window
                 Converted = item.ConvertedTotal is { } cv ? Money(cv, target) : na,
                 item.AccountCount
             }).ToArray();
+        var portfolios = latest?.Portfolios ?? [];
+        DashPortfolioBreakdown.Visibility = !frozen && portfolios.Count != 0 ? Visibility.Visible : Visibility.Collapsed;
+        DashPortfolioGrid.ItemsSource = portfolios.Select(item => new
+        {
+            item.Name,
+            Value = item.Value is { } amount ? Money(amount, target) : na
+        }).ToArray();
 
         if (DashBudgetSummary is not null)
         {

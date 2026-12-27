@@ -26,7 +26,7 @@ public sealed partial class MonetaFile : IExtraFieldUsage
         Execute(connection, ExtraDefinitionsSql + ";ALTER TABLE Transactions ADD COLUMN " + ExtraValuesColumnSql +
             ";UPDATE Document SET schema_version=13,min_reader=13,min_writer=13; PRAGMA user_version=13;", transaction);
         InsertHistory(connection, transaction, 13, 12, "v12-to-v13", "extra-fields-v13");
-        VerifySnapshot(original with { SchemaVersion = 13 }, ReadWithinTransaction(connection, false, transaction));
+        VerifySnapshot(original with { SchemaVersion = 13 }, ReadWithinTransaction(connection, true, transaction));
         transaction.Commit();
     }
 

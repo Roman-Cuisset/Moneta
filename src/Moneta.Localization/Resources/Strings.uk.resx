@@ -9223,4 +9223,322 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
   <data name="CategoriesText.Move" xml:space="preserve">
     <value>Перемістити категорію…</value>
   </data>
+  <data name="Investments.Add" xml:space="preserve">
+    <value>Створити…</value>
+  </data>
+  <data name="Investments.All" xml:space="preserve">
+    <value>Усі</value>
+  </data>
+  <data name="Investments.Allocation" xml:space="preserve">
+    <value>Розподіл</value>
+  </data>
+  <data name="Investments.Asset" xml:space="preserve">
+    <value>Інструмент</value>
+  </data>
+  <data name="Investments.AssetId" xml:space="preserve">
+    <value>ID інструмента</value>
+  </data>
+  <data name="Investments.AssetKind.Bond" xml:space="preserve">
+    <value>Облігація</value>
+  </data>
+  <data name="Investments.AssetKind.Crypto" xml:space="preserve">
+    <value>Криптовалюта</value>
+  </data>
+  <data name="Investments.AssetKind.Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Investments.AssetKind.Fund" xml:space="preserve">
+    <value>Фонд</value>
+  </data>
+  <data name="Investments.AssetKind.Other" xml:space="preserve">
+    <value>Інший актив</value>
+  </data>
+  <data name="Investments.AssetKind.PreciousMetal" xml:space="preserve">
+    <value>Дорогоцінний метал</value>
+  </data>
+  <data name="Investments.AssetKind.Stock" xml:space="preserve">
+    <value>Акція</value>
+  </data>
+  <data name="Investments.Assets" xml:space="preserve">
+    <value>Інструменти</value>
+  </data>
+  <data name="Investments.Available" xml:space="preserve">
+    <value>Доступно</value>
+  </data>
+  <data name="Investments.Average" xml:space="preserve">
+    <value>Середня ціна</value>
+  </data>
+  <data name="Investments.BankEntry" xml:space="preserve">
+    <value>Банківський запис</value>
+  </data>
+  <data name="Investments.CachedFx" xml:space="preserve">
+    <value>Курси з кешу</value>
+  </data>
+  <data name="Investments.Calculating" xml:space="preserve">
+    <value>Оцінювання позицій…</value>
+  </data>
+  <data name="Investments.Cash" xml:space="preserve">
+    <value>Грошові кошти</value>
+  </data>
+  <data name="Investments.CashAccount" xml:space="preserve">
+    <value>Розрахунковий рахунок</value>
+  </data>
+  <data name="Investments.ConfirmDelete" xml:space="preserve">
+    <value>Видалити цей інвестиційний елемент із чернетки?</value>
+  </data>
+  <data name="Investments.Cost" xml:space="preserve">
+    <value>Собівартість</value>
+  </data>
+  <data name="Investments.CostMethod" xml:space="preserve">
+    <value>Метод обліку вартості</value>
+  </data>
+  <data name="Investments.CreateBank" xml:space="preserve">
+    <value>Створити запис на рахунку</value>
+  </data>
+  <data name="Investments.CsvInvalid" xml:space="preserve">
+    <value>CSV порожній, завеликий або має неочікуваний формат.</value>
+  </data>
+  <data name="Investments.CsvLine" xml:space="preserve">
+    <value>Рядок CSV {0} недійсний або суперечить наявному котируванню.</value>
+  </data>
+  <data name="Investments.Currency" xml:space="preserve">
+    <value>Валюта</value>
+  </data>
+  <data name="Investments.Delete" xml:space="preserve">
+    <value>Видалити…</value>
+  </data>
+  <data name="Investments.Draft" xml:space="preserve">
+    <value>Чернетка · Ctrl+S для збереження</value>
+  </data>
+  <data name="Investments.Edit" xml:space="preserve">
+    <value>Змінити…</value>
+  </data>
+  <data name="Investments.Empty" xml:space="preserve">
+    <value>Для початку створіть портфель.</value>
+  </data>
+  <data name="Investments.Exchange" xml:space="preserve">
+    <value>Біржа</value>
+  </data>
+  <data name="Investments.Export" xml:space="preserve">
+    <value>Експорт</value>
+  </data>
+  <data name="Investments.Fees" xml:space="preserve">
+    <value>Комісії</value>
+  </data>
+  <data name="Investments.FxEffect" xml:space="preserve">
+    <value>Нереалізований валютний ефект</value>
+  </data>
+  <data name="Investments.Gross" xml:space="preserve">
+    <value>Валова сума</value>
+  </data>
+  <data name="Investments.History" xml:space="preserve">
+    <value>Динаміка вартості</value>
+  </data>
+  <data name="Investments.IdentityLocked" xml:space="preserve">
+    <value>Валюта й точність з історії захищені.</value>
+  </data>
+  <data name="Investments.ImportCsv" xml:space="preserve">
+    <value>Імпорт CSV</value>
+  </data>
+  <data name="Investments.ImportPreview" xml:space="preserve">
+    <value>Додати {0} котирувань до чернетки?</value>
+  </data>
+  <data name="Investments.Include" xml:space="preserve">
+    <value>Включати до капіталу</value>
+  </data>
+  <data name="Investments.Invalid" xml:space="preserve">
+    <value>Перевірте поля та історію інвестиції.</value>
+  </data>
+  <data name="Investments.Kind.Buy" xml:space="preserve">
+    <value>Купівля</value>
+  </data>
+  <data name="Investments.Kind.Coupon" xml:space="preserve">
+    <value>Купон</value>
+  </data>
+  <data name="Investments.Kind.Deposit" xml:space="preserve">
+    <value>Внесення коштів</value>
+  </data>
+  <data name="Investments.Kind.Dividend" xml:space="preserve">
+    <value>Дивіденд</value>
+  </data>
+  <data name="Investments.Kind.Fee" xml:space="preserve">
+    <value>Комісія</value>
+  </data>
+  <data name="Investments.Kind.Income" xml:space="preserve">
+    <value>Інший дохід</value>
+  </data>
+  <data name="Investments.Kind.Opening" xml:space="preserve">
+    <value>Початкова позиція</value>
+  </data>
+  <data name="Investments.Kind.Sell" xml:space="preserve">
+    <value>Продаж</value>
+  </data>
+  <data name="Investments.Kind.Split" xml:space="preserve">
+    <value>Поділ / консолідація</value>
+  </data>
+  <data name="Investments.Kind.Transfer" xml:space="preserve">
+    <value>Переказ цінних паперів</value>
+  </data>
+  <data name="Investments.Kind.Withdrawal" xml:space="preserve">
+    <value>Виведення коштів</value>
+  </data>
+  <data name="Investments.Linked" xml:space="preserve">
+    <value>Пов’язано</value>
+  </data>
+  <data name="Investments.LinkInvalid" xml:space="preserve">
+    <value>Пов’язаний запис має збігатися за потоком, датою та валютою.</value>
+  </data>
+  <data name="Investments.Manage" xml:space="preserve">
+    <value>Керування</value>
+  </data>
+  <data name="Investments.MatchBank" xml:space="preserve">
+    <value>Знайти відповідний запис</value>
+  </data>
+  <data name="Investments.MatchCount" xml:space="preserve">
+    <value>Відповідних записів: {0}</value>
+  </data>
+  <data name="Investments.Method.Fifo" xml:space="preserve">
+    <value>FIFO</value>
+  </data>
+  <data name="Investments.Method.WeightedAverage" xml:space="preserve">
+    <value>Середньозважена вартість</value>
+  </data>
+  <data name="Investments.MissingFx" xml:space="preserve">
+    <value>Потрібний історичний курс недоступний.</value>
+  </data>
+  <data name="Investments.MissingPositions" xml:space="preserve">
+    <value>Неоцінених позицій: {0}</value>
+  </data>
+  <data name="Investments.Month" xml:space="preserve">
+    <value>Місяць</value>
+  </data>
+  <data name="Investments.NegativePosition" xml:space="preserve">
+    <value>Доступної кількості на цю дату недостатньо.</value>
+  </data>
+  <data name="Investments.Net" xml:space="preserve">
+    <value>Чиста сума</value>
+  </data>
+  <data name="Investments.NetIncome" xml:space="preserve">
+    <value>Чистий інвестиційний дохід</value>
+  </data>
+  <data name="Investments.Notes" xml:space="preserve">
+    <value>Примітки</value>
+  </data>
+  <data name="Investments.ObservedAt" xml:space="preserve">
+    <value>Час котирування</value>
+  </data>
+  <data name="Investments.Overview" xml:space="preserve">
+    <value>Огляд</value>
+  </data>
+  <data name="Investments.PartialAllocation" xml:space="preserve">
+    <value>Розподіл лише оцінених позицій.</value>
+  </data>
+  <data name="Investments.Performance" xml:space="preserve">
+    <value>Результати</value>
+  </data>
+  <data name="Investments.PerformanceNote" xml:space="preserve">
+    <value>Суми у валюті портфеля. Результат періоду враховує зміну нереалізованого результату. Розрахунки орієнтовні, без податкового підтвердження.</value>
+  </data>
+  <data name="Investments.Period" xml:space="preserve">
+    <value>Період</value>
+  </data>
+  <data name="Investments.Portfolio" xml:space="preserve">
+    <value>Портфель</value>
+  </data>
+  <data name="Investments.Portfolios" xml:space="preserve">
+    <value>Портфелі</value>
+  </data>
+  <data name="Investments.Positions" xml:space="preserve">
+    <value>Позиції</value>
+  </data>
+  <data name="Investments.Precision" xml:space="preserve">
+    <value>Десяткові знаки кількості</value>
+  </data>
+  <data name="Investments.Price" xml:space="preserve">
+    <value>Ціна за одиницю</value>
+  </data>
+  <data name="Investments.Quantity" xml:space="preserve">
+    <value>Кількість</value>
+  </data>
+  <data name="Investments.Quarter" xml:space="preserve">
+    <value>Квартал</value>
+  </data>
+  <data name="Investments.QuoteInvalid" xml:space="preserve">
+    <value>Котирування недійсне або суперечливе.</value>
+  </data>
+  <data name="Investments.Quotes" xml:space="preserve">
+    <value>Котирування</value>
+  </data>
+  <data name="Investments.QuoteStatus" xml:space="preserve">
+    <value>Стан котирування</value>
+  </data>
+  <data name="Investments.RateSource" xml:space="preserve">
+    <value>Джерело історичного курсу</value>
+  </data>
+  <data name="Investments.Realized" xml:space="preserve">
+    <value>Реалізований результат</value>
+  </data>
+  <data name="Investments.Reconciled" xml:space="preserve">
+    <value>Звірка захищає цей банківський зв’язок.</value>
+  </data>
+  <data name="Investments.ReferenceRate" xml:space="preserve">
+    <value>Курс розрахунку → портфеля</value>
+  </data>
+  <data name="Investments.Result" xml:space="preserve">
+    <value>Загальний результат</value>
+  </data>
+  <data name="Investments.RetrievedAt" xml:space="preserve">
+    <value>Оновлено</value>
+  </data>
+  <data name="Investments.Settlement" xml:space="preserve">
+    <value>Валюта розрахунку</value>
+  </data>
+  <data name="Investments.SettlementRate" xml:space="preserve">
+    <value>Курс котирування → розрахунку</value>
+  </data>
+  <data name="Investments.Source" xml:space="preserve">
+    <value>Джерело</value>
+  </data>
+  <data name="Investments.SplitDenominator" xml:space="preserve">
+    <value>Паперів до поділу</value>
+  </data>
+  <data name="Investments.SplitNumerator" xml:space="preserve">
+    <value>Паперів після поділу</value>
+  </data>
+  <data name="Investments.SplitPrecision" xml:space="preserve">
+    <value>Співвідношення дає кількість за межами точності інструмента.</value>
+  </data>
+  <data name="Investments.Stale" xml:space="preserve">
+    <value>Застаріле котирування</value>
+  </data>
+  <data name="Investments.Symbol" xml:space="preserve">
+    <value>Тікер</value>
+  </data>
+  <data name="Investments.Target" xml:space="preserve">
+    <value>Портфель призначення</value>
+  </data>
+  <data name="Investments.Title" xml:space="preserve">
+    <value>Інвестиції</value>
+  </data>
+  <data name="Investments.TooManyMatches" xml:space="preserve">
+    <value>Забагато збігів. Виберіть розрахунковий рахунок, щоб уточнити пошук.</value>
+  </data>
+  <data name="Investments.Trades" xml:space="preserve">
+    <value>Операції</value>
+  </data>
+  <data name="Investments.Unavailable" xml:space="preserve">
+    <value>Недоступно</value>
+  </data>
+  <data name="Investments.Unrealized" xml:space="preserve">
+    <value>Нереалізований результат</value>
+  </data>
+  <data name="Investments.UpdateFx" xml:space="preserve">
+    <value>Доповнити курси валют</value>
+  </data>
+  <data name="Investments.Value" xml:space="preserve">
+    <value>Ринкова вартість</value>
+  </data>
+  <data name="Investments.Year" xml:space="preserve">
+    <value>Рік</value>
+  </data>
 </root>

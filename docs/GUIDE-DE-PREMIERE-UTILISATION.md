@@ -2,6 +2,8 @@
 
 *26 décembre 2026 · Windows 11 x64 · Logiciel libre et gratuit (licence MIT), 100 % local*
 
+Le [guide des investissements](INVESTMENTS.md) traite séparément les nouveautés de la 0.8.0 Alpha de développement.
+
 ---
 
 ## 1. Statut de la version et sécurité de téléchargement

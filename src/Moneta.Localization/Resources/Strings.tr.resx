@@ -9223,4 +9223,322 @@ Her iki hareket ve ilgili ücretler birlikte kaldırılacaktır. Önceden kayded
   <data name="CategoriesText.Move" xml:space="preserve">
     <value>Kategori taşı…</value>
   </data>
+  <data name="Investments.Add" xml:space="preserve">
+    <value>Yeni…</value>
+  </data>
+  <data name="Investments.All" xml:space="preserve">
+    <value>Tümü</value>
+  </data>
+  <data name="Investments.Allocation" xml:space="preserve">
+    <value>Dağılım</value>
+  </data>
+  <data name="Investments.Asset" xml:space="preserve">
+    <value>Yatırım aracı</value>
+  </data>
+  <data name="Investments.AssetId" xml:space="preserve">
+    <value>Araç kimliği</value>
+  </data>
+  <data name="Investments.AssetKind.Bond" xml:space="preserve">
+    <value>Tahvil</value>
+  </data>
+  <data name="Investments.AssetKind.Crypto" xml:space="preserve">
+    <value>Kripto para</value>
+  </data>
+  <data name="Investments.AssetKind.Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Investments.AssetKind.Fund" xml:space="preserve">
+    <value>Fon</value>
+  </data>
+  <data name="Investments.AssetKind.Other" xml:space="preserve">
+    <value>Diğer varlık</value>
+  </data>
+  <data name="Investments.AssetKind.PreciousMetal" xml:space="preserve">
+    <value>Değerli metal</value>
+  </data>
+  <data name="Investments.AssetKind.Stock" xml:space="preserve">
+    <value>Hisse</value>
+  </data>
+  <data name="Investments.Assets" xml:space="preserve">
+    <value>Araçlar</value>
+  </data>
+  <data name="Investments.Available" xml:space="preserve">
+    <value>Mevcut</value>
+  </data>
+  <data name="Investments.Average" xml:space="preserve">
+    <value>Ortalama maliyet</value>
+  </data>
+  <data name="Investments.BankEntry" xml:space="preserve">
+    <value>Banka kaydı</value>
+  </data>
+  <data name="Investments.CachedFx" xml:space="preserve">
+    <value>Önbellekteki kurlar</value>
+  </data>
+  <data name="Investments.Calculating" xml:space="preserve">
+    <value>Pozisyonlar değerleniyor…</value>
+  </data>
+  <data name="Investments.Cash" xml:space="preserve">
+    <value>Nakit</value>
+  </data>
+  <data name="Investments.CashAccount" xml:space="preserve">
+    <value>Takas hesabı</value>
+  </data>
+  <data name="Investments.ConfirmDelete" xml:space="preserve">
+    <value>Bu yatırım öğesi taslaktan silinsin mi?</value>
+  </data>
+  <data name="Investments.Cost" xml:space="preserve">
+    <value>Pozisyon maliyeti</value>
+  </data>
+  <data name="Investments.CostMethod" xml:space="preserve">
+    <value>Maliyet yöntemi</value>
+  </data>
+  <data name="Investments.CreateBank" xml:space="preserve">
+    <value>Kayıt oluşturulacak hesap</value>
+  </data>
+  <data name="Investments.CsvInvalid" xml:space="preserve">
+    <value>CSV boş, çok büyük veya beklenmeyen biçimde.</value>
+  </data>
+  <data name="Investments.CsvLine" xml:space="preserve">
+    <value>CSV satırı {0} geçersiz veya mevcut bir fiyatla çakışıyor.</value>
+  </data>
+  <data name="Investments.Currency" xml:space="preserve">
+    <value>Para birimi</value>
+  </data>
+  <data name="Investments.Delete" xml:space="preserve">
+    <value>Sil…</value>
+  </data>
+  <data name="Investments.Draft" xml:space="preserve">
+    <value>Taslak · Ctrl+S ile kaydedin</value>
+  </data>
+  <data name="Investments.Edit" xml:space="preserve">
+    <value>Düzenle…</value>
+  </data>
+  <data name="Investments.Empty" xml:space="preserve">
+    <value>Başlamak için portföy oluşturun.</value>
+  </data>
+  <data name="Investments.Exchange" xml:space="preserve">
+    <value>Borsa</value>
+  </data>
+  <data name="Investments.Export" xml:space="preserve">
+    <value>Dışa aktar</value>
+  </data>
+  <data name="Investments.Fees" xml:space="preserve">
+    <value>Ücretler</value>
+  </data>
+  <data name="Investments.FxEffect" xml:space="preserve">
+    <value>Gerçekleşmemiş kur etkisi</value>
+  </data>
+  <data name="Investments.Gross" xml:space="preserve">
+    <value>Brüt</value>
+  </data>
+  <data name="Investments.History" xml:space="preserve">
+    <value>Geçmiş değerler</value>
+  </data>
+  <data name="Investments.IdentityLocked" xml:space="preserve">
+    <value>Geçmişte kullanılan para birimi ve hassasiyet korunur.</value>
+  </data>
+  <data name="Investments.ImportCsv" xml:space="preserve">
+    <value>CSV içe aktar</value>
+  </data>
+  <data name="Investments.ImportPreview" xml:space="preserve">
+    <value>Taslağa {0} fiyat eklensin mi?</value>
+  </data>
+  <data name="Investments.Include" xml:space="preserve">
+    <value>Net varlığa dahil et</value>
+  </data>
+  <data name="Investments.Invalid" xml:space="preserve">
+    <value>Yatırım alanlarını ve geçmişini kontrol edin.</value>
+  </data>
+  <data name="Investments.Kind.Buy" xml:space="preserve">
+    <value>Alış</value>
+  </data>
+  <data name="Investments.Kind.Coupon" xml:space="preserve">
+    <value>Kupon</value>
+  </data>
+  <data name="Investments.Kind.Deposit" xml:space="preserve">
+    <value>Nakit yatırma</value>
+  </data>
+  <data name="Investments.Kind.Dividend" xml:space="preserve">
+    <value>Temettü</value>
+  </data>
+  <data name="Investments.Kind.Fee" xml:space="preserve">
+    <value>Ücret</value>
+  </data>
+  <data name="Investments.Kind.Income" xml:space="preserve">
+    <value>Diğer gelir</value>
+  </data>
+  <data name="Investments.Kind.Opening" xml:space="preserve">
+    <value>Açılış pozisyonu</value>
+  </data>
+  <data name="Investments.Kind.Sell" xml:space="preserve">
+    <value>Satış</value>
+  </data>
+  <data name="Investments.Kind.Split" xml:space="preserve">
+    <value>Bölünme / ters bölünme</value>
+  </data>
+  <data name="Investments.Kind.Transfer" xml:space="preserve">
+    <value>Menkul kıymet transferi</value>
+  </data>
+  <data name="Investments.Kind.Withdrawal" xml:space="preserve">
+    <value>Nakit çekme</value>
+  </data>
+  <data name="Investments.Linked" xml:space="preserve">
+    <value>Bağlı</value>
+  </data>
+  <data name="Investments.LinkInvalid" xml:space="preserve">
+    <value>Bağlı kayıt nakit akışı, tarih ve para birimiyle eşleşmelidir.</value>
+  </data>
+  <data name="Investments.Manage" xml:space="preserve">
+    <value>Yönet</value>
+  </data>
+  <data name="Investments.MatchBank" xml:space="preserve">
+    <value>Eşleşen kaydı bul</value>
+  </data>
+  <data name="Investments.MatchCount" xml:space="preserve">
+    <value>Eşleşen kayıtlar: {0}</value>
+  </data>
+  <data name="Investments.Method.Fifo" xml:space="preserve">
+    <value>FIFO</value>
+  </data>
+  <data name="Investments.Method.WeightedAverage" xml:space="preserve">
+    <value>Ağırlıklı ortalama maliyet</value>
+  </data>
+  <data name="Investments.MissingFx" xml:space="preserve">
+    <value>Gerekli tarihsel kur mevcut değil.</value>
+  </data>
+  <data name="Investments.MissingPositions" xml:space="preserve">
+    <value>Değerlenmemiş pozisyonlar: {0}</value>
+  </data>
+  <data name="Investments.Month" xml:space="preserve">
+    <value>Ay</value>
+  </data>
+  <data name="Investments.NegativePosition" xml:space="preserve">
+    <value>O tarihte mevcut miktar yetersiz.</value>
+  </data>
+  <data name="Investments.Net" xml:space="preserve">
+    <value>Net</value>
+  </data>
+  <data name="Investments.NetIncome" xml:space="preserve">
+    <value>Net yatırım geliri</value>
+  </data>
+  <data name="Investments.Notes" xml:space="preserve">
+    <value>Notlar</value>
+  </data>
+  <data name="Investments.ObservedAt" xml:space="preserve">
+    <value>Fiyat zamanı</value>
+  </data>
+  <data name="Investments.Overview" xml:space="preserve">
+    <value>Genel bakış</value>
+  </data>
+  <data name="Investments.PartialAllocation" xml:space="preserve">
+    <value>Sadece değerlenmiş pozisyonların dağılımı.</value>
+  </data>
+  <data name="Investments.Performance" xml:space="preserve">
+    <value>Performans</value>
+  </data>
+  <data name="Investments.PerformanceNote" xml:space="preserve">
+    <value>Tutarlar portföy para birimindedir. Dönem sonucu gerçekleşmemiş kâr/zarardaki değişimi içerir. Hesaplamalar gösterge niteliğindedir ve vergi onaylı değildir.</value>
+  </data>
+  <data name="Investments.Period" xml:space="preserve">
+    <value>Dönem</value>
+  </data>
+  <data name="Investments.Portfolio" xml:space="preserve">
+    <value>Portföy</value>
+  </data>
+  <data name="Investments.Portfolios" xml:space="preserve">
+    <value>Portföyler</value>
+  </data>
+  <data name="Investments.Positions" xml:space="preserve">
+    <value>Pozisyonlar</value>
+  </data>
+  <data name="Investments.Precision" xml:space="preserve">
+    <value>Miktar ondalık basamakları</value>
+  </data>
+  <data name="Investments.Price" xml:space="preserve">
+    <value>Birim fiyat</value>
+  </data>
+  <data name="Investments.Quantity" xml:space="preserve">
+    <value>Miktar</value>
+  </data>
+  <data name="Investments.Quarter" xml:space="preserve">
+    <value>Çeyrek</value>
+  </data>
+  <data name="Investments.QuoteInvalid" xml:space="preserve">
+    <value>Fiyat geçersiz veya tutarsız.</value>
+  </data>
+  <data name="Investments.Quotes" xml:space="preserve">
+    <value>Fiyatlar</value>
+  </data>
+  <data name="Investments.QuoteStatus" xml:space="preserve">
+    <value>Fiyat durumu</value>
+  </data>
+  <data name="Investments.RateSource" xml:space="preserve">
+    <value>Tarihsel kur kaynağı</value>
+  </data>
+  <data name="Investments.Realized" xml:space="preserve">
+    <value>Gerçekleşmiş kâr/zarar</value>
+  </data>
+  <data name="Investments.Reconciled" xml:space="preserve">
+    <value>Mutabakat bu banka bağlantısını korur.</value>
+  </data>
+  <data name="Investments.ReferenceRate" xml:space="preserve">
+    <value>Takas → portföy kuru</value>
+  </data>
+  <data name="Investments.Result" xml:space="preserve">
+    <value>Toplam sonuç</value>
+  </data>
+  <data name="Investments.RetrievedAt" xml:space="preserve">
+    <value>Güncellenme zamanı</value>
+  </data>
+  <data name="Investments.Settlement" xml:space="preserve">
+    <value>Takas para birimi</value>
+  </data>
+  <data name="Investments.SettlementRate" xml:space="preserve">
+    <value>Kotasyon → takas kuru</value>
+  </data>
+  <data name="Investments.Source" xml:space="preserve">
+    <value>Kaynak</value>
+  </data>
+  <data name="Investments.SplitDenominator" xml:space="preserve">
+    <value>Bölünme öncesi adet</value>
+  </data>
+  <data name="Investments.SplitNumerator" xml:space="preserve">
+    <value>Bölünme sonrası adet</value>
+  </data>
+  <data name="Investments.SplitPrecision" xml:space="preserve">
+    <value>Oran, aracın hassasiyetini aşan bir miktar oluşturuyor.</value>
+  </data>
+  <data name="Investments.Stale" xml:space="preserve">
+    <value>Eski fiyat</value>
+  </data>
+  <data name="Investments.Symbol" xml:space="preserve">
+    <value>Sembol</value>
+  </data>
+  <data name="Investments.Target" xml:space="preserve">
+    <value>Hedef portföy</value>
+  </data>
+  <data name="Investments.Title" xml:space="preserve">
+    <value>Yatırımlar</value>
+  </data>
+  <data name="Investments.TooManyMatches" xml:space="preserve">
+    <value>Çok fazla eşleşme var. Aramayı daraltmak için bir takas hesabı seçin.</value>
+  </data>
+  <data name="Investments.Trades" xml:space="preserve">
+    <value>İşlemler</value>
+  </data>
+  <data name="Investments.Unavailable" xml:space="preserve">
+    <value>Kullanılamıyor</value>
+  </data>
+  <data name="Investments.Unrealized" xml:space="preserve">
+    <value>Gerçekleşmemiş kâr/zarar</value>
+  </data>
+  <data name="Investments.UpdateFx" xml:space="preserve">
+    <value>Eksik kurları tamamla</value>
+  </data>
+  <data name="Investments.Value" xml:space="preserve">
+    <value>Piyasa değeri</value>
+  </data>
+  <data name="Investments.Year" xml:space="preserve">
+    <value>Yıl</value>
+  </data>
 </root>

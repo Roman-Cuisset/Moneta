@@ -1,5 +1,9 @@
 # Sécurité des dossiers Moneta
 
+### Données d’investissement · mission 47
+
+Les tables d’investissement appartiennent à la même image SQLite et suivent les mêmes règles de protection et de sauvegarde que le registre. Le formulaire WPF restitue son état textuel par `IRecoverableModal` après déverrouillage. Les tâches de valorisation de la fenêtre se terminent ou s’annulent à la fermeture. La saisie et l’import d’une cotation restent locaux. [Cotations et confidentialité](INVESTMENT_QUOTE_SOURCES.md)
+
 Décision de développement M42, Windows x64, .NET 10. Les services sont locaux. Le domaine financier ne manipule aucune clé. La distribution publique 0.6.0 ignore ces services. Voir [menaces](THREAT_MODEL.md), [format](ENCRYPTED_STORAGE.md), [sauvegardes](SECURE_BACKUPS.md), [documents joints](ATTACHMENT_STORAGE.md) et [intégration](MISSION_43_HANDOFF.md).
 
 ## Choix du moteur

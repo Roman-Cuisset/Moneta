@@ -9223,4 +9223,322 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   <data name="CategoriesText.Move" xml:space="preserve">
     <value>Přesunout kategorii…</value>
   </data>
+  <data name="Investments.Add" xml:space="preserve">
+    <value>Nový…</value>
+  </data>
+  <data name="Investments.All" xml:space="preserve">
+    <value>Vše</value>
+  </data>
+  <data name="Investments.Allocation" xml:space="preserve">
+    <value>Rozložení</value>
+  </data>
+  <data name="Investments.Asset" xml:space="preserve">
+    <value>Instrument</value>
+  </data>
+  <data name="Investments.AssetId" xml:space="preserve">
+    <value>ID instrumentu</value>
+  </data>
+  <data name="Investments.AssetKind.Bond" xml:space="preserve">
+    <value>Dluhopis</value>
+  </data>
+  <data name="Investments.AssetKind.Crypto" xml:space="preserve">
+    <value>Kryptoměna</value>
+  </data>
+  <data name="Investments.AssetKind.Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Investments.AssetKind.Fund" xml:space="preserve">
+    <value>Fond</value>
+  </data>
+  <data name="Investments.AssetKind.Other" xml:space="preserve">
+    <value>Jiné aktivum</value>
+  </data>
+  <data name="Investments.AssetKind.PreciousMetal" xml:space="preserve">
+    <value>Drahý kov</value>
+  </data>
+  <data name="Investments.AssetKind.Stock" xml:space="preserve">
+    <value>Akcie</value>
+  </data>
+  <data name="Investments.Assets" xml:space="preserve">
+    <value>Instrumenty</value>
+  </data>
+  <data name="Investments.Available" xml:space="preserve">
+    <value>Dostupné</value>
+  </data>
+  <data name="Investments.Average" xml:space="preserve">
+    <value>Průměrná cena</value>
+  </data>
+  <data name="Investments.BankEntry" xml:space="preserve">
+    <value>Bankovní položka</value>
+  </data>
+  <data name="Investments.CachedFx" xml:space="preserve">
+    <value>Kurzy z mezipaměti</value>
+  </data>
+  <data name="Investments.Calculating" xml:space="preserve">
+    <value>Oceňování pozic…</value>
+  </data>
+  <data name="Investments.Cash" xml:space="preserve">
+    <value>Peněžní prostředky</value>
+  </data>
+  <data name="Investments.CashAccount" xml:space="preserve">
+    <value>Vypořádací účet</value>
+  </data>
+  <data name="Investments.ConfirmDelete" xml:space="preserve">
+    <value>Odebrat tuto investiční položku z konceptu?</value>
+  </data>
+  <data name="Investments.Cost" xml:space="preserve">
+    <value>Pořizovací hodnota</value>
+  </data>
+  <data name="Investments.CostMethod" xml:space="preserve">
+    <value>Metoda pořizovací ceny</value>
+  </data>
+  <data name="Investments.CreateBank" xml:space="preserve">
+    <value>Vytvořit položku na účtu</value>
+  </data>
+  <data name="Investments.CsvInvalid" xml:space="preserve">
+    <value>CSV je prázdné, příliš velké nebo má neočekávaný formát.</value>
+  </data>
+  <data name="Investments.CsvLine" xml:space="preserve">
+    <value>Řádek CSV {0} je neplatný nebo v konfliktu s existující kotací.</value>
+  </data>
+  <data name="Investments.Currency" xml:space="preserve">
+    <value>Měna</value>
+  </data>
+  <data name="Investments.Delete" xml:space="preserve">
+    <value>Smazat…</value>
+  </data>
+  <data name="Investments.Draft" xml:space="preserve">
+    <value>Koncept · Ctrl+S uloží</value>
+  </data>
+  <data name="Investments.Edit" xml:space="preserve">
+    <value>Upravit…</value>
+  </data>
+  <data name="Investments.Empty" xml:space="preserve">
+    <value>Začněte vytvořením portfolia.</value>
+  </data>
+  <data name="Investments.Exchange" xml:space="preserve">
+    <value>Burza</value>
+  </data>
+  <data name="Investments.Export" xml:space="preserve">
+    <value>Exportovat</value>
+  </data>
+  <data name="Investments.Fees" xml:space="preserve">
+    <value>Poplatky</value>
+  </data>
+  <data name="Investments.FxEffect" xml:space="preserve">
+    <value>Nerealizovaný měnový vliv</value>
+  </data>
+  <data name="Investments.Gross" xml:space="preserve">
+    <value>Hrubá částka</value>
+  </data>
+  <data name="Investments.History" xml:space="preserve">
+    <value>Historický vývoj</value>
+  </data>
+  <data name="Investments.IdentityLocked" xml:space="preserve">
+    <value>Měna a přesnost použité v historii jsou chráněné.</value>
+  </data>
+  <data name="Investments.ImportCsv" xml:space="preserve">
+    <value>Importovat CSV</value>
+  </data>
+  <data name="Investments.ImportPreview" xml:space="preserve">
+    <value>Přidat {0} kotací do konceptu?</value>
+  </data>
+  <data name="Investments.Include" xml:space="preserve">
+    <value>Zahrnout do majetku</value>
+  </data>
+  <data name="Investments.Invalid" xml:space="preserve">
+    <value>Zkontrolujte údaje a historii investice.</value>
+  </data>
+  <data name="Investments.Kind.Buy" xml:space="preserve">
+    <value>Nákup</value>
+  </data>
+  <data name="Investments.Kind.Coupon" xml:space="preserve">
+    <value>Kupón</value>
+  </data>
+  <data name="Investments.Kind.Deposit" xml:space="preserve">
+    <value>Vklad hotovosti</value>
+  </data>
+  <data name="Investments.Kind.Dividend" xml:space="preserve">
+    <value>Dividenda</value>
+  </data>
+  <data name="Investments.Kind.Fee" xml:space="preserve">
+    <value>Poplatek</value>
+  </data>
+  <data name="Investments.Kind.Income" xml:space="preserve">
+    <value>Jiný příjem</value>
+  </data>
+  <data name="Investments.Kind.Opening" xml:space="preserve">
+    <value>Počáteční pozice</value>
+  </data>
+  <data name="Investments.Kind.Sell" xml:space="preserve">
+    <value>Prodej</value>
+  </data>
+  <data name="Investments.Kind.Split" xml:space="preserve">
+    <value>Štěpení / scelení</value>
+  </data>
+  <data name="Investments.Kind.Transfer" xml:space="preserve">
+    <value>Převod cenných papírů</value>
+  </data>
+  <data name="Investments.Kind.Withdrawal" xml:space="preserve">
+    <value>Výběr hotovosti</value>
+  </data>
+  <data name="Investments.Linked" xml:space="preserve">
+    <value>Propojeno</value>
+  </data>
+  <data name="Investments.LinkInvalid" xml:space="preserve">
+    <value>Propojená položka musí odpovídat toku, datu a měně.</value>
+  </data>
+  <data name="Investments.Manage" xml:space="preserve">
+    <value>Spravovat</value>
+  </data>
+  <data name="Investments.MatchBank" xml:space="preserve">
+    <value>Najít odpovídající položku</value>
+  </data>
+  <data name="Investments.MatchCount" xml:space="preserve">
+    <value>Odpovídající položky: {0}</value>
+  </data>
+  <data name="Investments.Method.Fifo" xml:space="preserve">
+    <value>FIFO</value>
+  </data>
+  <data name="Investments.Method.WeightedAverage" xml:space="preserve">
+    <value>Vážený průměr</value>
+  </data>
+  <data name="Investments.MissingFx" xml:space="preserve">
+    <value>Požadovaný historický kurz není dostupný.</value>
+  </data>
+  <data name="Investments.MissingPositions" xml:space="preserve">
+    <value>Neoceněné pozice: {0}</value>
+  </data>
+  <data name="Investments.Month" xml:space="preserve">
+    <value>Měsíc</value>
+  </data>
+  <data name="Investments.NegativePosition" xml:space="preserve">
+    <value>K tomuto datu není k dispozici dostatečné množství.</value>
+  </data>
+  <data name="Investments.Net" xml:space="preserve">
+    <value>Čistá částka</value>
+  </data>
+  <data name="Investments.NetIncome" xml:space="preserve">
+    <value>Čisté výnosy z investic</value>
+  </data>
+  <data name="Investments.Notes" xml:space="preserve">
+    <value>Poznámky</value>
+  </data>
+  <data name="Investments.ObservedAt" xml:space="preserve">
+    <value>Čas kotace</value>
+  </data>
+  <data name="Investments.Overview" xml:space="preserve">
+    <value>Přehled</value>
+  </data>
+  <data name="Investments.PartialAllocation" xml:space="preserve">
+    <value>Rozložení pouze oceněných pozic.</value>
+  </data>
+  <data name="Investments.Performance" xml:space="preserve">
+    <value>Výkonnost</value>
+  </data>
+  <data name="Investments.PerformanceNote" xml:space="preserve">
+    <value>Částky v měně portfolia. Výsledek období zahrnuje změnu nerealizovaného výsledku. Orientační výpočty bez daňového ověření.</value>
+  </data>
+  <data name="Investments.Period" xml:space="preserve">
+    <value>Období</value>
+  </data>
+  <data name="Investments.Portfolio" xml:space="preserve">
+    <value>Portfolio</value>
+  </data>
+  <data name="Investments.Portfolios" xml:space="preserve">
+    <value>Portfolia</value>
+  </data>
+  <data name="Investments.Positions" xml:space="preserve">
+    <value>Pozice</value>
+  </data>
+  <data name="Investments.Precision" xml:space="preserve">
+    <value>Desetinná místa množství</value>
+  </data>
+  <data name="Investments.Price" xml:space="preserve">
+    <value>Jednotková cena</value>
+  </data>
+  <data name="Investments.Quantity" xml:space="preserve">
+    <value>Množství</value>
+  </data>
+  <data name="Investments.Quarter" xml:space="preserve">
+    <value>Čtvrtletí</value>
+  </data>
+  <data name="Investments.QuoteInvalid" xml:space="preserve">
+    <value>Kotace je neplatná nebo nesourodá.</value>
+  </data>
+  <data name="Investments.Quotes" xml:space="preserve">
+    <value>Kurzy</value>
+  </data>
+  <data name="Investments.QuoteStatus" xml:space="preserve">
+    <value>Stav kotace</value>
+  </data>
+  <data name="Investments.RateSource" xml:space="preserve">
+    <value>Zdroj historického kurzu</value>
+  </data>
+  <data name="Investments.Realized" xml:space="preserve">
+    <value>Realizovaný výsledek</value>
+  </data>
+  <data name="Investments.Reconciled" xml:space="preserve">
+    <value>Odsouhlasení chrání toto bankovní propojení.</value>
+  </data>
+  <data name="Investments.ReferenceRate" xml:space="preserve">
+    <value>Kurz vypořádání → portfolia</value>
+  </data>
+  <data name="Investments.Result" xml:space="preserve">
+    <value>Celkový výsledek</value>
+  </data>
+  <data name="Investments.RetrievedAt" xml:space="preserve">
+    <value>Aktualizováno</value>
+  </data>
+  <data name="Investments.Settlement" xml:space="preserve">
+    <value>Měna vypořádání</value>
+  </data>
+  <data name="Investments.SettlementRate" xml:space="preserve">
+    <value>Kurz kotace → vypořádání</value>
+  </data>
+  <data name="Investments.Source" xml:space="preserve">
+    <value>Zdroj</value>
+  </data>
+  <data name="Investments.SplitDenominator" xml:space="preserve">
+    <value>Počet kusů před změnou</value>
+  </data>
+  <data name="Investments.SplitNumerator" xml:space="preserve">
+    <value>Počet kusů po změně</value>
+  </data>
+  <data name="Investments.SplitPrecision" xml:space="preserve">
+    <value>Poměr dává množství mimo přesnost instrumentu.</value>
+  </data>
+  <data name="Investments.Stale" xml:space="preserve">
+    <value>Zastaralá kotace</value>
+  </data>
+  <data name="Investments.Symbol" xml:space="preserve">
+    <value>Symbol</value>
+  </data>
+  <data name="Investments.Target" xml:space="preserve">
+    <value>Cílové portfolio</value>
+  </data>
+  <data name="Investments.Title" xml:space="preserve">
+    <value>Investice</value>
+  </data>
+  <data name="Investments.TooManyMatches" xml:space="preserve">
+    <value>Příliš mnoho shod. Výběrem vypořádacího účtu zúžíte vyhledávání.</value>
+  </data>
+  <data name="Investments.Trades" xml:space="preserve">
+    <value>Transakce</value>
+  </data>
+  <data name="Investments.Unavailable" xml:space="preserve">
+    <value>Nedostupné</value>
+  </data>
+  <data name="Investments.Unrealized" xml:space="preserve">
+    <value>Nerealizovaný výsledek</value>
+  </data>
+  <data name="Investments.UpdateFx" xml:space="preserve">
+    <value>Doplnit měnové kurzy</value>
+  </data>
+  <data name="Investments.Value" xml:space="preserve">
+    <value>Tržní hodnota</value>
+  </data>
+  <data name="Investments.Year" xml:space="preserve">
+    <value>Rok</value>
+  </data>
 </root>

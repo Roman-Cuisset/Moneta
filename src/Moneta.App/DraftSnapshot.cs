@@ -41,6 +41,7 @@ public sealed record ModalDraftState(
     public const string ScheduleKind = "schedule";
     public const string RulesKind = "rules";
     public const string LoanKind = "loan";
+    public const string InvestmentsKind = "investments";
 }
 
 public sealed record SerializedAttachmentEdit(

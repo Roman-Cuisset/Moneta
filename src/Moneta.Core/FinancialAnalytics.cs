@@ -192,8 +192,14 @@ public sealed record NetWorthPoint(
     bool UsesPriorQuote,
     bool UsesFallback)
 {
+    public decimal? Investments { get; init; } = 0;
+    public decimal? LiquidAssets { get; init; }
+    public int MissingInvestmentCount { get; init; }
+    public IReadOnlyList<NetWorthPortfolioPoint> Portfolios { get; init; } = [];
     public bool IsComplete => NetWorth.HasValue;
 }
+
+public sealed record NetWorthPortfolioPoint(Guid PortfolioId, string Name, decimal? Value);
 
 /// <summary>
 /// Decomposition of net-worth change between StartDate and EndDate into:

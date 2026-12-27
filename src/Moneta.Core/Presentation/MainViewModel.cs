@@ -299,6 +299,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         FinancialRules.ValidateCatalog(metadata);
         FinancialRules.ValidateTransaction(change.Value, metadata);
         var proposed = new Dictionary<Guid, TransactionChange>(_pending) { [change.Value.Id] = change };
+        ValidateChangedInvestmentCash(metadata, proposed, _pendingTransfers);
         var pending = proposed.Values.ToArray();
         var selected = _selectedAccount ?? _ledgers[change.Value.AccountId].Summary;
         LedgerPage? affected = null;

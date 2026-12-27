@@ -1,5 +1,11 @@
 # Moneta — architecture et décisions de conception
 
+## Portefeuilles · mission 47
+
+`InvestmentEngine` rejoue les opérations par date et séquence. Les titres et leurs lots restent dans le registre d’investissement. Les écritures réelles, y compris les virements d’apport et de retrait, restent dans le registre bancaire. Le brouillon compose les deux registres dans un seul état réversible. À l’enregistrement, SQLite valide la relation avec l’écriture et son rapprochement dans la transaction qui publie l’état.
+
+`InvestmentValuation` groupe les couples date/devise du portefeuille et réutilise les preuves de change de `HistoricalValuation`. Elle applique la conversion exacte au prix multiplié par la quantité. Le tableau de bord ajoute les valeurs datées des titres au calcul patrimonial. Le schéma 14 ajoute quatre tables et couvre leur contenu dans le certificat de sauvegarde. [Format](FILE_FORMATS.md) · [Conventions](INVESTMENTS.md)
+
 ## Change et solde net du cycle 0.4.0
 
 `OfficialRatePolicy.Resolve` décide de la banque avant la lecture des cotations. `CurrentRates` coordonne deux sessions indépendantes. Chaque client partage une requête en cours pour une même date entre ses lecteurs. Les derniers lecteurs libèrent la requête. Une consultation ou un échec ne modifie pas la préférence RUB/BYN.

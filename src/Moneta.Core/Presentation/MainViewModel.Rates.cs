@@ -61,9 +61,13 @@ public sealed partial class MainViewModel
         return CurrencyRegistry.Get(code);
     }
 
-    private Currency[] FinancialCurrencies(IEnumerable<Account>? accounts = null, IEnumerable<BudgetPlan>? budgets = null) =>
+    private Currency[] FinancialCurrencies(IEnumerable<Account>? accounts = null, IEnumerable<BudgetPlan>? budgets = null,
+        InvestmentBook? investments = null) =>
         CurrencyRegistry.Currencies.Concat((accounts ?? _accounts.Select(summary => summary.Account)).Select(account => account.Currency))
             .Concat((budgets ?? Budgets).Select(budget => ResolveCurrency(budget.CurrencyCode)))
+            .Concat((investments ?? Investments).Assets.Select(item => ResolveCurrency(item.CurrencyCode)))
+            .Concat((investments ?? Investments).Portfolios.Select(item => ResolveCurrency(item.CurrencyCode)))
+            .Concat((investments ?? Investments).Trades.Select(item => item.SettlementCode).OfType<string>().Select(ResolveCurrency))
             .DistinctBy(currency => currency.Code).ToArray();
 
     private ReadOnlyObservableCollection<Currency> PresentationCurrencies

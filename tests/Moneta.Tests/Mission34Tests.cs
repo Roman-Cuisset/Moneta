@@ -191,6 +191,7 @@ public sealed class Mission34Tests
             sql.Open();
             using var command = sql.CreateCommand();
             command.CommandText = """
+                DROP TABLE InvestmentTrades; DROP TABLE InvestmentQuotes; DROP TABLE InvestmentAssets; DROP TABLE InvestmentPortfolios;
                 DROP TABLE ExtraFieldDefinitions; ALTER TABLE Transactions DROP COLUMN extra_values;
                 DROP TABLE Attachments; DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations;
                 ALTER TABLE Accounts DROP COLUMN bank_coordinates;

@@ -183,6 +183,7 @@ public sealed partial class MainViewModel
             !current.Categories.SequenceEqual(saved.Categories) || !current.Payees.SequenceEqual(saved.Payees) ||
             !current.PaymentMethods.SequenceEqual(saved.PaymentMethods) ||
             !current.ExtraFieldDefinitions.SequenceEqual(saved.ExtraFieldDefinitions) ||
+            !current.Investments.ContentEquals(saved.Investments) ||
             !current.Schedules.SequenceEqual(saved.Schedules) || !current.ScheduleHistory.SequenceEqual(saved.ScheduleHistory) ||
             !current.Allocations.SequenceEqual(saved.Allocations) || !current.Budgets.SequenceEqual(saved.Budgets) ||
             !current.CategoryRules.SequenceEqual(saved.CategoryRules) || !current.Loans.SequenceEqual(saved.Loans) ||
@@ -236,8 +237,9 @@ public sealed partial class MainViewModel
         var desired = entry.Accounts?.Apply(accounts, undo) ?? accounts;
         var lookup = desired.ToDictionary(account => account.Id);
         var document = entry.Metadata.Apply(_document!, undo) with { Accounts = desired };
-        document = document with { Currencies = FinancialCurrencies(desired, document.Budgets) };
+        document = document with { Currencies = FinancialCurrencies(desired, document.Budgets, document.Investments) };
         if (entry.Metadata.ChangesCatalog) FinancialRules.ValidateCatalog(document);
+        if (entry.Metadata.Investments is not null) new InvestmentEngine(document).ValidateHistory();
         if (entry.Transactions.Length != 0)
             FinancialRules.ValidateTransactions(entry.Transactions.Select(change => transactions.GetValueOrDefault(change.Id))
                 .OfType<TransactionChange>().Select(change => change.Value), document);
@@ -380,10 +382,11 @@ public sealed partial class MainViewModel
     private sealed record DraftMetadataChange(DraftListChange<LedgerCategory>? Categories, DraftListChange<LedgerPayee>? Payees,
         DraftListChange<PaymentMethod>? Methods, DraftListChange<SchedulePlan>? Schedules,
         DraftListChange<ScheduleDecision>? Decisions, DraftListChange<BudgetPlan>? Budgets, DraftListChange<Allocation>? Allocations,
-        DraftListChange<CategoryRule>? Rules, DraftListChange<LoanTerms>? Loans, DraftListChange<ExtraFieldDefinition>? ExtraDefinitions = null)
+        DraftListChange<CategoryRule>? Rules, DraftListChange<LoanTerms>? Loans, DraftListChange<ExtraFieldDefinition>? ExtraDefinitions = null,
+        InvestmentHistoryChange? Investments = null)
     {
         internal bool ChangesCatalog => Categories is not null || Payees is not null || Methods is not null || ExtraDefinitions is not null;
-        internal bool IsEmpty => !ChangesCatalog && Schedules is null && Decisions is null && Budgets is null && Allocations is null && Rules is null && Loans is null;
+        internal bool IsEmpty => !ChangesCatalog && Schedules is null && Decisions is null && Budgets is null && Allocations is null && Rules is null && Loans is null && Investments is null;
         internal long Bytes => (Allocations?.Estimate(_ => 112) ?? 0) + (Categories?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) +
             (Payees?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) + (Methods?.Estimate(item => 128 + TextBytes(item.Name)) ?? 0) +
             (Schedules?.Estimate(item => 256 + TermsBytes(item.Terms) + TextBytes(item.TemplateExtraValues)) ?? 0) +
@@ -391,7 +394,7 @@ public sealed partial class MainViewModel
             (Budgets?.Estimate(item => 256 + TextBytes(item.Name) + 16L * (item.Accounts.Count + (long)item.Categories.Count)) ?? 0) +
             (Rules?.Estimate(item => 256 + TextBytes(item.Name, item.Conditions.PayeeValue, item.Conditions.LabelValue, item.Conditions.MethodValue)) ?? 0) +
             (Loans?.Estimate(item => 256 + TextBytes(item.Name, item.Notes)) ?? 0) +
-            (ExtraDefinitions?.Estimate(item => 128 + TextBytes(item.Name, item.Formula)) ?? 0);
+            (ExtraDefinitions?.Estimate(item => 128 + TextBytes(item.Name, item.Formula)) ?? 0) + (Investments?.Bytes ?? 0);
 
         private static long TermsBytes(ScheduleTerms terms) =>
             TextBytes(terms.Label, terms.Notes, terms.Payee, terms.Category, terms.Subcategory, terms.Method);
@@ -406,7 +409,8 @@ public sealed partial class MainViewModel
             DraftListChange<Allocation>.Compare(before.Allocations, after.Allocations),
             DraftListChange<CategoryRule>.Compare(before.CategoryRules, after.CategoryRules),
             DraftListChange<LoanTerms>.Compare(before.Loans, after.Loans),
-            DraftListChange<ExtraFieldDefinition>.Compare(before.ExtraFieldDefinitions, after.ExtraFieldDefinitions));
+            DraftListChange<ExtraFieldDefinition>.Compare(before.ExtraFieldDefinitions, after.ExtraFieldDefinitions),
+            InvestmentHistoryChange.Compare(before.Investments, after.Investments));
 
         internal FinancialDocument Apply(FinancialDocument source, bool undo) => source with
         {
@@ -419,7 +423,30 @@ public sealed partial class MainViewModel
             Budgets = Budgets?.Apply(source.Budgets, undo) ?? source.Budgets,
             CategoryRules = Rules?.Apply(source.CategoryRules, undo) ?? source.CategoryRules,
             Loans = Loans?.Apply(source.Loans, undo) ?? source.Loans,
-            ExtraFieldDefinitions = ExtraDefinitions?.Apply(source.ExtraFieldDefinitions, undo) ?? source.ExtraFieldDefinitions
+            ExtraFieldDefinitions = ExtraDefinitions?.Apply(source.ExtraFieldDefinitions, undo) ?? source.ExtraFieldDefinitions,
+            Investments = Investments?.Apply(source.Investments, undo) ?? source.Investments
         };
+    }
+
+    private sealed record InvestmentHistoryChange(DraftListChange<InvestmentPortfolio>? Portfolios,
+        DraftListChange<InvestmentAsset>? Assets, DraftListChange<InvestmentTrade>? Trades, DraftListChange<InvestmentQuote>? Quotes)
+    {
+        internal long Bytes => (Portfolios?.Estimate(item => 160 + TextBytes(item.Name)) ?? 0) +
+            (Assets?.Estimate(item => 240 + TextBytes(item.Name, item.Symbol, item.Notes, item.QuoteSource)) ?? 0) +
+            (Trades?.Estimate(item => 384 + TextBytes(item.Notes, item.RateSource)) ?? 0) +
+            (Quotes?.Estimate(item => 192 + TextBytes(item.Source)) ?? 0);
+
+        internal static InvestmentHistoryChange? Compare(InvestmentBook before, InvestmentBook after) =>
+            before.ContentEquals(after) ? null : new(
+                DraftListChange<InvestmentPortfolio>.Compare(before.Portfolios, after.Portfolios),
+                DraftListChange<InvestmentAsset>.Compare(before.Assets, after.Assets),
+                DraftListChange<InvestmentTrade>.Compare(before.Trades, after.Trades),
+                DraftListChange<InvestmentQuote>.Compare(before.Quotes, after.Quotes));
+
+        internal InvestmentBook Apply(InvestmentBook source, bool undo) => new(
+            Portfolios?.Apply(source.Portfolios, undo) ?? source.Portfolios,
+            Assets?.Apply(source.Assets, undo) ?? source.Assets,
+            Trades?.Apply(source.Trades, undo) ?? source.Trades,
+            Quotes?.Apply(source.Quotes, undo) ?? source.Quotes);
     }
 }

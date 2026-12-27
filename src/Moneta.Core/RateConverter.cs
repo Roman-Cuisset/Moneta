@@ -59,6 +59,29 @@ public static class RateConverter
         return (Fraction.FromDecimal(amount) * Factor(source) / Factor(destination)).Round(target.DecimalPlaces);
     }
 
+    internal static decimal ConvertQuotedProduct(decimal quantity, decimal price, Currency target,
+        OfficialRateQuote? source, OfficialRateQuote? destination) =>
+        (Fraction.FromDecimal(quantity) * Fraction.FromDecimal(price) * Factor(source) / Factor(destination)).Round(target.DecimalPlaces);
+
+    internal static decimal RoundProduct(decimal amount, decimal factor, int places) =>
+        (Fraction.FromDecimal(amount) * Fraction.FromDecimal(factor)).Round(places);
+
+    internal static decimal RoundProduct(decimal amount, decimal factor, decimal rate, int places) =>
+        (Fraction.FromDecimal(amount) * Fraction.FromDecimal(factor) * Fraction.FromDecimal(rate)).Round(places);
+
+    internal static decimal RoundProportion(decimal amount, decimal numerator, decimal denominator, int places) =>
+        (Fraction.FromDecimal(amount) * Fraction.FromDecimal(numerator) / Fraction.FromDecimal(denominator)).Round(places);
+
+    internal static decimal RoundAcquisition(decimal quantity, decimal price, decimal fee, decimal rate, int places) =>
+        (Fraction.FromDecimal(quantity) * Fraction.FromDecimal(price) + Fraction.FromDecimal(fee) / Fraction.FromDecimal(rate)).Round(places);
+
+    internal static decimal? ExactRatio(decimal amount, int numerator, int denominator, int places)
+    {
+        var exact = Fraction.FromDecimal(amount) * new Fraction(numerator, denominator);
+        var rounded = exact.Round(places);
+        return (exact + -Fraction.FromDecimal(rounded)).IsZero ? rounded : null;
+    }
+
     internal static decimal SumRounded(IEnumerable<decimal> amounts, Currency target)
     {
         ValidateTarget(target);
@@ -143,6 +166,7 @@ public static class RateConverter
         public static readonly Fraction One = new(BigInteger.One, BigInteger.One);
         private readonly BigInteger _numerator;
         private readonly BigInteger _denominator;
+        public bool IsZero => _numerator.IsZero;
 
         public Fraction(BigInteger numerator, BigInteger denominator, bool reduced = false)
         {
