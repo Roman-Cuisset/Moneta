@@ -127,7 +127,8 @@ public static class ExportFiles
                 existing.Refresh();
                 if (!existing.Exists || existing.Length != expectedLength || existing.LastWriteTimeUtc != expectedWriteTime)
                     throw new IOException(L.Get("Export.DestinationChanged"));
-                File.Replace(temporary, target, destinationBackupFileName: null);
+                // Same-directory atomic rename avoids ReplaceFileW metadata-merge sharing failures on Windows.
+                File.Move(temporary, target, overwrite: true);
             }
             else File.Move(temporary, target, overwrite: false);
         }

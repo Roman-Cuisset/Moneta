@@ -1,22 +1,20 @@
-# Moneta 0.7.1 Alpha — Guide de première utilisation
+# Moneta 0.8.0 Alpha — Guide de première utilisation
 
-*26 décembre 2026 · Windows 11 x64 · Logiciel libre et gratuit (licence MIT), 100 % local*
+*27 décembre 2026 · Windows 11 x64 · Logiciel libre et gratuit (licence MIT), 100 % local*
 
-Le [guide des investissements](INVESTMENTS.md) traite séparément les nouveautés de la 0.8.0 Alpha de développement.
-
-Pour la 0.8.0 de développement, voir la [saisie d’un taux manuel](MANUAL_EXCHANGE_RATES.md), les [filtres et dispositions du registre](SEARCH_AND_FILTERS.md) et l’[aperçu des graphiques](EXPORTS_AND_PRINTING.md).
+Pour les fonctionnalités avancées de la **0.8.0 Alpha** (schéma SQLite **14**), consultez aussi : [champs supplémentaires Extra](ADDITIONAL_FIELDS.md), [portefeuilles d’investissement](INVESTMENTS.md), [taux de change manuels](MANUAL_EXCHANGE_RATES.md), [filtres et dispositions du registre](SEARCH_AND_FILTERS.md) et [aperçu/PDF des graphiques](EXPORTS_AND_PRINTING.md).
 
 ---
 
 ## 1. Statut de la version et sécurité de téléchargement
 
-- **Statut Alpha** : Moneta 0.7.1 est une préversion publique corrective de qualification. Testez-la d’abord avec des données synthétiques et conservez des sauvegardes indépendantes sur un autre support.
-- **Absence de signature Authenticode Windows** : l’installateur `Moneta-0.7.1-win-x64.exe` a le statut **`NotSigned`**. Windows SmartScreen peut afficher un avertissement « éditeur inconnu ». Ne désactivez pas Microsoft Defender ou SmartScreen. Vérifiez toujours l’empreinte **SHA-256** avant une installation manuelle :
+- **Statut Alpha** : Moneta 0.8.0 est une préversion publique de qualification clôturant le cycle 0.8.0. Testez-la d’abord avec des données synthétiques et conservez des sauvegardes indépendantes sur un autre support.
+- **Absence de signature Authenticode Windows** : l’installateur `Moneta-0.8.0-win-x64.exe` a le statut **`NotSigned`**. Windows SmartScreen peut afficher un avertissement « éditeur inconnu ». Ne désactivez pas Microsoft Defender ou SmartScreen. Vérifiez toujours l’empreinte **SHA-256** avant une installation manuelle :
   ```powershell
-  Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.7.1-win-x64.exe'
+  Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.8.0-win-x64.exe'
   ```
-  Empreinte officielle 0.7.1 :
-  `56c63ded33fed3fa53ddb50653ecefc731bd43a77c0971b75e7d3bb52bb1f97a`
+  Empreinte officielle 0.8.0 :
+  `63d7fd640145829992b62987a46d6165763a4a41c819ca1fe84294ca492ddc7d`
 - **Signature du catalogue de mise à jour** : le canal intégré vérifie une signature **ECDSA P-256** sur `moneta-update.json` (distincte d’Authenticode).
 - **Absence de certification cryptographique professionnelle externe** : l’architecture de chiffrement et son intégration ont fait l’objet d’audits et de tests automatisés assistés par IA, sans certification ni audit tiers indépendant.
 
@@ -24,7 +22,7 @@ Pour la 0.8.0 de développement, voir la [saisie d’un taux manuel](MANUAL_EXCH
 
 ## 2. Installation
 
-1. Téléchargez `Moneta-0.7.1-win-x64.exe` depuis la [release officielle v0.7.1](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.1).
+1. Téléchargez `Moneta-0.8.0-win-x64.exe` depuis la [release officielle v0.8.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.0).
 2. Vérifiez son SHA-256 (voir ci-dessus).
 3. Lancez l’installateur. Il s’installe dans votre profil Windows (`%LOCALAPPDATA%\Programs\Moneta`) avec le runtime .NET 10 inclus (aucun SDK requis).
 4. Ouvrez **Moneta** depuis le menu Démarrer.
@@ -32,22 +30,23 @@ Pour la 0.8.0 de développement, voir la [saisie d’un taux manuel](MANUAL_EXCH
 
 ---
 
-## 3. Mise à jour depuis 0.6.0 Alpha
+## 3. Mise à jour depuis 0.7.0 / 0.7.1 Alpha
 
-- **Canal intégré (recommandé)** : ouvrez **Aide → Rechercher les mises à jour…**. Moneta détecte la 0.7.0, vérifie la signature ECDSA P-256 du catalogue, télécharge l’installateur depuis GitHub, contrôle son SHA-256, puis installe et redémarre via `Moneta.UpdateHost.exe` après votre confirmation.
+- **Canal intégré (recommandé)** : ouvrez **Aide → Rechercher les mises à jour…**. Moneta détecte la 0.8.0, vérifie la signature ECDSA P-256 du catalogue, télécharge l’installateur depuis GitHub, contrôle son SHA-256, puis installe et redémarre via `Moneta.UpdateHost.exe` après votre confirmation.
 - **Mise à jour manuelle** : fermez Moneta, vérifiez le SHA-256 de l’installateur officiel et exécutez-le.
-- **Préférences locales** : vos réglages passent automatiquement du schéma **7** au schéma **8** (`AutoLockMinutes`, défaut **10 minutes**). Langue, thème, format régional, devises actives et sources de taux sont conservés.
+- **Préférences locales** : langue, thème, format régional, devises actives et sources de taux sont conservés (préférences schéma **8**).
 
 ---
 
-## 4. Migration d’un dossier 0.6.0 (schéma 11 → schéma 12)
+## 4. Migration d’un dossier 0.7.0 / 0.7.1 (schéma 12 → schéma 14)
 
-À l’ouverture d’un dossier existant au schéma 11 :
+À l’ouverture d’un dossier existant au schéma 12 (ou 13) :
 
 1. Moneta **refuse de modifier l’original en place**.
-2. Moneta propose de créer une **copie migrée** au schéma **12** (ajout de la table `Attachments`).
-3. Une sauvegarde préalable vérifiée `<copie>.avant-migration.moneta` (et son manifeste `.manifest.json`) est créée.
-4. **Le dossier original au schéma 11 reste intact bit à bit** et non chiffré ; il demeure ouvrable avec Moneta 0.6.0.
+2. Moneta propose de créer une **copie migrée** au schéma **14** (champs supplémentaires Extra et portefeuilles d’investissement).
+3. Une sauvegarde préalable vérifiée `<copie>.avant-migration.moneta` (et son manifeste `.manifest.json` pour les dossiers ordinaires) est créée.
+4. **Le dossier original reste intact bit à bit** (y compris tout journal `-wal` récupérable éventuel) et demeure ouvrable avec sa version d’origine.
+5. Pendant l’utilisation d’un dossier ordinaire sous Windows, les fichiers techniques `-wal` et `-shm` sont masqués lorsque les droits le permettent ; à la fermeture propre, le marqueur `.lock` vide est supprimé et les compagnons devenus inutiles disparaissent. Ne supprimez jamais manuellement un fichier `-wal` orphelin ou un certificat `.manifest.json`.
 
 ---
 

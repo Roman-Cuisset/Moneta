@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.1/Moneta-0.7.1-win-x64.exe"><strong>Télécharger Moneta 0.7.1 Alpha pour Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.0/Moneta-0.8.0-win-x64.exe"><strong>Télécharger Moneta 0.8.0 Alpha pour Windows</strong></a><br>
   <sub>Windows 11 x64 · installateur autonome · runtime .NET inclus · aucun SDK requis</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.1"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Dernière version publique" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/licence-MIT-2ea44f?style=flat-square"></a>
   <img alt="Plateforme : Windows 11 x64" src="https://img.shields.io/badge/plateforme-Windows%2011%20x64-0b1f3a?style=flat-square">
@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Site officiel</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">Toutes les versions</a> ·
-  <a href="docs/releases/0.7.1.md">Nouveautés</a> ·
+  <a href="docs/releases/0.8.0.md">Nouveautés</a> ·
   <a href="docs/GUIDE-DE-PREMIERE-UTILISATION.md">Guide de première utilisation</a> ·
   <a href="docs/ALPHA_GUIDE.md">Guide Alpha</a> ·
   <a href="CHANGELOG.md">Journal des versions</a>
@@ -36,6 +36,17 @@
 Moneta réunit vos comptes, vos opérations, vos devises, vos budgets et vos sauvegardes dans une application de bureau. Vos dossiers financiers restent des fichiers locaux que vous choisissez et maîtrisez. Aucun compte en ligne n’est nécessaire.
 
 Le badge de téléchargements compte les fichiers distribués par GitHub pour toutes les versions, y compris les fichiers techniques. Une même personne peut télécharger plusieurs fichiers.
+
+## Nouveautés de la 0.8.0 Alpha
+
+- **Champs supplémentaires (Extra) et expressions décimales (schéma SQLite 14).** Définitions ordonnées par dossier (texte, nombre, date, booléen, UUID stables), saisie `F3`, colonnes facultatives, édition groupée prévisualisée, export JSON optionnel en CSV/XLSX et calculs décimaux bornés sécurisés (`abs`, rejet des cycles et divisions par zéro).
+- **Modèles de tiers et catégories.** Chargement rapide `F10` combinant modèles et historique récent du compte, réordonnancement/déplacement des catégories libres de références, promotion confirmée de sous-catégorie et échange UTF-8 avec aperçu.
+- **Portefeuilles d’investissement et patrimoine.** Plusieurs portefeuilles, 7 types d’instruments, achats, ventes, dividendes, frais, apports/retraits, transferts même devise, fractionnements, **FIFO** et **coût moyen pondéré**, règlement bancaire lié sans double comptage, cotations manuelles/CSV, valorisation historique et intégration au tableau de bord.
+- **Taux de change manuel par virement.** Dialogue dédié avec conversion décimale exacte, aperçu du taux inverse, confirmation explicite et source déclarée distincte de l’estimation officielle.
+- **Recherche avancée, dispositions du registre et graphiques.** Filtres Extra inclusifs (`≥`, `≤`, **Contient**), correspondance catégorie/sous-catégorie dans une même ventilation, export aligné sur ces prédicats, colonnes Débit/Crédit ou montant signé, solde natif par opération facultatif, bascule compacte/détaillée (`F4`), modèles de graphiques de rapports (dossiers ordinaires), aperçu avant impression et export PDF des 6 modes de graphiques et des 2 graphiques d’investissement.
+- **Activité d’enregistrement et cycle de vie des fichiers SQLite.** Indicateur indéterminé discret, message `WriteFailed` clarifié, attribut Windows `Hidden` sur `-wal`/`-shm` actifs, suppression du marqueur `.lock` vide à la fermeture (compatibilité des marqueurs non vides et repli ACL), libération sûre avec lecteur concurrent, préservation stricte des WAL récupérables et remplacement atomique des exports via `File.Move(overwrite: true)`. 15 langues × **3 156 clés**.
+
+[Notes de version](docs/releases/0.8.0.md) · [Guide des investissements](docs/INVESTMENTS.md) · [Champs supplémentaires](docs/ADDITIONAL_FIELDS.md) · [Taux manuels](docs/MANUAL_EXCHANGE_RATES.md) · [Rapport de mission 49](docs/MISSION_49_REPORT.md)
 
 ## Nouveautés de la 0.7.1 Alpha
 

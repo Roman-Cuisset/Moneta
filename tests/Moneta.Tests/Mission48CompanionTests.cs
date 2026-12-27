@@ -114,6 +114,146 @@ public sealed class Mission48CompanionTests
         foreach (var file in new[] { wal, shm, manifest }) CollectionAssert.AreEqual(sentinel, File.ReadAllBytes(file));
     }
 
+    [TestMethod]
+    public void WorkspaceCloseWithActiveReaderReleasesLeaseAndRecoversWal()
+    {
+        using var folder = new TestFolder();
+        var path = folder.File("workspace-reader.moneta");
+        var currency = new CurrencyRegistry().Get("EUR");
+        Guid entryId;
+        using var workspace = new DocumentWorkspace();
+        workspace.New("Workspace before");
+        workspace.Model!.AddAccount("Synthetic account", currency, null, 500m, null);
+        workspace.Save(path);
+        using (var reader = MonetaFile.OpenConnection(path, readOnly: true))
+        using (var tx = reader.BeginTransaction(deferred: true))
+        using (var command = reader.CreateCommand())
+        {
+            command.Transaction = tx;
+            command.CommandText = "SELECT name FROM Document;";
+            Assert.AreEqual("Workspace before", command.ExecuteScalar());
+            entryId = workspace.Model.AddTransaction(new(new(2026, 2, 1), 15.75m, TransactionDirection.Debit, "WAL frame")).Id;
+            workspace.Save();
+            workspace.Close();
+            if (OperatingSystem.IsWindows()) Assert.IsFalse(File.Exists(path + ".lock"));
+            Assert.AreEqual("Workspace before", command.ExecuteScalar());
+            Assert.IsTrue(File.Exists(path + "-wal"));
+        }
+        using (var reopened = MonetaFile.Open(path))
+        {
+            Assert.AreEqual(15.75m, reopened.GetTransaction(entryId)!.Amount);
+            CheckIntegrity(reopened.Connection);
+        }
+        AssertNoCompanions(path);
+    }
+
+    [TestMethod]
+    public void Schema13MigrationWithRecoverableWalPreservesSourceAndMigratesWalFrames()
+    {
+        using var folder = new TestFolder();
+        var seed = folder.File("seed-v13.moneta");
+        var source = folder.File("wal-v13.moneta");
+        var migrated = folder.File("migrated-v14.moneta");
+        var backup = folder.File("pre-migration-v13.moneta");
+        var fixture = FinancialDocument.New("Before WAL");
+        using (var file = MonetaFile.Create(seed, fixture)) { }
+        using (var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = seed, Pooling = false }.ToString()))
+        {
+            db.Open();
+            using var command = db.CreateCommand();
+            command.CommandText = """
+                DROP TABLE InvestmentTrades;
+                DROP TABLE InvestmentQuotes;
+                DROP TABLE InvestmentAssets;
+                DROP TABLE InvestmentPortfolios;
+                UPDATE Document SET schema_version=13,min_reader=13,min_writer=13,creator_version='Moneta-13';
+                UPDATE MigrationHistory SET version=13,migration_id='create-v13',definition='native-accounts-v13';
+                PRAGMA user_version=13;
+                PRAGMA journal_mode=WAL;
+                """;
+            command.ExecuteNonQuery();
+        }
+        using (var reader = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = seed, Pooling = false }.ToString()))
+        {
+            reader.Open();
+            using var tx = reader.BeginTransaction(deferred: true);
+            using var read = reader.CreateCommand();
+            read.Transaction = tx;
+            read.CommandText = "SELECT name FROM Document;";
+            Assert.AreEqual("Before WAL", read.ExecuteScalar());
+            using (var writer = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = seed, Pooling = false }.ToString()))
+            {
+                writer.Open();
+                using var update = writer.CreateCommand();
+                update.CommandText = "UPDATE Document SET name='Recovered from WAL';";
+                update.ExecuteNonQuery();
+                File.Copy(seed, source);
+                File.Copy(seed + "-wal", source + "-wal");
+            }
+            Assert.AreEqual("Before WAL", read.ExecuteScalar());
+        }
+        var mainBytes = File.ReadAllBytes(source);
+        var walBytes = File.ReadAllBytes(source + "-wal");
+        using (var upgraded = MonetaBackup.Migrate(source, migrated, backup))
+        {
+            Assert.AreEqual(14, upgraded.Snapshot.SchemaVersion);
+            Assert.AreEqual("Recovered from WAL", upgraded.Snapshot.Name);
+            CheckIntegrity(upgraded.Connection);
+        }
+        Assert.AreEqual("Recovered from WAL", MonetaBackup.Inspect(backup).Snapshot.Name);
+        CollectionAssert.AreEqual(mainBytes, File.ReadAllBytes(source));
+        CollectionAssert.AreEqual(walBytes, File.ReadAllBytes(source + "-wal"));
+        AssertNoCompanions(migrated);
+        AssertNoCompanions(backup);
+    }
+
+    [TestMethod]
+    public void DeleteDeniedLockAclStillAllowsOpenSaveAndCloseOnWindows()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var folder = new TestFolder();
+        var restricted = Directory.CreateDirectory(folder.File("acl-restricted"));
+        var lockPath = Path.Combine(restricted.FullName, "acl.moneta.lock");
+        File.WriteAllBytes(lockPath, []);
+        var lockInfo = new FileInfo(lockPath);
+        var user = System.Security.Principal.WindowsIdentity.GetCurrent().User!;
+        var denyChildDelete = new System.Security.AccessControl.FileSystemAccessRule(
+            user,
+            System.Security.AccessControl.FileSystemRights.DeleteSubdirectoriesAndFiles,
+            System.Security.AccessControl.AccessControlType.Deny);
+        var denyFileDeleteAndAttrs = new System.Security.AccessControl.FileSystemAccessRule(
+            user,
+            System.Security.AccessControl.FileSystemRights.Delete | System.Security.AccessControl.FileSystemRights.WriteAttributes,
+            System.Security.AccessControl.AccessControlType.Deny);
+        var dirSecurity = restricted.GetAccessControl();
+        dirSecurity.AddAccessRule(denyChildDelete);
+        restricted.SetAccessControl(dirSecurity);
+        var fileSecurity = lockInfo.GetAccessControl();
+        fileSecurity.AddAccessRule(denyFileDeleteAndAttrs);
+        lockInfo.SetAccessControl(fileSecurity);
+        try
+        {
+            using (var lease = StorageCompanions.OpenLease(lockPath))
+            {
+                Assert.IsTrue(lease.CanWrite);
+                Assert.ThrowsException<IOException>(() => StorageCompanions.OpenLease(lockPath));
+            }
+            Assert.IsTrue(File.Exists(lockPath));
+        }
+        finally
+        {
+            if (File.Exists(lockPath))
+            {
+                var restoreFile = lockInfo.GetAccessControl();
+                restoreFile.RemoveAccessRule(denyFileDeleteAndAttrs);
+                lockInfo.SetAccessControl(restoreFile);
+            }
+            var restoreDir = restricted.GetAccessControl();
+            restoreDir.RemoveAccessRule(denyChildDelete);
+            restricted.SetAccessControl(restoreDir);
+        }
+    }
+
     private static void AssertActiveWindowsCompanions(string path, bool ordinary)
     {
         if (!OperatingSystem.IsWindows()) return;

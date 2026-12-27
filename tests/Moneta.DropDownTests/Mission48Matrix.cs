@@ -60,6 +60,7 @@ internal static class Mission48Matrix
             ExportFiles.WriteTable(Path.Combine(destination, $"48-Charts-{language}-{theme}.pdf"), true, content, ExportFormat.Pdf,
                 new ExportOptions { Layout = printLayout });
             Console.WriteLine($"PDF {language} {theme} {clock.Elapsed.TotalMilliseconds:F1} ms");
+            if (language == L.French) VerifyAllChartModesAndInvestmentOverviewPdf(theme, destination);
             var preview = new ExportPreviewWindow(content, landscape: true);
             preview.Show();
             Wait(() => FindChartImage(preview), TimeSpan.FromSeconds(15));
@@ -116,6 +117,73 @@ internal static class Mission48Matrix
         if (element is T match) yield return match;
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(element); index++)
             foreach (var child in Visuals<T>(VisualTreeHelper.GetChild(element, index))) yield return child;
+    }
+
+    private static void VerifyAllChartModesAndInvestmentOverviewPdf(string theme, string destination)
+    {
+        var groups = new ReportGroup[]
+        {
+            new("2026-01", "Jan 2026", new(120m, 45.50m, 2, 0)),
+            new("2026-02", "Feb 2026", new(95m, 62.10m, 2, 0)),
+            new("2026-03", "Mar 2026", new(150m, 38.90m, 2, 0))
+        };
+        var netWorth = new NetWorthPoint[]
+        {
+            new(new(2026, 1, 1), [], null, null, 1000m, [], false, false),
+            new(new(2026, 2, 1), [], null, null, 1080m, [], false, false),
+            new(new(2026, 3, 1), [], null, null, 1190m, [], false, false)
+        };
+        var comparison = new NetWorthPoint[]
+        {
+            new(new(2026, 1, 1), [], null, null, 950m, [], false, false),
+            new(new(2026, 2, 1), [], null, null, 990m, [], false, false),
+            new(new(2026, 3, 1), [], null, null, 1020m, [], false, false)
+        };
+        var cumulative = new CumulativeFlowPoint[]
+        {
+            new(new(2026, 1, 1), 74.50m, 74.50m, true),
+            new(new(2026, 2, 1), 32.90m, 107.40m, true),
+            new(new(2026, 3, 1), 111.10m, 218.50m, true)
+        };
+        var balances = new NetWorthAccountPoint[]
+        {
+            new(Guid.NewGuid(), "Atlas", "EUR", 1400m, 1400m, null, null, null),
+            new(Guid.NewGuid(), "Meridian", "EUR", -210m, -210m, null, null, null)
+        };
+
+        var allCharts = new List<PrintableChart>();
+        var plot = new ReportPlots();
+        foreach (var mode in new[] { ReportPlots.ModeDonut, ReportPlots.ModeExpenseBars, ReportPlots.ModeIncomeExpenseBars })
+        {
+            plot.SetData(groups, Eur, mode);
+            allCharts.Add(plot.CaptureForPrint($"Mode {mode}", "EUR · 2026"));
+        }
+        plot.SetNetWorthData(netWorth, Eur, comparison, "Value", "Cost");
+        allCharts.Add(plot.CaptureForPrint("Net worth", "EUR · 2026"));
+        plot.SetCumulativeData(cumulative, Eur);
+        allCharts.Add(plot.CaptureForPrint("Cumulative", "EUR · 2026"));
+        plot.SetAssetsLiabilitiesData(balances, Eur);
+        allCharts.Add(plot.CaptureForPrint("Assets/Liabilities", "EUR · 2026"));
+
+        var layout = new PrintLayout(Landscape: true);
+        var allDoc = DocumentExport.Paginate(new PrintableContent("All modes", "Synthetic", L.Culture, []) { Charts = allCharts }, layout);
+        if (allDoc.Pages.Count != 6 || allDoc.Pages.Any(page => page.Chart is not { Width: > 0, Height: > 0 }))
+            throw new InvalidOperationException("Not all 6 chart modes paginated properly.");
+
+        var historyChart = allCharts[3];
+        var allocationChart = allCharts[0];
+        var investmentContent = new PrintableContent(L.Get("Investments.Title"), "Synthetic · 2026 · EUR", L.Culture, [])
+        {
+            FormatCulture = L.FormatCulture,
+            Charts = [historyChart, allocationChart]
+        };
+        var investmentDoc = DocumentExport.Paginate(investmentContent, layout);
+        if (investmentDoc.Pages.Count != 2 || investmentDoc.Pages.Any(page => page.Chart is not { Width: > 0, Height: > 0 }))
+            throw new InvalidOperationException("Two-page investment overview PDF did not paginate properly.");
+        var investmentPdf = Path.Combine(destination, $"48-InvestmentCharts-fr-{theme}.pdf");
+        ExportFiles.WriteTable(investmentPdf, true, investmentContent, ExportFormat.Pdf, new ExportOptions { Layout = layout });
+        if (new FileInfo(investmentPdf).Length < 500)
+            throw new InvalidOperationException("Two-page investment overview PDF is unexpectedly small.");
     }
 
     private static bool FindChartImage(DependencyObject element)

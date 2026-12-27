@@ -5520,7 +5520,7 @@ Abgerufen: {3:G} · </value>
 </value>
   </data>
   <data name="ReconciliationWindow.AmountSigned" xml:space="preserve">
-    <value>Vorzeichenbehafteter Betrag</value>
+    <value>Betrag (±)</value>
   </data>
   <data name="ReconciliationWindow.ArchivedAccountReactivateItAndSaveToResume" xml:space="preserve">
     <value>Archiviertes Konto. Reaktivieren und speichern Sie es, um den Abgleich fortzusetzen.</value>

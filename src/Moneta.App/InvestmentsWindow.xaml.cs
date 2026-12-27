@@ -82,9 +82,9 @@ public partial class InvestmentsWindow : Window, IRecoverableModal
     {
         Add(Positions, K("Asset"), "Label", 190, true);
         Add(Positions, L.Get("Common.Type"), "Kind", 99);
-        Add(Positions, K("Currency"), "Currency", 74);
+        Add(Positions, K("Currency"), "Currency", 84);
         Add(Positions, K("Quantity"), "Quantity", 89, format: "0.############", numeric: true);
-        Add(Positions, K("Average"), "Average", 98, format: "0.####", numeric: true);
+        Add(Positions, K("Average"), "Average", 146, format: "0.####", numeric: true);
         Add(Positions, K("Price"), "Price", 91, format: "0.############", numeric: true);
         Add(Positions, K("Value"), "Value", 104, format: "#,0.########", numeric: true);
         Add(Positions, K("Unrealized"), "Gain", 114, format: "+#,0.########;-#,0.########;0", numeric: true);
@@ -101,12 +101,12 @@ public partial class InvestmentsWindow : Window, IRecoverableModal
         Add(Trades, K("Gross"), "Trade.Gross", 90, format: "0.########", numeric: true);
         Add(Trades, K("Fees"), "Trade.Fee", 90, format: "0.########", numeric: true);
         Add(Trades, K("Net"), "Cash", 90, format: "+0.########;-0.########;0", numeric: true);
-        Add(Trades, K("Currency"), "Trade.SettlementCode", 74);
+        Add(Trades, K("Currency"), "Trade.SettlementCode", 84);
         Add(Trades, K("BankEntry"), "Link", 105);
         Add(Quotes, L.Get("Common.Date"), "Quote.Date", 100, format: L.DatePattern);
         Add(Quotes, K("Asset"), "Label", 170, true);
         Add(Quotes, K("Price"), "Quote.Price", 95, format: "0.############", numeric: true);
-        Add(Quotes, K("Currency"), "Currency", 70);
+        Add(Quotes, K("Currency"), "Currency", 84);
         Add(Quotes, K("Source"), "Quote.Source", 140);
         Add(Quotes, K("ObservedAt"), "Quote.ObservedAt", 155, format: L.DatePattern + " HH:mm zzz");
         Add(Quotes, K("RetrievedAt"), "Quote.RetrievedAt", 155, format: L.DatePattern + " HH:mm zzz");

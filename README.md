@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.7.1/Moneta-0.7.1-win-x64.exe"><strong>Download Moneta 0.7.1 Alpha for Windows</strong></a><br>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.0/Moneta-0.8.0-win-x64.exe"><strong>Download Moneta 0.8.0 Alpha for Windows</strong></a><br>
   <sub>Windows 11 x64 · standalone installer · .NET runtime included · no SDK required</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.7.1"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.0"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Latest public version" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
   <img alt="Platform: Windows 11 x64" src="https://img.shields.io/badge/platform-Windows%2011%20x64-0b1f3a?style=flat-square">
@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://moneta-site.pages.dev">Official website</a> ·
   <a href="https://github.com/Roman-Cuisset/Moneta/releases">All releases</a> ·
-  <a href="docs/releases/0.7.1.md">What’s new</a> ·
+  <a href="docs/releases/0.8.0.md">What’s new</a> ·
   <a href="docs/GUIDE-DE-PREMIERE-UTILISATION.md">First-use guide</a> ·
   <a href="docs/ALPHA_GUIDE.md">Alpha guide</a> ·
   <a href="CHANGELOG.md">Changelog</a>
@@ -36,6 +36,17 @@
 Moneta brings your accounts, operations, currencies, budgets, and backups together in one desktop application. Your financial documents remain local files that you choose and control — no online account is required.
 
 The downloads badge counts GitHub release assets across all versions, including technical assets. One person may download several assets.
+
+## New in 0.8.0 Alpha
+
+- **Extra fields & decimal expressions (SQLite schema 14).** Per-folder ordered definitions (text, number, date, boolean, stable UUIDs), `F3` entry, optional register columns, previewed batch edits, optional JSON export in CSV/XLSX, and safe bounded decimal formulas (`abs`, cycle/division-by-zero rejection).
+- **Payee templates & category workflows.** `F10` quick load combining templates and recent account history, reordering/moving unreferenced categories, confirmed subcategory promotion, and previewed UTF-8 exchange.
+- **Investment portfolios & net worth.** Multiple portfolios, 7 instrument types, buys, sells, dividends, fees, deposits/withdrawals, same-currency transfers, splits, **FIFO** & **weighted average cost**, linked bank settlement with no double counting, manual/CSV quotes, historical valuation, and dashboard integration.
+- **Manual FX rate per transfer.** Dedicated dialog with exact decimal conversion, inverse rate preview, explicit confirmation, and declared manual source separate from official estimates.
+- **Advanced search, register layouts & charts.** Inclusive Extra filters (`≥`, `≤`, **Contains**), matching split category/subcategory, shared export predicates, Debit/Credit or signed-amount columns, optional running native balance, `F4` compact/detailed toggle, named report chart templates (ordinary documents), and print preview/PDF export for all 6 report chart modes and both investment overview charts.
+- **Save activity & SQLite technical-file lifecycle.** Indeterminate save indicator, clarified `WriteFailed` message, Windows `Hidden` attribute on active `-wal`/`-shm` files, empty `.lock` cleanup on close with legacy non-empty marker and ACL compatibility, safe release with concurrent readers, recovery WAL preservation, and same-directory `File.Move(overwrite: true)` atomic export replacement. 15 languages × **3,156 keys**.
+
+[Release notes](docs/releases/0.8.0.md) · [Investments guide](docs/INVESTMENTS.md) · [Additional fields](docs/ADDITIONAL_FIELDS.md) · [Manual FX rates](docs/MANUAL_EXCHANGE_RATES.md) · [Mission 49 report](docs/MISSION_49_REPORT.md)
 
 ## New in 0.7.1 Alpha
 

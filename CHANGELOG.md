@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.8.0 Alpha
+
+Clôture du cycle 0.8.0 (missions 46 à 49) avec le **schéma SQLite 14**. Champs supplémentaires Extra typés et expressions décimales bornées, modèles de tiers `F10`, gestion avancée des catégories (ordre, déplacement, promotion, échange UTF-8), portefeuilles d’investissement (FIFO et coût moyen pondéré, règlements bancaires liés, cotations manuelles/CSV, valorisation historique, intégration patrimoine), taux de change manuel propre à un virement, recherche et filtres Extra inclusifs alignés sur les exports, dispositions du registre (Débit/Crédit ou montant signé, solde natif facultatif, `F4`), modèles de graphiques (dossiers ordinaires), aperçu/impression/PDF des 6 modes et des 2 graphiques d’investissement, indicateur d’activité d’enregistrement, assainissement du cycle de vie des fichiers techniques SQLite (masquage Windows des `-wal`/`-shm`, suppression des `.lock` vides avec compatibilité historique et repli ACL) et remplacement atomique des exports via `File.Move(overwrite: true)`. 15 langues × 3 156 clés (Unicode NFC, 0 doublon). [Notes de version](docs/releases/0.8.0.md) · [Transmission 0.9.0](docs/VERSION_0_9_0_HANDOFF.md)
+
+## 0.7.1 Alpha
+
+Correction déterministe de la course `Save`/`Lock` (`UseCommit`, `CommitEpoch`, `SaveOutcome`), brouillons binaires v2 `MONETADR` (suppression du surcoût Base64, ~64 Mio utiles), conservation des 7 fenêtres modales financières (`IRecoverableModal`), libération de `CancellationTokenSource` et `BackupHistoryWindow.ForceCloseForLock`, 7 clés localisées dans les 15 langues. [Notes de version](docs/releases/0.7.1.md)
+
+## 0.7.0 Alpha
+
+Chiffrement local facultatif (`MONETASE v1`, `AES-256-GCM`, `PBKDF2-HMAC-SHA-256` 1,2M itérations, `HKDF-SHA-256`), verrouillage réel (`Ctrl+Shift+L`, inactivité, `Win+L`, veille), brouillons scellés en RAM, sauvegardes protégées authentifiées, pièces jointes internes (schéma SQLite 12), échéanciers d’emprunt exacts et préférences schéma 8. [Notes de version](docs/releases/0.7.0.md)
+
 ## 0.6.0 Alpha
 
 Internationalisation complète dans **15 langues** hors ligne (2 877 clés par langue, 43 155 chaînes) avec formats régionaux dissociés, **32 sources officielles de change** couvrant les 154 devises ISO 4217 (152 multi-sources, 11 714 paires théoriquement convertibles intra-fournisseur sur 11 781) et garde-fous `CurrencyHistory` sur les dates officielles d’introduction. Nouveau tableau de bord financier, 6 graphiques WPF natifs, patrimoine historique multidevise, décomposition des effets de change, duplication rapide BankPerfect au simple clic, budgets mensuels/annuels/personnalisés avancés (avec distinction dépense brute / crédits / remboursements opt-in), prévisions combinées sans déduction inventée, simulateur de scénarios isolé, calculateur d’emprunts/amortissement/remboursement anticipé (avec détection anti-doublon et parsing décimal corrigé pour les locales à virgule) et moteur local de règles de catégorisation automatique indépendant de la langue d’interface. Schéma financier SQLite **11** (migration additive `v10-to-v11` sur copie avec sauvegarde vérifiée et conservation de l’original) et préférences locales **7**. [Notes de version](docs/releases/0.6.0.md)

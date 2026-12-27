@@ -2,7 +2,7 @@
 
 ## Périmètre et verdict
 
-La mission part de `7b6f8ed`. Le dossier financier reste au schéma SQLite **14**. Le développement et les vérifications portent sur des données synthétiques. La préparation à la publication reste partielle au regard du cahier M48. Les restrictions de la mission laissent l’installation finale, les tags et la publication au jalon suivant.
+La mission part de `7b6f8ed`. Le dossier financier reste au schéma SQLite **14**. Le développement et les vérifications portent sur des données synthétiques. La qualification technique M48 est achevée sur le périmètre implémenté, avec les écarts documentés explicitement ouverts pour les jalons suivants. La publication, les tags et l’installation finale restent au jalon suivant (M49).
 
 ## Fonctionnalités et défauts corrigés
 
@@ -51,19 +51,35 @@ Les 15 jeux de ressources contiennent **3 156 clés** chacun, sans doublon et en
 
 Les essais WPF ouvrent et redimensionnent les fenêtres et vérifient le résultat Extra attendu, le montant crédité dans le virement, la présence de l’image dans l’aperçu et l’activité du dispatcher pendant la sauvegarde. Les captures permettent de vérifier le focus initial visible et le retour au crédit après la confirmation du taux, ainsi que le signe des débits indépendamment de la couleur. Une revue exhaustive de Tab et Maj+Tab, un lecteur d’écran, plusieurs DPI ou écrans physiques et une imprimante physique restent non qualifiés. Les fichiers PDF synthétiques contiennent l’image du graphique et les titres de la page. L’inspection de lisibilité s’appuie sur l’aperçu WPF partagé.
 
-## Mesures intermédiaires
+## Qualification finale (reprise Gemini Helium High)
 
-Médianes Release de trois lectures paginées triées par un Extra numérique, sur le même compte et sur des données synthétiques, avant les dernières retouches du cycle de vie des compagnons.
+- **Cycle SQLite et ACL Windows.** Les **7/7** tests ciblés initiaux (`Mission48CompanionTests`, réutilisation du `.lock` non vide de l’import BankPerfect, `BusyCheckpointIsReportedWithoutDeletingRecoveryWal`, migration sur copie schéma 13 ordinaire/protégée) ainsi que `Moneta.SecurityLab crash-wal` et les **7/7** interruptions protégées (`crash`) ont réussi en Release. Trois scénarios complémentaires ont été ajoutés :
+  1. `WorkspaceCloseWithActiveReaderReleasesLeaseAndRecoversWal` (fermeture `DocumentWorkspace` avec lecteur concurrent : libération de `.lock`, conservation de `-wal` pour le lecteur, récupération à la réouverture et nettoyage des compagnons).
+  2. `Schema13MigrationWithRecoverableWalPreservesSourceAndMigratesWalFrames` (source schéma 13 portant un commit uniquement dans `-wal` : migration sur copie vers le schéma 14 incluant l’écriture du WAL, sauvegarde préalable cohérente, source et `-wal` intacts octet par octet).
+  3. `DeleteDeniedLockAclStillAllowsOpenSaveAndCloseOnWindows` — ce test a révélé que `GENERIC_WRITE` inclut `FILE_WRITE_ATTRIBUTES` : `StorageCompanions.OpenLease` dispose désormais d’un repli `readWriteData` (`GENERIC_READ | SYNCHRONIZE | FILE_WRITE_DATA | FILE_APPEND_DATA`) lorsque les droits refusent à la fois la suppression et la modification d’attributs. Le mapping `ERROR_ACCESS_DENIED` → `IOException` est volontairement conservé car un `.lock` vide en `delete-on-close` renvoie `STATUS_DELETE_PENDING` (`ERROR_ACCESS_DENIED`) au second ouvreur, permettant de continuer à signaler `DocumentError.InUse`.
+- **Taux manuel bout en bout.** `ManualRateTransferRoundTripOrdinaryAndProtected` couvre la création, l’enregistrement, la fermeture, la réouverture, la modification (3 → 3,25 BYN/EUR) et la relecture des montants natifs et de la source déclarée sur dossier ordinaire et protégé.
+- **Graphiques et investissements.** La matrice WPF `Mission48Matrix` vérifie désormais le rendu, la capture et la pagination des **6 modes** `ReportPlots` ainsi que la génération d’un **PDF de 2 pages** pour la vue d’ensemble des investissements (`Light` et `Dark`). L’inspection visuelle de `47-Positions-de-Light.png` a conduit à élargir `Currency` (`74`/`70` → `84`) et `Average` (`98` → `146`) dans `InvestmentsWindow.xaml.cs` afin que *Währung* et *Durchschnittspreis* s’affichent sans césure dans `Positions` et `Quotes`.
+- **Builds et suites complètes.** Avant le dernier ajustement de largeur `Average` (`124` → `146`), Debug et Release ont compilé avec **0 avertissement, 0 erreur** ; la suite **Debug** a réussi **949/949** (3 min 58 s). En **Release**, le premier passage a atteint **948/949** (1 échec transitoire Windows `FileSystem.ReplaceFile` : *Impossible de supprimer le fichier à remplacer.* sur `LedgerExportTests.CancellationAndOverwriteRefusalPreserveTheExistingDestination`, qui a réussi **1/1 en 206 ms** à la relance immédiate). Après le réglage `Average` (`146`), la compilation **Release** de `Moneta.slnx` a terminé avec **0 avertissement, 0 erreur** et la matrice `--mission47` a été rejouée (**48/48 OK**).
+
+## Mesures finales Release (sans charge parallèle)
+
+Médianes Release de trois lectures paginées triées par un Extra numérique, sur le même compte et sur des données synthétiques (`--mission48-benchmark private/mission-48/bench-helium`).
 
 | Écritures | Extra renseigné | Extra ≥ 90 |
 | ---: | ---: | ---: |
-| 50 000 | 485,3 ms | 411,3 ms |
-| 100 000 | 1 106,1 ms | 1 047,4 ms |
+| 50 000 | 401,0 ms | 333,0 ms |
+| 100 000 | 738,2 ms | 549,7 ms |
 
-Le scénario WPF sur un dossier protégé de 100 000 écritures a pris 22,02 s pour l’enregistrement, avec contrôle de l’activité du dispatcher et du montant après réouverture. Le dossier de référence M45 est différent. Ce résultat n’établit pas une régression ni un gain comparatif. La mesure finale reste à reprendre.
+Le scénario WPF sur un dossier protégé de 100 000 écritures a pris **16 678,3 ms (16,68 s)** pour l’enregistrement (contre 22,02 s lors de la mesure intermédiaire), avec contrôle de l’activité du dispatcher et du montant relu après réouverture. Le dossier de référence M45 est différent ; ce résultat n’établit pas une régression ni un gain comparatif par rapport à la M45.
 
-## Interruption et relais
+## Captures inspectées
 
-La qualification finale est suspendue à la demande de l’utilisateur. Les résultats exacts, limites, chemins des captures et commandes de reprise sont dans la [transmission intermédiaire pour Gemini Helium](MISSION_48_HANDOFF_HELIUM.md).
+- `private/mission-48/bench-helium/48-ProtectedSave-fr-Light.png` : barre d’état compacte (*Enregistrement...* + indicateur indéterminé 4 px) lisible et alignée, 100 001 écritures.
+- `private/mission-48/visual-helium/48-InvestmentCharts-fr-Light.pdf` : 2 pages paysage nettes (courbe valeur/coût en page 1, répartition en anneau en page 2 avec pourcentages régionaux FR).
+- `private/mission-48/visual-helium/` : `48-ExtraFilter-de-Dark.png`, `48-ChartPreview-ja-Light.png`, `48-SignedRegister-zh-Hans-Dark.png` nets sans chevauchement.
+- `private/mission-48/investments-helium/` : `47-Overview-fr-FR-Light.png`, `47-Positions-fr-FR-Dark.png`.
+- `private/mission-48/investments-helium-final/` : `47-Positions-de-Light.png` (*Währung* et *Durchschnittspreis* sur une seule ligne), `47-Quotes-de-Dark.png` (*Währung* sur une seule ligne), `47-Transactions-de-Light.png`.
 
-La [transmission M49](MISSION_49_HANDOFF.md) distingue les preuves existantes, les scénarios à rejouer et la qualification matérielle différée.
+## Relais
+
+Les écarts ouverts (comptes virtuels / masquage / Extra & `whoN` BankPerfect sans fixtures natives attestées, opérateurs OR/NOT, catalogue de taux manuels autonome, modèles de graphiques protégés et investissements, revue Tab/Maj+Tab exhaustive, lecteur d’écran, multi-DPI, imprimante physique) sont transmis explicitement. La [transmission M49](MISSION_49_HANDOFF.md) distingue les preuves existantes, les scénarios à rejouer et la qualification matérielle différée.

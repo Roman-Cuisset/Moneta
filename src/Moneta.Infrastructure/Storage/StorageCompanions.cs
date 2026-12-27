@@ -23,6 +23,7 @@ internal static class StorageCompanions
             return new FileStream(marker, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
 
         const uint readWrite = 0xC0000000;
+        const uint readWriteData = 0x80100006; // GENERIC_READ | SYNCHRONIZE | FILE_WRITE_DATA | FILE_APPEND_DATA
         const uint delete = 0x00010000;
         const uint openAlways = 4;
         const uint openReparsePoint = 0x00200000;
@@ -34,15 +35,21 @@ internal static class StorageCompanions
         var handle = Open(readWrite | delete);
         if (handle.IsInvalid && Marshal.GetLastWin32Error() == accessDenied)
         {
-            // Some folders allow ordinary writes without allowing deletion.
+            // Some folders allow ordinary writes without allowing deletion or attribute changes.
             handle.Dispose();
             canDelete = false;
             handle = Open(readWrite);
+            if (handle.IsInvalid && Marshal.GetLastWin32Error() == accessDenied)
+            {
+                handle.Dispose();
+                handle = Open(readWriteData);
+            }
         }
         if (handle.IsInvalid)
         {
             var error = Marshal.GetLastWin32Error();
             handle.Dispose();
+            // A held delete-pending lock reports ERROR_ACCESS_DENIED on Windows; keep IOException so callers report InUse.
             throw new IOException(new Win32Exception(error).Message, unchecked((int)(0x80070000u | (uint)error)));
         }
 
