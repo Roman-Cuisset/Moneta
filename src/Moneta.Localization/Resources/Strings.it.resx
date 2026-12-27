@@ -9556,4 +9556,10 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Condizione</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>Il processo di aggiornamento si è arrestato prima dell’avvio ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>Il processo di aggiornamento non ha risposto entro il tempo previsto.</value>
+  </data>
 </root>

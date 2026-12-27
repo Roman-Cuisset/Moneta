@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -225,6 +226,81 @@ public sealed class UpdateTests
             using var unlocked = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.None);
         }
         finally { File.Delete(path); }
+    }
+
+    [TestMethod]
+    public void UpdateStageCleanRemovesHandshakeAndDetailFiles()
+    {
+        var stage = new UpdateStage(Guid.NewGuid());
+        Directory.CreateDirectory(stage.Directory);
+        try
+        {
+            foreach (var file in new[] { stage.Installer, stage.Envelope, stage.Helper, stage.Started, stage.Ready, stage.Result, stage.Detail })
+                File.WriteAllBytes(file, [1]);
+            stage.Clean();
+            Assert.IsFalse(Directory.Exists(stage.Directory));
+        }
+        finally
+        {
+            if (Directory.Exists(stage.Directory)) Directory.Delete(stage.Directory, recursive: true);
+        }
+    }
+
+    [TestMethod]
+    public async Task WaitForHelperReadyAcceptsStartedMarker()
+    {
+        var stage = new UpdateStage(Guid.NewGuid());
+        Directory.CreateDirectory(stage.Directory);
+        try
+        {
+            File.WriteAllBytes(stage.Started, []);
+            using var process = Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 2 127.0.0.1 >nul")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            })!;
+            await UpdateClient.WaitForHelperReadyAsync(process, stage, TimeSpan.FromSeconds(5));
+            try { process.Kill(entireProcessTree: true); } catch { }
+        }
+        finally { stage.Clean(); }
+    }
+
+    [TestMethod]
+    public async Task WaitForHelperReadyReportsEarlyExitWithHexCode()
+    {
+        var stage = new UpdateStage(Guid.NewGuid());
+        Directory.CreateDirectory(stage.Directory);
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 42")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            })!;
+            var error = await Assert.ThrowsExceptionAsync<InvalidOperationException>(() =>
+                UpdateClient.WaitForHelperReadyAsync(process, stage, TimeSpan.FromSeconds(5)));
+            StringAssert.Contains(error.Message, "0x0000002A");
+        }
+        finally { stage.Clean(); }
+    }
+
+    [TestMethod]
+    public async Task WaitForHelperReadyTimesOutAndKillsUnresponsiveChild()
+    {
+        var stage = new UpdateStage(Guid.NewGuid());
+        Directory.CreateDirectory(stage.Directory);
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 10 127.0.0.1 >nul")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true
+            })!;
+            await Assert.ThrowsExceptionAsync<InvalidOperationException>(() =>
+                UpdateClient.WaitForHelperReadyAsync(process, stage, TimeSpan.FromMilliseconds(200)));
+            Assert.IsTrue(process.WaitForExit(3000));
+        }
+        finally { stage.Clean(); }
     }
 
     private static UpdateManifest Manifest() =>

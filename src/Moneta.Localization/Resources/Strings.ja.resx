@@ -9556,4 +9556,10 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>条件</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>更新プロセスは起動前に終了しました（{0}）。</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>更新プロセスが所定の時間内に応答しませんでした。</value>
+  </data>
 </root>

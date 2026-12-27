@@ -9556,4 +9556,10 @@ Cost: - {0} on {1}</value>
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Condition</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>The update process exited before starting ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>The update process did not respond within the expected time.</value>
+  </data>
 </root>

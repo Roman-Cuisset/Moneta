@@ -9556,4 +9556,10 @@ Beide Buchungen und die zugehörigen Gebühren werden zusammen entfernt. Bereits
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Bedingung</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>Der Aktualisierungsprozess wurde vor dem Start beendet ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>Der Aktualisierungsprozess hat nicht innerhalb der erwarteten Zeit geantwortet.</value>
+  </data>
 </root>

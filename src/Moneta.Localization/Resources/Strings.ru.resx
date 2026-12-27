@@ -9556,4 +9556,10 @@ EUR ↔ BYN · Национальный банк Республики Белар
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Условие</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>Процесс обновления завершился до запуска ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>Процесс обновления не ответил в установленный срок.</value>
+  </data>
 </root>

@@ -9556,4 +9556,10 @@ Her iki hareket ve ilgili ücretler birlikte kaldırılacaktır. Önceden kayded
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Koşul</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>Güncelleme işlemi başlamadan önce sonlandı ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>Güncelleme işlemi beklenen süre içinde yanıt vermedi.</value>
+  </data>
 </root>

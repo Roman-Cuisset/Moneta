@@ -17,6 +17,16 @@ if (!string.Equals(Environment.ProcessPath, stage.Helper, StringComparison.Ordin
 
 try
 {
+    using var started = new FileStream(stage.Started, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+    started.Flush(flushToDisk: true);
+}
+catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+{
+    return 6;
+}
+
+try
+{
     using var parent = FindParent(pid);
     if (parent is not null && !parent.HasExited && parent.StartTime.ToUniversalTime().Ticks == startTime &&
         !parent.WaitForExit(120_000))
@@ -29,11 +39,20 @@ catch (Exception error) when (error is InvalidOperationException or Win32Excepti
 }
 
 if (!File.Exists(stage.Ready)) return 3;
-var result = Install(stage);
+var (result, detail) = Install(stage);
 try
 {
     File.WriteAllText(stage.Result, result);
-    var app = new ProcessStartInfo(UpdateChannel.InstalledExecutable) { UseShellExecute = true };
+    if (!string.IsNullOrWhiteSpace(detail))
+    {
+        try { File.WriteAllText(stage.Detail, detail.Length > 256 ? detail[..256] : detail); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+    }
+    var app = new ProcessStartInfo(UpdateChannel.InstalledExecutable)
+    {
+        UseShellExecute = true,
+        WorkingDirectory = UpdateChannel.InstallDirectory
+    };
     app.ArgumentList.Add("--update-result");
     app.ArgumentList.Add(stage.Id);
     using var restarted = Process.Start(app);
@@ -53,41 +72,51 @@ static Process? FindParent(int pid)
     catch (ArgumentException) { return null; }
 }
 
-static string Install(UpdateStage stage)
+static (string Result, string? Detail) Install(UpdateStage stage)
 {
     try
     {
         using var manifestFile = new FileStream(stage.Envelope, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (manifestFile.Length is <= 0 or > UpdateManifest.MaximumEnvelopeBytes)
-            return "invalid";
+            return ("invalid", "envelope-size");
         var envelope = new byte[manifestFile.Length];
         manifestFile.ReadExactly(envelope);
         var manifest = UpdateChannel.Current.Verify(envelope);
         var file = FileVersionInfo.GetVersionInfo(UpdateChannel.InstalledExecutable);
         var previous = new Version(file.FileMajorPart, file.FileMinorPart, file.FileBuildPart);
         if (!manifest.IsNewerThan(previous) || !UpdateManifest.TryVersion(manifest.Version, out var expected))
-            return "invalid";
+            return ("invalid", "manifest-version");
 
         // Open without write or delete sharing, keeping the authenticated bytes stable through launch.
         using var verified = UpdateClient.OpenVerifiedInstaller(stage.Installer, manifest);
-        var installer = new ProcessStartInfo(stage.Installer) { UseShellExecute = true };
+        var installer = new ProcessStartInfo(stage.Installer)
+        {
+            UseShellExecute = true,
+            WorkingDirectory = stage.Directory
+        };
         foreach (var option in new[] { "/SP-", "/SILENT", "/NORESTART", "/RESTARTEXITCODE=3010" })
             installer.ArgumentList.Add(option);
         using var process = Process.Start(installer);
-        if (process is null) return "failed";
+        if (process is null) return ("failed", "installer-null");
         process.WaitForExit();
-        if (process.ExitCode == 3010) return "restart";
-        return process.ExitCode == 0 && UpdateClient.MatchesVersion(UpdateChannel.InstalledExecutable, expected)
-            ? "installed" : "failed";
+        if (process.ExitCode == 3010) return ("restart", null);
+        if (process.ExitCode != 0) return ("failed", $"installer-exit={process.ExitCode}");
+        return UpdateClient.MatchesVersion(UpdateChannel.InstalledExecutable, expected)
+            ? ("installed", null)
+            : ("failed", "version-mismatch");
     }
     catch (Win32Exception error) when (error.NativeErrorCode == 1223)
     {
-        return "cancelled";
+        return ("cancelled", "win32=1223");
     }
-    catch (InvalidDataException) { return "invalid"; }
-    catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or Win32Exception)
+    catch (Win32Exception error)
     {
-        return "failed";
+        return ("failed", $"win32={error.NativeErrorCode}");
+    }
+    catch (InvalidDataException) { return ("invalid", "integrity"); }
+    catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
+    {
+        return ("failed", error.GetType().Name);
     }
 }
 

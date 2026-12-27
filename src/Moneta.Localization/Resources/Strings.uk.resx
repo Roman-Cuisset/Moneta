@@ -9556,4 +9556,10 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Умова</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>Процес оновлення завершився до запуску ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>Процес оновлення не відповів у встановлений термін.</value>
+  </data>
 </root>

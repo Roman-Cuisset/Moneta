@@ -13,18 +13,18 @@ Vos dossiers financiers restent des fichiers `.moneta` locaux que vous maîtrise
 
 <br>
 
-**[⬇ Télécharger Moneta 0.8.0 Alpha pour Windows](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.0/Moneta-0.8.0-win-x64.exe)**<br>
+**[⬇ Télécharger Moneta 0.8.1 Alpha pour Windows](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.1/Moneta-0.8.1-win-x64.exe)**<br>
 <sub>Windows 11 x64 · installateur autonome · runtime .NET 10 inclus · aucun SDK requis</sub>
 
 <p>
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.0"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.1"><img alt="Statut : Alpha" src="https://img.shields.io/badge/statut-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Dernière version publique" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="Licence : MIT" src="https://img.shields.io/badge/licence-MIT-2ea44f?style=flat-square"></a>
   <img alt="Plateforme : Windows 11 x64" src="https://img.shields.io/badge/plateforme-Windows%2011%20x64-0b1f3a?style=flat-square">
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Téléchargements des fichiers distribués sur GitHub" src="https://img.shields.io/github/downloads/Roman-Cuisset/Moneta/total?label=t%C3%A9l%C3%A9chargements&amp;style=flat-square&amp;color=475569"></a>
 </p>
 
-**[Site officiel](https://moneta-site.pages.dev)** &nbsp;·&nbsp; **[Toutes les versions](https://github.com/Roman-Cuisset/Moneta/releases)** &nbsp;·&nbsp; **[Nouveautés](docs/releases/0.8.0.md)** &nbsp;·&nbsp; **[Guide de première utilisation](docs/GUIDE-DE-PREMIERE-UTILISATION.md)** &nbsp;·&nbsp; **[Journal des versions](CHANGELOG.md)**
+**[Site officiel](https://moneta-site.pages.dev)** &nbsp;·&nbsp; **[Toutes les versions](https://github.com/Roman-Cuisset/Moneta/releases)** &nbsp;·&nbsp; **[Nouveautés](docs/releases/0.8.1.md)** &nbsp;·&nbsp; **[Guide de première utilisation](docs/GUIDE-DE-PREMIERE-UTILISATION.md)** &nbsp;·&nbsp; **[Journal des versions](CHANGELOG.md)**
 
 <sub>Le badge de téléchargements compte les fichiers distribués par GitHub pour toutes les versions, y compris les fichiers techniques — pas le nombre d’utilisateurs distincts.</sub>
 
@@ -60,7 +60,7 @@ Vos dossiers financiers restent des fichiers `.moneta` locaux que vous maîtrise
 | **Chiffrement local facultatif** | Protection des dossiers à la création ou sur une copie via **`MONETASE v1`** (`AES-256-GCM`, `PBKDF2-HMAC-SHA-256` 1 200 000 itérations, `HKDF-SHA-256`). SQLite fonctionne exclusivement en mémoire vive lorsqu’un dossier est protégé (aucun WAL/SHM en clair sur disque). Verrouillage manuel, par inactivité, `Win+L` et mise en veille avec brouillons scellés en mémoire (`MONETADR v2`). **Aucune récupération de mot de passe.** |
 | **Sauvegardes et récupération** | Sauvegardes manuelles et automatiques versionnées avec manifeste d’intégrité (manifeste `AES-256-GCM` authentifié pour les dossiers protégés). La restauration crée toujours une nouvelle copie vérifiée. Les migrations de schéma produisent une copie distincte en préservant l’original bit à bit. |
 | **Local et hors ligne** | Aucun compte en ligne, aucune synchronisation cloud, aucune télémétrie. L’accès réseau se limite aux sources officielles de change et au canal de mise à jour signé. Tout fonctionne hors ligne grâce aux cours en cache. |
-| **15 langues hors ligne** | **Français, English, Русский, Deutsch, Español, Italiano, Português, Polski, Беларуская, Українська, Nederlands, Čeština, 简体中文, 日本語, Türkçe** — 3 156 clés par langue, embarquées, avec formats régionaux de nombres et de dates indépendants. |
+| **15 langues hors ligne** | **Français, English, Русский, Deutsch, Español, Italiano, Português, Polski, Беларуская, Українська, Nederlands, Čeština, 简体中文, 日本語, Türkçe** — 3 158 clés par langue, embarquées, avec formats régionaux de nombres et de dates indépendants. |
 
 <br>
 
@@ -97,28 +97,31 @@ Vos dossiers financiers restent des fichiers `.moneta` locaux que vous maîtrise
 
 **Plateforme cible :** Windows 11 x64.
 
-1. **Téléchargez** **[Moneta-0.8.0-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.0/Moneta-0.8.0-win-x64.exe)** depuis la [release v0.8.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.0).
-2. **Vérifiez l’empreinte** à l’aide du fichier [SHA256SUMS.txt](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.0/SHA256SUMS.txt) publié :
+1. **Téléchargez** **[Moneta-0.8.1-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.1/Moneta-0.8.1-win-x64.exe)** depuis la [release v0.8.1](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.1).
+2. **Vérifiez l’empreinte** à l’aide du fichier [SHA256SUMS.txt](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.1/SHA256SUMS.txt) publié :
    ```powershell
-   Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.8.0-win-x64.exe'
+   Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.8.1-win-x64.exe'
    ```
-   Empreinte SHA-256 attendue : `63d7fd640145829992b62987a46d6165763a4a41c819ca1fe84294ca492ddc7d`
+   Empreinte SHA-256 attendue : `a842a01a8cf708b3cd56c26f8bd8b0b5c00633857425acb20852e13d7a0ad90b`
 3. **Installez et lancez.** Exécutez l’installateur (installation dans votre profil Windows `%LOCALAPPDATA%\Programs\Moneta`, runtime .NET 10 inclus), puis ouvrez **Moneta** depuis le menu Démarrer.
 4. **Découvrez sans risque (Mode démonstration).** Choisissez **Fichier → Mode démonstration** pour explorer des données fictives sans enregistrer de modifications.
 5. **Créez votre dossier.** Choisissez **Fichier → Nouveau dossier**, ajoutez un compte via **Comptes → Ajouter un compte**, puis enregistrez avec **`Ctrl+S`**.
 
 Pour un accompagnement complet, consultez le [Guide de première utilisation](docs/GUIDE-DE-PREMIERE-UTILISATION.md).
 
+> [!IMPORTANT]
+> **Mise à niveau depuis Moneta 0.7.1 Alpha :** fermez Moneta 0.7.1, téléchargez et exécutez manuellement **`Moneta-0.8.1-win-x64.exe`** une seule fois (après vérification du SHA-256 ci-dessus), **sans désinstaller votre version actuelle**. Vos dossiers `.moneta` et vos préférences sont conservés, et les mises à jour suivantes pourront à nouveau utiliser le canal intégré.
+
 > [!WARNING]
-> **SmartScreen et signature de l’installateur.** L’installateur 0.8.0 Alpha n’est actuellement **pas signé Authenticode** (`NotSigned`). Windows SmartScreen peut afficher un avertissement concernant un éditeur inconnu. Ne désactivez **jamais** SmartScreen ni Microsoft Defender : vérifiez l’empreinte SHA-256 ci-dessus avant toute installation manuelle. Le canal intégré (**Aide → Rechercher les mises à jour…**) vérifie la signature **ECDSA P-256** du catalogue (`moneta-update.json`) et l’empreinte de l’installateur.
+> **SmartScreen et signature de l’installateur.** L’installateur 0.8.1 Alpha n’est actuellement **pas signé Authenticode** (`NotSigned`). Windows SmartScreen peut afficher un avertissement concernant un éditeur inconnu. Ne désactivez **jamais** SmartScreen ni Microsoft Defender : vérifiez l’empreinte SHA-256 ci-dessus avant toute installation manuelle. Le canal intégré (**Aide → Rechercher les mises à jour…**) vérifie la signature **ECDSA P-256** du catalogue (`moneta-update.json`) et l’empreinte de l’installateur.
 
 > [!NOTE]
-> **Statut Alpha et limites importantes.** Moneta **0.8.0 Alpha** est utilisable, mais reste en préversion. Testez-le d’abord avec un dossier fictif et conservez des sauvegardes indépendantes.
+> **Statut Alpha et limites importantes.** Moneta **0.8.1 Alpha** est utilisable, mais reste en préversion. Testez-le d’abord avec un dossier fictif et conservez des sauvegardes indépendantes.
 > - **Aucune récupération de mot de passe :** l’oubli de la phrase de passe d’un dossier protégé ou d’une sauvegarde chiffrée entraîne une perte définitive d’accès.
 > - **Limites de capacité v1 :** dossier protégé de 256 Mio, 16 Mio par pièce jointe, 128 Mio cumulés, 4 096 pièces max, brouillons scellés en mémoire de 64 Mio.
 > - **Absence de certification externe :** le chiffrement repose sur les primitives standard .NET et des tests automatisés, sans audit cryptographique tiers indépendant.
 > - **Import BankPerfect partiel :** couvre un sous-ensemble qualifié de fichiers EUR BankPerfect V5 (8.0.0.373) ; les fichiers non pris en charge sont refusés plutôt qu’approximés.
-> - **Migration de schéma (0.7.x → 0.8.0) :** l’ouverture d’un dossier schéma 12/13 crée une **copie migrée au schéma 14** avec sauvegarde préalable vérifiée en conservant l’original intact bit à bit.
+> - **Migration de schéma (0.7.x → 0.8.1) :** l’ouverture d’un dossier schéma 12/13 crée une **copie migrée au schéma 14** avec sauvegarde préalable vérifiée en conservant l’original intact bit à bit.
 > - **Reporté à la Beta (0.9.x) :** migration transparente sur place, cotations boursières en ligne automatiques, transferts de titres interdevises, opérateurs de recherche OR/NOT, comptes virtuels BankPerfect et revue linguistique/multi-DPI exhaustive.
 
 <br>
@@ -156,7 +159,7 @@ flowchart LR
 
 | Thème | Ressources |
 | --- | --- |
-| **Versions et historique** | [Notes de version 0.8.0 Alpha](docs/releases/0.8.0.md) · [Toutes les versions](https://github.com/Roman-Cuisset/Moneta/releases) · [CHANGELOG.md](CHANGELOG.md) · [Archive README](README_ARCHIVE.md) |
+| **Versions et historique** | [Notes de version 0.8.1 Alpha](docs/releases/0.8.1.md) · [Toutes les versions](https://github.com/Roman-Cuisset/Moneta/releases) · [CHANGELOG.md](CHANGELOG.md) · [Archive README](README_ARCHIVE.md) |
 | **Premiers pas** | [Guide de première utilisation](docs/GUIDE-DE-PREMIERE-UTILISATION.md) · [Guide Alpha](docs/ALPHA_GUIDE.md) · [Feuille de route](docs/ROADMAP.md) |
 | **Fonctionnalités** | [Investissements](docs/INVESTMENTS.md) · [Champs supplémentaires](docs/ADDITIONAL_FIELDS.md) · [Taux de change manuels](docs/MANUAL_EXCHANGE_RATES.md) · [Budgets, emprunts et règles](docs/PLANNING_LOANS_RULES.md) · [Analyses financières](docs/FINANCIAL_ANALYTICS.md) |
 | **Imports, exports et recherche** | [Relevés bancaires](docs/BANK_STATEMENT_IMPORT.md) · [Exports et impression](docs/EXPORTS_AND_PRINTING.md) · [Recherche et filtres](docs/SEARCH_AND_FILTERS.md) · [Périmètre BankPerfect](docs/BANKPERFECT_QUALIFICATION_10E.md) |

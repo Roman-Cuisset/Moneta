@@ -9556,4 +9556,10 @@ Ambos movimientos y las comisiones asociadas se eliminarán juntos. Se conservar
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Condición</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>El proceso de actualización se detuvo antes de iniciarse ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>El proceso de actualización no respondió en el plazo esperado.</value>
+  </data>
 </root>

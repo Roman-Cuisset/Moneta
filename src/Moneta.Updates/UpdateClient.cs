@@ -140,6 +140,31 @@ public sealed class UpdateClient : IDisposable
         }
     }
 
+    public static async Task WaitForHelperReadyAsync(Process child, UpdateStage stage, TimeSpan timeout,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(child);
+        ArgumentNullException.ThrowIfNull(stage);
+        var deadline = Stopwatch.GetTimestamp() + (long)(timeout.TotalSeconds * Stopwatch.Frequency);
+        while (true)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (File.Exists(stage.Started)) return;
+            if (child.HasExited)
+            {
+                if (File.Exists(stage.Started)) return;
+                throw new InvalidOperationException(L.Format("Updates.UpdatingProcessExitedEarly0", $"0x{child.ExitCode:X8}"));
+            }
+            if (Stopwatch.GetTimestamp() >= deadline)
+            {
+                try { child.Kill(entireProcessTree: true); }
+                catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { }
+                throw new InvalidOperationException(L.Get("Updates.UpdatingProcessTimedOut"));
+            }
+            await Task.Delay(50, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     public static bool MatchesVersion(string path, Version expected, bool requireInstaller = false)
     {
         if (!File.Exists(path)) return false;

@@ -9556,4 +9556,10 @@ Ambos os movimentos e as taxas associadas serão removidos em conjunto. Os regis
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Condição</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>O processo de atualização terminou antes de iniciar ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>O processo de atualização não respondeu no prazo esperado.</value>
+  </data>
 </root>

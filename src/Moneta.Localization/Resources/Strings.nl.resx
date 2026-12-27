@@ -9556,4 +9556,10 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Voorwaarde</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>Het updateproces is gestopt voordat het werd gestart ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>Het updateproces heeft niet binnen de verwachte tijd gereageerd.</value>
+  </data>
 </root>

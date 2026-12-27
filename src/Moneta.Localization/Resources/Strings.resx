@@ -9556,4 +9556,10 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Critère</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>Le processus de mise à jour s’est arrêté avant de démarrer ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>Le processus de mise à jour n’a pas répondu dans le délai imparti.</value>
+  </data>
 </root>

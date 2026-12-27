@@ -75,20 +75,26 @@ public partial class MainWindow
         }
     }
 
-    private bool StartUpdateHost(UpdateStage stage)
+    private async Task<bool> StartUpdateHostAsync(UpdateStage stage)
     {
         try
         {
             var source = Path.Combine(UpdateChannel.InstallDirectory, "Moneta.UpdateHost.exe");
             File.Copy(source, stage.Helper, overwrite: false);
             using var parent = Process.GetCurrentProcess();
-            var launch = new ProcessStartInfo(stage.Helper) { UseShellExecute = false, CreateNoWindow = true };
+            var launch = new ProcessStartInfo(stage.Helper)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = stage.Directory
+            };
             launch.Environment[UpdateChannel.HelperLanguageVariable] = L.Culture.Name;
             launch.ArgumentList.Add(stage.Id);
             launch.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
             launch.ArgumentList.Add(parent.StartTime.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture));
             using var child = Process.Start(launch);
             if (child is null) throw new InvalidOperationException(L.Get("Updates.UpdatingProcessUnavailable"));
+            await UpdateClient.WaitForHelperReadyAsync(child, stage, TimeSpan.FromSeconds(15), _updateLifetime.Token);
             return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException)
@@ -118,9 +124,11 @@ public partial class MainWindow
         await Task.Delay(750);
         if (_updateLifetime.IsCancellationRequested) return;
         string? result = null;
+        string? detail = null;
         try
         {
-            if (File.Exists(stage.Result) && new FileInfo(stage.Result).Length < 32) result = File.ReadAllText(stage.Result);
+            if (File.Exists(stage.Result) && new FileInfo(stage.Result).Length < 32) result = File.ReadAllText(stage.Result).Trim();
+            if (File.Exists(stage.Detail) && new FileInfo(stage.Detail).Length < 512) detail = File.ReadAllText(stage.Detail).Trim();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         if (result is null) return;
@@ -134,6 +142,7 @@ public partial class MainWindow
             _ => L.Get("Updates.InstallationFailedCheckTheVersionAndTryAgain")
         };
         MonetaDialog.Show(this, message, L.Get("Updates.MonetaUpdate"), DialogButtons.Ok,
-            result == "installed" ? DialogKind.Success : DialogKind.Warning);
+            result == "installed" ? DialogKind.Success : DialogKind.Warning,
+            details: result == "installed" || string.IsNullOrWhiteSpace(detail) ? null : detail);
     }
 }

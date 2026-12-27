@@ -425,7 +425,7 @@ public partial class MainWindow : Window
             RefreshBackupUi();
             await _backupWork;
             ReportBackupFailuresOnExit();
-            if ((update is null || StartUpdateHost(update)) && await RunIo(_workspace.Dispose, L.Get("MainWindow.ClosingTheDocument")))
+            if ((update is null || await StartUpdateHostAsync(update)) && await RunIo(_workspace.Dispose, L.Get("MainWindow.ClosingTheDocument")))
             {
                 authorized = update is not null && AuthorizeUpdate(update);
                 _allowClose = true;

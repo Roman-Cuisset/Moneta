@@ -1,4 +1,4 @@
-#requires -Version 7.2
+﻿#requires -Version 7.2
 [CmdletBinding()]
 param(
     [ValidatePattern('^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$')]
@@ -87,15 +87,41 @@ foreach ($relative in $requiredLicenseFiles) {
         throw "Fichier de licence ou de notice manquant dans la publication : $relative"
     }
 }
-$appExe = Get-Item -LiteralPath (Join-Path $app 'Moneta.App.exe')
-if ($appExe.VersionInfo.FileVersion -ne "$Version.0") { throw 'Version inattendue du programme publié.' }
-$pe = [IO.File]::OpenRead($appExe.FullName)
+function Assert-X64Executable([string]$path, [string]$expectedFileVersion, [string]$label) {
+    $exe = Get-Item -LiteralPath $path
+    if ($exe.VersionInfo.FileVersion -ne $expectedFileVersion) { throw "Version inattendue de $label ($($exe.VersionInfo.FileVersion))." }
+    $pe = [IO.File]::OpenRead($exe.FullName)
+    try {
+        $reader = [IO.BinaryReader]::new($pe)
+        $pe.Position = 0x3c
+        $pe.Position = $reader.ReadUInt32()
+        if ($reader.ReadUInt32() -ne 0x4550 -or $reader.ReadUInt16() -ne 0x8664) { throw "$label doit être x64." }
+    } finally { $pe.Dispose() }
+}
+Assert-X64Executable (Join-Path $app 'Moneta.App.exe') "$Version.0" 'Moneta.App.exe'
+$looseHostFiles = @(Get-ChildItem -LiteralPath $app -File | Where-Object { $_.Name -like 'Moneta.UpdateHost.*' -and $_.Name -ne 'Moneta.UpdateHost.exe' })
+if ($looseHostFiles.Count) {
+    throw "Fichiers Moneta.UpdateHost non intégrés détectés dans la publication : $($looseHostFiles.Name -join ', ')"
+}
+$hostExePath = Join-Path $app 'Moneta.UpdateHost.exe'
+if (!(Test-Path -LiteralPath $hostExePath -PathType Leaf)) { throw 'Moneta.UpdateHost.exe manquant dans la publication.' }
+$hostExe = Get-Item -LiteralPath $hostExePath
+if ($hostExe.Length -lt 1048576) {
+    throw "Moneta.UpdateHost.exe trop petit ($($hostExe.Length) octets) : la publication single-file autonome a probablement échoué."
+}
+Assert-X64Executable $hostExePath "$Version.0" 'Moneta.UpdateHost.exe'
+$hostSmokeDir = Join-Path ([IO.Path]::GetTempPath()) ("Moneta-host-smoke-" + [guid]::NewGuid().ToString('N'))
 try {
-    $reader = [IO.BinaryReader]::new($pe)
-    $pe.Position = 0x3c
-    $pe.Position = $reader.ReadUInt32()
-    if ($reader.ReadUInt32() -ne 0x4550 -or $reader.ReadUInt16() -ne 0x8664) { throw "L’application publiée doit être x64." }
-} finally { $pe.Dispose() }
+    $null = New-Item -ItemType Directory -Force -Path $hostSmokeDir
+    $hostCopy = Join-Path $hostSmokeDir 'Moneta.UpdateHost.exe'
+    Copy-Item -LiteralPath $hostExePath -Destination $hostCopy
+    $smoke = Start-Process -FilePath $hostCopy -WorkingDirectory $hostSmokeDir -NoNewWindow -Wait -PassThru
+    if ($smoke.ExitCode -ne 2) {
+        throw ("Échec du contrôle autonome de Moneta.UpdateHost.exe (code de sortie {0} / 0x{1:X8}, attendu 2)." -f $smoke.ExitCode, $smoke.ExitCode)
+    }
+} finally {
+    if (Test-Path -LiteralPath $hostSmokeDir) { Remove-Item -LiteralPath $hostSmokeDir -Recurse -Force -ErrorAction SilentlyContinue }
+}
 $forbidden = @(Get-ChildItem -LiteralPath $app -Recurse -File | Where-Object Name -Match '\.(moneta|bp[0-9]*|pfx|pem|key|bak|sqlite|db|log|pdb)$')
 if ($forbidden.Count) { throw 'Le dossier de publication contient des fichiers hors distribution.' }
 & $compiler /Qp "/DReleaseVersion=$Version" "/DAppSource=$app" "/DCandidateOutput=$out" @labDefine (Join-Path $repo 'packaging/Moneta.iss')

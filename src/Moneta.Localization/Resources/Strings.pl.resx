@@ -9556,4 +9556,10 @@ Obie operacje i powiązane opłaty zostaną usunięte razem. Zapisane już ślad
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Warunek</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>Proces aktualizacji zakończył się przed uruchomieniem ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>Proces aktualizacji nie odpowiedział w oczekiwanym czasie.</value>
+  </data>
 </root>

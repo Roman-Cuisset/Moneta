@@ -9556,4 +9556,10 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Podmínka</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>Proces aktualizace skončil před spuštěním ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>Proces aktualizace neodpověděl ve stanoveném čase.</value>
+  </data>
 </root>

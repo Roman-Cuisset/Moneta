@@ -9556,4 +9556,10 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
   <data name="ExtraFields.Condition" xml:space="preserve">
     <value>Умова</value>
   </data>
+  <data name="Updates.UpdatingProcessExitedEarly0" xml:space="preserve">
+    <value>Працэс абнаўлення завяршыўся да запуску ({0}).</value>
+  </data>
+  <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
+    <value>Працэс абнаўлення не адказаў ва ўстаноўлены тэрмін.</value>
+  </data>
 </root>

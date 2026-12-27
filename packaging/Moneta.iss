@@ -61,6 +61,11 @@ ChangesAssociations=yes
 [Languages]
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 
+[InstallDelete]
+Type: files; Name: "{app}\Moneta.UpdateHost.dll"
+Type: files; Name: "{app}\Moneta.UpdateHost.deps.json"
+Type: files; Name: "{app}\Moneta.UpdateHost.runtimeconfig.json"
+
 [Files]
 Source: "{#AppSource}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion; Excludes: "LICENSE"
 Source: "{#AppSource}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
