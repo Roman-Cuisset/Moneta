@@ -12,7 +12,7 @@ namespace Moneta.App;
 public partial class MainWindow
 {
     private static readonly string[] EssentialColumns = ["Date", "Description", "Debit", "Credit"];
-    private readonly Dictionary<string, (DataGridLength Width, int Index)> _defaultColumns = [];
+    private readonly Dictionary<string, (DataGridLength Width, int Index, bool Visible)> _defaultColumns = [];
     private readonly List<DataGridColumn> _layoutColumns = [];
     private readonly Dictionary<DataGridColumn, string> _columnKeys = [];
     private readonly DispatcherTimer _columnSaveTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
@@ -29,13 +29,14 @@ public partial class MainWindow
         _columnKeys[RegisterCategoryColumn] = "Category";
         _columnKeys[RegisterDebitColumn] = "Debit";
         _columnKeys[RegisterCreditColumn] = "Credit";
+        _columnKeys[RegisterBalanceColumn] = "Balance";
         _columnKeys[RegisterStatusColumn] = "Status";
         var columns = TransactionsGrid.Columns.OrderBy(column => column.DisplayIndex).ToArray();
         for (var index = 0; index < columns.Length; index++)
         {
             var column = columns[index];
             _layoutColumns.Add(column);
-            if (ColumnKey(column) is { } key) _defaultColumns[key] = (column.Width, index);
+            if (ColumnKey(column) is { } key) _defaultColumns[key] = (column.Width, index, column.Visibility == Visibility.Visible);
             DependencyPropertyDescriptor.FromProperty(DataGridColumn.WidthProperty, typeof(DataGridColumn))
                 .AddValueChanged(column, RegisterColumnWidth_Changed);
         }
@@ -86,17 +87,36 @@ public partial class MainWindow
             var ordered = columns.Select((column, fallback) =>
             {
                 var key = ColumnKey(column)!;
-                var original = _defaultColumns.TryGetValue(key, out var defaults) ? defaults : (Width: column.Width, Index: fallback);
+                var original = _defaultColumns[key];
                 var pref = prefs is not null && prefs.TryGetValue(key, out var saved) ? saved : null;
-                var visible = IsEssential(column) || pref is null || pref.Visible;
+                var visible = IsEssential(column) || (pref?.Visible ?? original.Visible);
                 column.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
                 column.Width = pref is null ? original.Width : RestoreWidth(pref);
                 return (Column: column, Index: pref?.DisplayIndex ?? original.Index, Fallback: fallback);
             }).OrderBy(item => item.Index).ThenBy(item => item.Fallback).ToArray();
             for (var index = 0; index < ordered.Length; index++) ordered[index].Column.DisplayIndex = index;
+            ApplySignedRegisterAmount();
             UpdateRegisterColumnMenu();
         }
         finally { _applyingColumns = false; }
+    }
+
+    private void SignedRegisterAmount_Click(object sender, RoutedEventArgs e)
+    {
+        App.SaveSettings(App.Settings.Current with { SignedRegisterAmount = SignedRegisterAmountItem.IsChecked }, this);
+        ApplySignedRegisterAmount();
+    }
+
+    private void ApplySignedRegisterAmount() => ApplySignedRegisterAmount(App.Settings.Current.SignedRegisterAmount);
+
+    internal void ApplySignedRegisterAmount(bool signed)
+    {
+        SignedRegisterAmountItem.IsChecked = signed;
+        RegisterDebitColumn.Header = L.Get(signed ? "ReconciliationWindow.AmountSigned" : "MainWindow.Flow");
+        var path = signed ? nameof(LedgerRow.SignedAmountText) : nameof(LedgerRow.DebitText);
+        if (RegisterDebitColumn.Binding is not Binding binding || binding.Path.Path != path)
+            RegisterDebitColumn.Binding = new Binding(path);
+        RegisterCreditColumn.Visibility = signed ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private static DataGridLength RestoreWidth(RegisterColumnPreference preference) => preference.Unit switch
@@ -150,14 +170,19 @@ public partial class MainWindow
 
     private void ResetRegisterColumns_Click(object sender, RoutedEventArgs e)
     {
-        if (_columnsDocumentId == Guid.Empty) return;
         var key = _columnsDocumentId.ToString("D");
-        if (App.Settings.Current.RegisterLayouts.ContainsKey(key))
+        var updated = new Dictionary<string, IReadOnlyList<RegisterColumnPreference>>(App.Settings.Current.RegisterLayouts);
+        var extras = new Dictionary<string, IReadOnlyList<Guid>>(App.Settings.Current.RegisterExtraColumns);
+        updated.Remove(key);
+        extras.Remove(key);
+        _columnSaveTimer.Stop();
+        if (App.SaveSettings(App.Settings.Current with { RegisterLayouts = updated, RegisterExtraColumns = extras,
+                SignedRegisterAmount = false, CompactRegister = false }, this))
         {
-            var updated = new Dictionary<string, IReadOnlyList<RegisterColumnPreference>>(App.Settings.Current.RegisterLayouts);
-            updated.Remove(key);
-            App.SaveSettings(App.Settings.Current with { RegisterLayouts = updated }, this);
+            foreach (var column in _extraColumns.Values) TransactionsGrid.Columns.Remove(column);
+            _extraColumns.Clear();
         }
+        ApplyRegisterDensity();
         ApplyRegisterColumnLayout(_columnsDocumentId);
     }
 
@@ -166,15 +191,17 @@ public partial class MainWindow
         if (RegisterModeColumnItem is null || RegisterCategoryColumnItem is null || RegisterStatusColumnItem is null) return;
         RegisterModeColumnItem.IsChecked = RegisterModeColumn.Visibility == Visibility.Visible;
         RegisterCategoryColumnItem.IsChecked = RegisterCategoryColumn.Visibility == Visibility.Visible;
+        RegisterBalanceColumnItem.IsChecked = RegisterBalanceColumn.Visibility == Visibility.Visible;
         RegisterStatusColumnItem.IsChecked = RegisterStatusColumn.Visibility == Visibility.Visible;
-        ResetRegisterColumnsItem.IsEnabled = _columnsDocumentId != Guid.Empty;
     }
 
     private void RefreshExtraColumns(object? sender = null, PropertyChangedEventArgs? args = null)
     {
         var model = _workspace.Model;
         var definitions = model?.ExtraFieldDefinitions ?? [];
-        var visible = _extraColumns.Keys.ToHashSet();
+        var visible = model is { IsDemo: false } && !_workspace.IsProtected &&
+            App.Settings.Current.RegisterExtraColumns.TryGetValue(model.DocumentId.ToString("D"), out var stored)
+            ? stored.ToHashSet() : args is not null ? _extraColumns.Keys.ToHashSet() : [];
         foreach (var column in _extraColumns.Values) TransactionsGrid.Columns.Remove(column);
         _extraColumns.Clear();
         ExtraColumnsMenu.Items.Clear();
@@ -200,6 +227,14 @@ public partial class MainWindow
             {
                 if (item.IsChecked) ShowExtraColumn(definition);
                 else if (_extraColumns.Remove(definition.Id, out var column)) TransactionsGrid.Columns.Remove(column);
+                if (_workspace.Model is { IsDemo: false } model && !_workspace.IsProtected)
+                {
+                    var saved = new Dictionary<string, IReadOnlyList<Guid>>(App.Settings.Current.RegisterExtraColumns)
+                    {
+                        [model.DocumentId.ToString("D")] = _extraColumns.Keys.ToArray()
+                    };
+                    if (!App.SaveSettings(App.Settings.Current with { RegisterExtraColumns = saved }, this)) RefreshExtraColumns();
+                }
             };
             ExtraColumnsMenu.Items.Add(item);
         }

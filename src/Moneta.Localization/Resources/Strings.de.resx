@@ -2806,7 +2806,7 @@ Diese beiden Quellen sind automatisch. Nur das Paar RUB ↔ BYN ist in beide Ric
     <value>Geben Sie die Daten im Format TT.MM.JJJJ ein.</value>
   </data>
   <data name="LedgerSearchWindow.ExactSignedAmount" xml:space="preserve">
-    <value>Exakter Betrag mit Vorzeichen</value>
+    <value>Betrag (mit ±)</value>
   </data>
   <data name="LedgerSearchWindow.FilterDeleted" xml:space="preserve">
     <value>Filter aus den lokalen Einstellungen gelöscht.</value>
@@ -2833,10 +2833,10 @@ Diese beiden Quellen sind automatisch. Nur das Paar RUB ↔ BYN ist in beide Ric
     <value>Verknüpfte Gebühr</value>
   </data>
   <data name="LedgerSearchWindow.MaximumSignedAmount" xml:space="preserve">
-    <value>Maximalbetrag mit Vorzeichen</value>
+    <value>Höchstbetrag (mit ±)</value>
   </data>
   <data name="LedgerSearchWindow.MinimumSignedAmount" xml:space="preserve">
-    <value>Mindestbetrag mit Vorzeichen</value>
+    <value>Mindestbetrag (mit ±)</value>
   </data>
   <data name="LedgerSearchWindow.MissingReference" xml:space="preserve">
     <value>Referenz nicht gefunden</value>
@@ -7457,14 +7457,14 @@ Datei: {1}</value>
     <value>_Gutgeschriebener Betrag</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Kursdatum (TT.MM.JJJJ)</value>
+    <value>_Kursdatum</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Kursdatum: {0}. Angegebene / nicht verifizierte Quelle: {1}. Ohne Gebühren. Keine Online-Kurse.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Datum der Umbuchung (TT.MM.JJJJ)</value>
+    <value>_Datum der Umbuchung</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>_Belasteter Betrag</value>
@@ -9540,5 +9540,20 @@ Beide Buchungen und die zugehörigen Gebühren werden zusammen entfernt. Bereits
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Jahr</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Das Moneta-Dokument konnte nicht geschrieben werden. Prüfen Sie den freien Speicherplatz und die Schreibberechtigung am Speicherort und versuchen Sie es erneut.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Wechselkurs manuell eingeben…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Geben Sie einen Wechselkurs größer als null ein.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Manueller Wechselkurs</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Bedingung</value>
   </data>
 </root>

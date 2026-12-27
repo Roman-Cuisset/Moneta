@@ -31,9 +31,10 @@ internal sealed class ExportPreviewWindow : Window
     private CancellationTokenSource? _work;
     private int _page;
 
-    internal ExportPreviewWindow(PrintableContent content, bool exportTable = false)
+    internal ExportPreviewWindow(PrintableContent content, bool exportTable = false, bool landscape = false)
     {
         _content = content;
+        _landscape.IsChecked = landscape;
         ExportUi.Configure(this, "Export.PrintPreview", 900, 800);
         _previous = ExportUi.Button("Export.PreviousPage", (_, _) => RenderPage(_page - 1));
         _next = ExportUi.Button("Export.NextPage", (_, _) => RenderPage(_page + 1));
@@ -96,7 +97,7 @@ internal sealed class ExportPreviewWindow : Window
             token.ThrowIfCancellationRequested();
             _document = pagination;
             RenderPage(0);
-            _status.Text = L.Format("Export.Pages", pagination.Pages.Count);
+            _status.Text = pagination.Pages.Count == 1 ? "" : L.Format("Export.Pages", pagination.Pages.Count);
         });
     }
 
@@ -214,6 +215,20 @@ internal sealed class PrintedPaginator(PrintedDocument document, Size area, int 
     internal static Canvas Page(PrintedDocument document, int index)
     {
         var canvas = new Canvas { Width = document.Width * Dip, Height = document.Height * Dip, Background = Brushes.White };
+        if (document.Pages[index].Chart is { } chart)
+        {
+            using var stream = new System.IO.MemoryStream(chart.Png, writable: false);
+            var image = new Image
+            {
+                Source = System.Windows.Media.Imaging.BitmapFrame.Create(stream,
+                    System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad),
+                Width = chart.Width * Dip,
+                Height = chart.Height * Dip
+            };
+            Canvas.SetLeft(image, chart.X * Dip);
+            Canvas.SetTop(image, chart.Y * Dip);
+            canvas.Children.Add(image);
+        }
         foreach (var rule in document.Pages[index].Rules)
         {
             var line = new System.Windows.Shapes.Line { X1 = rule.X * Dip, X2 = (rule.X + rule.Width) * Dip,

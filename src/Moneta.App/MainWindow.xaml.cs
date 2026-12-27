@@ -93,6 +93,7 @@ public partial class MainWindow : Window
         _workspace.Model?.RefreshDisplayLanguage();
         QuickTransaction.RefreshLanguage();
         RefreshDocumentLabels();
+        ApplySignedRegisterAmount();
         RefreshBackupUi();
         RefreshScheduleReminder();
     }
@@ -153,8 +154,12 @@ public partial class MainWindow : Window
         StartNew.Visibility = model is null ? Visibility.Visible : Visibility.Collapsed;
         StartAccount.Visibility = model is null ? Visibility.Collapsed : Visibility.Visible;
         ToolbarDocumentSelector.Visibility = model is null ? Visibility.Collapsed : Visibility.Visible;
-        DocumentActivityProgress.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
-        DocumentCaption.Text = _operation ?? caption + state;
+        var hasActivity = _busy && _operation is not null;
+        DocumentActivityLabel.Text = _operation ?? "";
+        DocumentActivityProgress.Visibility = DocumentActivityLabel.Visibility = hasActivity ? Visibility.Visible : Visibility.Collapsed;
+        StatusText.Visibility = DevelopmentNotice.Visibility = SecondaryActivityPanel.Visibility =
+            hasActivity ? Visibility.Collapsed : Visibility.Visible;
+        DocumentCaption.Text = caption + state;
         DocumentCaption.ToolTip = _workspace.FilePath ?? caption + state;
         AccountsSelector.ToolTip = L.Get("MainWindow.ChooseAnAccountOfTheDocumentDisplayed");
         DevelopmentNotice.Text = model is null ? L.Get("MainWindow.DevelopmentVersionOpenOrCreateADocument")

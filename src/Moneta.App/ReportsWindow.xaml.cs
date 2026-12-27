@@ -53,6 +53,7 @@ public partial class ReportsWindow : Window
         _netWorthEngine = new NetWorthEngine(App.HistoricalFx);
         _save = save;
         InitializeComponent();
+        ChartTemplatesButton.Visibility = workspace.IsProtected ? Visibility.Collapsed : Visibility.Visible;
         GlobalBalance.Connect(workspace, compact: true);
         var snapshot = Saved;
         Target.ItemsSource = _model.DisplayCurrencies;
@@ -594,6 +595,24 @@ public partial class ReportsWindow : Window
         Groups.ItemsSource = view.Groups[(ReportGrouping)Grouping.SelectedIndex].Select(row => new GroupView(row, view.Content.Criteria.Target)).ToArray();
     }
     private void Plot_Changed(object sender, SelectionChangedEventArgs e) => ShowPlot();
+    private void PrintChart_Click(object sender, RoutedEventArgs e)
+    {
+        if (_report is not { Content.Criteria: var criteria } || PlotMode.SelectedItem is not ComboBoxItem { Content: string title })
+        {
+            Status.Text = L.Get("Export.GenerateReport");
+            return;
+        }
+        if (_workspace.DisclosureWarning(Disclosure.Preview) is { } warning &&
+            MonetaDialog.Show(this, warning, L.Get("Export.PrintPreview"), DialogButtons.YesNo, DialogKind.Warning) != DialogChoice.Yes) return;
+        if (_closed || _workspace.IsLocked) return;
+        var context = $"{criteria.From.ToString(L.DatePattern, DisplayCulture)} – {criteria.Through.ToString(L.DatePattern, DisplayCulture)} · {criteria.Target.Code}";
+        var content = new PrintableContent(L.Get("Common.Charts"), context, L.Culture, [])
+        {
+            FormatCulture = DisplayCulture,
+            Charts = [Plots.CaptureForPrint(title, ChartNotice.Text)]
+        };
+        new ExportPreviewWindow(content, landscape: true) { Owner = this }.ShowDialog();
+    }
     private void ShowPlot()
     {
         if (_report is not { } view || Plots is null || PlotMode.SelectedIndex < 0) return;

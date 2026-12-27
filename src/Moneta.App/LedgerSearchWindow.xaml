@@ -49,8 +49,8 @@
                     <Expander.Header><TextBlock Text="{loc:LocalizedText Common.AdvancedFilters}" Foreground="{DynamicResource TextBrush}"/></Expander.Header>
                     <StackPanel>
                     <WrapPanel Margin="8,3,0,2">
-                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText LedgerSearchWindow.FromMmDdYyyy}" Target="{Binding ElementName=FromDate}"/><TextBox Name="FromDate" MaxLength="10" TextChanged="Date_Edited"/></StackPanel>
-                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText LedgerSearchWindow.ToMmDdYyyy}" Target="{Binding ElementName=ThroughDate}"/><TextBox Name="ThroughDate" MaxLength="10" TextChanged="Date_Edited"/></StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Budget.StartDate}" Target="{Binding ElementName=FromDate}"/><TextBox Name="FromDate" MaxLength="10" TextChanged="Date_Edited"/></StackPanel>
+                        <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Budget.EndDate}" Target="{Binding ElementName=ThroughDate}"/><TextBox Name="ThroughDate" MaxLength="10" TextChanged="Date_Edited"/></StackPanel>
                         <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText Common.NativeCurrency}" Target="{Binding ElementName=CountryCurrency}"/><ComboBox Name="CountryCurrency"/></StackPanel>
                         <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText LedgerSearchWindow.ExactSignedAmount}" Target="{Binding ElementName=ExactAmount}"/><TextBox Name="ExactAmount" MaxLength="32"/></StackPanel>
                         <StackPanel Style="{StaticResource FilterField}"><Label Content="{loc:LocalizedText LedgerSearchWindow.MinimumSignedAmount}" Target="{Binding ElementName=MinAmount}"/><TextBox Name="MinAmount" MaxLength="32"/></StackPanel>
@@ -67,7 +67,7 @@
                             <ComboBox x:Name="ExtraField" />
                         </StackPanel>
                         <StackPanel Style="{StaticResource FilterField}">
-                            <Label Content="{loc:LocalizedText BankImport.Filter}" Target="{Binding ElementName=ExtraMode}" />
+                            <Label Content="{loc:LocalizedText ExtraFields.Condition}" Target="{Binding ElementName=ExtraMode}" />
                             <ComboBox x:Name="ExtraMode" />
                         </StackPanel>
                         <StackPanel Style="{StaticResource FilterField}">

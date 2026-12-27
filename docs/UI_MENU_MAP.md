@@ -1,5 +1,7 @@
 # Cartographie des commandes et gestes
 
+**Mission 48.** **Affichage → Colonnes du registre** propose le montant signé et le solde après l’opération. **F4** dans le registre alterne les deux densités. **Filtres avancés** contient les comparaisons Extra. La fenêtre de virement multidevise propose **Saisir un taux manuel…**. **Graphiques** dans les rapports et **Vue d’ensemble** dans les investissements donnent accès à l’aperçu avant impression. L’onglet Graphiques propose les modèles nommés dans les dossiers ordinaires.
+
 **Mission 47.** **Rapports → Investissements** ouvre Vue d’ensemble, Positions, Opérations, Cotations et Performance. **Gérer** ouvre les portefeuilles. **Positions → Instruments** ouvre les fiches d’instrument. Dans le registre bancaire, le menu contextuel **Investissements** rejoint une opération liée. **Rapports → Tableau de bord** présente les liquidités, les investissements inclus, les dettes et le patrimoine net. [Guide des investissements](INVESTMENTS.md)
 
 **Mission 46.** **Opérations → Champs supplémentaires** (F3) ouvre la saisie détaillée ou l’aperçu de modification groupée. **Définitions des champs** gère les types, l’ordre et les expressions. **Affichage → Champs supplémentaires** contrôle les colonnes du registre. **Opérations → Charger un tiers** (F10) propose les modèles puis l’historique récent. **Comptes → Gestion des catégories** donne accès à la liste texte, à l’ordre et au déplacement. [Parcours et limites](ADDITIONAL_FIELDS.md)

@@ -88,6 +88,7 @@ public sealed class LedgerRow : INotifyPropertyChanged
     public string PaymentModeName => string.IsNullOrWhiteSpace(Transaction.PaymentMode) ? L.Get("LedgerRow.NotSpecified") : Transaction.PaymentMode;
     public string DebitText => Debit is decimal amount ? MoneyFormatter.Format(amount, Transaction.Currency) : string.Empty;
     public string CreditText => Credit is decimal amount ? MoneyFormatter.Format(amount, Transaction.Currency) : string.Empty;
+    public string SignedAmountText => MoneyFormatter.Format(Debit is decimal debit ? -debit : Transaction.Amount, Transaction.Currency);
     public string BalanceText => MoneyFormatter.Format(Balance, Transaction.Currency);
     public string MarkText => Transaction.Status switch
     {

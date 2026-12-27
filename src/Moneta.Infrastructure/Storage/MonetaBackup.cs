@@ -92,7 +92,7 @@ public static class MonetaBackup
         using var bytes = new FileStream(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read);
         var manifest = ReadManifest(sourcePath + ".manifest.json");
         VerifyFile(bytes, manifest);
-        using var source = MonetaFile.OpenConnection(sourcePath, readOnly: true);
+        using var source = MonetaFile.OpenStableRead(bytes);
         var snapshot = MonetaFile.ReadValidated(source, allowVersion1: true);
         VerifySnapshot(snapshot, manifest);
         return new BackupInspection(new(sourcePath, manifest.Sha256, manifest.DocumentId), manifest.ManifestVersion, manifest.Length, snapshot);
@@ -121,7 +121,7 @@ public static class MonetaBackup
             // Keep the certified file read-locked through the copy and the second hash.
             using var sourceBytes = new FileStream(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read);
             var manifest = ReadManifest(sourcePath + ".manifest.json");
-            using (var source = MonetaFile.OpenConnection(sourcePath, readOnly: true))
+            using (var source = MonetaFile.OpenStableRead(sourceBytes))
             {
                 VerifyFile(sourceBytes, manifest);
                 var snapshot = MonetaFile.ReadValidated(source, allowVersion1: true);
@@ -146,7 +146,7 @@ public static class MonetaBackup
         try
         {
             using (var sourceBytes = new FileStream(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read))
-            using (var connection = MonetaFile.OpenConnection(sourcePath, readOnly: true))
+            using (var connection = MonetaFile.OpenStableRead(sourceBytes))
             {
                 var originalHash = Hash(sourceBytes);
                 var original = MonetaFile.ReadValidated(connection, allowVersion1: true);
@@ -190,7 +190,7 @@ public static class MonetaBackup
                 candidate.Save(metadata, changes, reconciliation, transfers);
                 expected = Digest(candidate.Snapshot);
             }
-            File.Delete(temporary + ".lock");
+            if (!OperatingSystem.IsWindows()) File.Delete(temporary + ".lock");
             using (var connection = MonetaFile.OpenConnection(temporary, readOnly: false))
                 MakeStandalone(connection);
             return PublishAndOpen(ref temporary, target, expected);
@@ -511,14 +511,14 @@ public static class MonetaBackup
     private static void DeleteTemporary(string? path)
     {
         if (path is null) return;
-        // Only our reserved principal and its ownership lock are disposable.
         // SQLite alone manages recovery journals, including those of a work copy.
-        for (var index = 0; index < 2; index++)
+        try
         {
-            try { File.Delete(index == 0 ? path : path + ".lock"); }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
+            File.Delete(path);
+            if (!OperatingSystem.IsWindows()) File.Delete(path + ".lock");
         }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private static T Execute<T>(Func<T> action, string message)

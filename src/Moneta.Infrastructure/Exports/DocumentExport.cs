@@ -12,7 +12,12 @@ public enum ExportPaper { A4, Letter }
 public sealed record PrintLayout(ExportPaper Paper = ExportPaper.A4, bool Landscape = false, double MarginPoints = 38);
 public sealed record PrintedText(string Text, double X, double Y, double Size, bool Bold, string? FontFamily = null);
 public sealed record PrintedRule(double X, double Y, double Width);
-public sealed record PrintedPage(IReadOnlyList<PrintedText> Text, IReadOnlyList<PrintedRule> Rules);
+public sealed record PrintableChart(string Title, string Caption, byte[] Png, double AspectRatio);
+public sealed record PrintedChart(byte[] Png, double X, double Y, double Width, double Height);
+public sealed record PrintedPage(IReadOnlyList<PrintedText> Text, IReadOnlyList<PrintedRule> Rules)
+{
+    public PrintedChart? Chart { get; init; }
+}
 public sealed record PrintedDocument(string Title, double Width, double Height, IReadOnlyList<PrintedPage> Pages,
     string FontFamily = DocumentExport.SegoeUi);
 
@@ -116,6 +121,27 @@ public static class DocumentExport
             cursor += 10;
         }
         StartPage();
+        for (var index = 0; index < content.Charts.Count; index++)
+        {
+            if (index != 0) StartPage();
+            var chart = content.Charts[index];
+            foreach (var line in WrapFor(chart.Title, 12, true, captions, out var chartFamily))
+            {
+                text.Add(new(line, margin, cursor, 12, true, chartFamily));
+                cursor += 16;
+            }
+            foreach (var line in WrapFor(chart.Caption, Small, false, captions, out var captionFamily))
+            {
+                text.Add(new(line, margin, cursor, Small, false, captionFamily));
+                cursor += Line;
+            }
+            cursor += 8;
+            if (!double.IsFinite(chart.AspectRatio) || chart.AspectRatio <= 0 || cursor >= bottom)
+                throw new ArgumentException(L.Get("Export.InvalidColumns", content.Culture));
+            var chartWidth = Math.Min(captions, (bottom - cursor) * chart.AspectRatio);
+            pages[^1] = pages[^1] with { Chart = new(chart.Png, margin, cursor, chartWidth, chartWidth / chart.AspectRatio) };
+        }
+        if (content.Charts.Count > 0 && content.Sections.Count > 0) StartPage();
         foreach (var section in content.Sections)
         {
             token.ThrowIfCancellationRequested();
@@ -244,6 +270,12 @@ public static class DocumentExport
             output.Width = XUnit.FromPoint(content.Width);
             output.Height = XUnit.FromPoint(content.Height);
             using var graphics = XGraphics.FromPdfPage(output);
+            if (page.Chart is { } chart)
+            {
+                using var stream = new System.IO.MemoryStream(chart.Png, writable: false);
+                using var image = XImage.FromStream(stream);
+                graphics.DrawImage(image, chart.X, chart.Y, chart.Width, chart.Height);
+            }
             foreach (var rule in page.Rules) graphics.DrawLine(pen, rule.X, rule.Y, rule.X + rule.Width, rule.Y);
             foreach (var item in page.Text)
             {

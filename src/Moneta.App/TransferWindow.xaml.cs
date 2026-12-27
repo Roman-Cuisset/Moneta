@@ -82,6 +82,7 @@ public partial class TransferWindow : Window, IRecoverableModal
         SourceAccount.IsEnabled = DestinationAccount.IsEnabled = editing is null;
         EntryDate.Text = FormatDate(editing?.Value.Date ?? DateOnly.FromDateTime(DateTime.Today));
         ExchangeDate.Text = FormatDate(editing?.Value.ExchangeDate ?? editing?.Value.Date ?? DateOnly.FromDateTime(DateTime.Today));
+        EntryDate.ToolTip = ExchangeDate.ToolTip = FormatDate(new DateOnly(2026, 12, 31));
         _exchangeDateFollowsTransfer = editing is null;
         RateSource.Text = editing?.Value.RateSource ?? DefaultRateSource;
         DebitAmount.Text = editing is null ? string.Empty : FormatAmount(editing.Debit);
@@ -165,6 +166,8 @@ public partial class TransferWindow : Window, IRecoverableModal
             DebitCurrency.Text = source?.Currency.Code ?? L.Get("Common.SourceCurrency");
             CreditCurrency.Text = destination?.Currency.Code ?? L.Get("TransferWindow.DestinationCurrency");
             ExchangeFields.Visibility = same ? Visibility.Collapsed : Visibility.Visible;
+            UseManualRate.Visibility = _readOnly || _conversion?.Direction == TransactionDirection.Credit
+                ? Visibility.Collapsed : Visibility.Visible;
             AmountHint.Text = same
                 ? L.Get("TransferWindow.TheSameCurrencyTheCreditCopyExactlyThe")
                 : L.Get("TransferWindow.DifferentCurrenciesFreelyEnterBothNativeAmountsWithout");
@@ -319,6 +322,57 @@ public partial class TransferWindow : Window, IRecoverableModal
     }
 
     private string ReadRateSource() => string.IsNullOrWhiteSpace(RateSource.Text) ? DefaultRateSource : RateSource.Text.Trim();
+
+    private void ManualRate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_readOnly || _sameCurrency || _conversion?.Direction == TransactionDirection.Credit ||
+            SourceAccount.SelectedItem is not AccountSummary { Account.Currency: var source } ||
+            DestinationAccount.SelectedItem is not AccountSummary { Account.Currency: var target }) return;
+        if (!TryDate(string.IsNullOrWhiteSpace(ExchangeDate.Text) ? EntryDate.Text : ExchangeDate.Text, out var date) ||
+            !CurrencyHistory.ExistsOn(source.Code, date) || !CurrencyHistory.ExistsOn(target.Code, date))
+        {
+            ShowError($"{L.Get("ExchangeRateSession.ChooseAValidDate")} ({FormatDate(new DateOnly(2026, 12, 31))})", ExchangeDate);
+            return;
+        }
+        if (!TryAmount(DebitAmount, source, false, out var debit)) return;
+
+        var title = L.Get("ManualFx.EnterRate");
+        decimal credited = 0, rate = 0;
+        var raw = PromptWindow.Ask(this, title, $"{FormatDate(date)} · 1 {source.Code} → ? {target.Code}", validate: input =>
+        {
+            try { rate = LedgerSearchCriteria.ParseAmount(input, DisplayCulture) ?? 0; }
+            catch (ArgumentException) { return L.Get("ManualFx.PositiveRate"); }
+            if (rate <= 0)
+                return L.Get("ManualFx.PositiveRate");
+            try
+            {
+                credited = RateConverter.ConvertManual(debit, target, rate);
+                if (credited <= 0) return L.Get("TransferRules.TheMainAmountsMustBeStrictlyPositive");
+                _ = ExactMoney.ToMinorUnits(credited, target);
+                return null;
+            }
+            catch (Exception error) when (error is OverflowException or ArgumentException)
+            {
+                return L.Get("Money.InvalidInput");
+            }
+        });
+        if (raw is null || !IsLoaded) return;
+        var details = $"1 {source.Code} = {rate.ToString("G29", DisplayCulture)} {target.Code}\n"
+            + TransferRules.FormatEffectiveRate(rate, target, 1m, source) + "\n"
+            + $"{MoneyFormatter.Format(debit, source)} → {MoneyFormatter.Format(credited, target)}";
+        if (MonetaDialog.Show(this, details, title, DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes || !IsLoaded) return;
+
+        _updating = true;
+        try
+        {
+            CreditAmount.Text = _independentCredit = MoneyInput.FormatForEdit(credited, target.DecimalPlaces);
+            RateSource.Text = L.Get("ManualFx.Source");
+            ErrorText.Text = "";
+        }
+        finally { _updating = false; }
+        RefreshPreview();
+        CreditAmount.Focus();
+    }
 
     private void Confirm_Click(object sender, RoutedEventArgs e)
     {

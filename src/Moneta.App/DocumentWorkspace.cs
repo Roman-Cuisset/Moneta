@@ -640,7 +640,7 @@ public sealed class DocumentWorkspace : IDisposable
                         return new SaveOutcome(SaveState.Committed, IsNewCopy: true, SavedPath: targetPath);
                     }
                     Volatile.Write(ref _lastSaveState, (int)SaveState.Failed);
-                    throw new DocumentException(DocumentError.WriteFailed, L.Get("MonetaFile.CouldNotProcessMonetaDocument"));
+                    throw new DocumentException(DocumentError.WriteFailed, L.Get("MonetaFile.WriteFailed"));
                 }
 
                 FinancialDocument saved = null!;
@@ -712,12 +712,12 @@ public sealed class DocumentWorkspace : IDisposable
                         _file = null;
                         ClearPendingAttachmentsLocked();
                     }
-                    plainFile?.Close();
+                    plainFile?.Dispose();
                     AttachProtected(candidate);
                     Volatile.Write(ref _lastSaveState, (int)SaveState.Committed);
                     return new SaveOutcome(SaveState.Committed, IsNewCopy: true, SavedPath: targetPath);
                 }
-                try { plainFile?.Close(); }
+                try { plainFile?.Dispose(); }
                 catch { candidate.Dispose(); throw; }
                 lock (_stateSync)
                 {
@@ -1069,7 +1069,7 @@ public sealed class DocumentWorkspace : IDisposable
             if (!s.Locked) s.Lock(LockReason.Closing);
             s.Dispose();
         }
-        detached.OldFile?.Close();
+        detached.OldFile?.Dispose();
     }
 
     private void ModelChanged(object? sender, PropertyChangedEventArgs e)
@@ -1086,7 +1086,7 @@ public sealed class DocumentWorkspace : IDisposable
             detached = DetachCurrentStorageLocked();
         }
         if (detached.OldSession is { } s) s.Dispose();
-        detached.OldFile?.Close();
+        detached.OldFile?.Dispose();
     }
 
     /// <summary>Routes all MainViewModel storage reads strictly through ProtectedSession.Use.</summary>

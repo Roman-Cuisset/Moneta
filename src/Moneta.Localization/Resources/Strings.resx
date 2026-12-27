@@ -7457,14 +7457,14 @@ Fichier : {1}</value>
     <value>Montant _crédité</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Date du c_hange (jj/mm/aaaa)</value>
+    <value>Date du c_hange</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Date du change : {0}. Source déclarée / non vérifiée : {1}. Frais exclus. Aucun cours réseau.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Date du virement (jj/mm/aaaa)</value>
+    <value>_Date du virement</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>Montant dé_bité</value>
@@ -9540,5 +9540,20 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Année</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>L’écriture du dossier Moneta a échoué. Vérifiez l’espace disque disponible et que l’emplacement permet l’écriture, puis réessayez.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Saisir un taux manuel…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Saisissez un taux strictement positif.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Taux manuel</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Critère</value>
   </data>
 </root>

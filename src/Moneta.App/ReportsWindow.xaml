@@ -276,6 +276,12 @@
             </DockPanel></TabItem>
             <TabItem Header="{loc:LocalizedText Common.Charts}"><DockPanel Margin="8">
                 <WrapPanel DockPanel.Dock="Top"><Label Content="{loc:LocalizedText ReportsWindow.Graph}" Target="{Binding ElementName=PlotMode}" /><ComboBox x:Name="PlotMode" Width="270" SelectionChanged="Plot_Changed" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.ChoosingTheChart}"><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.Apportionment}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.ExpenditurePerMonth}"/><ComboBoxItem Content="{loc:LocalizedText ReportsWindow.IncomeAndExpenditurePerMonth}"/><ComboBoxItem Content="{loc:LocalizedText Reports.NetWorthEvolution}"/><ComboBoxItem Content="{loc:LocalizedText Reports.CumulativeCashFlow}"/><ComboBoxItem Content="{loc:LocalizedText Reports.AssetsAndLiabilities}"/></ComboBox></WrapPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,0">
+                    <Button Content="{loc:LocalizedText Export.PrintPreview}" Click="PrintChart_Click"
+                            Margin="0,0,6,0" AutomationProperties.AutomationId="ReportChartPrint" />
+                    <Button x:Name="ChartTemplatesButton" Content="{loc:LocalizedText Advanced.Template}" Click="ChartTemplates_Click"
+                            AutomationProperties.AutomationId="ReportChartTemplates" />
+                </WrapPanel>
                 <TextBlock x:Name="ChartNotice" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,6,0,5" />
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><local:ReportPlots x:Name="Plots" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.GraphOfTheReportData}" /></ScrollViewer>
             </DockPanel></TabItem>

@@ -7457,14 +7457,14 @@ Bestand: {1}</value>
     <value>_Gecrediteerd bedrag</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Wissel_datum (dd/mm/jjjj)</value>
+    <value>Wissel_datum</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Wisselkoersdatum: {0}. Opgegeven / niet-geverifieerde bron: {1}. Kosten uitgesloten. Geen netwerkkoersen.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Datum van _overboeking (dd/mm/jjjj)</value>
+    <value>Datum van _overboeking</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>Gedeb_iteerd bedrag</value>
@@ -9540,5 +9540,20 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Jaar</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Het Moneta-document kon niet worden weggeschreven. Controleer de vrije schijfruimte en de schrijfrechten op de locatie en probeer het opnieuw.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Wisselkoers handmatig invoeren…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Voer een wisselkoers groter dan nul in.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Handmatige wisselkoers</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Voorwaarde</value>
   </data>
 </root>

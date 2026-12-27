@@ -7457,14 +7457,14 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
     <value>入金額(_C)</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>為替基準日 (yyyy/mm/dd)(_H)</value>
+    <value>為替基準日 (_H)</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 為替基準日：{0}。申告済み / 未確認のデータソース：{1}。手数料除外。ネットワークレート未使用。</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>振替日 (yyyy/mm/dd)(_D)</value>
+    <value>振替日 (_D)</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>出金額(_B)</value>
@@ -9540,5 +9540,20 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>年</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Moneta ファイルに書き込めませんでした。ディスクの空き容量と保存先への書き込み権限を確認してから、もう一度お試しください。</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>為替レートを手入力…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>0 より大きい為替レートを入力してください。</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>手入力の為替レート</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>条件</value>
   </data>
 </root>

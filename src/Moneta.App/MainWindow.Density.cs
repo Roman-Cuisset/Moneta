@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Moneta.App;
 
@@ -13,7 +14,14 @@ public partial class MainWindow
     private void RegisterDensity_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not MenuItem { Tag: string density }) return;
-        var compact = density == "Compact";
+        SetRegisterDensity(density == "Compact");
+    }
+
+    private void ToggleRegisterDensity_Executed(object sender, ExecutedRoutedEventArgs e) =>
+        SetRegisterDensity(!App.Settings.Current.CompactRegister);
+
+    private void SetRegisterDensity(bool compact)
+    {
         if (compact != App.Settings.Current.CompactRegister)
             App.SaveSettings(App.Settings.Current with { CompactRegister = compact }, this);
         ApplyRegisterDensity();
@@ -26,6 +34,7 @@ public partial class MainWindow
         TransactionsGrid.MinRowHeight = compact ? 28 : 0;
         TransactionsGrid.RowHeight = compact ? double.NaN : 37;
         StandardRegisterItem.IsChecked = !compact;
+        TwoLineRegisterItem.IsChecked = !compact;
         CompactRegisterItem.IsChecked = compact;
     }
 }

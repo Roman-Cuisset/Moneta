@@ -297,7 +297,7 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
         CheckNotLinked(folder);
         var path = Path.Combine(folder, ".moneta-library.lock");
         CheckNotLinked(path);
-        return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        return StorageCompanions.OpenLease(path);
     }
 
     private static string Folder(BackupPolicy policy, Guid id)

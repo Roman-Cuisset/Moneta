@@ -7457,14 +7457,14 @@ Ficheiro: {1}</value>
     <value>Montante _creditado</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Data do _câmbio (dd/mm/aaaa)</value>
+    <value>Data do _câmbio</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Data do câmbio: {0}. Fonte declarada / não verificada: {1}. Taxas excluídas. Sem taxas de rede.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Data da transferência (dd/mm/aaaa)</value>
+    <value>_Data da transferência</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>Montante de_bitado</value>
@@ -9540,5 +9540,20 @@ Ambos os movimentos e as taxas associadas serão removidos em conjunto. Os regis
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Ano</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Não foi possível gravar o documento Moneta. Verifique o espaço livre no disco e as permissões de escrita na localização e tente novamente.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Introduzir taxa de câmbio manual…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Introduza uma taxa de câmbio superior a zero.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Taxa de câmbio manual</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Condição</value>
   </data>
 </root>

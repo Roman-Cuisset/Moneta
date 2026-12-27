@@ -7457,14 +7457,14 @@ File: {1}</value>
     <value>_Credited Amount</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Date of c_hang (mm/dd/yyyy)</value>
+    <value>Date of c_hang</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Date of exchange: {0} . Source declared / not verified: {1} . Excluded fees. No network rates.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Date of transfer (mm/dd/yyyy)</value>
+    <value>_Date of transfer</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>De_bity</value>
@@ -9540,5 +9540,20 @@ Cost: - {0} on {1}</value>
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Year</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Moneta could not write the document. Check available disk space and make sure the location is writable, then try again.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Enter a manual rate…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Enter a rate greater than zero.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Manual rate</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Condition</value>
   </data>
 </root>

@@ -4,6 +4,15 @@ namespace Moneta.Core;
 
 public static class RateConverter
 {
+    public static decimal ConvertManual(decimal amount, Currency target, decimal rate, bool inverse = false)
+    {
+        ValidateTarget(target);
+        if (rate <= 0) throw new ArgumentException(L.Get("RateConverter.TheExchangeFactorMustBePositive"), nameof(rate));
+        var value = Fraction.FromDecimal(amount);
+        var factor = Fraction.FromDecimal(rate);
+        return (inverse ? value / factor : value * factor).Round(target.DecimalPlaces);
+    }
+
     public static decimal ConvertAmount(decimal amount, string sourceCode, Currency target, OfficialRateSet rates)
     {
         ValidateTarget(target);

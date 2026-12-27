@@ -1,9 +1,12 @@
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Moneta.Core;
+using Moneta.Infrastructure.Exports;
 
 namespace Moneta.App;
 
@@ -65,6 +68,40 @@ public sealed class ReportPlots : FrameworkElement
     }
 
     public bool IsCompact { get; set; }
+
+    internal PrintableChart CaptureForPrint(string title, string caption)
+    {
+        var plot = new ReportPlots
+        {
+            _groups = _groups,
+            _netWorth = _netWorth,
+            _comparisonNetWorth = _comparisonNetWorth,
+            _cumulative = _cumulative,
+            _accountBalances = _accountBalances,
+            _currency = _currency,
+            _mode = _mode,
+            _lineLabel = _lineLabel,
+            _comparisonLabel = _comparisonLabel
+        };
+        plot.Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri("/Moneta.App;component/Themes/Light.xaml", UriKind.Relative)
+        });
+        var size = new Size(Math.Max(760, Math.Ceiling(MinWidth)), Math.Max(260, Math.Ceiling(double.IsFinite(Height) ? Height : 0)));
+        var background = new Border { Background = Brushes.White, Child = plot };
+        background.Measure(size);
+        background.Arrange(new Rect(size));
+        background.UpdateLayout();
+        var scale = Math.Min(2, 4096 / Math.Max(size.Width, size.Height));
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(size.Width * scale), (int)Math.Ceiling(size.Height * scale),
+            96 * scale, 96 * scale, PixelFormats.Pbgra32);
+        bitmap.Render(background);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        return new(title, caption, stream.ToArray(), size.Width / size.Height);
+    }
 
     public void SetData(IReadOnlyList<ReportGroup> groups, Currency currency, int mode)
     {
@@ -193,7 +230,7 @@ public sealed class ReportPlots : FrameworkElement
                 drawing.DrawGeometry(null, new Pen(color, thickness), arc);
             }
             var rowY = (IsCompact ? 24 : 36) + index * (IsCompact ? 22 : 27);
-            var labelText = $"{GroupLabel(row)} · {Number(row.Total.Expense)} {_currency!.Code} ({(share * 100m):N1}%)";
+            var labelText = $"{GroupLabel(row)} · {Number(row.Total.Expense)} {_currency!.Code} ({share.ToString("P1", DisplayCulture)})";
             drawing.DrawRoundedRectangle(color, null, new Rect(legendX, rowY + 4, 11, 11), 2, 2);
             var legendWidth = Math.Max(100, ActualWidth - legendX - 24);
             Write(drawing, labelText, legendX + 18, rowY, text, legendWidth);

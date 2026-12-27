@@ -58,6 +58,7 @@
         <CommandBinding Command="{x:Static local:WindowCommands.UnmarkTransactions}" Executed="Unmark_Executed" CanExecute="Pointing_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.MarkingDate}" Executed="MarkingDate_Executed" CanExecute="MarkingDate_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.ShowMarkingDates}" Executed="ShowMarkingDates_Executed" CanExecute="ShowMarkingDates_CanExecute" />
+        <CommandBinding Command="{x:Static local:WindowCommands.ToggleRegisterDensity}" Executed="ToggleRegisterDensity_Executed" CanExecute="Available_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.Reconcile}" Executed="Reconcile_Executed" CanExecute="Reconcile_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.ReleaseLegacyReconciliation}" Executed="ReleaseLegacy_Executed" CanExecute="ReleaseLegacy_CanExecute" />
         <CommandBinding Command="{x:Static local:WindowCommands.NewTransfer}" Executed="NewTransfer_Executed" CanExecute="NewTransfer_CanExecute" />
@@ -295,15 +296,20 @@
                         </MenuItem>
                         <Separator />
                         <MenuItem Header="{loc:LocalizedText RegisterColumns.Menu}">
+                            <MenuItem x:Name="SignedRegisterAmountItem" Header="{loc:LocalizedText ReconciliationWindow.AmountSigned}"
+                                      IsCheckable="True" Click="SignedRegisterAmount_Click" AutomationProperties.AutomationId="RegisterSignedAmount" />
+                            <Separator />
                             <MenuItem x:Name="RegisterModeColumnItem" Header="{loc:LocalizedText RegisterColumns.Mode}" IsCheckable="True" Click="RegisterColumnVisibility_Click" Tag="Mode" />
                             <MenuItem x:Name="RegisterCategoryColumnItem" Header="{loc:LocalizedText Common.Category}" IsCheckable="True" Click="RegisterColumnVisibility_Click" Tag="Category" />
+                            <MenuItem x:Name="RegisterBalanceColumnItem" Header="{loc:LocalizedText MainWindow.BalanceAfterTheTransaction}" IsCheckable="True" Click="RegisterColumnVisibility_Click" Tag="Balance" />
                             <MenuItem x:Name="RegisterStatusColumnItem" Header="{loc:LocalizedText Common.ClearedStatus}" IsCheckable="True" Click="RegisterColumnVisibility_Click" Tag="Status" />
                             <Separator />
                             <MenuItem x:Name="ResetRegisterColumnsItem" Header="{loc:LocalizedText RegisterColumns.Reset}" Click="ResetRegisterColumns_Click" />
                         </MenuItem>
                         <MenuItem x:Name="ExtraColumnsMenu" Header="{loc:LocalizedText ExtraFields.Title}"
                                   SubmenuOpened="ExtraColumns_Opened" Visibility="Collapsed" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.ViewOn2LinesAccessKey}" InputGestureText="F4" Style="{StaticResource UnavailableMenuItem}" />
+                        <MenuItem x:Name="TwoLineRegisterItem" Header="{loc:LocalizedText MainWindow.ViewOn2LinesAccessKey}" InputGestureText="F4"
+                                  Command="{x:Static local:WindowCommands.ToggleRegisterDensity}" IsCheckable="True" />
                         <MenuItem x:Name="ShowMarkingDatesItem" Header="{loc:LocalizedText MainWindow.ClearingDates}" IsCheckable="True" IsChecked="{Binding ShowMarkingDates, Mode=OneWay}" Command="{x:Static local:WindowCommands.ShowMarkingDates}" InputGestureText="{loc:LocalizedText Gestures.F11Registre}" AutomationProperties.AutomationId="ShowMarkingDatesCommand" />
                         <MenuItem x:Name="NewestFirstRegisterItem" Header="{loc:LocalizedText LedgerDateSort.NewestFirst}"
                                   IsCheckable="True" Click="ToggleRegisterOrder_Click" AutomationProperties.AutomationId="NewestFirstRegister" />
@@ -700,6 +706,7 @@
                         <KeyBinding Key="P" Modifiers="Control+Shift" Command="{x:Static local:WindowCommands.MarkingDate}" />
                         <KeyBinding Key="R" Modifiers="Control+Shift" Command="{x:Static local:WindowCommands.Reconcile}" />
                         <KeyBinding Key="F11" Command="{x:Static local:WindowCommands.ShowMarkingDates}" />
+                        <KeyBinding Key="F4" Command="{x:Static local:WindowCommands.ToggleRegisterDensity}" />
                         <KeyBinding Key="T" Modifiers="Control+Shift" Command="{x:Static local:WindowCommands.NewTransfer}" />
                     </DataGrid.InputBindings>
                     <DataGrid.ContextMenu>
@@ -792,6 +799,8 @@
                         </DataGridTemplateColumn>
                         <DataGridTextColumn x:Name="RegisterDebitColumn" Header="{loc:LocalizedText MainWindow.Flow}" Binding="{Binding DebitText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
                         <DataGridTextColumn x:Name="RegisterCreditColumn" Header="{loc:LocalizedText MainWindow.Credit}" Binding="{Binding CreditText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
+                        <DataGridTextColumn x:Name="RegisterBalanceColumn" Header="{loc:LocalizedText ReportsWindow.NativeBalance}" Binding="{Binding BalanceText}"
+                                            Width="118" MinWidth="100" Visibility="Collapsed" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
                         <DataGridTemplateColumn x:Name="RegisterStatusColumn" Header="{loc:LocalizedText Common.ClearedStatus}" Width="130" MinWidth="115" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
                                 <Button Command="{x:Static local:WindowCommands.TogglePointing}" CommandParameter="{Binding}"
@@ -904,10 +913,13 @@
             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <DockPanel>
                     <ProgressBar x:Name="DocumentActivityProgress" DockPanel.Dock="Right" Width="85" Margin="8,0" IsIndeterminate="True" Visibility="Collapsed"
-                                 AutomationProperties.Name="{loc:LocalizedText Export.Preparing}" />
+                                 Height="4" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text, ElementName=DocumentActivityLabel}" />
+                    <TextBlock x:Name="DocumentActivityLabel" Style="{StaticResource MutedText}" Visibility="Collapsed"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                               AutomationProperties.LiveSetting="Polite" />
                     <TextBlock x:Name="StatusText" Text="{Binding StatusText, FallbackValue='Fichier → Nouveau dossier ou Ouvrir pour commencer'}" Style="{StaticResource MutedText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" AutomationProperties.AutomationId="StatusText" />
                 </DockPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                <StackPanel x:Name="SecondaryActivityPanel" Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
                     <TextBlock x:Name="UpdateActivity" Text="{loc:LocalizedText Dialog.Update.Checking}" Style="{StaticResource MutedText}"
                                Margin="0,0,10,0" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
                     <ProgressBar x:Name="RateActivityProgress" Width="62" Margin="6,0" IsIndeterminate="True" Visibility="Collapsed"

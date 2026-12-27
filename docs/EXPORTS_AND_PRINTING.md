@@ -1,5 +1,9 @@
 # Exportations, impression et coordonnées bancaires
 
+Dans **Rapports → Graphiques**, **Aperçu avant impression** reprend le graphique sélectionné avec la période et la devise du calcul affiché. La vue d’ensemble des investissements compose deux pages, historique et répartition. Les graphiques sont rendus en mémoire sur fond clair. Les mêmes coordonnées sont utilisées dans l’aperçu, l’impression et le PDF. Le titre, la période, les remarques et les numéros de page restent du texte dans le PDF. Le réglage initial de ces pages est le paysage. Un graphique dense tient sur une page, avec une lisibilité qui dépend du nombre de séries et de points.
+
+Les modèles nommés du graphique de rapport mémorisent les dates, les comptes, les catégories, la devise, le fournisseur, le type de graphique et la comparaison. Ils permettent d’appliquer, remplacer, renommer ou supprimer la configuration. Ils sont locaux et disponibles pour les dossiers ordinaires. Appliquer un modèle recalcule avec le cache existant et s’arrête si un compte, une catégorie ou une devise nécessaire est absent du périmètre actuel. Les modèles ne contiennent pas de montants ni de preuve de rapport figé.
+
 ## Choisir le périmètre
 
 Dans **Fichier → Exporter**, choisir CSV, Excel, QIF, OFX ou PDF. Selon le point d’entrée, le dialogue propose le registre entier, les résultats de la recherche appliquée, la page affichée ou les opérations sélectionnées. **Relevé de comptes** sélectionne une période complète. Les comptes archivés figurent dans les choix sur demande. Les filtres de recherche et les catégories multiples peuvent s’ajouter au périmètre. Une opération ventilée est exportée avec sa ventilation complète si l’une de ses catégories correspond.

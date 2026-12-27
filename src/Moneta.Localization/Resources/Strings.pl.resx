@@ -7457,14 +7457,14 @@ Plik: {1}</value>
     <value>Kwota _uznana</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Data _wymiany (dd/mm/rrrr)</value>
+    <value>Data _wymiany</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Data wymiany: {0}. Źródło zadeklarowane / niezweryfikowane: {1}. Opłaty wyłączone. Brak kursów sieciowych.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Data przelewu (dd/mm/rrrr)</value>
+    <value>_Data przelewu</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>Kwota o_bciążona</value>
@@ -9540,5 +9540,20 @@ Obie operacje i powiązane opłaty zostaną usunięte razem. Zapisane już ślad
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Rok</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Nie udało się zapisać dokumentu Moneta. Sprawdź wolne miejsce na dysku i uprawnienia do zapisu w tej lokalizacji, a następnie spróbuj ponownie.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Wprowadź kurs ręcznie…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Wprowadź kurs większy od zera.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Kurs wprowadzony ręcznie</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Warunek</value>
   </data>
 </root>

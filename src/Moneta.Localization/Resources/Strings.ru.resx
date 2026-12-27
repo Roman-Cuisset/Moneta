@@ -7457,14 +7457,14 @@ EUR ↔ BYN · Национальный банк Республики Белар
     <value>Сумма _зачисления</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Дата о_бмена (дд.мм.гггг)</value>
+    <value>Дата о_бмена</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Дата обмена: {0}. Заявленный / неподтверждённый источник: {1}. Без учёта комиссии. Без сетевых курсов.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Дата перевода (дд.мм.гггг)</value>
+    <value>_Дата перевода</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>Сумма _списания</value>
@@ -9540,5 +9540,20 @@ EUR ↔ BYN · Национальный банк Республики Белар
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Год</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Не удалось записать документ Moneta. Проверьте свободное место на диске и разрешение на запись в выбранном расположении, затем повторите попытку.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Ввести курс вручную…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Введите курс больше нуля.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Ручной курс</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Условие</value>
   </data>
 </root>

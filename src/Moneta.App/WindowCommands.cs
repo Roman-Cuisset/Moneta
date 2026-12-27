@@ -45,6 +45,7 @@ public static class WindowCommands
     public static RoutedUICommand UnmarkTransactions { get; } = new(L.Get("WindowCommands.Depoint"), nameof(UnmarkTransactions), typeof(WindowCommands));
     public static RoutedUICommand MarkingDate { get; } = new(L.Get("Common.ClearingDate"), nameof(MarkingDate), typeof(WindowCommands));
     public static RoutedUICommand ShowMarkingDates { get; } = new(L.Get("WindowCommands.ShowScoreDates"), nameof(ShowMarkingDates), typeof(WindowCommands));
+    public static RoutedUICommand ToggleRegisterDensity { get; } = new(L.Get("MainWindow.ViewOn2LinesAccessKey"), nameof(ToggleRegisterDensity), typeof(WindowCommands));
     public static RoutedUICommand Reconcile { get; } = new(L.Get("Common.BankReconciliation"), nameof(Reconcile), typeof(WindowCommands));
     public static RoutedUICommand ReleaseLegacyReconciliation { get; } = new(L.Get("WindowCommands.ReExaminingAnInheritedCloseState"), nameof(ReleaseLegacyReconciliation), typeof(WindowCommands));
     public static RoutedUICommand RefreshRates { get; } = new(L.Get("WindowCommands.UpdatingRates"), nameof(RefreshRates), typeof(WindowCommands));

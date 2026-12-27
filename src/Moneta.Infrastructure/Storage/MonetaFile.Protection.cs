@@ -240,7 +240,7 @@ public sealed partial class MonetaFile
             owned = false;
         }
         catch (UnauthorizedAccessException) { throw Error(DocumentError.AccessDenied, L.Get("MonetaFile.AccessToTheLockedDocumentRefused")); }
-        catch (IOException) { throw Error(DocumentError.WriteFailed, L.Get("MonetaFile.CouldNotProcessMonetaDocument")); }
+        catch (IOException) { throw Error(DocumentError.WriteFailed, L.Get("MonetaFile.WriteFailed")); }
         finally { if (owned) File.Delete(temporary); }
     }
 

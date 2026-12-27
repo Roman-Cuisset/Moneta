@@ -7,6 +7,7 @@ using Moneta.Infrastructure.Storage;
 
 if (args is ["historical", var folder]) { Recovery.Historical(folder); return; }
 if (args is ["crash"]) { Recovery.Crash(); return; }
+if (args is ["crash-wal"]) { Recovery.CrashWal(); return; }
 if (args is ["interrupt", var task]) { Recovery.Interrupt(task); return; }
 if (args is not (["bench"] or ["smoke"])) throw new ArgumentException("bench | smoke | crash");
 

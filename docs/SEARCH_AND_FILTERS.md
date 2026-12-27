@@ -1,5 +1,11 @@
 # Recherche dans le registre
 
+## Mission 48
+
+Dans **Filtres avancés**, choisissez un champ supplémentaire. `≥` et `≤` comparent inclusivement les nombres ou les dates. **Contient** recherche une chaîne dans un champ texte sans tenir compte de la casse. **Renseigné**, **Absent**, **Égal** et les tris Extra restent disponibles. Les critères se cumulent. Pour une ventilation, la catégorie et la sous-catégorie doivent correspondre à la même part. Un filtre nommé dont le champ Extra a été supprimé signale la référence manquante. Les critères sont aussi appliqués à l’export depuis la recherche.
+
+Dans **Affichage**, **F4** dans le registre alterne l’affichage compact et détaillé. Le menu des colonnes propose un montant signé unique et le solde natif après chaque opération. Les identifiants des colonnes Extra affichées sont mémorisés par dossier ordinaire. Dans un dossier protégé, ces colonnes sont choisies pour la session ouverte. **Réinitialiser les colonnes** rétablit la disposition initiale et masque les colonnes Extra.
+
 ## Depuis Moneta
 
 - Saisir du texte au-dessus du registre et appuyer sur Entrée ou **Rechercher**. **Édition → Rechercher** place le focus dans ce champ. La recherche rapide part du compte sélectionné.

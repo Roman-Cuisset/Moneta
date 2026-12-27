@@ -11,6 +11,7 @@ public sealed record PrintableSection(string Title, string[] Headings, double[] 
 
 public sealed record PrintableContent(string Title, string Context, CultureInfo Culture, IReadOnlyList<PrintableSection> Sections)
 {
+    public IReadOnlyList<PrintableChart> Charts { get; init; } = [];
     public CultureInfo? FormatCulture { get; init; }
     internal CultureInfo EffectiveFormatCulture => FormatCulture ?? Culture;
 

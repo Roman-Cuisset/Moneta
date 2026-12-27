@@ -5,8 +5,19 @@ namespace Moneta.Core;
 public enum LedgerSearchSort { Date, Amount, Label, Account, Category, Payee, Status }
 public enum LedgerSearchKind { All, Income, Expense, Transfers, Fees }
 public enum LedgerTransferLeg { Debit, Credit, Fee }
-public enum ExtraFilterMode { Any, Present, Missing, Equal }
-public sealed record LedgerExtraSearch(Guid FieldId, ExtraFilterMode Mode, string? Value = null, bool Sort = false);
+public enum ExtraFilterMode { Any, Present, Missing, Equal, AtLeast, AtMost, Contains }
+public sealed record LedgerExtraSearch(Guid FieldId, ExtraFilterMode Mode, string? Value = null, bool Sort = false)
+{
+    public static bool RequiresValue(ExtraFilterMode mode) =>
+        mode is ExtraFilterMode.Equal or ExtraFilterMode.AtLeast or ExtraFilterMode.AtMost or ExtraFilterMode.Contains;
+
+    public static bool Supports(ExtraFilterMode mode, ExtraFieldKind kind) => mode switch
+    {
+        ExtraFilterMode.AtLeast or ExtraFilterMode.AtMost => kind is ExtraFieldKind.Number or ExtraFieldKind.Date,
+        ExtraFilterMode.Contains => kind == ExtraFieldKind.Text,
+        _ => true
+    };
+}
 
 [Flags]
 public enum LedgerSearchStatus { Unmarked = 1, Marked = 2, Reconciled = 4, All = 7 }
@@ -55,7 +66,7 @@ public sealed record LedgerSearchCriteria
         if (PayeeId == Guid.Empty || CategoryId == Guid.Empty || SubcategoryId == Guid.Empty || PaymentMethodId == Guid.Empty)
             throw new ArgumentException(L.Get("LedgerSearch.TheFilterOrSortingIsUnknown"));
         if (Extra is { } extra && (extra.FieldId == Guid.Empty || !Enum.IsDefined(extra.Mode) ||
-            (extra.Mode == ExtraFilterMode.Equal) != (extra.Value is not null) ||
+            LedgerExtraSearch.RequiresValue(extra.Mode) != (extra.Value is not null) ||
             extra.Value?.Length > ExtraFields.MaxTextLength || extra.Value?.Contains('\0') == true))
             throw new ArgumentException(L.Get("ExtraFields.Invalid"));
         foreach (var field in new[] { Text, Payee, Category, Subcategory, PaymentMethod, CurrencyCode })

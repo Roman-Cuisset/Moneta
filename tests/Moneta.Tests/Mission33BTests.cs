@@ -65,6 +65,11 @@ public sealed class Mission33BTests
         m.SetAllocations(Select(t1), [new(t1.Id, alim.Id, courses.Id, 400), new(t1.Id, maison.Id, m.Categories.Single(x => x.Name == "Bois").Id, 600)]);
         work.Save();
         var snapshot = MonetaFile.Inspect(PathToDocument);
+        var bois = snapshot.Categories.Single(item => item.ParentId == maison.Id && item.Name == "Bois");
+        var categoryCriteria = new LedgerSearchCriteria { CategoryId = alim.Id, SubcategoryId = courses.Id };
+        Assert.AreEqual(t1.Id, MonetaFile.SearchOperations(PathToDocument, snapshot.Id, categoryCriteria, 0).Rows.Single().Id);
+        Assert.AreEqual(0L, MonetaFile.SearchOperations(PathToDocument, snapshot.Id,
+            categoryCriteria with { SubcategoryId = bois.Id }, 0).Total);
         var all = MonetaFile.ReadReport(PathToDocument, snapshot, Criteria(account)).Flows;
         Assert.AreEqual(6, all.Count, "Split replaces the parent line.");
         Assert.AreEqual(105m, all.Sum(row => Math.Abs(row.Input.NativeAmount)));

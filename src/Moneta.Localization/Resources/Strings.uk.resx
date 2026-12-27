@@ -7457,14 +7457,14 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
     <value>Зарахована _сума</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Дата о_бміну (дд/мм/рррр)</value>
+    <value>Дата о_бміну</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Дата обміну: {0}. Задеклароване / неперевірене джерело: {1}. Без урахування комісії. Без мережевих курсів.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Дата переказу (дд/мм/рррр)</value>
+    <value>_Дата переказу</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>Списана с_ума</value>
@@ -9540,5 +9540,20 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Рік</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Не вдалося записати документ Moneta. Перевірте вільне місце на диску та дозвіл на запис у вибраному розташуванні, а потім повторіть спробу.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Ввести курс вручну…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Введіть курс, більший за нуль.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Ручний курс</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Умова</value>
   </data>
 </root>

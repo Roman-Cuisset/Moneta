@@ -1,0 +1,11 @@
+# Transmission vers la mission 49
+
+Le [rapport M48](MISSION_48_REPORT.md) donne le statut du candidat et les preuves de qualification. La base est SQLite 14 avec les formats protégés de la 0.7.1. Les documents de référence sont le [guide des taux manuels](MANUAL_EXCHANGE_RATES.md), la [recherche et les dispositions](SEARCH_AND_FILTERS.md) et les [exports et impressions](EXPORTS_AND_PRINTING.md).
+
+- **Preuves existantes** — réutiliser les scénarios M45 pour la saturation et les sauvegardes authentifiées, ainsi que les corpus et comparaisons M46 et M47 lorsque l’artefact qualifié ou la partie vérifiée est identique.
+- **À rejouer sur le candidat final** — installer et mettre à niveau depuis la 0.7.1 dans un environnement isolé autorisé. Ouvrir et comparer des dossiers synthétiques ordinaires et protégés, migrer du schéma 12 au schéma 14 sur copie, vérifier sauvegarde, restauration, brouillons, écritures et liens, rapports et portefeuilles. Rejouer le virement à taux manuel, sa réouverture, les filtres Extra et leurs exports, les modèles de rapport, le verrouillage concurrent à la sauvegarde et les aperçus PDF.
+- **Qualification de publication** — vérifier les exécutables et métadonnées, les versions et empreintes, l’installation propre, la désinstallation, la mise à jour, la version des dépendances du candidat et l’état de signature effectif. Publier seulement après résolution ou acceptation explicite des écarts listés dans le rapport et sur autorisation distincte.
+- **Fichiers techniques** — vérifier dans l’Explorateur l’attribut des compagnons WAL sur une session ordinaire et leur disparition après fermeture, le verrou exclusif entre deux processus, la réouverture après interruption, et la présence du fichier financier et de son certificat dans une sauvegarde avant migration. Vérifier sur un dossier synthétique avec des droits limités la conduite à tenir si Windows refuse les attributs ou la suppression du marqueur.
+- **0.9.0 Beta** — matrice matérielle et DPI ou écrans multiples, lecteur d’écran, reprise physique après veille et verrouillage Windows, poste réel à 8 Gio et coupures brutales dans un environnement autorisé.
+
+Le cycle 0.9.x Beta conçoit et qualifie la politique de stabilité 1.0.0 décrite dans la feuille de route et l’architecture. Les migrations actuelles sur copie restent le parcours de validation de la 0.8.0.

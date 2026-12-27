@@ -211,12 +211,30 @@ public sealed class Mission47Tests
             command.ExecuteNonQuery();
         }
         var original = File.ReadAllBytes(source);
-        using var upgraded = MonetaBackup.Migrate(source, Path.Combine(_folder, "after.moneta"), Path.Combine(_folder, "recovery.moneta"));
+        using (var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = source, Pooling = false }.ToString()))
+        {
+            db.Open();
+            using var wal = db.CreateCommand();
+            wal.CommandText = "PRAGMA journal_mode=WAL;";
+            Assert.AreEqual("wal", wal.ExecuteScalar());
+        }
+        var originalWal = File.ReadAllBytes(source);
+        var migratedPath = Path.Combine(_folder, "after.moneta");
+        var recoveryPath = Path.Combine(_folder, "recovery.moneta");
+        using var upgraded = MonetaBackup.Migrate(source, migratedPath, recoveryPath);
         Assert.AreEqual(14, upgraded.Snapshot.SchemaVersion);
         Assert.AreEqual(fixture.Id, upgraded.Snapshot.Id);
         Assert.AreEqual(0L, upgraded.Snapshot.OperationCount);
         Assert.IsTrue(upgraded.Snapshot.Investments.ContentEquals(InvestmentBook.Empty));
-        CollectionAssert.AreEqual(original, File.ReadAllBytes(source));
+        CollectionAssert.AreEqual(originalWal, File.ReadAllBytes(source));
+        upgraded.Close();
+        Assert.IsTrue(File.Exists(recoveryPath + ".manifest.json"));
+        foreach (var path in new[] { source, migratedPath, recoveryPath })
+        {
+            Assert.IsFalse(File.Exists(path + "-wal"));
+            Assert.IsFalse(File.Exists(path + "-shm"));
+            if (OperatingSystem.IsWindows()) Assert.IsFalse(File.Exists(path + ".lock"));
+        }
 
         const string password = "synthetic M47 migration phrase";
         var protectedSource = Path.Combine(_folder, "before-protected.moneta");
@@ -224,11 +242,19 @@ public sealed class Mission47Tests
         using (var key = ProtectionKey.Derive(password))
             File.WriteAllBytes(protectedSource, ProtectedEnvelope.Seal(key, original).Bytes);
         var envelope = File.ReadAllBytes(protectedSource);
-        using var protectedCopy = MonetaFile.MigrateProtectedCopy(protectedSource, Path.Combine(_folder, "after-protected.moneta"),
+        var protectedTarget = Path.Combine(_folder, "after-protected.moneta");
+        using var protectedCopy = MonetaFile.MigrateProtectedCopy(protectedSource, protectedTarget,
             protectedRecovery, password);
         Assert.AreEqual(upgraded.Snapshot.LedgerDigest, protectedCopy.Snapshot.LedgerDigest);
         CollectionAssert.AreEqual(envelope, File.ReadAllBytes(protectedSource));
         CollectionAssert.AreEqual(envelope, File.ReadAllBytes(protectedRecovery));
+        protectedCopy.Close();
+        foreach (var path in new[] { protectedSource, protectedTarget, protectedRecovery })
+        {
+            Assert.IsFalse(File.Exists(path + "-wal"));
+            Assert.IsFalse(File.Exists(path + "-shm"));
+            if (OperatingSystem.IsWindows()) Assert.IsFalse(File.Exists(path + ".lock"));
+        }
     }
 
     [TestMethod]

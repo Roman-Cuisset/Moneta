@@ -4,6 +4,8 @@
 
 ## Versions et périmètre validés
 
+**0.8.0 Alpha de développement, M48.** Taux propre à un virement, comparaisons Extra, dispositions du registre, modèles et aperçu des graphiques, état d’enregistrement et message d’écriture. Le schéma reste 14. Le [rapport M48](MISSION_48_REPORT.md) détaille la qualification et les écarts restants.
+
 Les versions 0.1.0 à 0.6.0 sont des préversions Alpha publiques. La 0.4.0 utilise le schéma SQLite 9 et la 0.3.0 le schéma 8. La 0.5.0 introduit le schéma 10 pour les coordonnées bancaires structurées.
 
 | Version | État | Périmètre |
@@ -25,6 +27,14 @@ Le périmètre et l’ordre des versions futures restent ajustables selon les re
 ### Suivi de l’import BankPerfect V5
 
 Un courriel a été adressé à Fabio Chelly le **24 novembre 2026** au sujet des fichiers BankPerfect V5. La réponse reste attendue. L’import livré reste limité aux fichiers compatibles du périmètre EUR qualifié. En cas de références de virement ambiguës, Moneta signale le blocage et préserve le fichier d’origine. [Matrice de compatibilité](BANKPERFECT_COMPATIBILITY_MATRIX.md)
+
+## Stabilité permanente du format à partir de la 1.0.0
+
+Le cycle **0.9.x Beta** doit stabiliser le format avant la publication de la **1.0.0**. Il doit inventorier les extensions fonctionnelles raisonnablement prévisibles, établir le contrat de compatibilité et qualifier le mécanisme de migration. Après la 1.0.0, une modification du schéma SQLite exige une nécessité métier, d’intégrité ou de sécurité démontrée. Une correction de sécurité indispensable peut faire évoluer le format. Chaque lecteur publié doit conserver un parcours documenté et testé pour consulter ou migrer les anciens dossiers Moneta et refuser proprement les versions plus récentes qu’il ne comprend pas.
+
+À partir de la 1.0.0, le parcours normal doit migrer automatiquement et conserver le nom et l’emplacement du dossier d’origine lorsque le stockage permet un remplacement atomique sûr. Une copie de travail validée et une sauvegarde préalable vérifiée précèdent le remplacement. Le parcours normal ne produit pas de série « Dossier migré », « Dossier migré2 ». Si un prérequis manque, l’application garde le dossier utilisable ou récupérable et indique la marche à suivre. Dossiers ordinaires et protégés bénéficient des mêmes garanties de récupération.
+
+Pour la qualification Beta, la règle de rétention est de garder au moins la dernière sauvegarde préalable vérifiée par dossier pendant 30 jours et jusqu’à la disponibilité d’une sauvegarde indépendante vérifiée au nouveau format. La suppression d’une sauvegarde financière reste une décision explicite de l’utilisateur. Les critères techniques et les scénarios de panne sont détaillés dans la documentation d’architecture. La M48 consigne la décision et conserve la migration actuelle sur copie. [Architecture du format](ARCHITECTURE.md)
 
 ## Portée et règle de lecture
 

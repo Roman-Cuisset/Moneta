@@ -7457,14 +7457,14 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
     <value>_Залічаная сума</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Дата _абмену (дд.мм.гггг)</value>
+    <value>Дата _абмену</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Дата абмену: {0}. Заяўленая / неправераная крыніца: {1}. Без камісіі. Сеткавыя курсы не выкарыстоўваюцца.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Дата пераводу (дд.мм.гггг)</value>
+    <value>_Дата пераводу</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>_Спісаная сума</value>
@@ -9540,5 +9540,20 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Год</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Не ўдалося запісаць дакумент Moneta. Праверце вольнае месца на дыску і дазвол на запіс у гэтым месцы, затым паўтарыце спробу.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Увесці курс уручную…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Увядзіце курс, большы за нуль.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Ручны курс</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Умова</value>
   </data>
 </root>

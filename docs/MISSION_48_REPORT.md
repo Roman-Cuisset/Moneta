@@ -1,0 +1,69 @@
+# Moneta 0.8.0 Alpha · Mission 48
+
+## Périmètre et verdict
+
+La mission part de `7b6f8ed`. Le dossier financier reste au schéma SQLite **14**. Le développement et les vérifications portent sur des données synthétiques. La préparation à la publication reste partielle au regard du cahier M48. Les restrictions de la mission laissent l’installation finale, les tags et la publication au jalon suivant.
+
+## Fonctionnalités et défauts corrigés
+
+- **Virements multidevises.** Le taux manuel indique le sens et la date, calcule le crédit par le convertisseur décimal exact et prévisualise le taux inverse. L’utilisateur confirme avant de remplacer le montant proposé. Le dossier conserve les montants natifs et la source déclarée. L’estimation officielle reste distincte. Les dates d’introduction de `CurrencyHistory` et les protections des virements rapprochés restent applicables. [Guide des taux](MANUAL_EXCHANGE_RATES.md)
+- **Recherche.** Comparaisons inclusives sur les dates et les nombres Extra, recherche partielle dans un Extra texte, portée conservée quand une référence change. Un Extra supprimé ne disparaît pas silencieusement d’un filtre nommé. Dans une ventilation, catégorie et sous-catégorie doivent correspondre à la même part. Le périmètre de l’export réutilise ces prédicats. [Guide du registre](SEARCH_AND_FILTERS.md)
+- **Registre.** Montant signé ou colonnes Débit/Crédit, solde par opération facultatif, bascule compacte/détaillée avec F4 dans le registre, réinitialisation et colonnes Extra mémorisées pour les dossiers ordinaires. Le solde affiché est le solde natif de la projection du registre.
+- **Graphiques.** Configurations nommées des rapports pour les dossiers ordinaires, modifiables et recalculées avec le cache existant. Fenêtre d’aperçu, impression et PDF du graphique de rapport et des deux graphiques de la vue d’ensemble des investissements. Le rendu réutilise les séries affichées et le moteur de pagination. [Guide des exports et graphiques](EXPORTS_AND_PRINTING.md)
+- **Enregistrement.** La zone d’état indique l’activité en cours avec un indicateur indéterminé. Le travail reste sur le chemin asynchrone existant et les commandes incompatibles restent bloquées. Le message `WriteFailed` indique de vérifier l’espace et les droits d’écriture, sans exposer le détail de l’exception dans le texte utilisateur.
+
+## Cycle de vie des fichiers techniques
+
+Le pooling des connexions documentaires était déjà désactivé. La réservation `.lock` restait visible après libération de son handle, qui n’avait aucune disposition de suppression. Le checkpoint complet à la fermeture pouvait échouer sous un instantané de lecture et court-circuiter la libération de la connexion et du verrou. Une inspection en lecture seule a reproduit la création de `-wal` après fermeture et consolidation du dossier.
+
+La libération ordinaire par l’interface utilise désormais un checkpoint passif et relâche la connexion et le verrou même sur erreur. SQLite garde les journaux disponibles pour les lecteurs concurrents. L’appel explicite à `Close()` conserve son contrôle strict de consolidation, son signalement quand la base est occupée et sa possibilité de réessai. Pour l’inspection et les lectures de migration ou de restauration, l’ouverture SQLite `immutable` est réservée aux images sans journaux sous un handle Windows qui interdit écriture et remplacement. Les lectures sur une source susceptible de contenir un journal gardent le chemin normal. SQLite gère seul les journaux et le mode WAL du dossier ordinaire.
+
+Sur Windows, les WAL et SHM ordinaires sont masqués lorsque les attributs le permettent. Seul un marqueur vide, reconnu sous un handle exclusif, peut être rendu supprimable à la libération. La même règle couvre les verrous de la bibliothèque de sauvegardes. Une clôture ou un changement de dossier ne supprime aucune sauvegarde. Les certificats des sauvegardes avant migration restent visibles et associés à leur fichier financier.
+
+La stratégie orphelins conserve toute pièce dont la nécessité de récupération reste incertaine. Le diagnostic part du fichier principal exact, recherche le dossier déplacé ou une sauvegarde utilisable et requiert l’arrêt de tous les lecteurs avant toute intervention explicite. Aucune suppression automatique ne porte sur un WAL, un SHM ou un certificat orphelin. [Procédure](FILE_FORMATS.md#fichiers-techniques-en-cours-dutilisation-m48) · [Cycle WAL SQLite](https://www2.sqlite.org/wal.html) · [Sémantique des handles Windows](https://learn.microsoft.com/en-us/windows/win32/fileio/closing-and-deleting-files)
+
+## Contrat permanent de la 1.0.0
+
+La [feuille de route](ROADMAP.md) et l’[architecture](ARCHITECTURE.md) fixent le principe d’un format stable, de migrations sûres au chemin d’origine et d’une rétention définie des sauvegardes préalables. Le cycle 0.9.x Beta doit concevoir et qualifier ces garanties. La migration de la 0.8.0 reste sur copie.
+
+## Écarts et limites
+
+| Sujet | Constat et preuve nécessaire |
+| --- | --- |
+| Comptes virtuels | Le script local des totaux exclut explicitement ce marqueur et l’export XML le transporte. Il manque des exemples natifs synthétiques et des résultats attendus pour le patrimoine, les relevés, la désactivation et les opérations intercomptes. |
+| Masquage des opérations | Le manuel du filtrage décrit une frontière à la première opération non pointée. L’audit documentaire a relevé une indication différente dans le chapitre des opérations. Un dossier natif synthétique avec états NP/P/R mélangés, dates égales, tous pointés et aucun pointé est nécessaire pour fixer les limites. [Manuel du filtrage](https://chelly.net/bankperfect/wiki/Le%20filtrage.html) · [Audit de référence](BANKPERFECT_AUDIT.md) |
+| Extra et modèles de tiers V5 | Le corpus M46 de 21 fichiers ne contient ni Extra utilisateur ni modèle `whoN`. Il faut des fixtures natives avec nom, valeur absente et vide, variantes numériques et textuelles, ainsi que des modèles de tiers avec sens et devise vérifiables. L’importateur conserve ses refus et sa provenance. |
+| Recherche | Un critère Extra à la fois se combine avec les autres champs. Les opérateurs historiques OR/NOT et les champs de filtrage directement dans les en-têtes restent ouverts. |
+| Historique du change manuel | Le virement consultable porte l’historique de ses montants et de sa source déclarée. Un catalogue réutilisable, éditable séparément et propre au dossier, ainsi que le stockage du taux exact déclaré avant arrondi, restent ouverts. |
+| Graphiques | Les modèles nommés s’appliquent aux rapports sur dossiers ordinaires. Les modèles protégés ou propres aux investissements restent ouverts. Les graphiques très denses peuvent nécessiter une autre pagination. |
+
+Le manuel confirme les choix une, deux ou trois colonnes pour montant et solde, et les deux densités du registre. [Options officielles](https://chelly.net/bankperfect/wiki/Options.html) · [Fenêtre principale](https://chelly.net/bankperfect/wiki/La%20fenetre%20principale%20de%20BankPerfect.html)
+
+## Intégrité et transmission
+
+Les mécanismes `UseCommit`, `CommitEpoch`, `StageDraftIfCurrent`, `SaveOutcome` et l’ordre du verrouillage restent ceux de la M45. Les conteneurs `MONETASE v1`, les brouillons `MONETADR v2`, les paramètres cryptographiques, les calculs FIFO et de coût moyen pondéré conservent leur implémentation. Le message d’erreur n’intervient pas dans le résultat du commit.
+
+Les scénarios ciblés du stockage comparent les condensats du registre et le montant relu, valident SQLite, changent de dossier, suppriment la copie synthétique après fermeture, sauvegardent et restaurent en vérifiant les compagnons. La migration sur copie vérifie l’original et la sauvegarde protégée octet par octet. Un lecteur concurrent lit son instantané pendant et après la fermeture du rédacteur. Le WAL est conservé tant qu’il est nécessaire. Un scénario distinct interrompt un processus après un commit SQLite, rouvre les données, vérifie l’écriture et le solde, puis contrôle la disparition des compagnons. Sept interruptions sont également rejouées sur les parcours protégés de la bibliothèque de qualification. Les tests n’effectuent pas de coupure électrique et ne simulent pas un lecteur matériel ou réseau.
+
+## Internationalisation et inspection
+
+Les 15 jeux de ressources contiennent **3 156 clés** chacun, sans doublon et en NFC. Les captures des parcours modifiés couvrent le français, l’allemand, le japonais et le chinois simplifié, en clair et sombre. L’inspection a conduit à agrandir la zone de filtre lorsqu’elle contient des champs Extra, raccourcir les trois libellés allemands des montants, préciser la condition Extra, afficher le format de date régional dans l’aide et employer ce même format régional pour les pourcentages des graphiques.
+
+Les essais WPF ouvrent et redimensionnent les fenêtres et vérifient le résultat Extra attendu, le montant crédité dans le virement, la présence de l’image dans l’aperçu et l’activité du dispatcher pendant la sauvegarde. Les captures permettent de vérifier le focus initial visible et le retour au crédit après la confirmation du taux, ainsi que le signe des débits indépendamment de la couleur. Une revue exhaustive de Tab et Maj+Tab, un lecteur d’écran, plusieurs DPI ou écrans physiques et une imprimante physique restent non qualifiés. Les fichiers PDF synthétiques contiennent l’image du graphique et les titres de la page. L’inspection de lisibilité s’appuie sur l’aperçu WPF partagé.
+
+## Mesures intermédiaires
+
+Médianes Release de trois lectures paginées triées par un Extra numérique, sur le même compte et sur des données synthétiques, avant les dernières retouches du cycle de vie des compagnons.
+
+| Écritures | Extra renseigné | Extra ≥ 90 |
+| ---: | ---: | ---: |
+| 50 000 | 485,3 ms | 411,3 ms |
+| 100 000 | 1 106,1 ms | 1 047,4 ms |
+
+Le scénario WPF sur un dossier protégé de 100 000 écritures a pris 22,02 s pour l’enregistrement, avec contrôle de l’activité du dispatcher et du montant après réouverture. Le dossier de référence M45 est différent. Ce résultat n’établit pas une régression ni un gain comparatif. La mesure finale reste à reprendre.
+
+## Interruption et relais
+
+La qualification finale est suspendue à la demande de l’utilisateur. Les résultats exacts, limites, chemins des captures et commandes de reprise sont dans la [transmission intermédiaire pour Gemini Helium](MISSION_48_HANDOFF_HELIUM.md).
+
+La [transmission M49](MISSION_49_HANDOFF.md) distingue les preuves existantes, les scénarios à rejouer et la qualification matérielle différée.

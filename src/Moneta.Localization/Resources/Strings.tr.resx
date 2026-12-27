@@ -7457,14 +7457,14 @@ Dosya: {1}</value>
     <value>_Alacak tutarı</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Döviz _kuru tarihi (gg/aa/yyyy)</value>
+    <value>Döviz _kuru tarihi</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Döviz kuru tarihi: {0}. Beyan edilen / doğrulanmamış kaynak: {1}. Ücretler hariç. Ağ kuru yok.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Transfer tarihi (gg/aa/yyyy)</value>
+    <value>_Transfer tarihi</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>_Borç tutarı</value>
@@ -9540,5 +9540,20 @@ Her iki hareket ve ilgili ücretler birlikte kaldırılacaktır. Önceden kayded
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Yıl</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Moneta belgesi yazılamadı. Boş disk alanını ve konuma yazma iznini kontrol edip yeniden deneyin.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Elle döviz kuru gir…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Sıfırdan büyük bir döviz kuru girin.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Elle girilen kur</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Koşul</value>
   </data>
 </root>

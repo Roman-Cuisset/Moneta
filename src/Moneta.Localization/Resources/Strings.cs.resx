@@ -7457,14 +7457,14 @@ Soubor: {1}</value>
     <value>_Připsaná částka</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Datum směnného _kurzu (dd.mm.rrrr)</value>
+    <value>Datum směnného _kurzu</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Datum kurzu: {0}. Uvedený / neověřený zdroj: {1}. Poplatky vyloučeny. Bez síťových kurzů.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Datum převodu (dd.mm.rrrr)</value>
+    <value>_Datum převodu</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>_Odepsaná částka</value>
@@ -9540,5 +9540,20 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Rok</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Dokument Moneta se nepodařilo zapsat. Zkontrolujte volné místo na disku a oprávnění k zápisu a zkuste to znovu.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Zadat kurz ručně…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Zadejte kurz větší než nula.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Ručně zadaný kurz</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Podmínka</value>
   </data>
 </root>

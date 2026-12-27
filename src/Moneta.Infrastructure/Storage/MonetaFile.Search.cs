@@ -138,15 +138,26 @@ public sealed partial class MonetaFile
             lookup.Parameters.AddWithValue("$id", extra.FieldId.ToString("D"));
             if (lookup.ExecuteScalar() is not long kind) throw new ArgumentException(L.Get("ExtraFields.Invalid"));
             extraKind = (ExtraFieldKind)kind;
+            if (!LedgerExtraSearch.Supports(extra.Mode, extraKind.Value))
+                throw new ArgumentException(L.Get("ExtraFields.Invalid"));
             command.Parameters.AddWithValue("$extraPath", "$.\"" + extra.FieldId.ToString("D") + "\"");
             switch (extra.Mode)
             {
                 case ExtraFilterMode.Present: clauses.Add(ExtraProjection + " IS NOT NULL"); break;
                 case ExtraFilterMode.Missing: clauses.Add(ExtraProjection + " IS NULL"); break;
                 case ExtraFilterMode.Equal:
+                case ExtraFilterMode.AtLeast:
+                case ExtraFilterMode.AtMost:
+                case ExtraFilterMode.Contains:
                     var value = ExtraFields.Canonicalize(extraKind.Value, extra.Value!, CultureInfo.InvariantCulture);
                     command.Parameters.AddWithValue("$extraValue", value);
-                    clauses.Add(ExtraProjection + "=$extraValue");
+                    clauses.Add(extra.Mode switch
+                    {
+                        ExtraFilterMode.AtLeast => ExtraSort(connection, extraKind.Value) + ">=$extraValue",
+                        ExtraFilterMode.AtMost => ExtraSort(connection, extraKind.Value) + "<=$extraValue",
+                        ExtraFilterMode.Contains => "moneta_contains(" + ExtraProjection + ",$extraValue)",
+                        _ => ExtraProjection + "=$extraValue"
+                    });
                     break;
             }
         }
@@ -194,24 +205,24 @@ public sealed partial class MonetaFile
         }
         if (query.PayeeId is { } payeeId) Add("t.payee_id=$payeeId", "$payeeId", payeeId.ToString("D"));
         if (query.PaymentMethodId is { } methodId) Add("t.payment_method_id=$methodId", "$methodId", methodId.ToString("D"));
-        if (query.CategoryId is { } categoryId)
-        {
-            Add("(t.category_id=$categoryId OR EXISTS (SELECT 1 FROM Allocations b WHERE b.transaction_id=t.transaction_id AND b.category_id=$categoryId))",
-                "$categoryId", categoryId.ToString("D"));
-        }
-        if (query.SubcategoryId is { } subcategoryId)
-        {
-            Add("(t.subcategory_id=$subcategoryId OR EXISTS (SELECT 1 FROM Allocations b WHERE b.transaction_id=t.transaction_id AND b.subcategory_id=$subcategoryId))",
-                "$subcategoryId", subcategoryId.ToString("D"));
-        }
         TextFilter("p.name", "$payee", query.Payee);
-        if (!string.IsNullOrWhiteSpace(query.Category) || !string.IsNullOrWhiteSpace(query.Subcategory))
+        var categoryMatches = new List<(string Column, string Parameter, string Value, bool Exact)>();
+        if (query.CategoryId is { } categoryId)
+            categoryMatches.Add(("category_id", "$categoryId", categoryId.ToString("D"), true));
+        else if (!string.IsNullOrWhiteSpace(query.Category))
+            categoryMatches.Add(("category_id", "$category", query.Category.Trim().Normalize(), false));
+        if (query.SubcategoryId is { } subcategoryId)
+            categoryMatches.Add(("subcategory_id", "$subcategoryId", subcategoryId.ToString("D"), true));
+        else if (!string.IsNullOrWhiteSpace(query.Subcategory))
+            categoryMatches.Add(("subcategory_id", "$subcategory", query.Subcategory.Trim().Normalize(), false));
+        if (categoryMatches.Count > 0)
         {
-            static string Match(string root, string leaf) =>
-                $"(($category IS NULL OR moneta_contains({root},$category)) AND ($subcategory IS NULL OR moneta_contains({leaf},$subcategory)))";
-            clauses.Add($"({Match("g.name", "s.name")} OR EXISTS (SELECT 1 FROM Allocations b JOIN Categories r ON r.category_id=b.category_id LEFT JOIN Categories h ON h.category_id=b.subcategory_id WHERE b.transaction_id=t.transaction_id AND {Match("r.name", "h.name")}))");
-            command.Parameters.AddWithValue("$category", string.IsNullOrWhiteSpace(query.Category) ? DBNull.Value : query.Category.Trim().Normalize());
-            command.Parameters.AddWithValue("$subcategory", string.IsNullOrWhiteSpace(query.Subcategory) ? DBNull.Value : query.Subcategory.Trim().Normalize());
+            // All category constraints must match the same allocation.
+            string Match(string row, string root, string leaf) => string.Join(" AND ", categoryMatches.Select(criterion =>
+                criterion.Exact ? $"{row}.{criterion.Column}={criterion.Parameter}"
+                    : $"moneta_contains({(criterion.Column == "category_id" ? root : leaf)}.name,{criterion.Parameter})"));
+            clauses.Add($"(({Match("t", "g", "s")}) OR EXISTS (SELECT 1 FROM Allocations b JOIN Categories r ON r.category_id=b.category_id LEFT JOIN Categories h ON h.category_id=b.subcategory_id WHERE b.transaction_id=t.transaction_id AND {Match("b", "r", "h")}))");
+            foreach (var criterion in categoryMatches) command.Parameters.AddWithValue(criterion.Parameter, criterion.Value);
         }
         TextFilter("m.name", "$method", query.PaymentMethod);
 

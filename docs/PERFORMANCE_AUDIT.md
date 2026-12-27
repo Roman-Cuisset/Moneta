@@ -1,5 +1,11 @@
 # Audit de performances et qualification WPF — mission 9
 
+## Campagne ciblée de la mission 48
+
+Le [rapport de la mission 48](MISSION_48_REPORT.md) donne les mesures courantes. Le scénario Release `Moneta.DropDownTests.dll --mission48-benchmark <dossier>` crée des registres synthétiques de 50 000 et 100 000 écritures. Il mesure la recherche paginée et le tri exact d’un Extra numérique sur un même compte. Il vérifie les effectifs attendus indépendamment du rendu. Sur le dossier protégé de 100 000 écritures, il appelle la commande WPF Enregistrer, contrôle la disponibilité du dispatcher et relit le montant de l’écriture ajoutée après réouverture.
+
+Les cas M45 mesuraient un autre jeu de données protégé. Les chiffres sont des points de référence pour l’ordre de grandeur et non une mesure de gain entre deux exécutions identiques.
+
 ## Mission 31 — périmètre des mesures
 
 L’Alpha 0.3.0 embarque .NET 10.0.16 et SQLite 3.55.0. Les mesures de la mission 30 décrites ci-dessous proviennent du runtime alors utilisé. La qualification de la distribution a vérifié la pagination du registre, la sauvegarde et la restitution des données avec le runtime livré. [Qualification de l’Alpha](ALPHA_QUALIFICATION.md)

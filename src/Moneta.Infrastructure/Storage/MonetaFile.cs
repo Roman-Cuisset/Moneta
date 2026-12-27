@@ -27,6 +27,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         Snapshot = snapshot;
         ledgerLookup = new(snapshot);
         draftDataVersion = ReadDataVersion();
+        if (Path.IsPathFullyQualified(connection.DataSource)) StorageCompanions.HideWalFiles(path);
     }
 
     public void ValidateDraftHistoryReference()
@@ -154,7 +155,8 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         try
         {
             ValidateSignature(path);
-            using var connection = OpenConnection(path, true);
+            using var guard = TryGuardForStableRead(path);
+            using var connection = guard is null ? OpenConnection(path, true) : OpenStableRead(guard);
             return ReadValidated(connection);
         }
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception); }
@@ -244,7 +246,9 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception, DocumentError.WriteFailed); }
     }
 
-    public void Close()
+    public void Close() => Close(requireCheckpoint: true);
+
+    private void Close(bool requireCheckpoint)
     {
         if (closed) return;
         if (protection is not null)
@@ -262,14 +266,27 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             }
             return;
         }
-        try { Checkpoint(Connection); }
-        catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception, DocumentError.WriteFailed); }
-        Connection.Dispose();
-        ownership.Dispose();
+        if (requireCheckpoint)
+        {
+            // Explicit consolidation must report a busy database and keep the lease for retry.
+            try { Checkpoint(Connection); }
+            catch (Exception error) when (error is not DocumentException) { throw Translate(error, DocumentError.WriteFailed); }
+        }
         closed = true;
+        try
+        {
+            // Let active readers finish. Uncheckpointed frames remain available for SQLite recovery.
+            if (!requireCheckpoint) Execute(Connection, "PRAGMA wal_checkpoint(PASSIVE);");
+        }
+        catch (Exception error) when (error is not DocumentException) { throw Translate(error, DocumentError.WriteFailed); }
+        finally
+        {
+            try { Connection.Dispose(); }
+            finally { ownership.Dispose(); }
+        }
     }
 
-    public void Dispose() => Close();
+    public void Dispose() => Close(requireCheckpoint: false);
 
     private static void EnsureNewDestination(string path)
     {
@@ -304,11 +321,30 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             throw Error(DocumentError.VerificationFailed, L.Get("MonetaFile.ThePublishedFileDoesNotFullyMatchThe"));
     }
 
-    internal static SqliteConnection OpenConnection(string path, bool readOnly)
+    private static FileStream? TryGuardForStableRead(string path)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        try { return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read); }
+        catch (IOException error) when ((error.HResult & 0xffff) is 32 or 33) { return null; }
+    }
+
+    internal static SqliteConnection OpenStableRead(FileStream readGuard)
+    {
+        // Only callers holding a Windows file handle that excludes writers and deletion may opt
+        // out of WAL locking. Any existing companion requires normal SQLite recovery semantics.
+        var path = readGuard.Name;
+        var standalone = OperatingSystem.IsWindows() && !StorageCompanions.HasRecoveryFiles(path);
+        return OpenConnection(path, readOnly: true, immutable: standalone);
+    }
+
+    internal static SqliteConnection OpenConnection(string path, bool readOnly) =>
+        OpenConnection(path, readOnly, immutable: false);
+
+    private static SqliteConnection OpenConnection(string path, bool readOnly, bool immutable)
     {
         var connection = new SqliteConnection(new SqliteConnectionStringBuilder
         {
-            DataSource = path,
+            DataSource = immutable ? new Uri(path).AbsoluteUri + "?immutable=1" : path,
             Mode = readOnly ? SqliteOpenMode.ReadOnly : SqliteOpenMode.ReadWrite,
             Cache = SqliteCacheMode.Private,
             Pooling = false,
@@ -361,7 +397,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
 
     private static FileStream AcquireOwnership(string path)
     {
-        try { return new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+        try { return StorageCompanions.OpenLease(path + ".lock"); }
         catch (IOException exception) { throw new DocumentException(DocumentError.InUse, L.Get("MonetaFile.ThisDocumentIsAlreadyOpenOrItsLock"), exception); }
         catch (UnauthorizedAccessException exception) { throw new DocumentException(DocumentError.AccessDenied, L.Get("MonetaFile.AccessToTheLockedDocumentRefused"), exception); }
     }
@@ -426,7 +462,13 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             SqliteException sqlite when sqlite.SqliteErrorCode is 10 or 13 => DocumentError.WriteFailed,
             _ => fallback
         };
-        return new DocumentException(error, error == DocumentError.Locked ? L.Get("MonetaFile.SqliteIsLockedNoBackupHasBeenConfirmed") : L.Get("MonetaFile.CouldNotProcessMonetaDocument") + exception.Message, exception);
+        var message = error switch
+        {
+            DocumentError.Locked => L.Get("MonetaFile.SqliteIsLockedNoBackupHasBeenConfirmed"),
+            DocumentError.WriteFailed => L.Get("MonetaFile.WriteFailed"),
+            _ => L.Get("MonetaFile.CouldNotProcessMonetaDocument") + exception.Message
+        };
+        return new DocumentException(error, message, exception);
     }
 
     private static void Execute(SqliteConnection connection, string sql, SqliteTransaction? transaction = null)

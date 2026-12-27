@@ -92,10 +92,51 @@ internal static class Recovery
         }
     }
 
+    internal static void CrashWal()
+    {
+        var directory = Directory.CreateTempSubdirectory("M42-crash-");
+        var path = Path.Combine(directory.FullName, "source.moneta");
+        try
+        {
+            var account = new Account(Guid.NewGuid(), "Synthetic account", new CurrencyRegistry().Get("EUR"), 10m);
+            MonetaFile.Create(path, FinancialDocument.New("Original synthetic SQLite") with { Accounts = [account] }).Dispose();
+            var info = new ProcessStartInfo(Environment.ProcessPath!, "interrupt wal")
+            {
+                WorkingDirectory = directory.FullName, CreateNoWindow = true, UseShellExecute = false, RedirectStandardInput = true
+            };
+            using var worker = Process.Start(info)!;
+            worker.StandardInput.Close();
+            if (!worker.WaitForExit(30000)) { worker.Kill(); worker.WaitForExit(); }
+            Require(worker.ExitCode == 42 && File.Exists(path + "-wal") && new FileInfo(path + "-wal").Length > 32);
+            using (var recovered = MonetaFile.Open(path))
+            {
+                Require(recovered.Snapshot.Name == "Committed before synthetic exit");
+                var page = recovered.ReadPage(recovered.Snapshot.Accounts.Single(), 0, 100, []);
+                Require(page.Transactions.Single().Amount == 1.25m && page.AccountBalance == 8.75m);
+                using var command = recovered.Connection.CreateCommand();
+                command.CommandText = "PRAGMA quick_check;";
+                Require(command.ExecuteScalar() is "ok");
+            }
+            Require(!File.Exists(path + "-wal") && !File.Exists(path + "-shm") &&
+                (!OperatingSystem.IsWindows() || !File.Exists(path + ".lock")));
+            Console.WriteLine("plain WAL survived process exit, committed data recovered and companions closed");
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
     internal static void Interrupt(string task)
     {
         if (!Console.IsInputRedirected || !new DirectoryInfo(Environment.CurrentDirectory).Name.StartsWith("M42-crash-"))
             throw new InvalidOperationException();
+        if (task == "wal")
+        {
+            using var file = MonetaFile.Open("source.moneta");
+            var account = file.Snapshot.Accounts.Single();
+            var entry = new Transaction(Guid.NewGuid(), account.Id, new(2026, 1, 1), "Committed synthetic debit",
+                new(""), new(""), 1.25m, account.Currency, TransactionDirection.Debit, ReconciliationStatus.Unmarked, "");
+            file.Save(file.Snapshot with { Name = "Committed before synthetic exit" }, [new(entry, 0)]);
+            Environment.Exit(42);
+        }
         var pass = new byte[32];
         Console.OpenStandardInput().ReadExactly(pass);
         var key = Convert.ToHexString(pass).ToCharArray();

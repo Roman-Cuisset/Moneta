@@ -4,6 +4,8 @@
 
 Le [guide des investissements](INVESTMENTS.md) traite séparément les nouveautés de la 0.8.0 Alpha de développement.
 
+Pour la 0.8.0 de développement, voir la [saisie d’un taux manuel](MANUAL_EXCHANGE_RATES.md), les [filtres et dispositions du registre](SEARCH_AND_FILTERS.md) et l’[aperçu des graphiques](EXPORTS_AND_PRINTING.md).
+
 ---
 
 ## 1. Statut de la version et sécurité de téléchargement

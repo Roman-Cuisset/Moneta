@@ -63,6 +63,8 @@
                                 <Border Style="{StaticResource MetricCard}"><StackPanel><TextBlock Text="{local:LocalizedText Investments.NetIncome}" Style="{StaticResource BodyMuted}" TextWrapping="Wrap"/><TextBlock x:Name="MetricIncome" Style="{StaticResource MetricValue}" /></StackPanel></Border>
                             </UniformGrid>
                             <TextBlock x:Name="OverviewNote" Style="{StaticResource BodyMuted}" TextWrapping="Wrap" Margin="0,0,0,7" />
+                            <Button Content="{local:LocalizedText Export.PrintPreview}" Style="{StaticResource InvestmentAction}"
+                                    Click="PrintCharts_Click" HorizontalAlignment="Left" AutomationProperties.AutomationId="InvestmentChartsPrint" />
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                 <Border Style="{StaticResource SurfaceCard}" Margin="0,0,7,0" Padding="8">

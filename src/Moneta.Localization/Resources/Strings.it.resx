@@ -7457,14 +7457,14 @@ File: {1}</value>
     <value>Importo _accreditato</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Data del c_ambio (gg/mm/aaaa)</value>
+    <value>Data del c_ambio</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Data del cambio: {0}. Fonte dichiarata / non verificata: {1}. Commissioni escluse. Nessun tasso di rete.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Data del trasferimento (gg/mm/aaaa)</value>
+    <value>_Data del trasferimento</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>Importo ad_debitato</value>
@@ -9540,5 +9540,20 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Anno</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>Impossibile scrivere il documento Moneta. Controlla lo spazio disponibile e i permessi di scrittura nella posizione scelta, quindi riprova.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Inserisci un tasso di cambio manuale…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Inserisci un tasso di cambio maggiore di zero.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Tasso di cambio manuale</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Condizione</value>
   </data>
 </root>

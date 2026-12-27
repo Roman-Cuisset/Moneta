@@ -13,6 +13,8 @@ public sealed record CategoryFilterPreference(bool All, IReadOnlyList<Guid> Ids)
 
 public sealed record SavedLedgerFilter(Guid Id, string Name, LedgerSearchCriteria Criteria);
 
+public sealed record ChartTemplate(Guid Id, string Name, ReportCriteria Criteria, ReportComparisonMode Comparison, int Plot);
+
 public sealed record RegisterColumnPreference(string Key, bool Visible, double Width, string Unit, int DisplayIndex);
 
 public sealed record CheckNumberingPreference(bool Enabled, int StartNumber, string PaymentMethod);
@@ -23,6 +25,7 @@ public sealed record LocalSettings
     public string Language { get; init; } = L.French;
     public string RegionalFormat { get; init; } = L.AutoRegionalFormat;
     public bool CompactRegister { get; init; }
+    public bool SignedRegisterAmount { get; init; }
     public bool RegisterNewestFirst { get; init; }
     public bool CheckUpdatesAtStartup { get; init; } = true;
     public bool RefreshRatesAtStartup { get; init; } = true;
@@ -44,7 +47,9 @@ public sealed record LocalSettings
     // Display preferences only, keyed by financial document identity; never part of the .moneta file.
     public Dictionary<string, CategoryFilterPreference> ReportCategoryFilters { get; init; } = new();
     public Dictionary<string, IReadOnlyList<SavedLedgerFilter>> SavedLedgerFilters { get; init; } = new();
+    public Dictionary<string, IReadOnlyList<ChartTemplate>> ChartTemplates { get; init; } = new();
     public Dictionary<string, IReadOnlyList<RegisterColumnPreference>> RegisterLayouts { get; init; } = new();
+    public Dictionary<string, IReadOnlyList<Guid>> RegisterExtraColumns { get; init; } = new();
     public Dictionary<string, CheckNumberingPreference> CheckNumbering { get; init; } = new();
 }
 
@@ -136,6 +141,7 @@ public sealed class SettingsStore
                     Language = settings.Language,
                     RegionalFormat = settings.RegionalFormat,
                     CompactRegister = settings.CompactRegister,
+                    SignedRegisterAmount = settings.SignedRegisterAmount,
                     RegisterNewestFirst = settings.RegisterNewestFirst,
                     CheckUpdatesAtStartup = settings.CheckUpdatesAtStartup,
                     RefreshRatesAtStartup = settings.RefreshRatesAtStartup,
@@ -154,7 +160,9 @@ public sealed class SettingsStore
                     WindowMaximized = settings.WindowMaximized,
                     ReportCategoryFilters = settings.ReportCategoryFilters,
                     SavedLedgerFilters = settings.SavedLedgerFilters,
+                    ChartTemplates = settings.ChartTemplates,
                     RegisterLayouts = settings.RegisterLayouts,
+                    RegisterExtraColumns = settings.RegisterExtraColumns,
                     CheckNumbering = settings.CheckNumbering
                 }, JsonOptions);
                 stream.Flush(flushToDisk: true);
@@ -215,6 +223,7 @@ public sealed class SettingsStore
             Language = L.ResolveLanguage(document.Language),
             RegionalFormat = L.ResolveRegionalFormat(document.RegionalFormat),
             CompactRegister = document.CompactRegister,
+            SignedRegisterAmount = document.SignedRegisterAmount,
             RegisterNewestFirst = document.RegisterNewestFirst,
             CheckUpdatesAtStartup = document.CheckUpdatesAtStartup,
             RefreshRatesAtStartup = document.RefreshRatesAtStartup ?? true,
@@ -237,7 +246,9 @@ public sealed class SettingsStore
             WindowMaximized = hasWindow && document.WindowMaximized,
             ReportCategoryFilters = document.ReportCategoryFilters ?? new Dictionary<string, CategoryFilterPreference>(),
             SavedLedgerFilters = document.SavedLedgerFilters ?? new Dictionary<string, IReadOnlyList<SavedLedgerFilter>>(),
+            ChartTemplates = document.ChartTemplates ?? new(),
             RegisterLayouts = document.RegisterLayouts ?? new Dictionary<string, IReadOnlyList<RegisterColumnPreference>>(),
+            RegisterExtraColumns = document.RegisterExtraColumns ?? new(),
             CheckNumbering = document.CheckNumbering ?? new Dictionary<string, CheckNumberingPreference>()
         };
         Validate(settings);
@@ -336,6 +347,25 @@ public sealed class SettingsStore
                     item.Unit is not ("Pixel" or "Auto" or "Star") || item.DisplayIndex is < 0 or > 64))
                 throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
         }
+        foreach (var (key, list) in settings.ChartTemplates)
+        {
+            if (!Guid.TryParseExact(key, "D", out var documentId) || documentId == Guid.Empty || list is null || list.Count > 100 ||
+                list.Any(item => item is null || item.Id == Guid.Empty || string.IsNullOrWhiteSpace(item.Name) ||
+                    item.Name.Length > 120 || item.Name.Any(char.IsControl) || item.Criteria?.Accounts is null ||
+                    item.Criteria.Accounts.Count > 1000 || item.Criteria.Provider is not (RateProvider.Cbr or RateProvider.Nbrb) ||
+                    !Enum.IsDefined(item.Comparison) || item.Plot is < 0 or > 5) ||
+                list.Select(item => item.Id).Distinct().Count() != list.Count ||
+                list.Select(item => FinancialRules.NameKey(item.Name)).Distinct().Count() != list.Count)
+                throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
+            try { foreach (var item in list) item.Criteria.Validate(); }
+            catch (ArgumentException error) { throw new SettingsException(error.Message, error); }
+        }
+        foreach (var (key, ids) in settings.RegisterExtraColumns)
+        {
+            if (!Guid.TryParseExact(key, "D", out var documentId) || documentId == Guid.Empty || ids is null ||
+                ids.Count > ExtraFields.MaxDefinitions || ids.Contains(Guid.Empty) || ids.Distinct().Count() != ids.Count)
+                throw new SettingsException(L.Get("SettingsStore.UnreadableDisplayPreference"));
+        }
         foreach (var (key, value) in settings.CheckNumbering)
         {
             if (string.IsNullOrWhiteSpace(key) || key.Length > 260 || value is null || value.StartNumber is < 1 or > 99_999_999 ||
@@ -355,6 +385,7 @@ public sealed class SettingsStore
         public string? Language { get; init; }
         public string? RegionalFormat { get; init; }
         public bool CompactRegister { get; init; }
+        public bool SignedRegisterAmount { get; init; }
         public bool RegisterNewestFirst { get; init; }
         public required bool CheckUpdatesAtStartup { get; init; }
         public bool? RefreshRatesAtStartup { get; init; }
@@ -373,7 +404,9 @@ public sealed class SettingsStore
         public bool WindowMaximized { get; init; }
         public Dictionary<string, CategoryFilterPreference>? ReportCategoryFilters { get; init; }
         public Dictionary<string, IReadOnlyList<SavedLedgerFilter>>? SavedLedgerFilters { get; init; }
+        public Dictionary<string, IReadOnlyList<ChartTemplate>>? ChartTemplates { get; init; }
         public Dictionary<string, IReadOnlyList<RegisterColumnPreference>>? RegisterLayouts { get; init; }
+        public Dictionary<string, IReadOnlyList<Guid>>? RegisterExtraColumns { get; init; }
         public Dictionary<string, CheckNumberingPreference>? CheckNumbering { get; init; }
     }
 }

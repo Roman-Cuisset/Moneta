@@ -7457,14 +7457,14 @@ Archivo: {1}</value>
     <value>Importe _abonado</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Fecha del c_ambio (dd/mm/aaaa)</value>
+    <value>Fecha del c_ambio</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 Fecha del cambio: {0}. Fuente declarada / no verificada: {1}. Comisiones excluidas. Sin cotización de red.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>_Fecha de la transferencia (dd/mm/aaaa)</value>
+    <value>_Fecha de la transferencia</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>Importe _cargado</value>
@@ -9540,5 +9540,20 @@ Ambos movimientos y las comisiones asociadas se eliminarán juntos. Se conservar
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>Año</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>No se pudo escribir el documento de Moneta. Compruebe el espacio disponible y los permisos de escritura en la ubicación y vuelva a intentarlo.</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>Introducir un tipo de cambio manual…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>Introduzca un tipo de cambio mayor que cero.</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>Tipo de cambio manual</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>Condición</value>
   </data>
 </root>

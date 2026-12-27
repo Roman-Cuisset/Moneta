@@ -93,6 +93,7 @@ public partial class LedgerSearchWindow : Window
 
     private void RefreshChoices()
     {
+        FromDate.ToolTip = ThroughDate.ToolTip = DateFormatExample;
         Bind(Kind, new Choice<LedgerSearchKind>[] { new(LedgerSearchKind.All, L.Get("LedgerSearchWindow.AllTypes")), new(LedgerSearchKind.Income, L.Get("Common.Income")), new(LedgerSearchKind.Expense, L.Get("Common.Expenses")), new(LedgerSearchKind.Transfers, L.Get("LedgerSearchWindow.TransfersAndFees")), new(LedgerSearchKind.Fees, L.Get("Common.TransferFees")) });
         Bind(Pointing, new Choice<LedgerSearchStatus>[] { new(LedgerSearchStatus.All, L.Get("LedgerSearchWindow.AllStates")), new(LedgerSearchStatus.Unmarked, "NP"), new(LedgerSearchStatus.Marked, "P"), new(LedgerSearchStatus.Reconciled, "R"),
             new(LedgerSearchStatus.Unmarked | LedgerSearchStatus.Marked, "NP + P"), new(LedgerSearchStatus.Marked | LedgerSearchStatus.Reconciled, "P + R") });
@@ -101,17 +102,21 @@ public partial class LedgerSearchWindow : Window
         RefreshExtraSearchChoices();
     }
 
-    private void RefreshExtraSearchChoices()
+    private void RefreshExtraSearchChoices(Guid? requested = null)
     {
-        var selected = (ExtraField.SelectedItem as Choice<ExtraFieldDefinition?>)?.Value?.Id;
+        var selected = requested ?? (ExtraField.SelectedItem as Choice<ExtraFieldDefinition?>)?.Value?.Id;
         var choices = new List<Choice<ExtraFieldDefinition?>> { new(null, "—") };
         choices.AddRange(_document.ExtraFieldDefinitions.Select(item => new Choice<ExtraFieldDefinition?>(item, item.Name)));
+        if (selected is { } id && choices.All(item => item.Value?.Id != id))
+            choices.Add(new(new(id, "", ExtraFieldKind.Text), L.Get("LedgerSearchWindow.MissingReference")));
         Bind(ExtraField, choices);
         ExtraField.SelectedIndex = Math.Max(0, choices.FindIndex(item => item.Value?.Id == selected));
         ExtraFilters.Visibility = choices.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         Bind(ExtraMode, new Choice<ExtraFilterMode>[] { new(ExtraFilterMode.Any, "—"),
             new(ExtraFilterMode.Present, L.Get("ExtraFields.Present")), new(ExtraFilterMode.Missing, L.Get("ExtraFields.Missing")),
-            new(ExtraFilterMode.Equal, L.Get("ExtraFields.Equal")) });
+            new(ExtraFilterMode.Equal, L.Get("ExtraFields.Equal")),
+            new(ExtraFilterMode.AtLeast, "≥"), new(ExtraFilterMode.AtMost, "≤"),
+            new(ExtraFilterMode.Contains, L.Get("Rules.OpContains")) });
     }
 
     private static void Bind<T>(ComboBox control, IEnumerable<Choice<T>> items)
@@ -160,17 +165,22 @@ public partial class LedgerSearchWindow : Window
     {
         _document = document;
         RefreshExtraSearchChoices();
-        string? selection = (CountryCurrency.SelectedItem as Choice<string?>)?.Value;
-        Bind(CountryCurrency, new[] { new Choice<string?>(null, L.Get("Search.EachCurrency")) }
-            .Concat((_currencyChoices?.Invoke() ?? document.Currencies)
-                .Select(currency => new Choice<string?>(currency.Code, currency.Code))));
-        if (selection is not null)
-            CountryCurrency.SelectedItem = CountryCurrency.Items.Cast<Choice<string?>>().SingleOrDefault(item => item.Value == selection)
-                ?? CountryCurrency.Items[0];
+        RefreshCurrencyChoices((CountryCurrency.SelectedItem as Choice<string?>)?.Value);
         RefreshAccounts();
         RefreshReferenceChoices();
         var saved = (SavedFilters.SelectedItem as SavedLedgerFilter)?.Id;
         RefreshSavedFilters(saved);
+    }
+
+    private void RefreshCurrencyChoices(string? selection)
+    {
+        var currencies = (_currencyChoices?.Invoke() ?? _document.Currencies).Select(currency => currency.Code)
+            .Distinct(StringComparer.Ordinal).ToList();
+        if (selection is not null && !currencies.Contains(selection, StringComparer.Ordinal))
+            currencies.Add(selection);
+        Bind(CountryCurrency, new[] { new Choice<string?>(null, L.Get("Search.EachCurrency")) }
+            .Concat(currencies.Select(code => new Choice<string?>(code, code))));
+        CountryCurrency.SelectedItem = CountryCurrency.Items.Cast<Choice<string?>>().Single(item => item.Value == selection);
     }
 
     private void RefreshAccounts()
@@ -324,13 +334,17 @@ public partial class LedgerSearchWindow : Window
     {
         if (Value<ExtraFieldDefinition?>(ExtraField) is not { } field) return null;
         var mode = Value<ExtraFilterMode>(ExtraMode);
+        if (!_document.ExtraFieldDefinitions.Any(item => item.Id == field.Id))
+            throw new ArgumentException(L.Get("LedgerSearchWindow.MissingReference"));
+        if (!LedgerExtraSearch.Supports(mode, field.Kind))
+            throw new ArgumentException(L.Get("ExtraFields.Invalid"));
         var raw = ExtraValue.Text;
         if (field.Kind == ExtraFieldKind.Boolean)
         {
             if (CultureInfo.CurrentCulture.CompareInfo.Compare(raw, L.Get("Dialog.Yes").Replace("_", ""), CompareOptions.IgnoreCase) == 0) raw = "true";
             if (CultureInfo.CurrentCulture.CompareInfo.Compare(raw, L.Get("Dialog.No").Replace("_", ""), CompareOptions.IgnoreCase) == 0) raw = "false";
         }
-        return new(field.Id, mode, mode == ExtraFilterMode.Equal ? ExtraFields.Canonicalize(field.Kind, raw, DisplayCulture) : null,
+        return new(field.Id, mode, LedgerExtraSearch.RequiresValue(mode) ? ExtraFields.Canonicalize(field.Kind, raw, DisplayCulture) : null,
             ExtraSort.IsChecked == true);
     }
 
@@ -346,11 +360,13 @@ public partial class LedgerSearchWindow : Window
         return resolved is { } found ? (found, null) : (null, text.Length == 0 ? null : text);
     }
 
+    private static string DateFormatExample => new DateOnly(2026, 12, 31).ToString(L.DatePattern, DisplayCulture);
+
     private static DateOnly? ReadDate(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
         return DateOnly.TryParseExact(text.Trim(), L.DatePattern, DisplayCulture, DateTimeStyles.None, out var date)
-            ? date : throw new ArgumentException(L.Get("LedgerSearchWindow.EnterTheDatesInMmDdYyyyFormat"));
+            ? date : throw new ArgumentException($"{L.Get("ExchangeRateSession.ChooseAValidDate")} ({DateFormatExample})");
     }
 
     private Task ApplyAsync(bool useRegisterAccount = false)
@@ -603,20 +619,19 @@ public partial class LedgerSearchWindow : Window
             Period.SelectedIndex = criteria.From is not null || criteria.Through is not null ? 4 : 0;
             Kind.SelectedItem = Kind.Items.Cast<Choice<LedgerSearchKind>>().First(item => item.Value == criteria.Kind);
             Pointing.SelectedItem = Pointing.Items.Cast<Choice<LedgerSearchStatus>>().First(item => item.Value == criteria.Status);
-            CountryCurrency.SelectedItem = CountryCurrency.Items.Cast<Choice<string?>>().FirstOrDefault(item => item.Value == criteria.CurrencyCode)
-                ?? CountryCurrency.Items[0];
+            RefreshCurrencyChoices(criteria.CurrencyCode);
             SortOrder.SelectedItem = SortOrder.Items.Cast<Choice<LedgerSearchSort>>().First(item => item.Value == criteria.Sort);
             Descending.IsChecked = criteria.Descending;
-            ExtraField.SelectedItem = ExtraField.Items.Cast<Choice<ExtraFieldDefinition?>>()
-                .FirstOrDefault(item => item.Value?.Id == criteria.Extra?.FieldId) ?? ExtraField.Items[0];
+            if (criteria.Extra is { } savedExtra) RefreshExtraSearchChoices(savedExtra.FieldId);
+            else ExtraField.SelectedIndex = 0;
             ExtraMode.SelectedItem = ExtraMode.Items.Cast<Choice<ExtraFilterMode>>()
                 .First(item => item.Value == (criteria.Extra?.Mode ?? ExtraFilterMode.Any));
             ExtraSort.IsChecked = criteria.Extra?.Sort == true;
-            ExtraValue.Text = criteria.Extra?.Value is { } value && Value<ExtraFieldDefinition?>(ExtraField) is { } extra
-                ? ExtraFields.FormatValue(extra.Kind, value, DisplayCulture) : "";
+            ExtraValue.Text = RestoreExtraValue(criteria.Extra);
             Archives.IsChecked = criteria.IncludeArchived;
             RefreshAccounts();
-            AccountPicker.SetSelection(criteria.AccountIds is null, criteria.AccountIds);
+            var accounts = criteria.AccountIds ?? (criteria.AccountId is { } account ? [account] : null);
+            AccountPicker.SetSelection(accounts is null, accounts);
             _payeeId = criteria.PayeeId;
             _categoryId = criteria.CategoryId;
             _subcategoryId = criteria.SubcategoryId;
@@ -634,6 +649,19 @@ public partial class LedgerSearchWindow : Window
             _loadingFilters = false;
             _localizing = false;
         }
+    }
+
+    private string RestoreExtraValue(LedgerExtraSearch? criterion)
+    {
+        if (criterion?.Value is not { } value) return "";
+        var field = _document.ExtraFieldDefinitions.FirstOrDefault(item => item.Id == criterion.FieldId);
+        if (field is null) return value;
+        try
+        {
+            var canonical = ExtraFields.Canonicalize(field.Kind, value, CultureInfo.InvariantCulture);
+            return ExtraFields.FormatValue(field.Kind, canonical, DisplayCulture);
+        }
+        catch (ArgumentException) { return value; }
     }
 
     private static void SetReferenceText(ComboBox box, Guid? id, string? storedName, IEnumerable<(Guid Id, string Name)> catalog)
@@ -734,6 +762,9 @@ public partial class LedgerSearchWindow : Window
 
     private void SearchWindow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (SearchInputs is not null) SearchInputs.MaxHeight = Math.Clamp(ActualHeight * 0.40, 160, 340);
+        if (SearchInputs is not null)
+            SearchInputs.MaxHeight = ExtraFilters?.Visibility == Visibility.Visible
+                ? Math.Clamp(ActualHeight * 0.49, 160, 390)
+                : Math.Clamp(ActualHeight * 0.40, 160, 340);
     }
 }

@@ -53,6 +53,8 @@
                     <Label Content="{loc:LocalizedText TransferWindow.SourceOfRateDeclaredNotVerifiedAccessKey}" Target="{Binding ElementName=RateSource}" Margin="0,6,0,0" />
                     <TextBox x:Name="RateSource" TextChanged="Preview_TextChanged"
                              AutomationProperties.AutomationId="TransferRateSource" AutomationProperties.Name="{loc:LocalizedText TransferWindow.SourceOfReportedAndUnverifiedForeignExchange}" />
+                    <Button x:Name="UseManualRate" Content="{loc:LocalizedText ManualFx.EnterRate}" HorizontalAlignment="Left"
+                            Margin="0,6,0,0" Click="ManualRate_Click" AutomationProperties.AutomationId="TransferManualRate" />
                 </StackPanel>
                 <TextBlock x:Name="RateDescription" TextWrapping="Wrap" Margin="0,8,0,8" Foreground="{DynamicResource MutedBrush}"
                            AutomationProperties.AutomationId="TransferRateDescription" AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"

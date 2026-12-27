@@ -82,13 +82,13 @@ public partial class InvestmentsWindow : Window, IRecoverableModal
     {
         Add(Positions, K("Asset"), "Label", 190, true);
         Add(Positions, L.Get("Common.Type"), "Kind", 99);
-        Add(Positions, K("Currency"), "Currency", 61);
+        Add(Positions, K("Currency"), "Currency", 74);
         Add(Positions, K("Quantity"), "Quantity", 89, format: "0.############", numeric: true);
         Add(Positions, K("Average"), "Average", 98, format: "0.####", numeric: true);
         Add(Positions, K("Price"), "Price", 91, format: "0.############", numeric: true);
         Add(Positions, K("Value"), "Value", 104, format: "#,0.########", numeric: true);
         Add(Positions, K("Unrealized"), "Gain", 114, format: "+#,0.########;-#,0.########;0", numeric: true);
-        Add(Positions, K("Performance") + " %", "Percent", 108, format: "+0.##;-0.##;0", numeric: true);
+        Add(Positions, K("Performance") + " %", "Percent", 132, format: "+0.##;-0.##;0", numeric: true);
         Add(Positions, K("FxEffect"), "Fx", 110, format: "+0.########;-0.########;0", numeric: true);
         Add(Positions, L.Get("Common.Date"), "Date", 90, format: L.DatePattern);
         Add(Positions, K("QuoteStatus"), "QuoteStatus", 145);
@@ -101,7 +101,7 @@ public partial class InvestmentsWindow : Window, IRecoverableModal
         Add(Trades, K("Gross"), "Trade.Gross", 90, format: "0.########", numeric: true);
         Add(Trades, K("Fees"), "Trade.Fee", 90, format: "0.########", numeric: true);
         Add(Trades, K("Net"), "Cash", 90, format: "+0.########;-0.########;0", numeric: true);
-        Add(Trades, K("Currency"), "Trade.SettlementCode", 62);
+        Add(Trades, K("Currency"), "Trade.SettlementCode", 74);
         Add(Trades, K("BankEntry"), "Link", 105);
         Add(Quotes, L.Get("Common.Date"), "Quote.Date", 100, format: L.DatePattern);
         Add(Quotes, K("Asset"), "Label", 170, true);
@@ -275,6 +275,22 @@ public partial class InvestmentsWindow : Window, IRecoverableModal
         AllocationPlot.SetData(plotted.Select(item => new ReportGroup(item.Label, item.Label, new(0, item.Value, 1, 0))).ToArray(),
             currency, ReportPlots.ModeDonut);
         AllocationNote.Text = last?.Value is null && last is not null ? K("PartialAllocation") : "";
+    }
+
+    private void PrintCharts_Click(object sender, RoutedEventArgs e)
+    {
+        if (!IsLive() || _refresh is not null || _values.Count == 0 || SelectedPortfolio is not { } portfolio) return;
+        if (_workspace.DisclosureWarning(Disclosure.Preview) is { } warning &&
+            MonetaDialog.Show(this, warning, L.Get("Export.PrintPreview"), DialogButtons.YesNo, DialogKind.Warning) != DialogChoice.Yes) return;
+        if (!IsLive()) return;
+        var context = $"{portfolio.Name} · {_values[^1].Date.ToString(L.DatePattern, Format)} · {portfolio.CurrencyCode}";
+        var content = new PrintableContent(K("Title"), context, L.Culture, [])
+        {
+            FormatCulture = Format,
+            Charts = [HistoryPlot.CaptureForPrint(K("History"), OverviewNote.Text),
+                AllocationPlot.CaptureForPrint(K("Allocation"), AllocationNote.Text)]
+        };
+        new ExportPreviewWindow(content, landscape: true) { Owner = this }.ShowDialog();
     }
 
     private void RenderPositions()

@@ -7457,14 +7457,14 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
     <value>贷记金额(_C)</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>汇率日期 (yyyy/mm/dd)(_H)</value>
+    <value>汇率日期 (_H)</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
 汇率日期：{0}。已声明 / 未验证来源：{1}。不含手续费。未使用网络汇率。</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
-    <value>转账日期 (yyyy/mm/dd)(_D)</value>
+    <value>转账日期 (_D)</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
     <value>借记金额(_B)</value>
@@ -9540,5 +9540,20 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
   </data>
   <data name="Investments.Year" xml:space="preserve">
     <value>年份</value>
+  </data>
+  <data name="MonetaFile.WriteFailed" xml:space="preserve">
+    <value>无法写入 Moneta 文件。请检查磁盘可用空间和保存位置的写入权限，然后重试。</value>
+  </data>
+  <data name="ManualFx.EnterRate" xml:space="preserve">
+    <value>手动输入汇率…</value>
+  </data>
+  <data name="ManualFx.PositiveRate" xml:space="preserve">
+    <value>请输入大于零的汇率。</value>
+  </data>
+  <data name="ManualFx.Source" xml:space="preserve">
+    <value>手动汇率</value>
+  </data>
+  <data name="ExtraFields.Condition" xml:space="preserve">
+    <value>条件</value>
   </data>
 </root>

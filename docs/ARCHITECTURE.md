@@ -1,5 +1,15 @@
 # Moneta — architecture et décisions de conception
 
+## Contrat de stabilité du format à partir de la 1.0.0
+
+Le cycle **0.9.x Beta** doit inventorier les évolutions métier prévisibles et établir le contrat de lecture, d’écriture et de migration avant la **1.0.0**. Privilégier les extensions compatibles et justifier chaque évolution du schéma SQLite par un besoin démontré. Maintenir une matrice version de dossier × version de lecteur et des fixtures historiques ordinaires et protégées. Un lecteur doit annoncer une version non comprise et éviter toute écriture dans ce cas. La stabilité du contrat laisse la place aux corrections de sécurité indispensables, avec une stratégie de compatibilité ou de migration documentée et qualifiée.
+
+Pour la migration automatique cible, acquérir l’exclusivité du dossier, identifier son format réel, puis consigner le point de reprise. Créer et vérifier une sauvegarde préalable, puis construire une copie de travail sur le même volume. Valider au minimum l’identité du dossier, le schéma, l’intégrité SQLite, les références, les empreintes logiques du registre, les états financiers et les pièces jointes. Publier par remplacement atomique seulement si l’exclusivité, la durabilité et les garanties du système de fichiers le permettent. Rouvrir et vérifier le résultat au chemin d’origine avant de considérer la migration achevée. Le chemin et le nom du dossier actif sont stables.
+
+Pour les dossiers protégés, appliquer le même contrat de validation et de récupération à l’enveloppe et au contenu authentifié. La copie de travail, la sauvegarde et tout état récupérable doivent préserver la confidentialité du dossier. Un échec de vérification, un espace insuffisant, un verrou concurrent ou un support incapable de garantir le remplacement sûr laisse l’original ou la version de récupération accessible après reprise. Les opérations interrompues doivent être détectées et rejouables sans ambiguïté ni pertes.
+
+La sauvegarde préalable est distincte du dossier actif et identifiable par son dossier, sa version et sa date. Conserver au moins la dernière sauvegarde préalable vérifiée par dossier pendant 30 jours **et** jusqu’à la disponibilité d’une sauvegarde indépendante vérifiée au nouveau format. La suppression relève ensuite d’une décision explicite de l’utilisateur. La qualification Beta couvre les mises à niveau successives, l’accès concurrent, les sauvegardes non valides, les interruptions avant et après publication, le retour à la sauvegarde et la réouverture sur les supports pris en charge. Cette politique est une décision d’architecture de M48. La migration sur copie reste le mécanisme de la 0.8.0.
+
 ## Portefeuilles · mission 47
 
 `InvestmentEngine` rejoue les opérations par date et séquence. Les titres et leurs lots restent dans le registre d’investissement. Les écritures réelles, y compris les virements d’apport et de retrait, restent dans le registre bancaire. Le brouillon compose les deux registres dans un seul état réversible. À l’enregistrement, SQLite valide la relation avec l’écriture et son rapprochement dans la transaction qui publie l’état.

@@ -176,10 +176,21 @@ public sealed partial class FinancialReportsTests
             search with { Extra = new(text.Id, ExtraFilterMode.Equal, "") }, 0).Rows.Single().Label);
         Assert.AreEqual("Fictif C", MonetaFile.SearchOperations(PathToDocument, model.DocumentId,
             search with { Extra = new(text.Id, ExtraFilterMode.Missing) }, 0).Rows.Single().Label);
+        Assert.AreEqual("Fictif A", MonetaFile.SearchOperations(PathToDocument, model.DocumentId,
+            search with { Extra = new(number.Id, ExtraFilterMode.AtLeast, "9.99", Sort: true) }, 0).Rows.Single().Label);
+        Assert.AreEqual("Fictif B", MonetaFile.SearchOperations(PathToDocument, model.DocumentId,
+            search with { Extra = new(number.Id, ExtraFilterMode.AtMost, "9.99") }, 0).Rows.Single().Label);
+        Assert.AreEqual("Fictif B", MonetaFile.SearchOperations(PathToDocument, model.DocumentId,
+            search with { Extra = new(text.Id, ExtraFilterMode.Contains, "ÉT") }, 0).Rows.Single().Label);
+        Assert.ThrowsException<ArgumentException>(() => MonetaFile.SearchOperations(PathToDocument, model.DocumentId,
+            search with { Extra = new(Guid.NewGuid(), ExtraFilterMode.Missing) }, 0));
         Assert.AreEqual(1L, MonetaFile.SearchOperations(PathToDocument, model.DocumentId, search with { Extra = null, Text = "été" }, 0).Total);
         var data = MonetaFile.ReadExport(PathToDocument, work.SavedSnapshot!, new(search));
         Assert.AreEqual(2, data.Operations.Count);
         Assert.IsTrue(data.Operations.All(item => item.Entry.ExtraValues is not null));
+        Assert.AreEqual(1, MonetaFile.ReadExport(PathToDocument, work.SavedSnapshot!,
+            new(search with { Extra = new(number.Id, ExtraFilterMode.AtLeast, "9.99") })).Operations.Count);
+        Assert.IsFalse(model.IsDirty);
     }
 
     [TestMethod]
