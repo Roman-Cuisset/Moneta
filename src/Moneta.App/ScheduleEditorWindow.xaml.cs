@@ -13,6 +13,8 @@ public partial class ScheduleEditorWindow : Window, IRecoverableModal
     private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly Dictionary<Guid, Account> _accounts;
     private readonly bool _posting;
+    private readonly Guid? _planId;
+    private readonly ScheduleOccurrence? _occurrence;
 
     public ScheduleTerms Terms { get; private set; } = null!;
     public ScheduleRule Rule { get; private set; } = new(ScheduleUnit.Once);
@@ -23,6 +25,8 @@ public partial class ScheduleEditorWindow : Window, IRecoverableModal
     public ScheduleEditorWindow(MainViewModel model, SchedulePlan? plan = null, ScheduleOccurrence? occurrence = null)
     {
         _posting = occurrence is not null;
+        _planId = plan?.Id ?? occurrence?.PlanId;
+        _occurrence = occurrence;
         _accounts = model.Accounts.ToDictionary(item => item.Account.Id, item => item.Account);
         InitializeComponent();
         Heading.Text = _posting ? L.Get("ScheduleEditorWindow.ConfirmOccurrenceHeading") :
@@ -162,12 +166,16 @@ public partial class ScheduleEditorWindow : Window, IRecoverableModal
 
     public ModalDraftState? CaptureDraftState()
     {
+        var mode = _posting ? "posting" : (_planId.HasValue ? "edit" : "new");
         return new ModalDraftState(
             ModalDraftState.ScheduleKind,
-            null,
+            _planId,
             new Dictionary<string, string?>
             {
+                ["mode"] = mode,
                 ["posting"] = _posting ? "1" : "0",
+                ["occurrenceNumber"] = _occurrence?.Number.ToString(CultureInfo.InvariantCulture),
+                ["rateSource"] = RateSource.Text,
                 ["kind"] = Kind.SelectedIndex.ToString(CultureInfo.InvariantCulture),
                 ["unit"] = Unit.SelectedIndex.ToString(CultureInfo.InvariantCulture),
                 ["interval"] = Interval.Text,
@@ -218,6 +226,7 @@ public partial class ScheduleEditorWindow : Window, IRecoverableModal
         if (f.TryGetValue("method", out var m) && m is not null) Method.Text = m;
         if (f.TryGetValue("category", out var c) && c is not null) Category.Text = c;
         if (f.TryGetValue("subcategory", out var sc) && sc is not null) Subcategory.Text = sc;
+        if (f.TryGetValue("rateSource", out var rs) && rs is not null) RateSource.Text = rs;
         RefreshFields();
     }
 }

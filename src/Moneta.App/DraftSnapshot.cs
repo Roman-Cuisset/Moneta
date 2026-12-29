@@ -16,7 +16,8 @@ public sealed record QuickEntryDraftState(
     string? Amount,
     string? Details,
     bool IsIncome,
-    Guid? AccountId);
+    Guid? AccountId,
+    QuickEntryDraftState[]? OtherAccounts = null);
 
 public sealed record DraftSelectionState(
     Guid? SelectedAccountId,
@@ -42,6 +43,7 @@ public sealed record ModalDraftState(
     public const string RulesKind = "rules";
     public const string LoanKind = "loan";
     public const string InvestmentsKind = "investments";
+    public const string NotesKind = "notes";
 }
 
 public sealed record SerializedAttachmentEdit(

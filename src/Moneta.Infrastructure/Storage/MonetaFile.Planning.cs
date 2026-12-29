@@ -87,10 +87,39 @@ public sealed partial class MonetaFile
         }
     }
 
+    private const int MaxBudgetJsonBytes = 4096;
+    private const int MaxRuleConditionsJsonBytes = 16384;
+    private static readonly JsonSerializerOptions BoundedPlanningJson = new() { MaxDepth = 8 };
+
+    private static void RemoveObsoleteLoans(SqliteConnection connection, SqliteTransaction transaction,
+        FinancialDocument desired, FinancialDocument? previous)
+    {
+        if (previous is null || previous.Loans.Count == 0) return;
+        var desiredIds = desired.Loans.Select(l => l.Id).ToHashSet();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "DELETE FROM Loans WHERE loan_id=$id;";
+        var id = command.Parameters.Add("$id", SqliteType.Text);
+        foreach (var old in previous.Loans)
+        {
+            if (!desiredIds.Contains(old.Id))
+            {
+                id.Value = old.Id.ToString("D");
+                command.ExecuteNonQuery();
+            }
+        }
+    }
+
     private static FinancialDocument ReadPlanning(SqliteConnection connection, FinancialDocument snapshot, SqliteTransaction transaction)
     {
         using var query = connection.CreateCommand();
         query.Transaction = transaction;
+
+        // Enforce strict byte bounds in SQLite before materializing JSON columns in managed memory.
+        if (Integer(connection, $"SELECT EXISTS(SELECT 1 FROM BudgetDefinitions WHERE (monthly_allocations IS NOT NULL AND length(CAST(monthly_allocations AS BLOB)) > {MaxBudgetJsonBytes}) OR (alert_thresholds IS NOT NULL AND length(CAST(alert_thresholds AS BLOB)) > {MaxBudgetJsonBytes}));", transaction) != 0)
+            throw Error(DocumentError.Corrupt, L.Get("MonetaFile.TheRecordedDataViolatesTheFileSInvariants"));
+        if (Integer(connection, $"SELECT EXISTS(SELECT 1 FROM CategoryRules WHERE length(CAST(conditions_json AS BLOB)) > {MaxRuleConditionsJsonBytes});", transaction) != 0)
+            throw Error(DocumentError.Corrupt, L.Get("Rules.InvalidOperator"));
 
         // 1. Extended budget definitions (optional per budget row; legacy budgets stay Monthly/Expense).
         var extended = new Dictionary<Guid, (BudgetKind Kind, BudgetPeriodKind PeriodKind, DateOnly EndDate, long[]? Allocs, decimal[]? Thresholds, bool AlertsEnabled)>();
@@ -103,8 +132,17 @@ public sealed partial class MonetaFile
                 var kind = (BudgetKind)reader.GetInt32(1);
                 var periodKind = (BudgetPeriodKind)reader.GetInt32(2);
                 var endDate = DateOnly.ParseExact(reader.GetString(3), "yyyy-MM-dd", CultureInfo.InvariantCulture);
-                var allocs = reader.IsDBNull(4) ? null : JsonSerializer.Deserialize<long[]>(reader.GetString(4));
-                var thresholds = reader.IsDBNull(5) ? null : JsonSerializer.Deserialize<decimal[]>(reader.GetString(5));
+                long[]? allocs;
+                decimal[]? thresholds;
+                try
+                {
+                    allocs = reader.IsDBNull(4) ? null : JsonSerializer.Deserialize<long[]>(reader.GetString(4), BoundedPlanningJson);
+                    thresholds = reader.IsDBNull(5) ? null : JsonSerializer.Deserialize<decimal[]>(reader.GetString(5), BoundedPlanningJson);
+                }
+                catch (JsonException ex)
+                {
+                    throw new DocumentException(DocumentError.Corrupt, L.Get("MonetaFile.TheRecordedDataViolatesTheFileSInvariants"), ex);
+                }
                 var alertsEnabled = ReadBoolean(reader, 6);
                 extended[id] = (kind, periodKind, endDate, allocs, thresholds, alertsEnabled);
             }
@@ -139,8 +177,16 @@ public sealed partial class MonetaFile
             while (reader.Read())
             {
                 var id = ReadGuid(reader.GetString(0));
-                var conditions = JsonSerializer.Deserialize<RuleConditions>(reader.GetString(4))
-                    ?? throw Error(DocumentError.Corrupt, L.Get("Rules.InvalidOperator"));
+                RuleConditions conditions;
+                try
+                {
+                    conditions = JsonSerializer.Deserialize<RuleConditions>(reader.GetString(4), BoundedPlanningJson)
+                        ?? throw Error(DocumentError.Corrupt, L.Get("Rules.InvalidOperator"));
+                }
+                catch (JsonException ex)
+                {
+                    throw new DocumentException(DocumentError.Corrupt, L.Get("Rules.InvalidOperator"), ex);
+                }
                 var rule = new CategoryRule(
                     id,
                     reader.GetString(1),

@@ -10,12 +10,13 @@ public partial class MainWindow
 {
     private async void CloseDocument_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy || _workspace.Model is null || !await ConfirmReplacement()) return;
+        if (_busy || _workspace.IsLocked || _workspace.Model is null || !await ConfirmReplacement()) return;
         await RunIo(_workspace.Close, L.Get("MainWindow.ClosingTheDocument"));
     }
 
     private void Export_Click(object sender, RoutedEventArgs e)
     {
+        if (_busy || _workspace.IsLocked) return;
         if (_workspace.FilePath is not { } path || _workspace.SavedSnapshot is not { } saved)
         {
             MonetaDialog.Show(this, L.Get("Export.SaveFirst"), L.Get("Export.Title"), kind: DialogKind.Warning);
@@ -36,6 +37,7 @@ public partial class MainWindow
 
     private void BankCoordinates_Click(object sender, RoutedEventArgs e)
     {
+        if (_busy || _workspace.IsLocked) return;
         if (_workspace.Model is not { } model || model.SelectedAccount?.Account is not { } account || model.IsDemo)
         {
             MonetaDialog.Show(this, L.Get("Export.SelectAccounts"), L.Get("BankCoordinates.Title"), kind: DialogKind.Warning);
@@ -44,13 +46,13 @@ public partial class MainWindow
         var preview = (sender as FrameworkElement)?.Tag as string == "Print";
         if (preview)
         {
-            if (_workspace.DisclosureWarning(Disclosure.BankDetails) is { } warning &&
-                MonetaDialog.Show(this, warning, L.Get("BankCoordinates.Title"), DialogButtons.ConfirmCancel, DialogKind.Warning) != DialogChoice.Confirm)
+            if (!DisclosureGuard.Confirm(this, _workspace.DisclosureWarning, Disclosure.BankDetails, L.Get("BankCoordinates.Title")))
                 return;
-            new ExportPreviewWindow(PrintableContent.Coordinates(account, L.Culture)) { Owner = this }.ShowDialog();
+            new ExportPreviewWindow(PrintableContent.Coordinates(account, L.Culture),
+                disclosureWarning: _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
         }
         else
             new BankCoordinatesWindow(model, account, account.IsArchived || !model.PendingReconciliations.IsEmpty,
-                () => _workspace.DisclosureWarning(Disclosure.Clipboard)) { Owner = this }.ShowDialog();
+                disclosureWarning: _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
     }
 }

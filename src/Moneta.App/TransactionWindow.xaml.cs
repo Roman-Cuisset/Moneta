@@ -59,7 +59,7 @@ public partial class TransactionWindow : Window, IRecoverableModal
         _editingId = editing?.Id;
         _editingRevision = editing?.Revision ?? 0;
         _documentId = model.DocumentId;
-        _checkPreference = CheckNumberingSettings.Get(_documentId, _accountId);
+        _checkPreference = _workspace?.IsProtected == true ? null : CheckNumberingSettings.Get(_documentId, _accountId);
 
         InitializeComponent();
         _extraEntry = new(ExtraInputs, model.ExtraFieldDefinitions);

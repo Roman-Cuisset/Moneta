@@ -89,6 +89,14 @@ public partial class MainWindow
                 throw new InvalidOperationException(L.Get("Transfers.ReactivateTheTransferAccountsIncludingFeesBeforeDeleting"));
             if (details.HasReconciledLeg)
                 throw new InvalidOperationException(L.Get("Transfers.AMovementOfThisTransferIsReconciledReopen"));
+            if (_workspace.GetAttachmentCount(details.Debit.Id) > 0 ||
+                _workspace.GetAttachmentCount(details.Credit.Id) > 0 ||
+                (details.Fee is { } feeLeg && _workspace.GetAttachmentCount(feeLeg.Id) > 0))
+            {
+                MonetaDialog.Show(this, L.Get("Attachments.DeleteBlockedMessage"),
+                    L.Get("MainWindow.MonetaDiscontinuedDeletion"), DialogButtons.Ok, DialogKind.Warning);
+                return;
+            }
             string Name(Guid accountId) => model.Accounts.First(account => account.Account.Id == accountId).DisplayName;
             var fee = details.Fee is { } value
                 ? L.Format("Transfers.Cost0On1", (MoneyFormatter.Format(value.Amount, value.Currency)), (Name(value.AccountId))) : string.Empty;

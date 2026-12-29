@@ -9,10 +9,11 @@ using Moneta.Infrastructure.BankPerfect;
 
 namespace Moneta.App;
 
-public partial class BankPerfectImportWindow : Window
+public partial class BankPerfectImportWindow : Window, ILockClosable
 {
     private BankPerfectImportPreview? preview;
     private CancellationTokenSource? work;
+    private bool _forceClosing;
     public BankPerfectImportResult? Result { get; private set; }
 
     public BankPerfectImportWindow(string? source = null)
@@ -96,10 +97,21 @@ public partial class BankPerfectImportWindow : Window
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
     private void Open_Click(object sender, RoutedEventArgs e) => DialogResult = true;
 
+    public void ForceCloseForLock()
+    {
+        _forceClosing = true;
+        try { work?.Cancel(); } catch (ObjectDisposedException) { }
+        preview = null;
+        ReportText.Clear();
+        SourceText.Text = string.Empty;
+        StatusText.Text = string.Empty;
+        try { Close(); } catch (InvalidOperationException) { }
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        if (work is null) return;
+        if (_forceClosing || work is null) return;
         e.Cancel = true;
         work.Cancel();
         StatusText.Text = L.Get("BankPerfectImportWindow.Canceling");

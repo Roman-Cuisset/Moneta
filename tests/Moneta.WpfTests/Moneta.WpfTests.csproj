@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Moneta.Localization" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
+    <ProjectReference Include="../../src/Moneta.App/Moneta.App.csproj" />
+    <ProjectReference Include="../../src/Moneta.Core/Moneta.Core.csproj" />
+    <ProjectReference Include="../../src/Moneta.Infrastructure/Moneta.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

@@ -11,7 +11,7 @@ public abstract record AttachmentEdit(Guid Id)
 {
     public sealed record Add(Guid Id, Guid TransactionId, string Name, long Length, Stream Content) : AttachmentEdit(Id);
     public sealed record Remove(Guid Id, Guid TransactionId) : AttachmentEdit(Id);
-    public sealed record Move(Guid Id, Guid TransactionId, Guid Destination) : AttachmentEdit(Id);
+    public sealed record Move(Guid Id, Guid TransactionId, Guid Destination, string? Name = null) : AttachmentEdit(Id);
     public sealed record Rename(Guid Id, Guid TransactionId, string Name) : AttachmentEdit(Id);
 }
 
@@ -206,7 +206,16 @@ public sealed partial class MonetaFile
             }
             else if (edit is AttachmentEdit.Move move)
             {
-                command.CommandText = "UPDATE Attachments SET transaction_id=$new WHERE attachment_id=$id AND transaction_id=$owner;";
+                if (move.Name is not null)
+                {
+                    ValidateAttachmentName(move.Name);
+                    command.CommandText = "UPDATE Attachments SET transaction_id=$new, name=$name WHERE attachment_id=$id AND transaction_id=$owner;";
+                    command.Parameters.AddWithValue("$name", move.Name);
+                }
+                else
+                {
+                    command.CommandText = "UPDATE Attachments SET transaction_id=$new WHERE attachment_id=$id AND transaction_id=$owner;";
+                }
                 command.Parameters.AddWithValue("$owner", move.TransactionId.ToString("D"));
                 command.Parameters.AddWithValue("$new", move.Destination.ToString("D"));
             }

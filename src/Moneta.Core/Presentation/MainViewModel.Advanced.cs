@@ -34,7 +34,8 @@ public sealed partial class MainViewModel
     private long Expected(Transaction row) => _pending.TryGetValue(row.Id, out var change) ? change.ExpectedRevision : row.Revision;
 
     private void PublishBatch(FinancialDocument document, Dictionary<Guid, TransactionChange> changes,
-        IEnumerable<Transaction> rows, string action, Guid? anchor = null)
+        IEnumerable<Transaction> rows, string action, Guid? anchor = null,
+        IReadOnlyDictionary<Guid, Guid>? reassignments = null)
     {
         FinancialRules.ValidateCatalog(document);
         var affected = new HashSet<Guid>();
@@ -44,7 +45,7 @@ public sealed partial class MainViewModel
             affected.Add(row.AccountId);
         }
         PublishLedgerChanges(document, changes, _pendingTransfers, _selectedAccount!, affected,
-            account => account == SelectedAccountId ? anchor : null, anchor, action);
+            account => account == SelectedAccountId ? anchor : null, anchor, action, reassignments: reassignments);
     }
 
     public void AddBatch(IEnumerable<TransactionDraft> entries)
@@ -152,18 +153,21 @@ public sealed partial class MainViewModel
                 updates.Add(old);
             }
         }
+        var reassignments = batch.Cut ? new Dictionary<Guid, Guid>() : null;
         foreach (var old in batch.Rows)
         {
             var copy = catalog.Build(account, DraftOf(old));
             changes.Add(copy.Id, new(copy, 0));
             updates.Add(copy);
             lines.AddRange(parts[old.Id].Select(x => x with { TransactionId = copy.Id }));
+            if (reassignments is not null) reassignments[old.Id] = copy.Id;
         }
         var document = catalog.Capture() with { Allocations = lines.ToArray() };
         foreach (var group in parts)
             Allocation.Validate(group, ExactMoney.ToMinorUnits(batch.Rows.Single(x => x.Id == group.Key).Amount, account.Currency),
                 document.Categories.ToDictionary(x => x.Id));
-        PublishBatch(document, changes, updates, batch.Cut ? "Advanced.Move" : "Advanced.Duplicate", destination == null ? updates[^1].Id : null);
+        PublishBatch(document, changes, updates, batch.Cut ? "Advanced.Move" : "Advanced.Duplicate",
+            destination == null ? updates[^1].Id : null, reassignments);
     }
 
     private void Tombstone(Transaction row, Dictionary<Guid, TransactionChange> changes)
@@ -189,8 +193,9 @@ public sealed partial class MainViewModel
         Tombstone(row, changes);
         AddTransferChanges(document, transfer, 0, false, null, changes, transfers);
         var anchor = debit ? transfer.Debit.Id : transfer.Credit.Id;
+        var reassignments = new Dictionary<Guid, Guid> { [row.Id] = anchor };
         PublishLedgerChanges(document, changes, transfers, _selectedAccount!, TransferLegs(transfer).Select(x => x.AccountId),
-            _ => null, anchor, "MainWindow.ConvertALineToTransfer");
+            _ => null, anchor, "MainWindow.ConvertALineToTransfer", reassignments: reassignments);
         return transfer;
     }
 }

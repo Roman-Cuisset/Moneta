@@ -38,7 +38,7 @@ public partial class ReportsWindow : Window
         }
         new ExportPreviewWindow(PrintableContent.Report(content, L.Get("ReportsWindow.ReportsAndBudgets"), L.Culture, L.FormatCulture,
             rendered.NetWorth, rendered.Indicators),
-            exportTable: true) { Owner = this }.ShowDialog();
+            exportTable: true, disclosureWarning: _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
     }
     private readonly System.Windows.Threading.DispatcherTimer _categorySaveTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private readonly System.Windows.Threading.DispatcherTimer _categoryRefreshTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
@@ -119,7 +119,7 @@ public partial class ReportsWindow : Window
                          .OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(item => item.Id))
                 choices.Add(new(child.Id, child.Name, IsChild: true));
         }
-        if (App.Settings.Current.ReportCategoryFilters.TryGetValue(CategoryPreferenceKey(snapshot.Id), out var preference))
+        if (!_workspace.IsProtected && App.Settings.Current.ReportCategoryFilters.TryGetValue(CategoryPreferenceKey(snapshot.Id), out var preference))
             CategoryFilter.SetItems(choices, preference.All, preference.Ids);
         else
             CategoryFilter.SetItems(choices, allMode: true, selection: null);
@@ -602,8 +602,7 @@ public partial class ReportsWindow : Window
             Status.Text = L.Get("Export.GenerateReport");
             return;
         }
-        if (_workspace.DisclosureWarning(Disclosure.Preview) is { } warning &&
-            MonetaDialog.Show(this, warning, L.Get("Export.PrintPreview"), DialogButtons.YesNo, DialogKind.Warning) != DialogChoice.Yes) return;
+        if (!DisclosureGuard.Confirm(this, _workspace.DisclosureWarning, Disclosure.Preview, L.Get("Export.PrintPreview"))) return;
         if (_closed || _workspace.IsLocked) return;
         var context = $"{criteria.From.ToString(L.DatePattern, DisplayCulture)} – {criteria.Through.ToString(L.DatePattern, DisplayCulture)} · {criteria.Target.Code}";
         var content = new PrintableContent(L.Get("Common.Charts"), context, L.Culture, [])
@@ -611,7 +610,7 @@ public partial class ReportsWindow : Window
             FormatCulture = DisplayCulture,
             Charts = [Plots.CaptureForPrint(title, ChartNotice.Text)]
         };
-        new ExportPreviewWindow(content, landscape: true) { Owner = this }.ShowDialog();
+        new ExportPreviewWindow(content, landscape: true, disclosureWarning: _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
     }
     private void ShowPlot()
     {
@@ -713,7 +712,7 @@ public partial class ReportsWindow : Window
         var sourceMode = (ForecastSourceMode)Math.Max(0, ForecastSourceBox.SelectedIndex);
         var fxMode = Estimate.IsChecked == true ? ForecastFxMode.LatestOfficialHypothesis : ForecastFxMode.NativeOnly;
         new ScenarioWindow(Today, endDate, criteria.Target, startBalances, snapshot.Currencies, _lastForecastRows,
-            _model.Budgets, snapshot.Categories, sourceMode, fxMode, null, null) { Owner = this }.ShowDialog();
+            _model.Budgets, snapshot.Categories, sourceMode, fxMode, null, null, _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
     }
 
     private void ExportForecast_Click(object sender, RoutedEventArgs e)
@@ -723,7 +722,8 @@ public partial class ReportsWindow : Window
             Status.Text = L.Get("ReportsWindow.CalculationOfTheForecast");
             return;
         }
-        new ExportPreviewWindow(PrintableContent.Forecast(_lastProjection, null, L.Culture, L.FormatCulture), exportTable: true) { Owner = this }.ShowDialog();
+        new ExportPreviewWindow(PrintableContent.Forecast(_lastProjection, null, L.Culture, L.FormatCulture),
+            exportTable: true, disclosureWarning: _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
     }
 
     private ScheduleDecision[] DraftPostings() => _model.ScheduleHistory.Where(item => item.Outcome == ScheduleOutcome.Posted &&
@@ -822,7 +822,8 @@ public partial class ReportsWindow : Window
             }).ToArray();
             _lastAnnualBudgets = fallback;
         }
-        new ExportPreviewWindow(PrintableContent.BudgetAnnual(year, _lastAnnualBudgets, L.Culture, L.FormatCulture), exportTable: true) { Owner = this }.ShowDialog();
+        new ExportPreviewWindow(PrintableContent.BudgetAnnual(year, _lastAnnualBudgets, L.Culture, L.FormatCulture),
+            exportTable: true, disclosureWarning: _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
     }
 
     private async void Budgets_Click(object sender, RoutedEventArgs e) => await Run(L.Get("ReportsWindow.CalculationOfTheBudgetaryAchievement"), async token =>

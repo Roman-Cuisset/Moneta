@@ -12,8 +12,8 @@ public partial class MainWindow
 
     private void LoanSimulator_Executed(object sender, ExecutedRoutedEventArgs e)
     {
-        if (_busy) return;
-        new LoanWindow(_workspace.Model is { IsDemo: false } m ? m : null) { Owner = this }.ShowDialog();
+        if (_busy || _workspace.IsLocked) return;
+        new LoanWindow(_workspace.Model is { IsDemo: false } m ? m : null, _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
         CommandManager.InvalidateRequerySuggested();
     }
 

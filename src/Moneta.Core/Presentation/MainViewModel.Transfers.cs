@@ -38,6 +38,7 @@ public sealed partial class MainViewModel
     {
         var metadata = TransferContext();
         var previous = EditableTransfer(transferId, expectedRevision);
+        EnsureNoAttachments(TransferLegs(previous));
         var (deleted, expected, discardedFee) = TransferDeletion(metadata, previous);
         StageTransfer(metadata, deleted, expected, "UndoRedo.DeleteTransfer", remove: expected == 0, discardedFee: discardedFee);
     }
@@ -216,7 +217,8 @@ public sealed partial class MainViewModel
 
     private void PublishLedgerChanges(FinancialDocument metadata, Dictionary<Guid, TransactionChange> proposed,
         Dictionary<Guid, TransferChange> transfers, AccountSummary selected, IEnumerable<Guid> affected,
-        Func<Guid, Guid?> anchorForAccount, Guid? selectedId, string historyAction, int? count = null, IReadOnlyList<Account>? newAccounts = null)
+        Func<Guid, Guid?> anchorForAccount, Guid? selectedId, string historyAction, int? count = null, IReadOnlyList<Account>? newAccounts = null,
+        IReadOnlyDictionary<Guid, Guid>? reassignments = null)
     {
         var incoming = newAccounts?.ToDictionary(account => account.Id);
         ValidateChangedInvestmentCash(metadata, proposed, transfers);
@@ -236,7 +238,7 @@ public sealed partial class MainViewModel
         if (incoming is not null)
         {
             importEntry = CreateDraftEntry(before, historyAction, count, proposed, transfers, metadata,
-                incoming.Count == 0 ? null : metadata.Accounts.ToArray());
+                incoming.Count == 0 ? null : metadata.Accounts.ToArray(), reassignments);
             if (importEntry.Bytes > DraftHistoryByteLimit)
                 throw new InvalidOperationException(L.Get("BankImport.UndoLimit"));
         }
@@ -253,7 +255,9 @@ public sealed partial class MainViewModel
         ApplyPage(visible.Page, visible.Rows, selectedId);
         SetLedgerError(string.Empty);
         if (importEntry is not null) RecordDraft(importEntry);
-        else CompleteDraft(before, historyAction, count);
+        else CompleteDraft(before, historyAction, count, reassignments);
+        if (reassignments is { Count: > 0 })
+            _attachments?.ReassignAttachments(reassignments);
         if (incoming?.Count > 0)
         {
             SynchronizePresentationCurrencies();

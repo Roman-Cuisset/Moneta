@@ -8,7 +8,7 @@ using Moneta.Core.Presentation;
 
 namespace Moneta.App;
 
-public partial class ScheduleWindow : Window
+public partial class ScheduleWindow : Window, ILockClosable
 {
     private const int PageSize = 100;
     private static CultureInfo DisplayCulture => L.FormatCulture;
@@ -18,6 +18,7 @@ public partial class ScheduleWindow : Window
     private int _page;
     private int _historyPage;
     private bool _busy;
+    private bool _forceClosing;
 
     private sealed record UpcomingRow(ScheduleOccurrence Occurrence, string Date, string Label, string Kind,
         string Accounts, string Amount, string Frequency, string State);
@@ -271,9 +272,19 @@ public partial class ScheduleWindow : Window
         await SaveAsync();
     }
 
+    public void ForceCloseForLock()
+    {
+        _forceClosing = true;
+        Occurrences.ItemsSource = null;
+        Plans.ItemsSource = null;
+        History.ItemsSource = null;
+        Status.Text = string.Empty;
+        try { Close(); } catch (InvalidOperationException) { }
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (_busy) e.Cancel = true;
+        if (_busy && !_forceClosing) e.Cancel = true;
         base.OnClosing(e);
     }
 

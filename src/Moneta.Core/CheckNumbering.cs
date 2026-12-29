@@ -35,6 +35,10 @@ public static class CheckNumbering
         return true;
     }
 
+    /// <summary>Reads a cheque number from notes/details first, falling back to the operation label.</summary>
+    public static bool TryParse(string? details, string? label, out int number) =>
+        TryParse(details, out number) || TryParse(label, out number);
+
     /// <summary>Extracts every cheque number found at the beginning of the supplied label/notes texts.</summary>
     public static IReadOnlyList<int> Numbers(IEnumerable<string?> texts)
     {

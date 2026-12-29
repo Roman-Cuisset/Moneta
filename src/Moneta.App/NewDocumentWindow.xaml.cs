@@ -19,6 +19,16 @@ public partial class NewDocumentWindow : Window
         return copy;
     }
 
+    internal void ClearSensitiveState()
+    {
+        PasswordBox.Clear();
+        PasswordRevealBox.Clear();
+        ConfirmBox.Clear();
+        ConfirmRevealBox.Clear();
+        PasswordPolicy.ZeroChars(_password);
+        _password = null;
+    }
+
     public NewDocumentWindow()
     {
         InitializeComponent();

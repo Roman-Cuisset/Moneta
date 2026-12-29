@@ -43,7 +43,7 @@ public sealed partial class MonetaFile
                 var buffer = raw.sqlite3_malloc(image.Length);
                 if (buffer == IntPtr.Zero) throw new OutOfMemoryException();
                 try { Marshal.Copy(image, 0, buffer, image.Length); }
-                catch { raw.sqlite3_free(buffer); throw; }
+                catch { ZeroNativeMemory(buffer, image.Length); raw.sqlite3_free(buffer); throw; }
                 // FREEONCLOSE transfers ownership to SQLite, including on a failed call.
                 const int freeOnClose = 1, resizable = 2;
                 if (raw.sqlite3_deserialize(db.Handle!, "main", buffer, image.Length, image.Length, freeOnClose | resizable) != 0)
@@ -81,6 +81,20 @@ public sealed partial class MonetaFile
             throw ProtectedEnvelope.TooLarge();
     }
 
+    private static readonly byte[] NativeZeroChunk = new byte[65536];
+
+    internal static void ZeroNativeMemory(IntPtr pointer, long length)
+    {
+        if (pointer == IntPtr.Zero || length <= 0) return;
+        long offset = 0;
+        while (offset < length)
+        {
+            var chunk = (int)Math.Min(NativeZeroChunk.Length, length - offset);
+            Marshal.Copy(NativeZeroChunk, 0, new IntPtr(pointer.ToInt64() + offset), chunk);
+            offset += chunk;
+        }
+    }
+
     private static byte[] Serialize(SqliteConnection db)
     {
         CheckSize(db);
@@ -95,6 +109,10 @@ public sealed partial class MonetaFile
             result[18] = result[19] = 1;
             return result;
         }
-        finally { raw.sqlite3_free(bytes); }
+        finally
+        {
+            ZeroNativeMemory(bytes, length);
+            raw.sqlite3_free(bytes);
+        }
     }
 }

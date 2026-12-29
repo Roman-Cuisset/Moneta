@@ -6,12 +6,14 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using Moneta.Infrastructure.Exports;
+using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
 
-internal sealed class ExportPreviewWindow : Window
+internal sealed class ExportPreviewWindow : Window, ILockClosable
 {
     private readonly PrintableContent _content;
+    private readonly Func<Disclosure, string?>? _disclosureWarning;
     private readonly ComboBox _paper = ExportUi.Choices(new[] { (ExportPaper.A4, "A4"), (ExportPaper.Letter, "Letter") }, ExportPaper.A4);
     private readonly CheckBox _landscape = ExportUi.Check("Export.Landscape", false);
     private readonly TextBox _margin = new() { Text = "38", MaxLength = 6, MinWidth = 65 };
@@ -30,10 +32,13 @@ internal sealed class ExportPreviewWindow : Window
     private PrintLayout _layout = new();
     private CancellationTokenSource? _work;
     private int _page;
+    private bool _forceClosing;
 
-    internal ExportPreviewWindow(PrintableContent content, bool exportTable = false, bool landscape = false)
+    internal ExportPreviewWindow(PrintableContent content, bool exportTable = false, bool landscape = false,
+        Func<Disclosure, string?>? disclosureWarning = null)
     {
         _content = content;
+        _disclosureWarning = disclosureWarning;
         _landscape.IsChecked = landscape;
         ExportUi.Configure(this, "Export.PrintPreview", 900, 800);
         _previous = ExportUi.Button("Export.PreviousPage", (_, _) => RenderPage(_page - 1));
@@ -110,8 +115,19 @@ internal sealed class ExportPreviewWindow : Window
         SetActions();
     }
 
+    internal bool ConfirmDisclosure(Disclosure destination, Func<Window?, string, string, DialogChoice>? confirmOverride = null) =>
+        DisclosureGuard.Confirm(this, _disclosureWarning, destination, Title, confirmOverride);
+
     private async Task SaveAsync(ExportFormat format)
     {
+        var disclosure = format switch
+        {
+            ExportFormat.Pdf => Disclosure.Pdf,
+            ExportFormat.Csv => Disclosure.Csv,
+            ExportFormat.Excel => Disclosure.Excel,
+            _ => Disclosure.Report
+        };
+        if (!ConfirmDisclosure(disclosure)) return;
         if (ExportUi.ChooseDestination(this, format) is not { } target) return;
         var document = _document;
         await RunAsync(async token =>
@@ -155,6 +171,7 @@ internal sealed class ExportPreviewWindow : Window
     private void Print_Click(object sender, RoutedEventArgs args)
     {
         if (_document is not { } document) return;
+        if (!ConfirmDisclosure(Disclosure.Printing)) return;
         try
         {
             var printer = new PrintDialog
@@ -187,9 +204,19 @@ internal sealed class ExportPreviewWindow : Window
         catch (Exception error) when (ExportUi.IsExportError(error)) { _status.Text = L.Diagnostic(error.Message); }
     }
 
+    public void ForceCloseForLock()
+    {
+        _forceClosing = true;
+        try { _work?.Cancel(); } catch (ObjectDisposedException) { }
+        _document = null;
+        _view.Child = null;
+        _status.Text = string.Empty;
+        try { Close(); } catch (InvalidOperationException) { }
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (_work is not null) { _work.Cancel(); e.Cancel = true; }
+        if (!_forceClosing && _work is not null) { _work.Cancel(); e.Cancel = true; }
         base.OnClosing(e);
     }
 }

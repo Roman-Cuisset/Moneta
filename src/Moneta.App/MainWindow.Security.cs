@@ -1,8 +1,11 @@
+using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using Moneta.Core;
+using Moneta.Core.Presentation;
 using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
@@ -10,13 +13,15 @@ namespace Moneta.App;
 public partial class MainWindow
 {
     private WindowsSessionWatcher? _sessionWatcher;
-    private readonly AttachmentTempManager _attachmentTemps = new();
+    private readonly AttachmentTempManager _attachmentTemps;
     private int _lockingInProgress;
     private bool _draftSealFailed;
     private bool _saveCommittedBeforeLock;
     private string? _saveCommittedNewCopyName;
     private string? _lockedFolderLabel;
     private string? _draftSealFailureMessage;
+    private Guid _lastScrubbedProtectedDocId;
+    internal Func<NotesStore>? NotesStoreFactoryForTests { get; set; }
 
     private void InitializeSecurity()
     {
@@ -152,23 +157,246 @@ public partial class MainWindow
         }
     }
 
+    private void ScrubProtectedSettingsIfNeeded(MainViewModel model)
+    {
+        if (!_persistWindowPreferences || !_workspace.IsProtected || _workspace.IsLocked || model.IsDemo)
+            return;
+        if (_lastScrubbedProtectedDocId == model.DocumentId)
+            return;
+        _lastScrubbedProtectedDocId = model.DocumentId;
+        var catalogIds = new HashSet<Guid>();
+        foreach (var account in model.Accounts) catalogIds.Add(account.Account.Id);
+        foreach (var category in model.Categories) catalogIds.Add(category.Id);
+        foreach (var payee in model.Payees) catalogIds.Add(payee.Id);
+        foreach (var method in model.PaymentMethods) catalogIds.Add(method.Id);
+        foreach (var extra in model.ExtraFieldDefinitions) catalogIds.Add(extra.Id);
+
+        var cleaned = SettingsStore.ScrubProtectedDocumentMetadata(
+            App.Settings.Current, model.DocumentId, catalogIds, out var report);
+        if (report.TotalRemoved > 0)
+            App.SaveSettings(cleaned, this);
+    }
+
     private ModalDraftState[]? CaptureOpenModalDrafts()
     {
         List<ModalDraftState>? captured = null;
-        foreach (var child in OwnedWindows.Cast<Window>())
-        {
-            if (child is IRecoverableModal recoverable && recoverable.CaptureDraftState() is { } state)
-            {
-                captured ??= [];
-                captured.Add(state);
-            }
-        }
+        var visited = new HashSet<Window>();
+        CollectRecoverableModalDrafts(this, visited, ref captured);
         return captured?.ToArray();
+    }
+
+    private static void CollectRecoverableModalDrafts(Window root, HashSet<Window> visited, ref List<ModalDraftState>? captured)
+    {
+        foreach (var child in root.OwnedWindows.Cast<Window>().ToArray())
+        {
+            if (!visited.Add(child)) continue;
+            if (child is IRecoverableModal recoverable)
+            {
+                try
+                {
+                    if (recoverable.CaptureDraftState() is { } state)
+                    {
+                        captured ??= [];
+                        captured.Add(state);
+                    }
+                }
+                catch
+                {
+                    // Never allow a modal capture error to prevent capturing remaining drafts or locking.
+                }
+            }
+            CollectRecoverableModalDrafts(child, visited, ref captured);
+        }
+    }
+
+    private Transaction? ResolveLiveTransactionForRestore(MainViewModel model, Guid txId)
+    {
+        var pending = model.PendingChanges.FirstOrDefault(p => p.Value.Id == txId);
+        if (pending is not null)
+            return !pending.Value.IsDeleted && pending.Value.Valuation is null ? pending.Value : null;
+
+        var row = model.Rows.FirstOrDefault(r => r.Transaction.Id == txId)?.Transaction;
+        if (row is not null)
+            return !row.IsDeleted && row.Valuation is null ? row : null;
+
+        try
+        {
+            var found = _workspace.WithFile((f, _) => f.ReadTransactions([txId]));
+            return found.FirstOrDefault(t => !t.IsDeleted && t.Valuation is null);
+        }
+        catch (DocumentException)
+        {
+            return null;
+        }
+    }
+
+    internal Window? CreateRestoredModal(ModalDraftState state, out Action<Window>? onConfirmed)
+    {
+        onConfirmed = null;
+        if (_workspace.IsLocked || _workspace.Model is not { IsDemo: false } model)
+            return null;
+
+        Window? window = null;
+        switch (state.Kind)
+        {
+            case ModalDraftState.TransactionKind:
+                if (state.Fields.TryGetValue("accountId", out var accText) && Guid.TryParse(accText, out var accId))
+                {
+                    var accRow = model.Accounts.FirstOrDefault(a => a.Account.Id == accId && !a.Account.IsArchived);
+                    if (accRow is null) return null;
+                    model.SelectedAccount = accRow;
+                }
+                Transaction? editingTx = null;
+                if (state.TargetId is { } txId)
+                {
+                    editingTx = ResolveLiveTransactionForRestore(model, txId);
+                    if (editingTx is null || editingTx.Status == ReconciliationStatus.Reconciled)
+                        return null;
+                }
+                window = new TransactionWindow(model, editingTx, _workspace, _attachmentTemps) { Owner = this };
+                break;
+
+            case ModalDraftState.TransferKind:
+                if (state.Fields.TryGetValue("conversionId", out var convIdText) && Guid.TryParse(convIdText, out var convId))
+                {
+                    if (state.Fields.TryGetValue("conversionAccountId", out var convAccText) && Guid.TryParse(convAccText, out var convAccId))
+                    {
+                        var convAcc = model.Accounts.FirstOrDefault(a => a.Account.Id == convAccId && !a.Account.IsArchived);
+                        if (convAcc is null) return null;
+                        model.SelectedAccount = convAcc;
+                    }
+                    var convTx = ResolveLiveTransactionForRestore(model, convId);
+                    if (convTx is null || convTx.Status == ReconciliationStatus.Reconciled)
+                        return null;
+                    if (state.Fields.TryGetValue("conversionRevision", out var revText) &&
+                        long.TryParse(revText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var expectedRev) &&
+                        convTx.Revision != expectedRev)
+                        return null;
+                    if (model.Rows.FirstOrDefault(r => r.Transaction.Id == convId)?.TransferId is not null)
+                        return null;
+                    var convWindow = new TransferWindow(model) { Owner = this };
+                    convWindow.ConvertFrom(convTx);
+                    window = convWindow;
+                }
+                else
+                {
+                    TransferDetails? editingTransfer = null;
+                    if (state.TargetId is { } trId)
+                    {
+                        try { editingTransfer = model.GetTransfer(trId); }
+                        catch (Exception ex) when (IsLedgerError(ex)) { return null; }
+                        if (editingTransfer is null || editingTransfer.Value.IsDeleted || editingTransfer.HasReconciledLeg)
+                            return null;
+                    }
+                    window = new TransferWindow(model, editingTransfer) { Owner = this };
+                }
+                break;
+
+            case ModalDraftState.ReconciliationKind:
+                if (state.TargetId is { } recAccId)
+                {
+                    var recAcc = model.Accounts.FirstOrDefault(a => a.Account.Id == recAccId && !a.Account.IsArchived);
+                    if (recAcc is null) return null;
+                    model.SelectedAccount = recAcc;
+                }
+                if (!model.CanReconcile) return null;
+                window = new ReconciliationWindow(model) { Owner = this };
+                break;
+
+            case ModalDraftState.BudgetKind:
+                var doc = model.CaptureDocument();
+                BudgetPlan? origBudget = state.TargetId is { } bId ? doc.Budgets.FirstOrDefault(b => b.Id == bId) : null;
+                var month = origBudget?.Month ?? DateOnly.FromDateTime(DateTime.Today);
+                if (state.Fields.TryGetValue("month", out var monthText) &&
+                    DateOnly.TryParseExact(monthText?.Trim(), "MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedMonth))
+                    month = new DateOnly(parsedMonth.Year, parsedMonth.Month, 1);
+                window = new BudgetEditorWindow(doc, month, origBudget, currencies: model.CurrencyChoicesForNewUse()) { Owner = this };
+                onConfirmed = w =>
+                {
+                    if (w is BudgetEditorWindow budgetWin && budgetWin.Result is { } plan &&
+                        !_workspace.IsLocked && ReferenceEquals(_workspace.Model, model))
+                    {
+                        model.PutBudget(plan);
+                    }
+                };
+                break;
+
+            case ModalDraftState.ScheduleKind:
+                var mode = state.Fields.GetValueOrDefault("mode") ?? "new";
+                var posting = state.Fields.GetValueOrDefault("posting") == "1";
+                if (posting)
+                {
+                    if (state.TargetId is not { } occPlanId ||
+                        !state.Fields.TryGetValue("occurrenceNumber", out var occNumText) ||
+                        !int.TryParse(occNumText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var occNum))
+                        return null;
+                    var today = DateOnly.FromDateTime(DateTime.Today);
+                    var occurrence = model.ScheduleCalendar()
+                        .Between(DateOnly.MinValue, today.AddYears(20))
+                        .FirstOrDefault(o => o.PlanId == occPlanId && o.Number == occNum && o.Actionable);
+                    if (occurrence is null) return null;
+                    window = new ScheduleEditorWindow(model, occurrence: occurrence) { Owner = this };
+                    onConfirmed = w =>
+                    {
+                        if (w is ScheduleEditorWindow schedWin && !_workspace.IsLocked && ReferenceEquals(_workspace.Model, model))
+                            model.PostScheduleOccurrence(occurrence, schedWin.Terms, schedWin.Date, schedWin.RateProvenance);
+                    };
+                }
+                else if (mode == "edit")
+                {
+                    var plan = state.TargetId is { } planId
+                        ? model.Schedules.FirstOrDefault(p => p.Id == planId && !p.Retired)
+                        : null;
+                    if (plan is null) return null;
+                    window = new ScheduleEditorWindow(model, plan: plan) { Owner = this };
+                    onConfirmed = w =>
+                    {
+                        if (w is ScheduleEditorWindow schedWin && !_workspace.IsLocked && ReferenceEquals(_workspace.Model, model))
+                            model.EditSchedule(plan.Id, schedWin.Terms, schedWin.Rule, schedWin.Date, schedWin.Until, schedWin.AutoDraft.IsChecked == true);
+                    };
+                }
+                else
+                {
+                    window = new ScheduleEditorWindow(model) { Owner = this };
+                    onConfirmed = w =>
+                    {
+                        if (w is ScheduleEditorWindow schedWin && !_workspace.IsLocked && ReferenceEquals(_workspace.Model, model))
+                            model.AddSchedule(schedWin.Terms, schedWin.Rule, schedWin.Date, schedWin.Until, schedWin.AutoDraft.IsChecked == true);
+                    };
+                }
+                break;
+
+            case ModalDraftState.RulesKind:
+                window = new RulesWindow(_workspace, model) { Owner = this };
+                break;
+
+            case ModalDraftState.LoanKind:
+                window = new LoanWindow(model, _workspace.DisclosureWarning) { Owner = this };
+                break;
+
+            case ModalDraftState.InvestmentsKind:
+                window = CreateInvestmentsWindow();
+                break;
+
+            case ModalDraftState.NotesKind:
+                var notesStore = NotesStoreFactoryForTests?.Invoke();
+                window = new NotesWindow(notesStore) { Owner = this };
+                break;
+        }
+
+        if (window is IRecoverableModal target)
+        {
+            target.RestoreDraftState(state);
+            return window;
+        }
+
+        try { window?.Close(); } catch { }
+        return null;
     }
 
     private void RestoreModalDrafts(ModalDraftState[]? modals)
     {
-        if (modals is not { Length: > 0 } || _workspace.IsLocked || _workspace.Model is not { IsDemo: false } model)
+        if (modals is not { Length: > 0 } || _workspace.IsLocked || _workspace.Model is not { IsDemo: false })
             return;
         var restoredAny = false;
         foreach (var state in modals)
@@ -176,76 +404,34 @@ public partial class MainWindow
             Window? window = null;
             try
             {
-                switch (state.Kind)
+                window = CreateRestoredModal(state, out var onConfirmed);
+                if (window is not null)
                 {
-                    case ModalDraftState.TransactionKind:
-                        if (state.Fields.TryGetValue("accountId", out var accText) && Guid.TryParse(accText, out var accId))
-                        {
-                            var accRow = model.Accounts.FirstOrDefault(a => a.Account.Id == accId && !a.Account.IsArchived);
-                            if (accRow is null) break;
-                            model.SelectedAccount = accRow;
-                        }
-                        Transaction? editingTx = null;
-                        if (state.TargetId is { } txId)
-                        {
-                            editingTx = model.Rows.FirstOrDefault(r => r.Transaction.Id == txId)?.Transaction;
-                            if (editingTx is null)
-                            {
-                                var found = _workspace.WithFile((f, _) => f.ReadTransactions([txId]));
-                                editingTx = found.FirstOrDefault(t => !t.IsDeleted && t.Valuation is null);
-                            }
-                            if (editingTx is null) break;
-                        }
-                        window = new TransactionWindow(model, editingTx, _workspace, _attachmentTemps) { Owner = this };
-                        break;
-                    case ModalDraftState.TransferKind:
-                        TransferDetails? editingTransfer = null;
-                        if (state.TargetId is { } trId)
-                        {
-                            editingTransfer = _workspace.WithFile((f, _) => f.ReadTransfer(trId));
-                            if (editingTransfer is null || editingTransfer.Value.IsDeleted) break;
-                        }
-                        window = new TransferWindow(model, editingTransfer) { Owner = this };
-                        break;
-                    case ModalDraftState.ReconciliationKind:
-                        if (state.TargetId is { } recAccId)
-                        {
-                            var recAcc = model.Accounts.FirstOrDefault(a => a.Account.Id == recAccId && !a.Account.IsArchived);
-                            if (recAcc is null) break;
-                            model.SelectedAccount = recAcc;
-                        }
-                        if (!model.CanReconcile) break;
-                        window = new ReconciliationWindow(model) { Owner = this };
-                        break;
-                    case ModalDraftState.BudgetKind:
-                        var doc = model.CaptureDocument();
-                        var month = DateOnly.FromDateTime(DateTime.Today);
-                        BudgetPlan? origBudget = state.TargetId is { } bId ? doc.Budgets.FirstOrDefault(b => b.Id == bId) : null;
-                        window = new BudgetEditorWindow(doc, month, origBudget, currencies: model.CurrencyChoicesForNewUse()) { Owner = this };
-                        break;
-                    case ModalDraftState.ScheduleKind:
-                        window = new ScheduleEditorWindow(model) { Owner = this };
-                        break;
-                    case ModalDraftState.RulesKind:
-                        window = new RulesWindow(_workspace, model) { Owner = this };
-                        break;
-                    case ModalDraftState.LoanKind:
-                        window = new LoanWindow(model) { Owner = this };
-                        break;
-                    case ModalDraftState.InvestmentsKind:
-                        window = CreateInvestmentsWindow();
-                        break;
-                }
-                if (window is IRecoverableModal target)
-                {
-                    target.RestoreDraftState(state);
                     restoredAny = true;
                     var capturedWindow = window;
+                    var capturedConfirm = onConfirmed;
                     // Show non-blocking on the dispatcher without auto-submitting any financial mutation.
                     _ = Dispatcher.BeginInvoke(() =>
                     {
-                        if (!_workspace.IsLocked && IsLoaded)
-                            capturedWindow.ShowDialog();
+                        if (_workspace.IsLocked || !IsLoaded)
+                        {
+                            try { capturedWindow.Close(); } catch { }
+                            return;
+                        }
+                        try
+                        {
+                            if (capturedWindow.ShowDialog() == true)
+                                capturedConfirm?.Invoke(capturedWindow);
+                        }
+                        catch (Exception ex) when (IsLedgerError(ex))
+                        {
+                            MonetaDialog.Show(this, ex.Message, Title, DialogButtons.Ok, DialogKind.Warning);
+                        }
+                        finally
+                        {
+                            QuickTransaction.RefreshSuggestions();
+                            CommandManager.InvalidateRequerySuggested();
+                        }
                     }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
                 }
             }
@@ -261,16 +447,29 @@ public partial class MainWindow
     internal void CaptureAndStageDraftOnDispatcher()
     {
         if (!_workspace.IsProtected || _workspace.IsLocked) return;
+        byte[]? payload = null;
+        long epoch = 0;
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-            if (Dispatcher.CheckAccess()) CaptureAndStageDraftCore();
-            else Dispatcher.Invoke(CaptureAndStageDraftCore, System.Windows.Threading.DispatcherPriority.Send, cts.Token);
+            if (Dispatcher.CheckAccess())
+                (payload, epoch) = CaptureDraftPayloadOnUi();
+            else
+                (payload, epoch) = Dispatcher.Invoke(CaptureDraftPayloadOnUi, System.Windows.Threading.DispatcherPriority.Send, cts.Token);
+
+            // Stage off the UI dispatcher thread so ProtectedSession.sync is never acquired on the UI thread.
+            if (payload is not null)
+                _workspace.StageDraftBytesIfCurrent(payload, epoch);
         }
         catch (Exception ex)
         {
             _draftSealFailed = true;
             _draftSealFailureMessage = ex is DocumentException dex ? dex.Message : L.Get("Security.DraftSealFailedDetail");
+        }
+        finally
+        {
+            if (payload is not null)
+                System.Security.Cryptography.CryptographicOperations.ZeroMemory(payload);
         }
     }
 
@@ -283,20 +482,6 @@ public partial class MainWindow
             _workspace.Model.SelectedRow?.Transaction.Id,
             _workspace.Model.PageOffset,
             CaptureOpenModalDrafts());
-    }
-
-    private void CaptureAndStageDraftCore()
-    {
-        var (payload, epoch) = CaptureDraftPayloadOnUi();
-        if (payload is null) return;
-        try
-        {
-            _workspace.StageDraftBytesIfCurrent(payload, epoch);
-        }
-        finally
-        {
-            System.Security.Cryptography.CryptographicOperations.ZeroMemory(payload);
-        }
     }
 
     internal async Task LockNowAsync(LockReason reason = LockReason.Manual)
@@ -325,8 +510,16 @@ public partial class MainWindow
             }
 
             // Immediately neutralize UI on the dispatcher BEFORE waiting for any in-flight save/drain.
-            if (Dispatcher.CheckAccess()) ApplyLockedVisualState(reason);
-            else await Dispatcher.InvokeAsync(() => ApplyLockedVisualState(reason));
+            // Never let a UI teardown exception prevent cryptographic lock of the session!
+            try
+            {
+                if (Dispatcher.CheckAccess()) ApplyLockedVisualState(reason);
+                else await Dispatcher.InvokeAsync(() => ApplyLockedVisualState(reason));
+            }
+            catch
+            {
+                // Keep proceeding to cryptographic session lock.
+            }
 
             await Task.Run(() =>
             {
@@ -367,28 +560,66 @@ public partial class MainWindow
         }
     }
 
+    private static void CollectOwnedWindowsBottomUp(Window root, HashSet<Window> visited, List<Window> result)
+    {
+        foreach (var child in root.OwnedWindows.Cast<Window>().ToArray())
+        {
+            if (!visited.Add(child)) continue;
+            CollectOwnedWindowsBottomUp(child, visited, result);
+            result.Add(child);
+        }
+    }
+
     private void ApplyLockedVisualState(LockReason reason)
     {
         try
         {
-            // Cancel background jobs and discard temporary extracted attachments.
+            // Cancel background jobs, timers, and discard temporary extracted attachments.
             CancelBackup();
             _rateSelection?.Cancel();
+            _columnSaveTimer.Stop();
+            _columnsDocumentId = Guid.Empty;
+            _columnsDocumentProtected = false;
+            _lastScrubbedProtectedDocId = Guid.Empty;
             _attachmentTemps.CleanupOwned();
 
-            // Close all secondary windows owned by MainWindow (force-close busy backup history).
-            foreach (var child in OwnedWindows.Cast<Window>().ToArray())
+            // Close all secondary and nested windows bottom-up so no modal or busy window can block lock.
+            var visited = new HashSet<Window> { this };
+            var toClose = new List<Window>();
+            CollectOwnedWindowsBottomUp(this, visited, toClose);
+            if (Application.Current is { } app)
+            {
+                foreach (var win in app.Windows.Cast<Window>().ToArray())
+                {
+                    if (!visited.Add(win)) continue;
+                    CollectOwnedWindowsBottomUp(win, visited, toClose);
+                    toClose.Add(win);
+                }
+            }
+            foreach (var win in toClose)
             {
                 try
                 {
-                    if (child is BackupHistoryWindow bh) bh.ForceCloseForLock();
-                    else child.Close();
+                    if (win is ILockClosable closable) closable.ForceCloseForLock();
+                    else win.Close();
                 }
                 catch { }
+                if (win.IsVisible)
+                {
+                    try { win.Hide(); } catch { }
+                }
             }
             _searchWindow = null;
+            _searchSnapshot = null;
+            _searchPath = null;
 
-            // Truly wipe UI state, not just an overlay!
+            // Detach handlers from old model and truly wipe UI state, not just an overlay!
+            if (DataContext is MainViewModel previousModel)
+            {
+                PropertyChangedEventManager.RemoveHandler(previousModel, DraftHistoryChanged, nameof(MainViewModel.UndoDraftDescription));
+                PropertyChangedEventManager.RemoveHandler(previousModel, RateTarget_Changed, nameof(MainViewModel.DisplayCurrency));
+                PropertyChangedEventManager.RemoveHandler(previousModel, RefreshExtraColumns, nameof(MainViewModel.ExtraFieldDefinitions));
+            }
             DataContext = null;
             TransactionsGrid.ItemsSource = null;
             RefreshExtraColumns();
@@ -432,6 +663,8 @@ public partial class MainWindow
         {
             LockedOverlay.Visibility = Visibility.Visible;
             AccountRegisterLayout.Visibility = Visibility.Collapsed;
+            StartPanel.Visibility = Visibility.Collapsed;
+            ToolbarDocumentSelector.Visibility = Visibility.Collapsed;
             throw;
         }
     }

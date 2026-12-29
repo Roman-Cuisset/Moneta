@@ -19,6 +19,25 @@ public sealed record RegisterColumnPreference(string Key, bool Visible, double W
 
 public sealed record CheckNumberingPreference(bool Enabled, int StartNumber, string PaymentMethod);
 
+public sealed record ProtectedMetadataScrubReport(
+    int RegisterLayoutsRemoved,
+    int RegisterExtraColumnsRemoved,
+    int ReportCategoryFiltersRemoved,
+    int SavedLedgerFiltersRemoved,
+    int ChartTemplatesRemoved,
+    int CheckNumberingRemoved,
+    int BankImportProfileReferencesRemoved)
+{
+    public int TotalRemoved =>
+        RegisterLayoutsRemoved +
+        RegisterExtraColumnsRemoved +
+        ReportCategoryFiltersRemoved +
+        SavedLedgerFiltersRemoved +
+        ChartTemplatesRemoved +
+        CheckNumberingRemoved +
+        BankImportProfileReferencesRemoved;
+}
+
 public sealed record LocalSettings
 {
     public string Theme { get; init; } = "Light";
@@ -79,6 +98,115 @@ public sealed class SettingsStore
     public string FilePath { get; }
     public LocalSettings Current { get; private set; } = new();
     public string? LoadError => _loadFailure?.Message;
+
+    /// <summary>
+    /// Removes only plaintext metadata entries associated with a specific protected document ID
+    /// (and any bank import reference rules targeting its catalog IDs), preserving all unrelated
+    /// plain-document settings and global user preferences.
+    /// </summary>
+    public static LocalSettings ScrubProtectedDocumentMetadata(
+        LocalSettings settings,
+        Guid documentId,
+        IReadOnlySet<Guid>? catalogIds,
+        out ProtectedMetadataScrubReport report)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (documentId == Guid.Empty)
+        {
+            report = new ProtectedMetadataScrubReport(0, 0, 0, 0, 0, 0, 0);
+            return settings;
+        }
+
+        var docKey = documentId.ToString("D");
+        var checkPrefix = docKey + "|";
+
+        static (Dictionary<string, TValue> Next, int Removed) ScrubByExactKey<TValue>(
+            Dictionary<string, TValue> source, string targetKey)
+        {
+            var removed = 0;
+            foreach (var k in source.Keys)
+            {
+                if (string.Equals(k, targetKey, StringComparison.OrdinalIgnoreCase))
+                    removed++;
+            }
+            if (removed == 0) return (source, 0);
+            var next = new Dictionary<string, TValue>(source.Count - removed);
+            foreach (var (k, v) in source)
+            {
+                if (!string.Equals(k, targetKey, StringComparison.OrdinalIgnoreCase))
+                    next[k] = v;
+            }
+            return (next, removed);
+        }
+
+        var (layouts, layoutsRemoved) = ScrubByExactKey(settings.RegisterLayouts, docKey);
+        var (extraCols, extraColsRemoved) = ScrubByExactKey(settings.RegisterExtraColumns, docKey);
+        var (catFilters, catFiltersRemoved) = ScrubByExactKey(settings.ReportCategoryFilters, docKey);
+        var (savedFilters, savedFiltersRemoved) = ScrubByExactKey(settings.SavedLedgerFilters, docKey);
+        var (chartTemplates, chartTemplatesRemoved) = ScrubByExactKey(settings.ChartTemplates, docKey);
+
+        var checkRemoved = 0;
+        foreach (var k in settings.CheckNumbering.Keys)
+        {
+            if (k.StartsWith(checkPrefix, StringComparison.OrdinalIgnoreCase))
+                checkRemoved++;
+        }
+        var checkNumbering = settings.CheckNumbering;
+        if (checkRemoved > 0)
+        {
+            checkNumbering = new Dictionary<string, CheckNumberingPreference>(settings.CheckNumbering.Count - checkRemoved);
+            foreach (var (k, v) in settings.CheckNumbering)
+            {
+                if (!k.StartsWith(checkPrefix, StringComparison.OrdinalIgnoreCase))
+                    checkNumbering[k] = v;
+            }
+        }
+
+        var profileRefsRemoved = 0;
+        var profiles = settings.BankImportProfiles;
+        if (catalogIds is { Count: > 0 } && settings.BankImportProfiles.Count > 0)
+        {
+            List<BankImportProfile>? updatedProfiles = null;
+            for (var i = 0; i < settings.BankImportProfiles.Count; i++)
+            {
+                var profile = settings.BankImportProfiles[i];
+                if (profile.References is not { Count: > 0 } refs) continue;
+                var removedHere = refs.Count(r => catalogIds.Contains(r.TargetId));
+                if (removedHere == 0) continue;
+                profileRefsRemoved += removedHere;
+                updatedProfiles ??= [.. settings.BankImportProfiles];
+                updatedProfiles[i] = profile with
+                {
+                    References = refs.Where(r => !catalogIds.Contains(r.TargetId)).ToArray()
+                };
+            }
+            if (updatedProfiles is not null)
+                profiles = updatedProfiles;
+        }
+
+        report = new ProtectedMetadataScrubReport(
+            layoutsRemoved,
+            extraColsRemoved,
+            catFiltersRemoved,
+            savedFiltersRemoved,
+            chartTemplatesRemoved,
+            checkRemoved,
+            profileRefsRemoved);
+
+        if (report.TotalRemoved == 0)
+            return settings;
+
+        return settings with
+        {
+            RegisterLayouts = layouts,
+            RegisterExtraColumns = extraCols,
+            ReportCategoryFilters = catFilters,
+            SavedLedgerFilters = savedFilters,
+            ChartTemplates = chartTemplates,
+            CheckNumbering = checkNumbering,
+            BankImportProfiles = profiles
+        };
+    }
 
     public void Load()
     {

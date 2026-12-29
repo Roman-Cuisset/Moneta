@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using Moneta.Core;
 using Moneta.Core.Presentation;
 using Moneta.Infrastructure.Exports;
+using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
 
@@ -13,14 +14,16 @@ public partial class LoanWindow : Window, IRecoverableModal
     private sealed record RowView(int Number, string DateText, string Payment, string Principal, string Interest, string Insurance, string Fees, string Remaining);
 
     private readonly MainViewModel? _model;
+    private readonly Func<Disclosure, string?>? _disclosureWarning;
     private Guid _editingId = Guid.NewGuid();
     private LoanTerms? _currentTerms;
     private LoanScheduleSummary? _currentSummary;
     private EarlyRepaymentComparison? _currentEarly;
 
-    public LoanWindow(MainViewModel? model = null)
+    public LoanWindow(MainViewModel? model = null, Func<Disclosure, string?>? disclosureWarning = null)
     {
         _model = model;
+        _disclosureWarning = disclosureWarning;
         InitializeComponent();
         IReadOnlyList<Currency> currencies = model is not null ? model.CurrencyChoicesForNewUse() : new CurrencyRegistry().Currencies;
         LoanCurrency.ItemsSource = currencies;
@@ -275,7 +278,7 @@ public partial class LoanWindow : Window, IRecoverableModal
     {
         if (_currentTerms is null || _currentSummary is null) return;
         new ExportPreviewWindow(PrintableContent.LoanSchedule(_currentTerms, _currentSummary, _currentEarly, L.Culture, L.FormatCulture),
-            exportTable: true) { Owner = this }.ShowDialog();
+            exportTable: true, disclosureWarning: _disclosureWarning) { Owner = this }.ShowDialog();
     }
 
     private static bool TryParseDecimal(string text, out decimal value)

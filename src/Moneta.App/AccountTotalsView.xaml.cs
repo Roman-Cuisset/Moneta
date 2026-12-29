@@ -67,7 +67,18 @@ public partial class AccountTotalsView : UserControl
     private void Details_Click(object sender, RoutedEventArgs args) =>
         ShowDialog(Window.GetWindow(this), _workspace!, Target.SelectedItem as Currency, Archived.IsChecked == true);
 
-    private void WorkspaceChanged(object? sender, EventArgs args) => Reload();
+    private void WorkspaceChanged(object? sender, EventArgs args)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.BeginInvoke(() =>
+            {
+                if (IsLoaded) Reload();
+            });
+            return;
+        }
+        if (IsLoaded) Reload();
+    }
     private void RatesChanged(object? sender, EventArgs args) => Dispatcher.BeginInvoke(() =>
     {
         if (!IsLoaded) return;
@@ -85,6 +96,15 @@ public partial class AccountTotalsView : UserControl
     private async void Reload()
     {
         _read?.Cancel();
+        if (_workspace is null || _workspace.IsLocked || _workspace.Model is null)
+        {
+            _balances = null;
+            _displayedTotal = null;
+            Net.Text = string.Empty;
+            Today.Text = Subtotals.Text = string.Empty;
+            Accounts.ItemsSource = null;
+            return;
+        }
         using var request = new CancellationTokenSource();
         _read = request;
         _balances = null;
@@ -95,15 +115,15 @@ public partial class AccountTotalsView : UserControl
         _date = App.Rates.Today;
         try
         {
-            var balances = await _workspace!.ReadBalancesAsync(_date, request.Token);
-            if (request.IsCancellationRequested) return;
+            var balances = await _workspace.ReadBalancesAsync(_date, request.Token);
+            if (request.IsCancellationRequested || !IsLoaded || _workspace.IsLocked) return;
             _balances = balances;
             RenderTotals();
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
-        catch (Exception error) when (error is DocumentException or OverflowException or ArgumentException)
+        catch (Exception error) when (error is DocumentException or OverflowException or ArgumentException or InvalidOperationException)
         {
-            if (!request.IsCancellationRequested) Net.Text = L.Diagnostic(error.Message);
+            if (!request.IsCancellationRequested && IsLoaded) Net.Text = L.Diagnostic(error.Message);
         }
         finally { if (_read == request) _read = null; }
     }
@@ -184,7 +204,7 @@ public partial class AccountTotalsView : UserControl
             new(title, [L.Get("Export.ConvertedNet")], [1],
                 [new[] { total.Total is { } value ? MoneyFormatter.Format(value, target) : L.Get("Export.Unavailable") }])
         ]) { FormatCulture = L.FormatCulture };
-        new ExportPreviewWindow(content, exportTable: true) { Owner = Window.GetWindow(this) }.ShowDialog();
+        new ExportPreviewWindow(content, exportTable: true, disclosureWarning: _workspace is { } ws ? ws.DisclosureWarning : null) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 
     private string Describe(AccountValue row, Currency target)

@@ -31,6 +31,7 @@ public partial class QuickEntry : UserControl
     private Guid? _prefilledFrom;
     private string _noticeMessage = string.Empty;
     private CultureInfo _inputCulture = L.FormatCulture;
+    private bool _isProtected;
     private bool _staging;
     private int _suppressPrefillCount;
 
@@ -59,10 +60,11 @@ public partial class QuickEntry : UserControl
         return new PrefillGuard(this);
     }
 
-    internal void SetDocument(MainViewModel? model)
+    internal void SetDocument(MainViewModel? model, bool isProtected = false)
     {
         if (_model is not null) PropertyChangedEventManager.RemoveHandler(_model, ModelChanged, string.Empty);
         _model = model;
+        _isProtected = isProtected;
         _account = null;
         _buffers.Clear();
         _prefilledFrom = null;
@@ -325,7 +327,7 @@ public partial class QuickEntry : UserControl
                 if (match is not null)
                     draft = RuleEngine.ApplyToDraft(draft, match, doc);
             }
-            var preference = _model.IsDemo ? null : CheckNumberingSettings.Get(_model.DocumentId, _account.Id);
+            var preference = _model.IsDemo || _isProtected ? null : CheckNumberingSettings.Get(_model.DocumentId, _account.Id);
             if (preference is { Enabled: true } check && fields.Notes.Length == 0 &&
                 CheckNumberingSettings.MatchesMethod(fields.PaymentMode, check.PaymentMethod))
                 draft = draft with { Notes = CheckNumbering.Format(_model.NextCheckNumber(_account.Id, check.StartNumber)) };
@@ -348,34 +350,87 @@ public partial class QuickEntry : UserControl
 
     internal QuickEntryDraftState? CaptureDraftState()
     {
-        if (_account is null || !HasCurrentDraft()) return null;
-        var fields = ReadFields();
-        return new QuickEntryDraftState(
-            fields.Date,
-            fields.Payee,
-            fields.Category,
-            fields.Subcategory,
-            fields.PaymentMode,
-            fields.Amount,
-            fields.Notes,
-            fields.Direction == 1,
-            _account.Id);
+        var otherBuffers = _buffers.Count == 0
+            ? null
+            : _buffers.Select(pair =>
+            {
+                var accCurrency = _model?.Accounts.FirstOrDefault(a => a.Account.Id == pair.Key)?.Account.Currency;
+                var dateText = TranslateDate(pair.Value.Fields.Date, pair.Value.Culture);
+                var amountText = accCurrency is not null
+                    ? TranslateAmount(pair.Value.Fields.Amount, pair.Value.Culture, accCurrency)
+                    : pair.Value.Fields.Amount;
+                return new QuickEntryDraftState(
+                    dateText,
+                    pair.Value.Fields.Payee,
+                    pair.Value.Fields.Category,
+                    pair.Value.Fields.Subcategory,
+                    pair.Value.Fields.PaymentMode,
+                    amountText,
+                    pair.Value.Fields.Notes,
+                    pair.Value.Fields.Direction == 1,
+                    pair.Key);
+            }).ToArray();
+
+        if (_account is not null && HasCurrentDraft())
+        {
+            var fields = ReadFields();
+            return new QuickEntryDraftState(
+                fields.Date,
+                fields.Payee,
+                fields.Category,
+                fields.Subcategory,
+                fields.PaymentMode,
+                fields.Amount,
+                fields.Notes,
+                fields.Direction == 1,
+                _account.Id,
+                otherBuffers);
+        }
+
+        if (otherBuffers is { Length: > 0 })
+        {
+            return new QuickEntryDraftState(null, null, null, null, null, null, null, false, null, otherBuffers);
+        }
+
+        return null;
     }
 
     internal void RestoreDraftState(QuickEntryDraftState? state)
     {
-        if (state is null || _account is null) return;
-        if (state.AccountId is { } id && _account.Id != id) return;
-        SetFields(new TransactionEntry(
-            state.DateText ?? _baseline.Date,
-            state.IsIncome ? 1 : 0,
-            state.Amount ?? string.Empty,
-            string.Empty,
-            state.Method ?? string.Empty,
-            state.Payee ?? string.Empty,
-            state.Category ?? string.Empty,
-            state.Subcategory ?? string.Empty,
-            state.Details ?? string.Empty));
+        if (state is null || _model is null) return;
+
+        void ApplyEntry(QuickEntryDraftState entry)
+        {
+            if (entry.AccountId is not { } id) return;
+            var txEntry = new TransactionEntry(
+                entry.DateText ?? _baseline.Date,
+                entry.IsIncome ? 1 : 0,
+                entry.Amount ?? string.Empty,
+                string.Empty,
+                entry.Method ?? string.Empty,
+                entry.Payee ?? string.Empty,
+                entry.Category ?? string.Empty,
+                entry.Subcategory ?? string.Empty,
+                entry.Details ?? string.Empty);
+
+            if (_account is not null && _account.Id == id)
+            {
+                SetFields(txEntry);
+            }
+            else if (_model.Accounts.Any(a => a.Account.Id == id && !a.Account.IsArchived))
+            {
+                _buffers[id] = new(txEntry, BlankEntry(), L.FormatCulture);
+            }
+        }
+
+        if (state.OtherAccounts is { Length: > 0 } others)
+        {
+            foreach (var other in others) ApplyEntry(other);
+        }
+        if (state.AccountId is not null)
+        {
+            ApplyEntry(state);
+        }
         RefreshLabels();
     }
 

@@ -71,15 +71,31 @@ public sealed partial class MonetaFile
     }
 
     public static MonetaFile CreateProtected(string path, FinancialDocument snapshot, ReadOnlySpan<char> password,
-        IReadOnlyCollection<TransactionChange>? changes = null, IReadOnlyCollection<TransferChange>? transfers = null)
+        IReadOnlyCollection<TransactionChange>? changes = null, IReadOnlyCollection<TransferChange>? transfers = null,
+        IReadOnlyCollection<AttachmentEdit>? attachments = null)
     {
         path = ValidatePath(path, false);
         ValidateSnapshot(snapshot);
         using var key = ProtectionKey.Derive(password);
         using var db = MemoryDatabase();
-        var created = Initialize(db, Freeze(snapshot), changes?.ToArray() ?? [], transfers?.ToArray() ?? [], null);
+        var created = Initialize(db, Freeze(snapshot), changes?.ToArray() ?? [], transfers?.ToArray() ?? [], null, attachments);
         return PublishNew(path, key, db, created);
     }
+
+    public void VerifyPassword(ReadOnlySpan<char> password)
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        var key = Key;
+        using var candidate = ProtectionKey.Derive(password, key.Salt);
+        if (!key.Matches(candidate))
+            throw ProtectedEnvelope.Failure();
+    }
+
+    public static void ValidatePasswordStrength(ReadOnlySpan<char> password) =>
+        ProtectionKey.ValidatePassword(password);
+
+    public static void ValidateNewFilePath(string path) =>
+        _ = ValidatePath(path, false);
 
     public static MonetaFile MigrateProtectedCopy(string source, string destination, string recoveryPath, ReadOnlySpan<char> password)
     {

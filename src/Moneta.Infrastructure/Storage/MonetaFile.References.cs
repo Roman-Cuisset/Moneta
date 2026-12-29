@@ -38,8 +38,12 @@ public sealed partial class MonetaFile : IReferenceSource, ICheckNumberSource
             SELECT transaction_id,label,coalesce(notes,'')
             FROM Transactions
             WHERE account_id=$account AND is_deleted=0
-              AND (label LIKE 'n°%' OR notes LIKE 'n°%' OR label LIKE 'N°%' OR notes LIKE 'N°%'
-                OR label LIKE 'no %' OR notes LIKE 'no %' OR label LIKE 'No %' OR notes LIKE 'No %');
+              AND (ltrim(label, ' ' || char(9, 10, 13, 160)) LIKE 'n°%'
+                OR ltrim(coalesce(notes,''), ' ' || char(9, 10, 13, 160)) LIKE 'n°%'
+                OR ltrim(label, ' ' || char(9, 10, 13, 160)) LIKE 'N°%'
+                OR ltrim(coalesce(notes,''), ' ' || char(9, 10, 13, 160)) LIKE 'N°%'
+                OR ltrim(label, ' ' || char(9, 10, 13, 160)) LIKE 'no%'
+                OR ltrim(coalesce(notes,''), ' ' || char(9, 10, 13, 160)) LIKE 'no%');
             """;
         command.Parameters.AddWithValue("$account", accountId.ToString("D"));
         var result = new List<(Guid Id, string Label, string Notes)>();

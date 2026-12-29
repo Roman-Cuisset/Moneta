@@ -110,7 +110,7 @@ internal sealed class LedgerTable(ExportLedger ledger)
             ExportColumn.Currency => new(currency.Code),
             ExportColumn.Reference => new(transfer?.Reference),
             ExportColumn.Notes => new(entry.Details),
-            ExportColumn.CheckNumber => new(CheckNumbering.TryParse(entry.Details, out var number) ? number.ToString(CultureInfo.InvariantCulture) : null),
+            ExportColumn.CheckNumber => new(CheckNumbering.TryParse(entry.Details, entry.Label, out var number) ? number.ToString(CultureInfo.InvariantCulture) : null),
             ExportColumn.Reconciliation => new(entry.Status.ToString()),
             ExportColumn.ReconciliationDate => new(entry.MarkedOn),
             ExportColumn.TransferId => new(transfer?.Id.ToString("D")),

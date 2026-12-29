@@ -6,6 +6,8 @@ namespace Moneta.Infrastructure.Storage;
 
 public sealed partial class MonetaFile
 {
+    public const int MaxFrozenReports = 256;
+    public const long MaxFrozenReportsTotalBytes = 64L * 1024 * 1024;
     private const string BudgetSql = """
         CREATE TABLE Budgets (
             budget_id TEXT NOT NULL PRIMARY KEY,
@@ -97,6 +99,12 @@ public sealed partial class MonetaFile
 
         var reports = new List<FrozenReport>();
         var frozenAccounts = new Dictionary<Guid, int>();
+        query.CommandText = "SELECT count(*), coalesce(sum(length(CAST(payload AS BLOB))), 0) FROM FrozenReports;";
+        using (var bounds = query.ExecuteReader())
+        {
+            if (bounds.Read() && (bounds.GetInt64(0) > MaxFrozenReports || bounds.GetInt64(1) > MaxFrozenReportsTotalBytes))
+                throw Error(DocumentError.SizeLimit, L.Get("Security.Size"));
+        }
         query.CommandText = "SELECT report_id,predecessor_id,name,captured_utc,sha256,payload FROM FrozenReports ORDER BY report_id;";
         using (var reader = query.ExecuteReader())
             while (reader.Read())
@@ -154,6 +162,8 @@ public sealed partial class MonetaFile
         if (value.Budgets.Select(item => item.Id).Distinct().Count() != value.Budgets.Count)
             throw new ArgumentException(L.Get("MonetaFile.DoubleBudgetIdentifier"));
         foreach (var budget in value.Budgets) budget.Validate(value);
+        if (value.FrozenReports.Count > MaxFrozenReports)
+            throw new ArgumentException(L.Get("Security.Size"));
         ValidateReportFamily(value.FrozenReports);
     }
 

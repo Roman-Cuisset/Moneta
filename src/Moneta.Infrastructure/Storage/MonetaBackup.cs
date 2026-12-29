@@ -167,7 +167,7 @@ public static class MonetaBackup
 
     public static MonetaFile SaveAs(MonetaFile source, string destination, FinancialDocument metadata,
         IReadOnlyCollection<TransactionChange> changes, ReconciliationBatch? reconciliation = null,
-        IReadOnlyCollection<TransferChange>? transfers = null) => Execute(() =>
+        IReadOnlyCollection<TransferChange>? transfers = null, IReadOnlyCollection<AttachmentEdit>? attachments = null) => Execute(() =>
     {
         ArgumentNullException.ThrowIfNull(source);
         source.RequirePlainStorage();
@@ -187,7 +187,7 @@ public static class MonetaBackup
             // Only the owned work copy is writable; failure leaves the source and drafts untouched.
             using (var candidate = MonetaFile.Open(temporary))
             {
-                candidate.Save(metadata, changes, reconciliation, transfers);
+                candidate.Save(metadata, changes, reconciliation, transfers, attachments);
                 expected = Digest(candidate.Snapshot);
             }
             if (!OperatingSystem.IsWindows()) File.Delete(temporary + ".lock");

@@ -5,10 +5,11 @@ using System.Windows.Input;
 
 namespace Moneta.App;
 
-public partial class NotesWindow : Window
+public partial class NotesWindow : Window, ILockClosable, IRecoverableModal
 {
     private readonly NotesStore _store;
     private string _saved;
+    private bool _forceClosing;
 
     public NotesWindow(NotesStore? store = null)
     {
@@ -66,9 +67,33 @@ public partial class NotesWindow : Window
         }
     }
 
+    public void ForceCloseForLock()
+    {
+        _forceClosing = true;
+        Body.Clear();
+        StatusText.Text = string.Empty;
+        try { Close(); } catch (InvalidOperationException) { }
+    }
+
+    public ModalDraftState? CaptureDraftState()
+    {
+        if (!Dirty) return null;
+        return new ModalDraftState(ModalDraftState.NotesKind, null, new Dictionary<string, string?>
+        {
+            ["body"] = Body.Text
+        });
+    }
+
+    public void RestoreDraftState(ModalDraftState state)
+    {
+        if (state.Kind != ModalDraftState.NotesKind) return;
+        if (state.Fields.TryGetValue("body", out var body) && body is not null)
+            Body.Text = body;
+    }
+
     private void Notes_Closing(object? sender, CancelEventArgs e)
     {
-        if (!Dirty) return;
+        if (_forceClosing || !Dirty) return;
         var answer = MonetaDialog.Show(this, L.Get("Notes.UnsavedPrompt"), L.Get("Notes.Title"),
             DialogButtons.SaveDiscardCancel, DialogKind.Question);
         if (answer == DialogChoice.Cancel) { e.Cancel = true; return; }

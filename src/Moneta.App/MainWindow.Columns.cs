@@ -17,6 +17,7 @@ public partial class MainWindow
     private readonly Dictionary<DataGridColumn, string> _columnKeys = [];
     private readonly DispatcherTimer _columnSaveTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private Guid _columnsDocumentId;
+    private bool _columnsDocumentProtected;
     private bool _applyingColumns;
     private readonly Dictionary<Guid, DataGridColumn> _extraColumns = [];
 
@@ -62,15 +63,21 @@ public partial class MainWindow
 
     internal void ApplyRegisterColumnLayoutForCurrentDocument()
     {
-        var documentId = _workspace.Model is { IsDemo: false } model ? model.DocumentId : Guid.Empty;
-        if (documentId != _columnsDocumentId)
+        var isProtected = _workspace.IsProtected;
+        var documentId = !isProtected && _workspace.Model is { IsDemo: false } model ? model.DocumentId : Guid.Empty;
+        if (documentId != _columnsDocumentId || isProtected != _columnsDocumentProtected)
         {
-            if (_columnsDocumentId != Guid.Empty)
+            if (_columnsDocumentId != Guid.Empty && !_columnsDocumentProtected)
             {
                 if (_columnSaveTimer.IsEnabled) _columnSaveTimer.Stop();
                 SaveRegisterColumnLayout();
             }
+            else if (_columnSaveTimer.IsEnabled)
+            {
+                _columnSaveTimer.Stop();
+            }
             _columnsDocumentId = documentId;
+            _columnsDocumentProtected = isProtected;
         }
         ApplyRegisterColumnLayout(_columnsDocumentId);
     }
@@ -81,7 +88,8 @@ public partial class MainWindow
         _applyingColumns = true;
         try
         {
-            var prefs = documentId != Guid.Empty && App.Settings.Current.RegisterLayouts.TryGetValue(documentId.ToString("D"), out var stored)
+            var prefs = !_columnsDocumentProtected && documentId != Guid.Empty &&
+                App.Settings.Current.RegisterLayouts.TryGetValue(documentId.ToString("D"), out var stored)
                 ? stored.ToDictionary(item => item.Key, item => item) : null;
             var columns = _layoutColumns.Where(column => ColumnKey(column) is not null).ToArray();
             var ordered = columns.Select((column, fallback) =>
@@ -128,7 +136,7 @@ public partial class MainWindow
 
     private void SaveRegisterColumnLayout()
     {
-        if (!_persistWindowPreferences || _applyingColumns || _columnsDocumentId == Guid.Empty) return;
+        if (!_persistWindowPreferences || _applyingColumns || _columnsDocumentProtected || _workspace.IsProtected || _columnsDocumentId == Guid.Empty) return;
         var prefs = CaptureRegisterColumns();
         var key = _columnsDocumentId.ToString("D");
         var previous = App.Settings.Current.RegisterLayouts;
@@ -170,12 +178,15 @@ public partial class MainWindow
 
     private void ResetRegisterColumns_Click(object sender, RoutedEventArgs e)
     {
-        var key = _columnsDocumentId.ToString("D");
+        _columnSaveTimer.Stop();
         var updated = new Dictionary<string, IReadOnlyList<RegisterColumnPreference>>(App.Settings.Current.RegisterLayouts);
         var extras = new Dictionary<string, IReadOnlyList<Guid>>(App.Settings.Current.RegisterExtraColumns);
-        updated.Remove(key);
-        extras.Remove(key);
-        _columnSaveTimer.Stop();
+        if (!_columnsDocumentProtected && !_workspace.IsProtected && _columnsDocumentId != Guid.Empty)
+        {
+            var key = _columnsDocumentId.ToString("D");
+            updated.Remove(key);
+            extras.Remove(key);
+        }
         if (App.SaveSettings(App.Settings.Current with { RegisterLayouts = updated, RegisterExtraColumns = extras,
                 SignedRegisterAmount = false, CompactRegister = false }, this))
         {

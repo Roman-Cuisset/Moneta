@@ -5,25 +5,29 @@ using System.Windows;
 using Microsoft.Win32;
 using Moneta.Core;
 using Moneta.Infrastructure.ExchangeRates;
+using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
 
-public partial class HistoricalValuationWindow : Window
+public partial class HistoricalValuationWindow : Window, ILockClosable
 {
     private static CultureInfo DisplayCulture => L.FormatCulture;
     private readonly HistoricalValuation _engine;
     private readonly Func<CancellationToken, HistoricalInput>? _flow;
     private readonly Func<DateOnly, CancellationToken, HistoricalInput>? _balance;
+    private readonly Func<Disclosure, string?>? _disclosureWarning;
     private CancellationTokenSource? _operation;
     private HistoricalProof? _proof;
     private bool _closed;
 
     public HistoricalValuationWindow(HistoricalValuation engine, IEnumerable<Currency> currencies, RateProvider provider,
-        Func<CancellationToken, HistoricalInput>? flow = null, Func<DateOnly, CancellationToken, HistoricalInput>? balance = null)
+        Func<CancellationToken, HistoricalInput>? flow = null, Func<DateOnly, CancellationToken, HistoricalInput>? balance = null,
+        Func<Disclosure, string?>? disclosureWarning = null)
     {
         _engine = engine;
         _flow = flow;
         _balance = balance;
+        _disclosureWarning = disclosureWarning;
         InitializeComponent();
         var choices = currencies.ToArray();
         SourceChoice.ItemsSource = TargetChoice.ItemsSource = choices;
@@ -132,9 +136,22 @@ public partial class HistoricalValuationWindow : Window
     private void Cancel_Click(object sender, RoutedEventArgs e) => _operation?.Cancel();
     private void Offline_Changed(object sender, RoutedEventArgs e) { if (Refresh is not null) Refresh.IsEnabled = Offline.IsChecked != true; }
 
+    public void ForceCloseForLock()
+    {
+        _closed = true;
+        try { _operation?.Cancel(); } catch (ObjectDisposedException) { }
+        ClearResult();
+        Status.Text = string.Empty;
+        try { Close(); } catch (InvalidOperationException) { }
+    }
+
+    internal bool ConfirmDisclosure(Disclosure destination, Func<Window?, string, string, DialogChoice>? confirmOverride = null) =>
+        DisclosureGuard.Confirm(this, _disclosureWarning, destination, Title, confirmOverride);
+
     private void Export_Click(object sender, RoutedEventArgs e)
     {
         if (_proof is not { } proof) return;
+        if (!ConfirmDisclosure(Disclosure.Report)) return;
         var dialog = new SaveFileDialog { Filter = L.Get("HistoricalValuationWindow.ProofOfRecoveryFxproofJsonFxproofJson"), DefaultExt = ".fxproof.json",
             FileName = "valorisation.fxproof.json", OverwritePrompt = false, AddExtension = true, Title = L.Get("HistoricalValuationWindow.RecordProofOfValorization") };
         if (dialog.ShowDialog(this) != true) return;

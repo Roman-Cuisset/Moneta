@@ -4,6 +4,18 @@ public sealed record LedgerDeletionImpact(int SelectedRows, int AffectedRows, in
 
 public sealed partial class MainViewModel
 {
+    private IAttachmentLedgerCoordinator? _attachments;
+
+    public void SetAttachmentCoordinator(IAttachmentLedgerCoordinator? coordinator) => _attachments = coordinator;
+
+    private void EnsureNoAttachments(IEnumerable<Transaction> transactions)
+    {
+        if (_attachments is null) return;
+        foreach (var tx in transactions)
+            if (_attachments.GetAttachmentCount(tx.Id) > 0)
+                throw new InvalidOperationException(L.Get("Attachments.DeleteBlockedMessage"));
+    }
+
     public LedgerDeletionImpact DescribeDeletion(IReadOnlyCollection<TransactionSelection> selection) =>
         PrepareDeletion(selection, includeTransfers: true).Impact;
 
@@ -64,6 +76,7 @@ public sealed partial class MainViewModel
                 transactions[previous.Id] = new TransactionChange(deleted, expected);
             }
         }
+        EnsureNoAttachments(affected);
         metadata = metadata with { Allocations = metadata.Allocations.Where(x => !selectedIds.Contains(x.TransactionId)).ToArray() };
         return new(metadata, transactions, transfers, affected.Select(row => row.AccountId).Distinct().ToArray(),
             new(selection.Count, affected.Count, transferIds.Count, feeCount, affected.Count(row => row.Status == ReconciliationStatus.Marked)));

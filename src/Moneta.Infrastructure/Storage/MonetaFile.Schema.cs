@@ -151,6 +151,8 @@ public sealed partial class MonetaFile
             }
         }
         var byCode = currencies.ToDictionary(currency => currency.Code, StringComparer.Ordinal);
+        if (version >= 10 && Integer(connection, "SELECT EXISTS(SELECT 1 FROM Accounts WHERE bank_coordinates IS NOT NULL AND length(CAST(bank_coordinates AS BLOB)) > 8192);", transaction) != 0)
+            throw Error(DocumentError.Corrupt, L.Get("BankCoordinates.InvalidField"));
         var accounts = new List<Account>();
         using (var command = connection.CreateCommand())
         {
@@ -544,13 +546,18 @@ public sealed partial class MonetaFile
             var use = command.Parameters.Add("$use", SqliteType.Integer);
             var before = command.Parameters.Add("$before", SqliteType.Integer);
             var ordinal = command.Parameters.Add("$ordinal", SqliteType.Integer);
-            // Shift above the complete final range before any inserts/reordering.
+            // Shift strictly above both the final range and the current maximum ordinal to prevent
+            // UNIQUE(ordinal) collisions after mid-list account deletions.
+            var currencyOffset = Math.Max((long)snapshot.Currencies.Count,
+                Integer(connection, "SELECT COALESCE(MAX(ordinal), -1) FROM Currencies;", transaction) + 1);
+            var accountOffset = Math.Max((long)snapshot.Accounts.Count,
+                Integer(connection, "SELECT COALESCE(MAX(ordinal), -1) FROM Accounts;", transaction) + 1);
             using (var shift = connection.CreateCommand())
             {
                 shift.Transaction = transaction;
                 shift.CommandText = "UPDATE Currencies SET ordinal=ordinal+$currencies; UPDATE Accounts SET ordinal=ordinal+$accounts;";
-                shift.Parameters.AddWithValue("$currencies", snapshot.Currencies.Count);
-                shift.Parameters.AddWithValue("$accounts", snapshot.Accounts.Count);
+                shift.Parameters.AddWithValue("$currencies", currencyOffset);
+                shift.Parameters.AddWithValue("$accounts", accountOffset);
                 shift.ExecuteNonQuery();
             }
             for (var index = 0; index < snapshot.Currencies.Count; index++)

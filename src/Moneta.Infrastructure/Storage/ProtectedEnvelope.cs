@@ -16,12 +16,17 @@ internal sealed class ProtectionKey : IDisposable
 
     private ProtectionKey(byte[] salt) => Salt = salt;
 
-    internal static ProtectionKey Derive(ReadOnlySpan<char> password, byte[]? salt = null)
+    internal static void ValidatePassword(ReadOnlySpan<char> password)
     {
         if (password.Length is < 15 or > 512 || password.Trim().IsEmpty) throw InvalidPassword();
         int characters = 0;
         foreach (var _ in password.EnumerateRunes()) characters++;
         if (characters is < 15 or > 256) throw InvalidPassword();
+    }
+
+    internal static ProtectionKey Derive(ReadOnlySpan<char> password, byte[]? salt = null)
+    {
+        ValidatePassword(password);
         Span<byte> utf8 = stackalloc byte[1024];
         var key = new ProtectionKey(salt ?? RandomNumberGenerator.GetBytes(32));
         try
@@ -36,6 +41,14 @@ internal sealed class ProtectionKey : IDisposable
     }
 
     private static DocumentException InvalidPassword() => new(DocumentError.InvalidPassword, L.Get("Security.Password"));
+
+    internal bool Matches(ProtectionKey other)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ObjectDisposedException.ThrowIf(other.disposed, other);
+        return CryptographicOperations.FixedTimeEquals(root, other.root) &&
+               CryptographicOperations.FixedTimeEquals(Salt, other.Salt);
+    }
 
     internal ProtectionKey Clone()
     {

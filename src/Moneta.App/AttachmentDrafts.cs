@@ -32,7 +32,7 @@ public sealed record StagedAttachmentEdit(
     {
         StagedAttachmentKind.Add => new AttachmentEdit.Add(Id, TransactionId, Name!, Content!.LongLength, new MemoryStream(Content, writable: false)),
         StagedAttachmentKind.Remove => new AttachmentEdit.Remove(Id, TransactionId),
-        StagedAttachmentKind.Move => new AttachmentEdit.Move(Id, TransactionId, DestinationTransactionId!.Value),
+        StagedAttachmentKind.Move => new AttachmentEdit.Move(Id, TransactionId, DestinationTransactionId!.Value, Name),
         StagedAttachmentKind.Rename => new AttachmentEdit.Rename(Id, TransactionId, Name!),
         _ => throw new DocumentException(DocumentError.InvalidAttachment, L.Get("Security.Attachment"))
     };
@@ -178,6 +178,7 @@ public sealed class AttachmentTempManager : IDisposable
         var dirAttr = File.GetAttributes(_root);
         if ((dirAttr & FileAttributes.ReparsePoint) != 0)
             throw new DocumentException(DocumentError.AccessDenied, L.Get("Security.Attachment"));
+        TrySetNotContentIndexed(_root);
 
         var filePath = Path.Combine(_root, $"{Guid.NewGuid():N}{ext}");
         try
@@ -187,6 +188,8 @@ public sealed class AttachmentTempManager : IDisposable
                 writeContent(stream);
                 stream.Flush(flushToDisk: true);
             }
+            TrySetNotContentIndexed(filePath);
+            TryWriteMarkOfTheWeb(filePath);
             lock (_sync) _owned.Add(filePath);
             return filePath;
         }
@@ -200,12 +203,22 @@ public sealed class AttachmentTempManager : IDisposable
     public void CleanupOwned()
     {
         string[] paths;
+        lock (_sync) paths = _owned.ToArray();
+        List<string>? retained = null;
+        foreach (var path in paths)
+        {
+            if (!TryDelete(path))
+            {
+                retained ??= [];
+                retained.Add(path);
+            }
+        }
         lock (_sync)
         {
-            paths = _owned.ToArray();
-            _owned.Clear();
+            foreach (var path in paths) _owned.Remove(path);
+            if (retained is not null)
+                foreach (var path in retained) _owned.Add(path);
         }
-        foreach (var path in paths) TryDelete(path);
     }
 
     public void SweepStale()
@@ -218,20 +231,44 @@ public sealed class AttachmentTempManager : IDisposable
             {
                 var name = Path.GetFileNameWithoutExtension(file);
                 if (name.Length == 32 && Guid.TryParseExact(name, "N", out _))
-                    TryDelete(file);
+                    _ = TryDelete(file);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    private static void TryDelete(string path)
+    private static void TrySetNotContentIndexed(string path)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        try
+        {
+            var attrs = File.GetAttributes(path);
+            if ((attrs & FileAttributes.NotContentIndexed) == 0)
+                File.SetAttributes(path, attrs | FileAttributes.NotContentIndexed);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { }
+    }
+
+    private static void TryWriteMarkOfTheWeb(string path)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        try
+        {
+            File.WriteAllText(path + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { }
+    }
+
+    private static bool TryDelete(string path)
     {
         try
         {
-            if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) == 0)
-                File.Delete(path);
+            if (!File.Exists(path)) return true;
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) return true;
+            File.Delete(path);
+            return !File.Exists(path);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
     public void Dispose() => CleanupOwned();

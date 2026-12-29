@@ -64,10 +64,20 @@ public sealed record LoanTerms(
         Validate();
         if (!document.Currencies.Any(c => c.Code == CurrencyCode))
             throw new ArgumentException(L.Get("Loan.InvalidCurrency"));
-        if (DebtAccountId is { } debt && !document.Accounts.Any(a => a.Id == debt))
-            throw new ArgumentException(L.Get("Loan.AccountNotFound"));
-        if (PaymentAccountId is { } pay && !document.Accounts.Any(a => a.Id == pay))
-            throw new ArgumentException(L.Get("Loan.AccountNotFound"));
+        if (DebtAccountId is { } debt)
+        {
+            var debtAccount = document.Accounts.FirstOrDefault(a => a.Id == debt)
+                ?? throw new ArgumentException(L.Get("Loan.AccountNotFound"));
+            if (!string.Equals(debtAccount.Currency.Code, CurrencyCode, StringComparison.Ordinal))
+                throw new ArgumentException(L.Get("Loan.CurrencyMismatchError"));
+        }
+        if (PaymentAccountId is { } pay)
+        {
+            var payAccount = document.Accounts.FirstOrDefault(a => a.Id == pay)
+                ?? throw new ArgumentException(L.Get("Loan.AccountNotFound"));
+            if (!string.Equals(payAccount.Currency.Code, CurrencyCode, StringComparison.Ordinal))
+                throw new ArgumentException(L.Get("Loan.CurrencyMismatchError"));
+        }
     }
 }
 
@@ -414,7 +424,8 @@ public static class LoanIntegration
         ArgumentNullException.ThrowIfNull(summary);
         ArgumentNullException.ThrowIfNull(paymentAccount);
         ArgumentNullException.ThrowIfNull(debtAccount);
-        if (paymentAccount.Currency.Code != debtAccount.Currency.Code)
+        if (paymentAccount.Currency.Code != debtAccount.Currency.Code ||
+            paymentAccount.Currency.Code != terms.CurrencyCode)
             throw new ArgumentException(L.Get("Loan.CurrencyMismatchError"));
         if (summary.Rows.Count == 0) return [];
 

@@ -9,7 +9,7 @@ using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
 
-public partial class BackupHistoryWindow : Window
+public partial class BackupHistoryWindow : Window, ILockClosable
 {
     private sealed class VersionRow(BackupHistoryEntry entry) : INotifyPropertyChanged
     {
@@ -65,10 +65,15 @@ public partial class BackupHistoryWindow : Window
         UpdateActions();
     }
 
-    internal void ForceCloseForLock()
+    public void ForceCloseForLock()
     {
         _forceClosing = true;
         try { _windowCts.Cancel(); } catch (ObjectDisposedException) { }
+        Versions.ItemsSource = null;
+        _protectedMap.Clear();
+        Notice.Text = string.Empty;
+        DestinationText.Text = string.Empty;
+        HistoryState.Text = string.Empty;
         try { Close(); } catch (InvalidOperationException) { }
     }
 

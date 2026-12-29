@@ -51,10 +51,11 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
 
     /// <summary>Creates a document without reconciliation history; formal reconciliation requires an already saved source.</summary>
     public static MonetaFile Create(string path, FinancialDocument snapshot, IReadOnlyCollection<TransactionChange>? changes = null,
-        IReadOnlyCollection<TransferChange>? transfers = null) => Create(path, snapshot, changes, transfers, null);
+        IReadOnlyCollection<TransferChange>? transfers = null, IReadOnlyCollection<AttachmentEdit>? attachments = null) =>
+        Create(path, snapshot, changes, transfers, null, attachments);
 
     internal static MonetaFile Create(string path, FinancialDocument snapshot, IReadOnlyCollection<TransactionChange>? changes,
-        IReadOnlyCollection<TransferChange>? transfers, byte[]? provenance)
+        IReadOnlyCollection<TransferChange>? transfers, byte[]? provenance, IReadOnlyCollection<AttachmentEdit>? attachments = null)
     {
         path = ValidatePath(path, false);
         ValidateSnapshot(snapshot);
@@ -70,7 +71,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             using (new FileStream(temporary, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None)) { }
             using (var connection = OpenConnection(temporary, false))
             {
-                snapshot = Initialize(connection, snapshot, changes, transfers, provenance);
+                snapshot = Initialize(connection, snapshot, changes, transfers, provenance, attachments);
                 Checkpoint(connection);
                 // Read-only verification must not recreate WAL companions under the unpublished name.
                 if (!string.Equals(Scalar(connection, "PRAGMA journal_mode=DELETE;")?.ToString(), "delete", StringComparison.OrdinalIgnoreCase))
@@ -103,7 +104,8 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
     }
 
     private static FinancialDocument Initialize(SqliteConnection connection, FinancialDocument snapshot,
-        IReadOnlyCollection<TransactionChange> changes, IReadOnlyCollection<TransferChange> transfers, byte[]? provenance)
+        IReadOnlyCollection<TransactionChange> changes, IReadOnlyCollection<TransferChange> transfers, byte[]? provenance,
+        IReadOnlyCollection<AttachmentEdit>? attachments = null)
     {
         using var transaction = connection.BeginTransaction();
         if (snapshot.AttachmentDigest is not null) throw BadAttachment();
@@ -121,6 +123,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         WriteAnalysis(connection, transaction, snapshot, null);
         WritePlanning(connection, transaction, snapshot, null);
         WriteAllocations(connection, transaction, snapshot, null, changes);
+        ApplyAttachments(connection, transaction, attachments);
         if (provenance is not null) WriteBankPerfectProvenance(connection, transaction, provenance);
         InsertHistory(connection, transaction, CurrentSchemaVersion, 0, $"create-v{CurrentSchemaVersion}",
             $"native-accounts-v{CurrentSchemaVersion}" + (provenance is null ? "" : "+bankperfect-v1"));
@@ -214,6 +217,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
                 throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheDocumentHasBeenModifiedByAnotherSqlite"));
             ValidateCategoryParentChanges(persisted, categories, transaction);
             RemoveObsoleteBudgets(Connection, transaction, snapshot, persisted);
+            RemoveObsoleteLoans(Connection, transaction, snapshot, persisted);
             ValidateAccountChanges(persisted, snapshot, accounts, changes, reconciliation, transaction);
             ValidateReconciliationChanges(Connection, snapshot, changes, reconciliation, transaction, creating: false, baseline: persisted);
             ValidateTransferChanges(Connection, snapshot, changes, transfers, transaction, creating: false, baseline: persisted);
@@ -390,9 +394,30 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             if (mustExist && !File.Exists(full)) throw Error(DocumentError.MissingFile, L.Get("MonetaFile.TheRequestedFileDoesNotExist"));
             if (!mustExist && (File.Exists(full) || Directory.Exists(full))) throw Error(DocumentError.DestinationExists, L.Get("MonetaFile.TheDestinationAlreadyExists"));
             if (!Directory.Exists(Path.GetDirectoryName(full))) throw Error(DocumentError.MissingFile, L.Get("MonetaFile.TheDestinationDirectoryDoesNotExist"));
+            RejectReparsePoints(full);
             return full;
         }
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception, DocumentError.InvalidData); }
+    }
+
+    private static void RejectReparsePoints(string fullPath)
+    {
+        for (var dir = new DirectoryInfo(Path.GetDirectoryName(fullPath)!); dir is not null; dir = dir.Parent)
+            CheckNotReparsePoint(dir.FullName);
+        CheckNotReparsePoint(fullPath);
+        foreach (var suffix in new[] { "-wal", "-shm", "-journal", ".lock" })
+            CheckNotReparsePoint(fullPath + suffix);
+    }
+
+    private static void CheckNotReparsePoint(string path)
+    {
+        try
+        {
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                throw Error(DocumentError.AccessDenied, L.Get("BackupLibrary.LinkOrRedirectWindowsInTheVersionPath"));
+        }
+        catch (FileNotFoundException) { }
+        catch (DirectoryNotFoundException) { }
     }
 
     private static FileStream AcquireOwnership(string path)

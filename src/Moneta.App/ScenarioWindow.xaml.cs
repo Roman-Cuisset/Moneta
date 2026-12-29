@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using Moneta.Core;
 using Moneta.Infrastructure.Exports;
+using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
 
@@ -21,6 +22,7 @@ public partial class ScenarioWindow : Window
     private readonly ForecastFxMode _fxMode;
     private readonly IReadOnlyDictionary<string, decimal>? _rates;
     private readonly IReadOnlyDictionary<string, DateOnly>? _quoteDates;
+    private readonly Func<Disclosure, string?>? _disclosureWarning;
     private readonly List<ScenarioOneOff> _oneOffs = [];
     private ScenarioComparison? _lastComparison;
 
@@ -33,7 +35,8 @@ public partial class ScenarioWindow : Window
         IReadOnlyList<LedgerCategory> categories,
         ForecastSourceMode sourceMode, ForecastFxMode fxMode,
         IReadOnlyDictionary<string, decimal>? rates,
-        IReadOnlyDictionary<string, DateOnly>? quoteDates)
+        IReadOnlyDictionary<string, DateOnly>? quoteDates,
+        Func<Disclosure, string?>? disclosureWarning = null)
     {
         _startDate = startDate;
         _endDate = endDate;
@@ -47,6 +50,7 @@ public partial class ScenarioWindow : Window
         _fxMode = fxMode;
         _rates = rates;
         _quoteDates = quoteDates;
+        _disclosureWarning = disclosureWarning;
         InitializeComponent();
         OneOffDate.Text = startDate.AddDays(15).ToString(L.DatePattern, L.FormatCulture);
         RunSimulation();
@@ -108,7 +112,7 @@ public partial class ScenarioWindow : Window
     {
         if (_lastComparison is null) return;
         new ExportPreviewWindow(PrintableContent.Forecast(_lastComparison.Modified, _lastComparison, L.Culture, L.FormatCulture),
-            exportTable: true) { Owner = this }.ShowDialog();
+            exportTable: true, disclosureWarning: _disclosureWarning) { Owner = this }.ShowDialog();
     }
 
     private static decimal ParsePct(string text)

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -48,8 +49,8 @@ public static class PasswordPolicy
 
     public static void ZeroChars(char[]? buffer)
     {
-        if (buffer is not null)
-            Array.Clear(buffer, 0, buffer.Length);
+        if (buffer is not null && buffer.Length > 0)
+            CryptographicOperations.ZeroMemory(MemoryMarshal.AsBytes(buffer.AsSpan()));
     }
 
     public static void ZeroBytes(byte[]? buffer)

@@ -11,7 +11,7 @@ using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
 
-public partial class LedgerSearchWindow : Window
+public partial class LedgerSearchWindow : Window, ILockClosable
 {
     private sealed record Choice<T>(T Value, string Label);
     private sealed record RefChoice(Guid Id, string Label);
@@ -457,6 +457,21 @@ public partial class LedgerSearchWindow : Window
         PageStatus.Text = "";
     }
 
+    public void ForceCloseForLock()
+    {
+        CancelSearch();
+        ResetPage();
+        Words.Clear();
+        ExactAmount.Clear();
+        MinAmount.Clear();
+        MaxAmount.Clear();
+        FromDate.Clear();
+        ThroughDate.Clear();
+        ExtraValue.Clear();
+        SearchStatus.Text = string.Empty;
+        try { Close(); } catch (InvalidOperationException) { }
+    }
+
     private void CancelSearch()
     {
         var pending = _request;
@@ -562,18 +577,18 @@ public partial class LedgerSearchWindow : Window
     private IReadOnlyList<SavedLedgerFilter> CurrentSavedFilters() =>
         _isProtected ? [] : (App.Settings.Current.SavedLedgerFilters.TryGetValue(DocumentKey, out var list) ? list : []);
 
-    private void PersistSavedFilters(IReadOnlyList<SavedLedgerFilter> list)
+    private bool PersistSavedFilters(IReadOnlyList<SavedLedgerFilter> list)
     {
         if (_isProtected)
         {
             SearchStatus.Text = L.Get("Security.PreferencesProtectedNotice");
-            return;
+            return false;
         }
         var updated = new Dictionary<string, IReadOnlyList<SavedLedgerFilter>>(App.Settings.Current.SavedLedgerFilters)
         {
             [DocumentKey] = list.ToArray()
         };
-        App.SaveSettings(App.Settings.Current with { SavedLedgerFilters = updated }, this);
+        return App.SaveSettings(App.Settings.Current with { SavedLedgerFilters = updated }, this);
     }
 
     private void RefreshSavedFilters(Guid? select = null)
@@ -675,6 +690,11 @@ public partial class LedgerSearchWindow : Window
 
     private void SaveFilter_Click(object sender, RoutedEventArgs e)
     {
+        if (_isProtected)
+        {
+            SearchStatus.Text = L.Get("Security.PreferencesProtectedNotice");
+            return;
+        }
         try
         {
             var criteria = ReadCriteria();
@@ -689,7 +709,7 @@ public partial class LedgerSearchWindow : Window
             }
             var created = new SavedLedgerFilter(Guid.NewGuid(), name.Trim(), criteria);
             list.Add(created);
-            PersistSavedFilters(list);
+            if (!PersistSavedFilters(list)) return;
             RefreshSavedFilters(created.Id);
             SearchStatus.Text = L.Get("LedgerSearchWindow.FilterSaved");
         }
@@ -698,6 +718,11 @@ public partial class LedgerSearchWindow : Window
 
     private void RenameFilter_Click(object sender, RoutedEventArgs e)
     {
+        if (_isProtected)
+        {
+            SearchStatus.Text = L.Get("Security.PreferencesProtectedNotice");
+            return;
+        }
         if (SavedFilters.SelectedItem is not SavedLedgerFilter filter) return;
         var name = PromptWindow.Ask(this, L.Get("LedgerSearchWindow.RenameFilter"), L.Get("LedgerSearchWindow.FilterNamePrompt"), filter.Name);
         if (name is null) return;
@@ -710,18 +735,23 @@ public partial class LedgerSearchWindow : Window
         var index = list.FindIndex(item => item.Id == filter.Id);
         if (index < 0) return;
         list[index] = filter with { Name = name.Trim() };
-        PersistSavedFilters(list);
+        if (!PersistSavedFilters(list)) return;
         RefreshSavedFilters(filter.Id);
         SearchStatus.Text = L.Get("LedgerSearchWindow.FilterRenamed");
     }
 
     private void DeleteFilter_Click(object sender, RoutedEventArgs e)
     {
+        if (_isProtected)
+        {
+            SearchStatus.Text = L.Get("Security.PreferencesProtectedNotice");
+            return;
+        }
         if (SavedFilters.SelectedItem is not SavedLedgerFilter filter) return;
         if (MonetaDialog.Show(this, L.Format("LedgerSearchWindow.DeleteFilterConfirm", filter.Name),
             L.Get("LedgerSearchWindow.DeleteFilterTitle"), DialogButtons.YesNo, DialogKind.Destructive) != DialogChoice.Yes) return;
         var list = CurrentSavedFilters().Where(item => item.Id != filter.Id).ToArray();
-        PersistSavedFilters(list);
+        if (!PersistSavedFilters(list)) return;
         RefreshSavedFilters();
         SearchStatus.Text = L.Get("LedgerSearchWindow.FilterDeleted");
     }

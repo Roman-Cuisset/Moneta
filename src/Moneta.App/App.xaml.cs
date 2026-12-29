@@ -14,7 +14,13 @@ public partial class App : Application
     private Mutex? _running;
     private FileActivation? _fileActivation;
     public static ThemeController ThemeController { get; } = new();
-    public static SettingsStore Settings { get; } = new();
+    public static SettingsStore Settings { get; private set; } = new();
+
+    internal static void UseSettingsStoreForTests(SettingsStore store)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        Settings = store;
+    }
 
     // Instantiate HTTP clients, caches, and sessions lazily so unused providers add zero startup overhead.
     private static readonly ConcurrentDictionary<RateProvider, OfficialRateClient> LazyClients = new();

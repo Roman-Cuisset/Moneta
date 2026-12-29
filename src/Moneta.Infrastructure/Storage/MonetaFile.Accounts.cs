@@ -111,12 +111,23 @@ public sealed partial class MonetaFile
                     throw Error(DocumentError.InvalidData, L.Get("AccountManagement.OpeningLocked"));
                 if (currencyChanged && (HasAccountRecords(id, transaction, reconciliationOnly: false) ||
                     IsImported(id) || HasProof(id) || persisted.Budgets.Any(budget => budget.Accounts.Contains(id)) ||
-                    persisted.Schedules.Any(plan => plan.Terms.Uses(id)) || persisted.ScheduleHistory.Any(decision => decision.Terms.Uses(id))))
+                    persisted.Schedules.Any(plan => plan.Terms.Uses(id)) || persisted.ScheduleHistory.Any(decision => decision.Terms.Uses(id)) ||
+                    persisted.Investments.Portfolios.Any(p => p.CashAccountId == id) ||
+                    desired.Investments.Portfolios.Any(p => p.CashAccountId == id) ||
+                    persisted.Loans.Any(l => l.DebtAccountId == id || l.PaymentAccountId == id) ||
+                    desired.Loans.Any(l => l.DebtAccountId == id || l.PaymentAccountId == id) ||
+                    persisted.CategoryRules.Any(r => r.Conditions.AccountIds?.Contains(id) == true) ||
+                    desired.CategoryRules.Any(r => r.Conditions.AccountIds?.Contains(id) == true)))
                     throw Error(DocumentError.InvalidData, L.Get("AccountManagement.CurrencyLocked"));
                 continue;
             }
             if (previous.OpeningBalance != 0 || HasAccountRecords(id, transaction, reconciliationOnly: false) ||
-                IsImported(id) || HasProof(id) || changes.Any(change => change.Value.AccountId == id) || HasReconciliationDraft(id))
+                IsImported(id) || HasProof(id) || changes.Any(change => change.Value.AccountId == id) || HasReconciliationDraft(id) ||
+                desired.Budgets.Any(b => b.Accounts.Contains(id)) ||
+                desired.Schedules.Any(p => p.Terms.Uses(id)) || desired.ScheduleHistory.Any(d => d.Terms.Uses(id)) ||
+                desired.Investments.Portfolios.Any(p => p.CashAccountId == id) ||
+                desired.Loans.Any(l => l.DebtAccountId == id || l.PaymentAccountId == id) ||
+                desired.CategoryRules.Any(r => r.Conditions.AccountIds?.Contains(id) == true))
                 throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheAccountHasAnInitialBalanceOrHistory"));
             using var command = Connection.CreateCommand();
             command.Transaction = transaction;

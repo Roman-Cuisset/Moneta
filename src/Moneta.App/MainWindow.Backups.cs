@@ -10,7 +10,15 @@ namespace Moneta.App;
 public partial class MainWindow
 {
     private sealed record BackupKey(Guid DocumentId, string Destination);
-    private sealed record BackupJob(BackupKey Key, BackupPolicy Policy, string Source, FinancialDocument Snapshot, BackupKind? Kind, bool IsProtected, long SessionGeneration);
+    private sealed record BackupJob(
+        BackupKey Key,
+        BackupPolicy Policy,
+        string Source,
+        FinancialDocument Snapshot,
+        BackupKind? Kind,
+        bool IsProtected,
+        long SessionGeneration,
+        TaskCompletionSource? Completion = null);
     private sealed record BackupNotice(BackupVersion? Latest = null, string? Failure = null, string? Outcome = null,
         bool FailureAfterSave = false);
 
@@ -54,9 +62,9 @@ public partial class MainWindow
         }, DispatcherPriority.Background);
     }
 
-    private Task? RequestBackup(BackupKind? kind)
+    internal Task? RequestBackup(BackupKind? kind)
     {
-        if (_stopBackupRequests || _busy || _workspace.FilePath is not { } source ||
+        if (_stopBackupRequests || _busy || _workspace.IsLocked || _workspace.FilePath is not { } source ||
             _workspace.SavedSnapshot is not { } snapshot) return null;
         var policy = _readBackupPolicy();
         if (kind is BackupKind.AfterSave && (!policy.Enabled || !policy.AfterSave) ||
@@ -65,7 +73,17 @@ public partial class MainWindow
         var job = new BackupJob(new(snapshot.Id, policy.Destination), policy, source, snapshot, kind, _workspace.IsProtected, _workspace.SessionGeneration);
         if (_runningBackup is not null)
         {
-            if (kind == BackupKind.AfterSave || (kind is null && _queuedBackup is null))
+            if (kind == BackupKind.Manual)
+            {
+                if (_queuedBackup is { Kind: BackupKind.Manual, Completion: not null } existing && existing.Key == job.Key)
+                    return existing.Completion.Task;
+                _queuedBackup?.Completion?.TrySetResult();
+                var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                _queuedBackup = job with { Completion = completion };
+                return completion.Task;
+            }
+            if ((kind == BackupKind.AfterSave && _queuedBackup?.Kind != BackupKind.Manual) ||
+                (kind is null && _queuedBackup is null))
                 _queuedBackup = job;
             return null;
         }
@@ -166,11 +184,16 @@ public partial class MainWindow
                     notice = notice with { Failure = previous.Failure, FailureAfterSave = previous.FailureAfterSave };
                 }
                 _backupNotices[current.Key] = notice;
+                current.Completion?.TrySetResult();
                 _runningBackup = null;
                 _backupCancellation = null;
                 job = _queuedBackup;
                 _queuedBackup = null;
-                if (job?.Kind == BackupKind.AfterSave && job.Policy != _readBackupPolicy()) job = null;
+                if (job?.Kind == BackupKind.AfterSave && job.Policy != _readBackupPolicy())
+                {
+                    job.Completion?.TrySetResult();
+                    job = null;
+                }
                 if (!_workspace.IsLocked && _workspace.SessionGeneration == current.SessionGeneration)
                     RefreshBackupUi();
                 else if (_workspace.IsLocked)
@@ -225,7 +248,9 @@ public partial class MainWindow
 
     private void CancelBackup()
     {
+        var queued = _queuedBackup;
         _queuedBackup = null;
+        queued?.Completion?.TrySetResult();
         _backupCancellation?.Cancel();
         RefreshBackupUi();
     }

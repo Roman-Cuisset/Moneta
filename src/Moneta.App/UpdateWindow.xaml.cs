@@ -7,12 +7,13 @@ using Moneta.Updates;
 
 namespace Moneta.App;
 
-public partial class UpdateWindow : Window
+public partial class UpdateWindow : Window, ILockClosable
 {
     private readonly UpdateClient _client;
     private readonly UpdateOffer _offer;
     private readonly Version _installed;
     private CancellationTokenSource? _download;
+    private bool _forceClosing;
     public UpdateStage? Stage { get; private set; }
 
     public UpdateWindow(UpdateClient client, UpdateOffer offer, Version installed)
@@ -99,9 +100,16 @@ public partial class UpdateWindow : Window
         Close();
     }
 
+    public void ForceCloseForLock()
+    {
+        _forceClosing = true;
+        try { _download?.Cancel(); } catch (ObjectDisposedException) { }
+        try { Close(); } catch (InvalidOperationException) { }
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (_download is not null)
+        if (!_forceClosing && _download is not null)
         {
             e.Cancel = true;
             _download.Cancel();

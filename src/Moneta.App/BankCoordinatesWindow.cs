@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using Moneta.Core;
 using Moneta.Core.Presentation;
 using Moneta.Infrastructure.Exports;
+using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
 
@@ -11,15 +12,15 @@ internal sealed class BankCoordinatesWindow : Window
 {
     private readonly MainViewModel _model;
     private readonly Account _account;
-    private readonly Func<string?>? _clipboardWarning;
+    private readonly Func<Disclosure, string?>? _disclosureWarning;
     private readonly Dictionary<string, TextBox> _fields = [];
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new(0, 7, 0, 6) };
 
-    internal BankCoordinatesWindow(MainViewModel model, Account account, bool readOnly = false, Func<string?>? clipboardWarning = null)
+    internal BankCoordinatesWindow(MainViewModel model, Account account, bool readOnly = false, Func<Disclosure, string?>? disclosureWarning = null)
     {
         _model = model;
         _account = account;
-        _clipboardWarning = clipboardWarning;
+        _disclosureWarning = disclosureWarning;
         ExportUi.Configure(this, "BankCoordinates.Title", 660, 760);
         var editor = new StackPanel();
         editor.Children.Add(new TextBlock { Text = account.Name, FontSize = 21, FontWeight = FontWeights.SemiBold });
@@ -57,7 +58,11 @@ internal sealed class BankCoordinatesWindow : Window
             Copy(string.Join(Environment.NewLine, PrintableContent.CoordinateRows(ReadAccount(), L.Culture)
                 .Select(row => $"{row[0]}  {row[1]}"))))));
         buttons.Add(ExportUi.Button("Export.PrintPreview", (_, _) => Try(() =>
-            new ExportPreviewWindow(PrintableContent.Coordinates(ReadAccount(), L.Culture)) { Owner = this }.ShowDialog())));
+        {
+            if (!DisclosureGuard.Confirm(this, _disclosureWarning, Disclosure.BankDetails, Title)) return;
+            new ExportPreviewWindow(PrintableContent.Coordinates(ReadAccount(), L.Culture),
+                disclosureWarning: _disclosureWarning) { Owner = this }.ShowDialog();
+        })));
         buttons.Add(ExportUi.Button("Common.Close", (_, _) => Close()));
         Content = ExportUi.Frame(new ScrollViewer { Content = editor, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, _status, null, buttons.ToArray());
     }
@@ -92,8 +97,7 @@ internal sealed class BankCoordinatesWindow : Window
     private void Copy(string value)
     {
         if (string.IsNullOrWhiteSpace(value)) return;
-        if (_clipboardWarning?.Invoke() is { } warning &&
-            MonetaDialog.Show(this, warning, Title, DialogButtons.ConfirmCancel, DialogKind.Warning) != DialogChoice.Confirm)
+        if (!DisclosureGuard.Confirm(this, _disclosureWarning, Disclosure.Clipboard, Title))
             return;
         try { Clipboard.SetText(value); _status.Text = L.Get("BankCoordinates.Copied"); }
         catch (ExternalException) { _status.Text = L.Get("BankCoordinates.CopyFailed"); }

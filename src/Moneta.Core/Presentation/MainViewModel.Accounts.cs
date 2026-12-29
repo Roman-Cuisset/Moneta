@@ -82,10 +82,17 @@ public sealed partial class MainViewModel
             .Concat(ScheduleHistory.Where(item => item.Terms.Uses(id)).Select(item => item.PlanId)).Distinct().Count();
         var frozen = (_savedDocument?.FrozenAccountUses?.GetValueOrDefault(id) ?? 0) +
             FrozenReports.Count(report => report.DraftPayload is { } payload && report.Reproduce(payload).Criteria.Accounts.Contains(id));
+        var portfolios = Investments.Portfolios.Count(p => p.CashAccountId == id);
+        var savedPortfolio = _savedDocument?.Investments.Portfolios.Any(p => p.CashAccountId == id) == true;
+        var loans = Loans.Count(l => l.DebtAccountId == id || l.PaymentAccountId == id);
+        var savedLoan = _savedDocument?.Loans.Any(l => l.DebtAccountId == id || l.PaymentAccountId == id) == true;
+        var rules = CategoryRules.Count(r => r.Conditions.AccountIds?.Contains(id) == true);
+        var savedRule = _savedDocument?.CategoryRules.Any(r => r.Conditions.AccountIds?.Contains(id) == true) == true;
         return new(history, _pending.Values.Count(change => change.Value.AccountId == id), schedules,
             CountAccountActiveSchedules(id), Budgets.Count(plan => plan.Accounts.Contains(id)), frozen,
             HasReconciliationDraft(id), original is not null && _source is not IAccountHistorySource,
-            _savedDocument?.Budgets.Any(budget => budget.Accounts.Contains(id)) == true, account.OpeningBalance, original?.OpeningBalance ?? 0);
+            _savedDocument?.Budgets.Any(budget => budget.Accounts.Contains(id)) == true, account.OpeningBalance, original?.OpeningBalance ?? 0,
+            portfolios, loans, rules, savedPortfolio, savedLoan, savedRule);
     }
 
     public int CountAccountActiveSchedules(Guid id) => _document is null ? 0 : AccountUsage.CountActiveSchedules(_document, id);

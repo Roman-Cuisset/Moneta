@@ -93,15 +93,14 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
         Directory.CreateDirectory(staging);
         if (Directory.EnumerateFileSystemEntries(staging).Any())
             throw new DocumentException(DocumentError.DestinationExists, L.Get("BackupLibrary.TheWorkingDirectoryAlreadyContainsFiles"));
-        var ownsStaging = false;
-        var ownsArchive = false;
+        var ownsStaging = true;
         try
         {
             using (var reserve = new FileStream(Path.Combine(staging, VersionName), FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                ownsStaging = true;
+            {
+            }
             var archive = Path.Combine(staging, ArchiveName);
             var result = MonetaBackup.CreateFromCommitted(source, committed, archive, cancellation, phase);
-            ownsArchive = true;
             var version = new BackupVersion(Format, id, committed.Id, time.GetUtcNow(), kind,
                 committed.SchemaVersion, new FileInfo(archive).Length, result.Sha256);
             using (var marker = new FileStream(Path.Combine(staging, VersionName), FileMode.Truncate, FileAccess.Write, FileShare.None))
@@ -115,12 +114,12 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
             ownsStaging = false;
 
             string? warning = null;
-            if (history.Count(entry => entry.Version is not null) >= policy.VersionsToKeep)
+            if (history.Count(entry => entry.Version is { } v && v.CreatedUtc <= now) >= policy.VersionsToKeep)
             {
                 try
                 {
                     phase?.Invoke(BackupPhase.Rotation);
-                    warning = Rotate(folder, committed.Id, published, version, history, policy.VersionsToKeep, cancellation);
+                    warning = Rotate(folder, committed.Id, published, version, history, policy.VersionsToKeep, now, cancellation);
                 }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
                 {
@@ -135,7 +134,7 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
         }
         finally
         {
-            if (ownsStaging) CleanOwnedBundle(staging, ownsArchive ? BundleFiles : [VersionName]);
+            if (ownsStaging) CleanOwnedBundle(staging, BundleFiles);
         }
     }
 
@@ -229,7 +228,7 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
     }
 
     private static string? Rotate(string folder, Guid documentId, string published, BackupVersion version,
-        IReadOnlyList<BackupHistoryEntry> history, int keep, CancellationToken cancellation)
+        IReadOnlyList<BackupHistoryEntry> history, int keep, DateTimeOffset now, CancellationToken cancellation)
     {
         // The newly verified generation stays pinned until retirement of older versions ends.
         var archive = Path.Combine(published, ArchiveName);
@@ -249,6 +248,10 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
                     deferred = true;
                     continue;
                 }
+                // Future-dated backups (e.g. backward system clock change) must neither displace
+                // current retained backups nor be silently deleted.
+                if (entry.Version.CreatedUtc > now)
+                    continue;
                 var existing = ReadVersion(entry.DirectoryPath, documentId, entry.SnapshotId);
                 if (retained < keep)
                 {

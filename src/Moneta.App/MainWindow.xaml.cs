@@ -25,10 +25,12 @@ public partial class MainWindow : Window
     }
 
     internal MainWindow(BackupLibrary backupLibrary, Func<BackupPolicy> backupPolicy,
-        DocumentWorkspace? workspace = null, bool persistWindowPreferences = true)
+        DocumentWorkspace? workspace = null, bool persistWindowPreferences = true,
+        AttachmentTempManager? attachmentTemps = null)
     {
         _backupLibrary = backupLibrary;
         _readBackupPolicy = backupPolicy;
+        _attachmentTemps = attachmentTemps ?? new AttachmentTempManager();
         _workspace = workspace ?? new DocumentWorkspace(
             () => App.Settings.Current.RegisterNewestFirst,
             () => App.Settings.Current.ActiveCurrencyCodes,
@@ -100,6 +102,18 @@ public partial class MainWindow : Window
 
     private void UpdateDocumentState()
     {
+        if (_workspace.IsLocked)
+        {
+            StartPanel.Visibility = Visibility.Collapsed;
+            AccountRegisterLayout.Visibility = Visibility.Collapsed;
+            ToolbarDocumentSelector.Visibility = Visibility.Collapsed;
+            LockedOverlay.Visibility = Visibility.Visible;
+            Title = "Moneta — " + L.Get("Security.LockedTitle");
+            IsEnabled = !_busy && !_stopBackupRequests;
+            RefreshBackupUi();
+            CommandManager.InvalidateRequerySuggested();
+            return;
+        }
         UpdateRegisterSearch();
         if (!ReferenceEquals(DataContext, _workspace.Model))
         {
@@ -115,9 +129,14 @@ public partial class MainWindow : Window
                 PropertyChangedEventManager.AddHandler(current, DraftHistoryChanged, nameof(MainViewModel.UndoDraftDescription));
                 PropertyChangedEventManager.AddHandler(current, RateTarget_Changed, nameof(MainViewModel.DisplayCurrency));
                 PropertyChangedEventManager.AddHandler(current, RefreshExtraColumns, nameof(MainViewModel.ExtraFieldDefinitions));
+                ScrubProtectedSettingsIfNeeded(current);
+            }
+            else
+            {
+                _lastScrubbedProtectedDocId = Guid.Empty;
             }
             RateTarget_Changed(this, new(nameof(MainViewModel.DisplayCurrency)));
-            QuickTransaction.SetDocument(_workspace.Model);
+            QuickTransaction.SetDocument(_workspace.Model, _workspace.IsProtected);
             RefreshExtraColumns();
             if (_workspace.Model is { IsDemo: false } opened && opened.Schedules.Any(x => x.Automatic))
                 Dispatcher.InvokeAsync(() => OfferAutomatic(opened), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
@@ -143,6 +162,15 @@ public partial class MainWindow : Window
 
     private void RefreshDocumentLabels()
     {
+        if (_workspace.IsLocked)
+        {
+            StartPanel.Visibility = Visibility.Collapsed;
+            AccountRegisterLayout.Visibility = Visibility.Collapsed;
+            ToolbarDocumentSelector.Visibility = Visibility.Collapsed;
+            LockedOverlay.Visibility = Visibility.Visible;
+            Title = "Moneta — " + L.Get("Security.LockedTitle");
+            return;
+        }
         var model = _workspace.Model;
         var caption = model is null ? L.Get("MainWindow.NoDocumentOpen") : model.IsDemo ? L.Get("MainWindow.DemonstrationInMemory") : model.DocumentName;
         var state = _workspace.HasUnsavedChanges ? L.Get("MainWindow.NotRegistered") : _workspace.FilePath is not null ? L.Get("MainWindow.Registered") : "";
@@ -304,22 +332,27 @@ public partial class MainWindow : Window
     private async void New_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         var dialog = new NewDocumentWindow { Owner = this };
-        if (dialog.ShowDialog() != true || !await ConfirmReplacement()) return;
-        var name = dialog.FolderName;
-        if (!dialog.IsProtectedSelected)
-        {
-            await RunIo(() => _workspace.New(name), L.Get("MainWindow.NewDocument"));
-            return;
-        }
-        var password = dialog.TakePassword();
+        char[]? password = null;
         try
         {
+            if (dialog.ShowDialog() != true || !await ConfirmReplacement()) return;
+            var name = dialog.FolderName;
+            if (!dialog.IsProtectedSelected)
+            {
+                await RunIo(() => _workspace.New(name), L.Get("MainWindow.NewDocument"));
+                return;
+            }
+            password = dialog.TakePassword();
             var target = Destination(L.Get("Security.CreateProtectedDestinationTitle"), name + ".moneta");
             if (target.ShowDialog(this) != true) return;
             var ok = await RunIo(() => _workspace.NewProtected(name, target.FileName, password), L.Get("Security.CreatingProtected"));
             if (ok) _lockedFolderLabel = Path.GetFileName(target.FileName);
         }
-        finally { PasswordPolicy.ZeroChars(password); }
+        finally
+        {
+            PasswordPolicy.ZeroChars(password);
+            dialog.ClearSensitiveState();
+        }
     }
 
     private async void Open_Executed(object sender, ExecutedRoutedEventArgs e)
@@ -463,7 +496,7 @@ public partial class MainWindow : Window
         if (CanEditLedger && _workspace.Model is { } model)
         {
             using (QuickTransaction.SuppressPrefill())
-                new TransactionWindow(model) { Owner = this }.ShowDialog();
+                new TransactionWindow(model, workspace: _workspace) { Owner = this }.ShowDialog();
         }
         QuickTransaction.RefreshSuggestions();
         CommandManager.InvalidateRequerySuggested();

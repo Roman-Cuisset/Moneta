@@ -16,6 +16,16 @@ La sauvegarde préalable est distincte du dossier actif et identifiable par son 
 
 `InvestmentValuation` groupe les couples date/devise du portefeuille et réutilise les preuves de change de `HistoricalValuation`. Elle applique la conversion exacte au prix multiplié par la quantité. Le tableau de bord ajoute les valeurs datées des titres au calcul patrimonial. Le schéma 14 ajoute quatre tables et couvre leur contenu dans le certificat de sauvegarde. [Format](FILE_FORMATS.md) · [Conventions](INVESTMENTS.md)
 
+## Intégrité critique, concurrence et confidentialité · mission 51
+
+Sans modifier le schéma SQLite 14 ni le format `.moneta` / MONETASE v1, la mission 51 renforce les garanties structurelles suivantes (détaillées dans [Sécurité](SECURITY_ARCHITECTURE.md), [Menaces](THREAT_MODEL.md) et [Sauvegardes protégées](SECURE_BACKUPS.md)) :
+
+- **Coordination pièces jointes ↔ registre (`IAttachmentLedgerCoordinator`)** : `MainViewModel` vérifie l’absence de pièces jointes avant toute suppression (opération, lot, virement et ses jambes/frais) et réaffecte de manière réversible (Undo/Redo) les pièces jointes lors des déplacements entre comptes et conversions en virements. `Enregistrer sous` applique les éditions de pièces jointes atomiquement dans la transaction cible.
+- **Hiérarchie de verrous explicite** : niveau 1 `ProtectedSession.sync` / `_plainFileSync` → niveau 2 `DocumentWorkspace._stateSync` → niveau 3 hors verrous (état lock-free `Locked`/`HasDraft`, notifications, WPF `Dispatcher`), éliminant tout deadlock AB-BA et toute course entre sauvegarde, verrouillage d’inactivité et accès SQLite clair.
+- **Verrouillage WPF récursif (`ILockClosable`) et restauration modale** : fermeture non blocable de l’arbre des fenêtres secondaires et imbriquées, nettoyage complet des vues et caches, restauration contrôlée sans validation automatique.
+- **Confidentialité et divulgations centralisées (`DisclosureGuard`)** : exclusion des métadonnées de dossiers protégés hors `settings.json`, assainissement ciblé des traces héritées par `SettingsStore.ScrubProtectedDocumentMetadata`, et confirmation centralisée avant tout export, impression, PDF ou preuve `.fxproof.json`.
+- **Socle de qualification WPF STA (`tests/Moneta.WpfTests`)** : suite automatisée exécutée sur un thread STA dédié avec profil temporaire et `SettingsStore` isolés, complétant `Moneta.Tests`.
+
 ## Change et solde net du cycle 0.4.0
 
 `OfficialRatePolicy.Resolve` décide de la banque avant la lecture des cotations. `CurrentRates` coordonne deux sessions indépendantes. Chaque client partage une requête en cours pour une même date entre ses lecteurs. Les derniers lecteurs libèrent la requête. Une consultation ou un échec ne modifie pas la préférence RUB/BYN.

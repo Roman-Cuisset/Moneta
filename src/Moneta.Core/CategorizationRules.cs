@@ -77,6 +77,9 @@ public sealed record CategoryRule(
             throw new ArgumentException(L.Get("Rules.PayeeNotFound"));
         if (PaymentMethodId is { } m && !document.PaymentMethods.Any(x => x.Id == m))
             throw new ArgumentException(L.Get("Rules.MethodNotFound"));
+        if (Conditions.AccountIds is { Count: > 0 } accts &&
+            accts.Any(id => !document.Accounts.Any(a => a.Id == id)))
+            throw new ArgumentException(L.Get("MonetaFile.SelectedAccountMissing"));
     }
 }
 
@@ -291,37 +294,48 @@ public static class RuleEngine
             }
 
             var nextCategory = tx.Category;
+            var nextCategoryId = tx.CategoryId;
+            var nextSubcategoryId = tx.SubcategoryId;
             var changed = false;
 
-            if (match.CategoryId is { } catId && categories.TryGetValue(catId, out var cat))
+            if (match.CategoryId is { } catId && categories.TryGetValue(catId, out var cat) && cat.ParentId is null)
             {
                 var hasManual = !string.IsNullOrWhiteSpace(tx.Category.Name);
                 if (!hasManual || overwriteExistingCategory)
                 {
-                    var subName = match.SubcategoryId is { } subId && categories.TryGetValue(subId, out var sub)
-                        ? sub.Name
+                    var sub = match.SubcategoryId is { } subId &&
+                        categories.TryGetValue(subId, out var foundSub) && foundSub.ParentId == cat.Id
+                        ? foundSub
                         : null;
-                    if (nextCategory.Name != cat.Name || nextCategory.Subcategory != subName)
+                    var subName = sub?.Name;
+                    if (nextCategory.Name != cat.Name || nextCategory.Subcategory != subName ||
+                        nextCategoryId != cat.Id || nextSubcategoryId != sub?.Id)
                     {
                         nextCategory = new Category(cat.Name) { Subcategory = subName };
+                        nextCategoryId = cat.Id;
+                        nextSubcategoryId = sub?.Id;
                         changed = true;
                     }
                 }
             }
 
             var nextPayee = tx.Payee;
+            var nextPayeeId = tx.PayeeId;
             if (match.PayeeId is { } pId && payees.TryGetValue(pId, out var payee) &&
                 string.IsNullOrWhiteSpace(tx.Payee.Name))
             {
                 nextPayee = new Payee(payee.Name);
+                nextPayeeId = payee.Id;
                 changed = true;
             }
 
             var nextMethod = tx.PaymentMode;
+            var nextMethodId = tx.PaymentMethodId;
             if (match.PaymentMethodId is { } mId && methods.TryGetValue(mId, out var method) &&
                 string.IsNullOrWhiteSpace(tx.PaymentMode))
             {
                 nextMethod = method.Name;
+                nextMethodId = method.Id;
                 changed = true;
             }
 
@@ -334,8 +348,12 @@ public static class RuleEngine
             results.Add(new(tx, tx with
             {
                 Category = nextCategory,
+                CategoryId = nextCategoryId,
+                SubcategoryId = nextSubcategoryId,
                 Payee = nextPayee,
-                PaymentMode = nextMethod
+                PayeeId = nextPayeeId,
+                PaymentMode = nextMethod,
+                PaymentMethodId = nextMethodId
             }, match.Rule, null));
         }
 

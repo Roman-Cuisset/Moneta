@@ -82,7 +82,7 @@ internal static class BankExchangeExport
                 var note = entry.Payee.Name.Length > 0 && entry.Payee.Name != entry.Label
                     ? entry.Label + (entry.Details.Length == 0 ? "" : " — " + entry.Details) : entry.Details;
                 Field('M', note);
-                Field('N', CheckNumbering.TryParse(entry.Details, out var cheque) ? cheque.ToString(CultureInfo.InvariantCulture) :
+                Field('N', CheckNumbering.TryParse(entry.Details, entry.Label, out var cheque) ? cheque.ToString(CultureInfo.InvariantCulture) :
                     row.Transfer?.Reference);
                 if (entry.Status != ReconciliationStatus.Unmarked)
                     Field('C', entry.Status == ReconciliationStatus.Reconciled ? "X" : "*");
@@ -148,7 +148,7 @@ internal static class BankExchangeExport
             {
                 token.ThrowIfCancellationRequested();
                 var entry = row.Entry;
-                var hasCheck = CheckNumbering.TryParse(entry.Details, out var cheque);
+                var hasCheck = CheckNumbering.TryParse(entry.Details, entry.Label, out var cheque);
                 var type = row.Transfer?.Role == LedgerTransferLeg.Fee ? "FEE" :
                     row.Transfer is not null ? "XFER" : hasCheck && entry.Direction == TransactionDirection.Debit ? "CHECK" :
                     entry.Direction == TransactionDirection.Debit ? "DEBIT" : "CREDIT";

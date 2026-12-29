@@ -15,15 +15,19 @@ public sealed record SaveOutcome(SaveState State, bool IsNewCopy = false, string
 
 // Owns one folder at a time: either a plain MonetaFile or a ProtectedSession (never both).
 // Protected files are accessed strictly through ProtectedSession.Use / UseCommit; no second handle is retained.
-// Lock ordering invariant: ALWAYS acquire ProtectedSession.sync BEFORE DocumentWorkspace._stateSync.
-// Never hold _stateSync while calling ProtectedSession.Lock/Dispose, WPF Dispatcher, or raising events.
-public sealed class DocumentWorkspace : IDisposable
+// Strict lock ordering invariant (NEVER invert):
+//   Level 1: ProtectedSession.sync OR DocumentWorkspace._plainFileSync (never both)
+//   Level 2: DocumentWorkspace._stateSync
+//   Level 3 (lock-free / outside all locks): ProtectedSession.Locked/HasDraft/CommitEpoch/IsLockRequested,
+//            ProtectedSession.Lock/Dispose, Model.PropertyChanged, WPF Dispatcher, Changed/SessionLocked events.
+public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinator
 {
     private readonly Func<bool> _newestFirst;
     private readonly Func<IReadOnlyList<string>>? _activeCurrencyCodes;
     private readonly Func<TimeSpan>? _autoLockTimeout;
     private readonly Action<LockReason>? _onSessionLocked;
     private readonly Action<LockReason>? _beforeInactivityLock;
+    private readonly object _plainFileSync = new();
     private readonly object _stateSync = new();
 
     private MonetaFile? _file;
@@ -91,7 +95,14 @@ public sealed class DocumentWorkspace : IDisposable
     public T WithFile<T>(Func<MonetaFile, CancellationToken, T> action, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(action);
-        if (_session is { } session)
+        ProtectedSession? session;
+        MonetaFile? plain;
+        lock (_stateSync)
+        {
+            session = _session;
+            plain = _file;
+        }
+        if (session is not null)
         {
             T result = default!;
             session.Use((file, sessionToken) =>
@@ -102,15 +113,33 @@ public sealed class DocumentWorkspace : IDisposable
             });
             return result;
         }
-        if (_file is { } plain)
-            return action(plain, token);
+        if (plain is not null)
+        {
+            lock (_plainFileSync)
+            {
+                lock (_stateSync)
+                {
+                    if (!ReferenceEquals(_file, plain))
+                        throw new DocumentException(DocumentError.Locked, L.Get("Security.Authentication"));
+                }
+                token.ThrowIfCancellationRequested();
+                return action(plain, token);
+            }
+        }
         throw new DocumentException(DocumentError.Locked, L.Get("Security.Authentication"));
     }
 
     public T WithReader<T>(Func<DocumentReader, CancellationToken, T> action, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(action);
-        if (_session is { } session)
+        ProtectedSession? session;
+        MonetaFile? plain;
+        lock (_stateSync)
+        {
+            session = _session;
+            plain = _file;
+        }
+        if (session is not null)
         {
             T result = default!;
             session.Use((file, sessionToken) =>
@@ -121,7 +150,7 @@ public sealed class DocumentWorkspace : IDisposable
             });
             return result;
         }
-        if (_file is { } plain)
+        if (plain is not null)
             return action(plain.Reader, token);
         throw new DocumentException(DocumentError.Locked, L.Get("Security.Authentication"));
     }
@@ -258,17 +287,20 @@ public sealed class DocumentWorkspace : IDisposable
 
     public void ClearViewStateAfterLock()
     {
+        MainViewModel? oldModel;
         lock (_stateSync)
         {
-            ClearPendingAttachments();
+            ClearPendingAttachmentsLocked();
             _committedAttachmentCounts = new();
             _savedSnapshot = null;
-            if (Model is not null)
-            {
-                Model.PropertyChanged -= ModelChanged;
-                Model.DiscardDraftHistory();
-                Model = null;
-            }
+            oldModel = Model;
+            Model = null;
+        }
+        if (oldModel is not null)
+        {
+            oldModel.PropertyChanged -= ModelChanged;
+            oldModel.SetAttachmentCoordinator(null);
+            oldModel.DiscardDraftHistoryQuietly();
         }
     }
 
@@ -381,6 +413,7 @@ public sealed class DocumentWorkspace : IDisposable
                         _pendingAttachments.Add(draft.MaterializeAttachmentEdit(edit));
                 }
                 Model = model;
+                model.SetAttachmentCoordinator(this);
                 if (_activeCurrencyCodes is not null) model.SetActiveCurrencies(_activeCurrencyCodes());
                 model.PropertyChanged += ModelChanged;
                 Interlocked.Increment(ref _sessionGeneration);
@@ -492,44 +525,65 @@ public sealed class DocumentWorkspace : IDisposable
 
     public void ChangePassword(string path, ReadOnlySpan<char> currentPassword, ReadOnlySpan<char> newPassword)
     {
-        var isCurrent = IsProtected && string.Equals(Path.GetFullPath(path), _protectedPath, StringComparison.OrdinalIgnoreCase);
+        var fullPath = Path.GetFullPath(path);
+        var isCurrent = IsProtected && string.Equals(fullPath, _protectedPath, StringComparison.OrdinalIgnoreCase);
         if (isCurrent)
         {
             if (HasUnsavedChanges || HasDraft)
                 throw new InvalidOperationException(L.Get("DocumentWorkspace.SaveTheChangesBeforeSavingTheDocument"));
+            // Verify the current password and validate replacement BEFORE closing the active session,
+            // so a typo or weak password leaves the open workspace untouched.
+            MonetaFile.ValidatePasswordStrength(newPassword);
+            if (currentPassword.SequenceEqual(newPassword))
+                throw new DocumentException(DocumentError.InvalidPassword, L.Get("Security.Password"));
+            var pwd = currentPassword.ToArray();
+            try
+            {
+                WithFile((file, _) => { file.VerifyPassword(pwd); return true; });
+            }
+            finally { PasswordPolicy.ZeroChars(pwd); }
             ReplacePlain(null, null);
         }
         try
         {
-            MonetaFile.ChangePassword(path, currentPassword, newPassword);
+            MonetaFile.ChangePassword(fullPath, currentPassword, newPassword);
         }
         catch
         {
             if (isCurrent)
             {
-                try { OpenProtected(path, currentPassword); } catch { }
+                try { OpenProtected(fullPath, currentPassword); } catch { }
             }
             throw;
         }
         if (isCurrent)
         {
-            var reopened = MonetaFile.OpenProtected(path, newPassword);
+            var reopened = MonetaFile.OpenProtected(fullPath, newPassword);
             AttachProtected(reopened);
         }
     }
 
     public void RemoveProtectionCopy(string source, string destination, ReadOnlySpan<char> password)
     {
-        var isCurrent = IsProtected && string.Equals(Path.GetFullPath(source), _protectedPath, StringComparison.OrdinalIgnoreCase);
+        var fullSource = Path.GetFullPath(source);
+        var isCurrent = IsProtected && string.Equals(fullSource, _protectedPath, StringComparison.OrdinalIgnoreCase);
         if (isCurrent)
         {
             if (HasUnsavedChanges || HasDraft)
                 throw new InvalidOperationException(L.Get("DocumentWorkspace.SaveTheChangesBeforeSavingTheDocument"));
+            // Validate destination path and verify current password BEFORE closing the active session.
+            MonetaFile.ValidateNewFilePath(destination);
+            var pwd = password.ToArray();
+            try
+            {
+                WithFile((file, _) => { file.VerifyPassword(pwd); return true; });
+            }
+            finally { PasswordPolicy.ZeroChars(pwd); }
             ReplacePlain(null, null);
         }
         try
         {
-            var plain = MonetaFile.RemoveProtectionCopy(source, destination, password);
+            var plain = MonetaFile.RemoveProtectionCopy(fullSource, destination, password);
             try { ReplacePlain(CreateModel(plain, plain.Snapshot), plain); }
             catch { plain.Dispose(); throw; }
         }
@@ -537,7 +591,7 @@ public sealed class DocumentWorkspace : IDisposable
         {
             if (isCurrent)
             {
-                try { OpenProtected(source, password); } catch { }
+                try { OpenProtected(fullSource, password); } catch { }
             }
             throw;
         }
@@ -691,57 +745,106 @@ public sealed class DocumentWorkspace : IDisposable
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(newPath);
                 var targetPath = Path.GetFullPath(newPath);
-                var candidate = plainFile is null
-                    ? (newPassword is not null
-                        ? MonetaFile.CreateProtected(targetPath, snapshot, newPassword, pendingChanges, pendingTransfers)
-                        : MonetaFile.Create(targetPath, snapshot, pendingChanges, pendingTransfers))
-                    : (newPassword is not null
-                        ? plainFile.SaveProtectedAs(targetPath, newPassword, snapshot, pendingChanges, pendingReconciliations,
-                            pendingTransfers, attachmentEdits)
-                        : MonetaBackup.SaveAs(plainFile, targetPath, snapshot, pendingChanges, pendingReconciliations,
-                            pendingTransfers));
-                if (plainFile is null && attachmentEdits.Length > 0)
+                MonetaFile? candidate = null;
+                var candidateIsProtected = false;
+                FinancialDocument? savedPlainSnapshot = null;
+                Dictionary<Guid, int>? savedPlainCounts = null;
+                string? savedPlainPath = null;
+                try
                 {
-                    candidate.Save(candidate.Snapshot, [], ReconciliationBatch.Empty, [], attachmentEdits);
-                }
-                committed = true;
-                if (candidate.IsProtected)
-                {
-                    lock (_stateSync)
+                    lock (_plainFileSync)
                     {
-                        _file = null;
-                        ClearPendingAttachmentsLocked();
+                        candidate = plainFile is null
+                            ? (newPassword is not null
+                                ? MonetaFile.CreateProtected(targetPath, snapshot, newPassword, pendingChanges, pendingTransfers, attachmentEdits)
+                                : MonetaFile.Create(targetPath, snapshot, pendingChanges, pendingTransfers, attachmentEdits))
+                            : (newPassword is not null
+                                ? plainFile.SaveProtectedAs(targetPath, newPassword, snapshot, pendingChanges, pendingReconciliations,
+                                    pendingTransfers, attachmentEdits)
+                                : MonetaBackup.SaveAs(plainFile, targetPath, snapshot, pendingChanges, pendingReconciliations,
+                                    pendingTransfers, attachmentEdits));
+                        committed = true;
+                        candidateIsProtected = candidate.IsProtected;
+                        if (candidateIsProtected)
+                        {
+                            lock (_stateSync)
+                            {
+                                _file = null;
+                                ClearPendingAttachmentsLocked();
+                            }
+                            plainFile?.Dispose();
+                        }
+                        else
+                        {
+                            plainFile?.Dispose();
+                            savedPlainSnapshot = candidate.Snapshot;
+                            savedPlainCounts = candidate.CountAttachmentsByTransaction();
+                            savedPlainPath = candidate.FilePath;
+                            lock (_stateSync)
+                            {
+                                _file = candidate;
+                                Interlocked.Increment(ref _plainCommitEpoch);
+                                _savedSnapshot = savedPlainSnapshot;
+                                _committedAttachmentCounts = savedPlainCounts;
+                                ClearPendingAttachmentsLocked();
+                                model.SetLedgerSource(candidate);
+                                model.AcceptSaved(savedPlainSnapshot);
+                            }
+                            candidate = null;
+                        }
                     }
-                    plainFile?.Dispose();
-                    AttachProtected(candidate);
-                    Volatile.Write(ref _lastSaveState, (int)SaveState.Committed);
-                    return new SaveOutcome(SaveState.Committed, IsNewCopy: true, SavedPath: targetPath);
+
+                    if (candidateIsProtected)
+                    {
+                        var protectedCandidate = candidate!;
+                        candidate = null;
+                        try
+                        {
+                            AttachProtected(protectedCandidate);
+                        }
+                        catch
+                        {
+                            protectedCandidate.Dispose();
+                            throw;
+                        }
+                        Volatile.Write(ref _lastSaveState, (int)SaveState.Committed);
+                        return new SaveOutcome(SaveState.Committed, IsNewCopy: true, SavedPath: targetPath);
+                    }
                 }
-                try { plainFile?.Dispose(); }
-                catch { candidate.Dispose(); throw; }
-                lock (_stateSync)
+                catch
                 {
-                    _file = candidate;
-                    plainFile = candidate;
+                    candidate?.Dispose();
+                    throw;
                 }
+
+                Volatile.Write(ref _lastSaveState, (int)SaveState.Committed);
+                Changed?.Invoke(this, EventArgs.Empty);
+                return new SaveOutcome(SaveState.Committed, IsNewCopy: true, SavedPath: savedPlainPath);
             }
             else
             {
-                plainFile.Save(snapshot, pendingChanges, pendingReconciliations, pendingTransfers, attachmentEdits);
-                committed = true;
+                string savedPlainPath;
+                lock (_plainFileSync)
+                {
+                    plainFile.Save(snapshot, pendingChanges, pendingReconciliations, pendingTransfers, attachmentEdits);
+                    committed = true;
+                    var savedSnapshot = plainFile.Snapshot;
+                    var counts = plainFile.CountAttachmentsByTransaction();
+                    savedPlainPath = plainFile.FilePath;
+                    lock (_stateSync)
+                    {
+                        Interlocked.Increment(ref _plainCommitEpoch);
+                        _savedSnapshot = savedSnapshot;
+                        _committedAttachmentCounts = counts;
+                        ClearPendingAttachmentsLocked();
+                        model.SetLedgerSource(plainFile);
+                        model.AcceptSaved(savedSnapshot);
+                    }
+                }
+                Volatile.Write(ref _lastSaveState, (int)SaveState.Committed);
+                Changed?.Invoke(this, EventArgs.Empty);
+                return new SaveOutcome(SaveState.Committed, IsNewCopy: false, SavedPath: savedPlainPath);
             }
-            lock (_stateSync)
-            {
-                Interlocked.Increment(ref _plainCommitEpoch);
-                _savedSnapshot = plainFile.Snapshot;
-                _committedAttachmentCounts = plainFile.CountAttachmentsByTransaction();
-                ClearPendingAttachmentsLocked();
-                model.SetLedgerSource(plainFile);
-                model.AcceptSaved(plainFile.Snapshot);
-            }
-            Volatile.Write(ref _lastSaveState, (int)SaveState.Committed);
-            Changed?.Invoke(this, EventArgs.Empty);
-            return new SaveOutcome(SaveState.Committed, IsNewCopy: newPath is not null, SavedPath: plainFile.FilePath);
         }
         catch
         {
@@ -802,15 +905,24 @@ public sealed class DocumentWorkspace : IDisposable
 
     public AttachmentCapacitySnapshot GetAttachmentCapacity()
     {
-        if (FilePath is null)
+        StagedAttachmentEdit[] pendingSnapshot;
+        bool hasPath;
+        bool isProtected;
+        lock (_stateSync)
+        {
+            pendingSnapshot = _pendingAttachments.ToArray();
+            hasPath = FilePath is not null;
+            isProtected = _session is not null;
+        }
+        if (!hasPath)
             return AttachmentCapacity.Compute(
-                new StorageUsage(0, MonetaFile.MaxProtectedFileBytes, 0, MonetaFile.MaxAttachments, 0, MonetaFile.MaxAttachmentTotal, IsProtected),
-                _pendingAttachments);
+                new StorageUsage(0, MonetaFile.MaxProtectedFileBytes, 0, MonetaFile.MaxAttachments, 0, MonetaFile.MaxAttachmentTotal, isProtected),
+                pendingSnapshot);
         return WithFile((file, _) =>
         {
             var usage = file.GetStorageUsage();
             var committed = file.ListAllAttachments().ToDictionary(a => a.Id);
-            return AttachmentCapacity.Compute(usage, _pendingAttachments, committed);
+            return AttachmentCapacity.Compute(usage, pendingSnapshot, committed);
         });
     }
 
@@ -836,26 +948,41 @@ public sealed class DocumentWorkspace : IDisposable
     public IReadOnlyList<AttachmentViewItem> GetAttachmentsForTransaction(Guid transactionId)
     {
         var list = new List<AttachmentViewItem>();
-        IReadOnlyList<AttachmentInfo> committed = FilePath is not null && !IsLocked
-            ? WithFile((file, _) => file.ListAttachments(transactionId))
-            : [];
         StagedAttachmentEdit[] pendingSnapshot;
-        lock (_stateSync) pendingSnapshot = _pendingAttachments.ToArray();
+        bool hasFile;
+        lock (_stateSync)
+        {
+            pendingSnapshot = _pendingAttachments.ToArray();
+            hasFile = FilePath is not null && !IsLocked;
+        }
+        var incomingMovedIds = pendingSnapshot
+            .Where(e => e.Kind == StagedAttachmentKind.Move && e.DestinationTransactionId == transactionId)
+            .ToDictionary(e => e.Id);
+        IReadOnlyList<AttachmentInfo> committed = hasFile
+            ? WithFile((file, _) => incomingMovedIds.Count == 0
+                ? file.ListAttachments(transactionId)
+                : file.ListAllAttachments())
+            : [];
         var stagedById = pendingSnapshot.ToDictionary(e => e.Id);
         foreach (var info in committed)
         {
             if (stagedById.TryGetValue(info.Id, out var edit))
             {
+                if (edit.Kind == StagedAttachmentKind.Move)
+                {
+                    if (edit.DestinationTransactionId == transactionId)
+                        list.Add(new(info.Id, transactionId, edit.Name ?? info.Name, info.Length, info.Sha256, false, edit.Name is not null, false));
+                    continue;
+                }
+                if (info.TransactionId != transactionId) continue;
                 if (edit.Kind == StagedAttachmentKind.Remove)
                     list.Add(new(info.Id, info.TransactionId, info.Name, info.Length, info.Sha256, false, false, true));
                 else if (edit.Kind == StagedAttachmentKind.Rename)
                     list.Add(new(info.Id, info.TransactionId, edit.Name!, info.Length, info.Sha256, false, true, false));
-                else if (edit.Kind == StagedAttachmentKind.Move && edit.DestinationTransactionId != transactionId)
-                    continue;
                 else
                     list.Add(new(info.Id, info.TransactionId, info.Name, info.Length, info.Sha256, false, false, false));
             }
-            else
+            else if (info.TransactionId == transactionId)
             {
                 list.Add(new(info.Id, info.TransactionId, info.Name, info.Length, info.Sha256, false, false, false));
             }
@@ -863,6 +990,86 @@ public sealed class DocumentWorkspace : IDisposable
         foreach (var edit in pendingSnapshot.Where(e => e.Kind == StagedAttachmentKind.Add && e.TransactionId == transactionId))
             list.Add(new(edit.Id, edit.TransactionId, edit.Name!, edit.ByteLength, edit.Sha256, true, false, false));
         return list.AsReadOnly();
+    }
+
+    public void ReassignAttachments(IReadOnlyDictionary<Guid, Guid> mapping)
+    {
+        if (mapping is null || mapping.Count == 0) return;
+        var filtered = mapping.Where(kv => kv.Key != kv.Value).ToDictionary(kv => kv.Key, kv => kv.Value);
+        if (filtered.Count == 0) return;
+
+        // Fetch committed attachments for source transactions OUTSIDE _stateSync (strict Level 1 -> Level 2 order).
+        Dictionary<Guid, IReadOnlyList<AttachmentInfo>> committedBySource = new();
+        bool hasFile;
+        lock (_stateSync)
+        {
+            hasFile = FilePath is not null && !IsLocked &&
+                filtered.Keys.Any(fromId => _committedAttachmentCounts.GetValueOrDefault(fromId) > 0);
+        }
+        if (hasFile)
+        {
+            WithFile((file, _) =>
+            {
+                foreach (var fromId in filtered.Keys)
+                {
+                    var items = file.ListAttachments(fromId);
+                    if (items.Count > 0) committedBySource[fromId] = items;
+                }
+                return true;
+            });
+        }
+
+        var changed = false;
+        lock (_stateSync)
+        {
+            if (IsLocked) return;
+            var touchedIds = new HashSet<Guid>();
+            for (var i = _pendingAttachments.Count - 1; i >= 0; i--)
+            {
+                var edit = _pendingAttachments[i];
+                touchedIds.Add(edit.Id);
+                switch (edit.Kind)
+                {
+                    case StagedAttachmentKind.Add when filtered.TryGetValue(edit.TransactionId, out var destAdd):
+                        _pendingAttachments[i] = edit with { TransactionId = destAdd };
+                        changed = true;
+                        break;
+                    case StagedAttachmentKind.Rename when filtered.TryGetValue(edit.TransactionId, out var destRen):
+                        _pendingAttachments[i] = new StagedAttachmentEdit(edit.Id, StagedAttachmentKind.Move,
+                            edit.TransactionId, edit.Name, DestinationTransactionId: destRen);
+                        changed = true;
+                        break;
+                    case StagedAttachmentKind.Move when edit.DestinationTransactionId is { } curDest &&
+                        filtered.TryGetValue(curDest, out var nextDest):
+                        if (nextDest == edit.TransactionId)
+                        {
+                            if (edit.Name is not null)
+                                _pendingAttachments[i] = new StagedAttachmentEdit(edit.Id, StagedAttachmentKind.Rename, edit.TransactionId, edit.Name);
+                            else
+                                _pendingAttachments.RemoveAt(i);
+                        }
+                        else
+                        {
+                            _pendingAttachments[i] = edit with { DestinationTransactionId = nextDest };
+                        }
+                        changed = true;
+                        break;
+                }
+            }
+
+            foreach (var (fromId, items) in committedBySource)
+            {
+                var destId = filtered[fromId];
+                foreach (var info in items)
+                {
+                    if (touchedIds.Contains(info.Id)) continue;
+                    _pendingAttachments.Add(new StagedAttachmentEdit(info.Id, StagedAttachmentKind.Move,
+                        info.TransactionId, DestinationTransactionId: destId));
+                    changed = true;
+                }
+            }
+        }
+        if (changed) Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public AttachmentViewItem StageAttachmentAdd(Guid transactionId, string name, byte[] content)
@@ -879,6 +1086,8 @@ public sealed class DocumentWorkspace : IDisposable
         var edit = new StagedAttachmentEdit(Guid.NewGuid(), StagedAttachmentKind.Add, transactionId, safeName, Content: content);
         lock (_stateSync)
         {
+            if (IsLocked)
+                throw new DocumentException(DocumentError.Locked, L.Get("Security.Authentication"));
             // For protected folders, guarantee any accepted pending attachment stays sealable in RAM (64 MiB draft v2 ceiling).
             if (_session is not null && Model is { IsDemo: false } model && _savedSnapshot is not null)
             {
@@ -968,10 +1177,17 @@ public sealed class DocumentWorkspace : IDisposable
 
     public void CopyAttachmentTo(Guid attachmentId, Stream destination)
     {
-        var staged = _pendingAttachments.FirstOrDefault(e => e.Id == attachmentId && e.Kind == StagedAttachmentKind.Add);
-        if (staged?.Content is { } bytes)
+        byte[]? stagedBytes = null;
+        lock (_stateSync)
         {
-            destination.Write(bytes, 0, bytes.Length);
+            var staged = _pendingAttachments.FirstOrDefault(e => e.Id == attachmentId && e.Kind == StagedAttachmentKind.Add);
+            if (staged?.Content is { } bytes)
+                stagedBytes = bytes.ToArray();
+        }
+        if (stagedBytes is not null)
+        {
+            try { destination.Write(stagedBytes, 0, stagedBytes.Length); }
+            finally { CryptographicOperations.ZeroMemory(stagedBytes); }
             return;
         }
         WithFile((file, _) =>
@@ -1001,20 +1217,27 @@ public sealed class DocumentWorkspace : IDisposable
 
     private void ReplacePlain(MainViewModel? model, MonetaFile? file)
     {
+        var counts = file is not null ? file.CountAttachmentsByTransaction() : new Dictionary<Guid, int>();
         (ProtectedSession? OldSession, MonetaFile? OldFile, MainViewModel? OldModel) detached;
-        lock (_stateSync)
+        lock (_plainFileSync)
         {
-            if (_session is { HasDraft: true })
-                throw new InvalidOperationException(L.Get("Security.Recovery"));
-            detached = DetachCurrentStorageLocked();
-            ClearPendingAttachmentsLocked();
-            _committedAttachmentCounts = file is not null ? file.CountAttachmentsByTransaction() : new();
-            _file = file;
-            _savedSnapshot = file?.Snapshot;
-            Model = model;
-            if (_activeCurrencyCodes is not null) model?.SetActiveCurrencies(_activeCurrencyCodes());
-            if (Model is not null) Model.PropertyChanged += ModelChanged;
-            Interlocked.Increment(ref _sessionGeneration);
+            lock (_stateSync)
+            {
+                if (_session is { HasDraft: true })
+                    throw new InvalidOperationException(L.Get("Security.Recovery"));
+                detached = DetachCurrentStorageLocked();
+                ClearPendingAttachmentsLocked();
+                _committedAttachmentCounts = counts;
+                _file = file;
+                _savedSnapshot = file?.Snapshot;
+                Model = model;
+                model?.SetAttachmentCoordinator(this);
+                if (_activeCurrencyCodes is not null) model?.SetActiveCurrencies(_activeCurrencyCodes());
+                if (Model is not null) Model.PropertyChanged += ModelChanged;
+                Interlocked.Increment(ref _sessionGeneration);
+            }
+            detached.OldFile?.Dispose();
+            detached = detached with { OldFile = null };
         }
         DisposeDetachedStorage(detached);
         Changed?.Invoke(this, EventArgs.Empty);
@@ -1024,20 +1247,26 @@ public sealed class DocumentWorkspace : IDisposable
         FinancialDocument snapshot, Dictionary<Guid, int> counts)
     {
         (ProtectedSession? OldSession, MonetaFile? OldFile, MainViewModel? OldModel) detached;
-        lock (_stateSync)
+        lock (_plainFileSync)
         {
-            if (_session is { HasDraft: true })
-                throw new InvalidOperationException(L.Get("Security.Recovery"));
-            detached = DetachCurrentStorageLocked();
-            ClearPendingAttachmentsLocked();
-            _committedAttachmentCounts = counts;
-            _session = session;
-            _protectedPath = path;
-            _savedSnapshot = snapshot;
-            Model = model;
-            if (_activeCurrencyCodes is not null) model.SetActiveCurrencies(_activeCurrencyCodes());
-            model.PropertyChanged += ModelChanged;
-            Interlocked.Increment(ref _sessionGeneration);
+            lock (_stateSync)
+            {
+                if (_session is { HasDraft: true })
+                    throw new InvalidOperationException(L.Get("Security.Recovery"));
+                detached = DetachCurrentStorageLocked();
+                ClearPendingAttachmentsLocked();
+                _committedAttachmentCounts = counts;
+                _session = session;
+                _protectedPath = path;
+                _savedSnapshot = snapshot;
+                Model = model;
+                model.SetAttachmentCoordinator(this);
+                if (_activeCurrencyCodes is not null) model.SetActiveCurrencies(_activeCurrencyCodes());
+                model.PropertyChanged += ModelChanged;
+                Interlocked.Increment(ref _sessionGeneration);
+            }
+            detached.OldFile?.Dispose();
+            detached = detached with { OldFile = null };
         }
         DisposeDetachedStorage(detached);
         Changed?.Invoke(this, EventArgs.Empty);
@@ -1047,11 +1276,6 @@ public sealed class DocumentWorkspace : IDisposable
     {
         var oldModel = Model;
         Model = null;
-        if (oldModel is not null)
-        {
-            oldModel.PropertyChanged -= ModelChanged;
-            oldModel.DiscardDraftHistory();
-        }
         var oldSession = _session;
         _session = null;
         _protectedPath = null;
@@ -1061,9 +1285,15 @@ public sealed class DocumentWorkspace : IDisposable
         return (oldSession, oldFile, oldModel);
     }
 
-    private static void DisposeDetachedStorage((ProtectedSession? OldSession, MonetaFile? OldFile, MainViewModel? OldModel) detached)
+    private void DisposeDetachedStorage((ProtectedSession? OldSession, MonetaFile? OldFile, MainViewModel? OldModel) detached)
     {
-        // Dispose/Lock OUTSIDE _stateSync to preserve strict lock ordering (session.sync -> _stateSync).
+        // Dispose/Lock and detach Model OUTSIDE _stateSync to preserve strict lock ordering (session.sync -> _stateSync).
+        if (detached.OldModel is { } m)
+        {
+            m.PropertyChanged -= ModelChanged;
+            m.SetAttachmentCoordinator(null);
+            m.DiscardDraftHistoryQuietly();
+        }
         if (detached.OldSession is { } s)
         {
             if (!s.Locked) s.Lock(LockReason.Closing);
@@ -1080,19 +1310,29 @@ public sealed class DocumentWorkspace : IDisposable
     public void Dispose()
     {
         (ProtectedSession? OldSession, MonetaFile? OldFile, MainViewModel? OldModel) detached;
-        lock (_stateSync)
+        lock (_plainFileSync)
         {
-            ClearPendingAttachmentsLocked();
-            detached = DetachCurrentStorageLocked();
+            lock (_stateSync)
+            {
+                ClearPendingAttachmentsLocked();
+                detached = DetachCurrentStorageLocked();
+            }
+            detached.OldFile?.Dispose();
+            detached = detached with { OldFile = null };
+        }
+        if (detached.OldModel is { } m)
+        {
+            m.PropertyChanged -= ModelChanged;
+            m.SetAttachmentCoordinator(null);
+            m.DiscardDraftHistoryQuietly();
         }
         if (detached.OldSession is { } s) s.Dispose();
-        detached.OldFile?.Dispose();
     }
 
     /// <summary>Routes all MainViewModel storage reads strictly through ProtectedSession.Use.</summary>
     private sealed class SessionLedgerProxy(ProtectedSession session)
         : ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline,
-          IReferenceSource, IExtraFieldUsage
+          IReferenceSource, IExtraFieldUsage, ICheckNumberSource
     {
         private T Call<T>(Func<MonetaFile, T> op)
         {
@@ -1103,6 +1343,9 @@ public sealed class DocumentWorkspace : IDisposable
 
         public void ValidateDraftHistoryReference() =>
             session.Use((file, _) => file.ValidateDraftHistoryReference());
+
+        public IReadOnlyList<(Guid Id, string Label, string Notes)> CheckTexts(Guid accountId) =>
+            Call(file => file.CheckTexts(accountId));
 
         public bool ExtraFieldInUse(Guid id) => Call(file => file.ExtraFieldInUse(id));
 

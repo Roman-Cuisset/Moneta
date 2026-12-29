@@ -32,6 +32,6 @@ public partial class MainWindow
         }
         new HistoricalValuationWindow(App.HistoricalFx, model?.DisplayCurrencies ??
             (IEnumerable<Currency>)CurrencyCatalog.Choices(App.Settings.Current.ActiveCurrencyCodes),
-            App.SelectedRateProvider, flow, balance) { Owner = this }.ShowDialog();
+            App.SelectedRateProvider, flow, balance, _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
     }
 }

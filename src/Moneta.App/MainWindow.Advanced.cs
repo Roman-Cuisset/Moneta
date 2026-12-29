@@ -136,7 +136,7 @@ public partial class MainWindow
                     var drafts = new List<TransactionDraft>();
                     do
                     {
-                        var input = new TransactionWindow(model) { Owner = this, CollectOnly = true };
+                        var input = new TransactionWindow(model, workspace: _workspace) { Owner = this, CollectOnly = true };
                         if (input.ShowDialog() != true) return;
                         drafts.Add(input.Collected!);
                     } while (ConfirmAdvanced(L.Get("Advanced.Another"), L.Get("Advanced.Multiple")));

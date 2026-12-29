@@ -8,7 +8,7 @@ public partial class MainWindow
 {
     private void ImportStatement_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy || _stopBackupRequests) return;
+        if (_busy || _stopBackupRequests || _workspace.IsLocked) return;
         if (_workspace.Model is not { IsDemo: false })
         {
             MonetaDialog.Show(this, L.Get("BankImport.OpenFileFirst"), L.Get("BankImport.Title"), kind: DialogKind.Warning);

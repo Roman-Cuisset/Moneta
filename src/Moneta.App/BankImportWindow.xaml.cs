@@ -10,7 +10,7 @@ using Moneta.Infrastructure.Imports;
 
 namespace Moneta.App;
 
-public partial class BankImportWindow : Window
+public partial class BankImportWindow : Window, ILockClosable
 {
     private readonly DocumentWorkspace _workspace;
     private readonly Dictionary<string, BankImportDestination?> _mappings = new(StringComparer.Ordinal);
@@ -23,6 +23,7 @@ public partial class BankImportWindow : Window
     private string? _path;
     private CancellationTokenSource? _work;
     private bool _ready;
+    private bool _forceClosing;
 
     private sealed record Choice<T>(T Value, string Label);
     private sealed record DestinationChoice(Account? Account, bool Create, string Label);
@@ -57,10 +58,24 @@ public partial class BankImportWindow : Window
         Loaded += (_, _) => Browse.Focus();
         Closing += (_, args) =>
         {
-            if (_work is null) return;
+            if (_forceClosing || _work is null) return;
             _work.Cancel();
             args.Cancel = true;
         };
+    }
+
+    public void ForceCloseForLock()
+    {
+        _forceClosing = true;
+        try { _work?.Cancel(); } catch (ObjectDisposedException) { }
+        ClearStatement();
+        _references.Clear();
+        ShowReferences();
+        SourcePath.Text = string.Empty;
+        StatusText.Text = string.Empty;
+        PreviewDetail.Text = string.Empty;
+        Summary.Text = string.Empty;
+        try { Close(); } catch (InvalidOperationException) { }
     }
 
     private static string Text(string key) => L.Get("BankImport." + key);
@@ -358,8 +373,13 @@ public partial class BankImportWindow : Window
     private void SaveProfile_Click(object sender, RoutedEventArgs e) => SaveProfile((Profiles.SelectedItem as BankImportProfile)?.Id ?? Guid.NewGuid());
     private void DuplicateProfile_Click(object sender, RoutedEventArgs e) => SaveProfile(Guid.NewGuid());
 
-    private void SaveProfile(Guid id)
+    internal void SaveProfile(Guid id)
     {
+        if (_workspace.IsProtected)
+        {
+            StatusText.Text = L.Get("Security.PreferencesProtectedNotice");
+            return;
+        }
         try
         {
             var profile = new BankImportProfile(id, ProfileName.Text.Trim(), ReadOptions(), _references.ToArray());
@@ -372,6 +392,11 @@ public partial class BankImportWindow : Window
 
     private void DeleteProfile_Click(object sender, RoutedEventArgs e)
     {
+        if (_workspace.IsProtected)
+        {
+            StatusText.Text = L.Get("Security.PreferencesProtectedNotice");
+            return;
+        }
         if (Profiles.SelectedItem is not BankImportProfile profile) return;
         var settings = App.Settings.Current;
         if (App.SaveSettings(settings with { BankImportProfiles = settings.BankImportProfiles.Where(item => item.Id != profile.Id).ToArray() }, this))

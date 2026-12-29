@@ -78,41 +78,39 @@ public sealed partial class MainViewModel
     {
         var toApply = items.Where(i => i.Proposed is not null).ToArray();
         if (toApply.Length == 0) return 0;
+        if (IsDemo) throw new InvalidOperationException(L.Get("MainViewModel.TheDemonstrationCannotBeRecordedInADocument"));
+        if (!_pendingReconciliations.IsEmpty)
+            throw new InvalidOperationException(L.Get("MainViewModel.FirstSaveTheReconciliationDraftWithCtrlS"));
+
         var document = CaptureDocument();
-        var before = DraftHistoryStart();
-        var now = DateTimeOffset.UtcNow;
+        FinancialRules.ValidateCatalog(document);
+        var changes = new Dictionary<Guid, TransactionChange>(_pending);
         var affectedAccounts = new HashSet<Guid>();
+        var appliedCount = 0;
 
         foreach (var item in toApply)
         {
             var original = item.Original;
-            var proposed = item.Proposed! with { ModifiedUtc = now };
-            var expectedRevision = _pending.TryGetValue(original.Id, out var existing)
-                ? existing.ExpectedRevision
-                : original.Revision;
-            _pending[original.Id] = new TransactionChange(proposed, expectedRevision);
+            var current = _pending.TryGetValue(original.Id, out var existing) ? existing.Value : original;
+            if (current.IsDeleted) continue;
+            EnsureOrdinaryTransaction(current.Id);
+            EnsureNotReconciled(current);
+            if (Allocations.Any(a => a.TransactionId == current.Id)) continue;
+
+            var proposed = NextRevision(item.Proposed!, current);
+            FinancialRules.ValidateTransaction(proposed, document);
+            var expectedRevision = existing is not null ? existing.ExpectedRevision : original.Revision;
+            changes[original.Id] = new TransactionChange(proposed, expectedRevision);
             affectedAccounts.Add(original.AccountId);
+            appliedCount++;
         }
 
-        // Rebuild visible account page if affected
-        if (_selectedAccount is not null && affectedAccounts.Contains(_selectedAccount.Account.Id))
-        {
-            var page = ReadPage(_selectedAccount.Account, _pageOffset, _pending.Values.ToArray(), _selectedRow?.Transaction.Id);
-            ApplyPage(page, BuildRows(page, _pendingTransfers, document), _selectedRow?.Transaction.Id);
-            _selectedAccount.UpdateBalance(page.AccountBalance);
-        }
-        foreach (var id in affectedAccounts)
-        {
-            if (_ledgers.TryGetValue(id, out var entry) && id != _selectedAccount?.Account.Id)
-            {
-                var p = ReadPage(entry.Summary.Account, 0, _pending.Values.ToArray(), null);
-                entry.Summary.UpdateBalance(p.AccountBalance);
-            }
-        }
+        if (appliedCount == 0) return 0;
 
-        CompleteDraft(before, "UndoRedo.ApplyRules", toApply.Length);
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingChanges)));
-        return toApply.Length;
+        var selected = _selectedAccount ?? _ledgers[affectedAccounts.First()].Summary;
+        PublishLedgerChanges(document, changes, _pendingTransfers, selected, affectedAccounts,
+            _ => null, _selectedRow?.Transaction.Id, "UndoRedo.ApplyRules", appliedCount);
+        return appliedCount;
     }
 
     public RuleMatchResult? MatchRule(RuleCandidate candidate) =>

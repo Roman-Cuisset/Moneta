@@ -15,6 +15,7 @@
     <PackageReference Include="Markdig" Version="1.7.0" />
     <Using Include="Moneta.Localization" />
     <InternalsVisibleTo Include="Moneta.DropDownTests" />
+    <InternalsVisibleTo Include="Moneta.WpfTests" />
     <Resource Include="../../assets/branding/moneta.ico" Link="Branding/moneta.ico" />
     <Resource Include="../../assets/branding/moneta-256.png" Link="Branding/moneta-256.png" />
     <Resource Include="../../assets/branding/moneta-24.png" Link="Branding/moneta-24.png" />

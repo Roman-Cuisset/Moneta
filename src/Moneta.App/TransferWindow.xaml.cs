@@ -501,7 +501,9 @@ public partial class TransferWindow : Window, IRecoverableModal
                 ["rateSource"] = RateSource.Text,
                 ["reference"] = EntryReference.Text,
                 ["notes"] = EntryNotes.Text,
-                ["conversionId"] = _conversion?.Id.ToString("D")
+                ["conversionId"] = _conversion?.Id.ToString("D"),
+                ["conversionAccountId"] = _conversion?.AccountId.ToString("D"),
+                ["conversionRevision"] = _conversion?.Revision.ToString(CultureInfo.InvariantCulture)
             });
     }
 
@@ -509,20 +511,37 @@ public partial class TransferWindow : Window, IRecoverableModal
     {
         if (state.Kind != ModalDraftState.TransferKind || _readOnly) return;
         var f = state.Fields;
+        if (f.TryGetValue("conversionId", out var convText) && Guid.TryParse(convText, out var convId))
+        {
+            if (_conversion is null)
+            {
+                var found = _model.PendingChanges.FirstOrDefault(c => c.Value.Id == convId && !c.Value.IsDeleted)?.Value
+                    ?? _model.Rows.FirstOrDefault(r => r.Transaction.Id == convId && !r.Transaction.IsDeleted)?.Transaction;
+                if (found is null || found.Status != ReconciliationStatus.Unmarked)
+                    throw new InvalidOperationException(L.Get("Advanced.Incompatible"));
+                ConvertFrom(found);
+            }
+            else if (_conversion.Id != convId)
+            {
+                throw new InvalidOperationException(L.Get("Advanced.Incompatible"));
+            }
+        }
         _updating = true;
         try
         {
-            if (f.TryGetValue("sourceAccountId", out var sId) && Guid.TryParse(sId, out var sg))
+            if (_conversion?.Direction != TransactionDirection.Debit &&
+                f.TryGetValue("sourceAccountId", out var sId) && Guid.TryParse(sId, out var sg))
                 SourceAccount.SelectedItem = SourceAccount.Items.OfType<AccountSummary>().FirstOrDefault(a => a.Account.Id == sg) ?? SourceAccount.SelectedItem;
-            if (f.TryGetValue("destinationAccountId", out var dId) && Guid.TryParse(dId, out var dg))
+            if (_conversion?.Direction != TransactionDirection.Credit &&
+                f.TryGetValue("destinationAccountId", out var dId) && Guid.TryParse(dId, out var dg))
                 DestinationAccount.SelectedItem = DestinationAccount.Items.OfType<AccountSummary>().FirstOrDefault(a => a.Account.Id == dg) ?? DestinationAccount.SelectedItem;
             if (f.TryGetValue("hasFee", out var hf)) HasFee.IsChecked = hf == "1";
             if (f.TryGetValue("feeAccountId", out var fId) && Guid.TryParse(fId, out var fg))
                 FeeAccount.SelectedItem = FeeAccount.Items.OfType<AccountSummary>().FirstOrDefault(a => a.Account.Id == fg);
-            if (f.TryGetValue("date", out var d) && d is not null) EntryDate.Text = d;
+            if (_conversion is null && f.TryGetValue("date", out var d) && d is not null) EntryDate.Text = d;
             if (f.TryGetValue("exchangeDate", out var ed) && ed is not null) ExchangeDate.Text = ed;
-            if (f.TryGetValue("debit", out var db) && db is not null) DebitAmount.Text = db;
-            if (f.TryGetValue("credit", out var cr) && cr is not null) { CreditAmount.Text = cr; _independentCredit = cr; }
+            if (_conversion?.Direction != TransactionDirection.Debit && f.TryGetValue("debit", out var db) && db is not null) DebitAmount.Text = db;
+            if (_conversion?.Direction != TransactionDirection.Credit && f.TryGetValue("credit", out var cr) && cr is not null) { CreditAmount.Text = cr; _independentCredit = cr; }
             if (f.TryGetValue("fee", out var fe) && fe is not null) FeeAmount.Text = fe;
             if (f.TryGetValue("rateSource", out var rs) && rs is not null) RateSource.Text = rs;
             if (f.TryGetValue("reference", out var rf) && rf is not null) EntryReference.Text = rf;

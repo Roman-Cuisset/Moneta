@@ -21,6 +21,14 @@ public sealed partial class MainViewModel
     public bool RedoDraft() => ReplayDraftHistory(undo: false);
     public void DiscardDraftHistory() => SetHistoryBoundary(null);
 
+    /// <summary>Clears in-memory undo/redo buffers without raising PropertyChanged (safe during background lock teardown).</summary>
+    public void DiscardDraftHistoryQuietly()
+    {
+        _undo.Clear();
+        _redo.Clear();
+        _historyBoundary = null;
+    }
+
     public string? CaptureDraftHistoryJson()
     {
         if (_undo.Count == 0 && _redo.Count == 0 && _historyBoundary is null) return null;
@@ -127,19 +135,21 @@ public sealed partial class MainViewModel
     private DraftHistoryPoint DraftHistoryStart(bool includeAccounts = false) => new(_document!, _pending, _pendingTransfers,
         includeAccounts ? _accounts.Select(summary => summary.Account).ToArray() : null);
 
-    private void CompleteDraft(DraftHistoryPoint before, string action, int? count = null)
+    private void CompleteDraft(DraftHistoryPoint before, string action, int? count = null,
+        IReadOnlyDictionary<Guid, Guid>? reassignments = null)
     {
         RecordDraft(CreateDraftEntry(before, action, count, _pending, _pendingTransfers, _document!,
-            before.Accounts is null ? null : _accounts.Select(x => x.Account).ToArray()));
+            before.Accounts is null ? null : _accounts.Select(x => x.Account).ToArray(), reassignments));
     }
 
     private static DraftHistoryEntry CreateDraftEntry(DraftHistoryPoint before, string action, int? count,
         Dictionary<Guid, TransactionChange> transactions, Dictionary<Guid, TransferChange> transfers,
-        FinancialDocument document, Account[]? accounts) =>
+        FinancialDocument document, Account[]? accounts, IReadOnlyDictionary<Guid, Guid>? reassignments = null) =>
         new(action, count, DraftMapChange<TransactionChange>.Compare(before.Transactions, transactions),
             DraftMapChange<TransferChange>.Compare(before.Transfers, transfers),
             accounts is null ? null : DraftListChange<Account>.Compare(before.Accounts!, accounts),
-            DraftMetadataChange.Compare(before.Document, document));
+            DraftMetadataChange.Compare(before.Document, document),
+            reassignments is { Count: > 0 } ? reassignments.Select(kv => new DraftReassignment(kv.Key, kv.Value)).ToArray() : null);
 
     private void RecordDraft(DraftHistoryEntry entry)
     {
@@ -210,6 +220,29 @@ public sealed partial class MainViewModel
         // All reads, projections and checked arithmetic happen before publishing or moving the journal entry.
         var baseline = _source as IDraftHistoryBaseline;
         baseline?.ValidateDraftHistoryReference();
+
+        Dictionary<Guid, Guid>? reassignmentMap = null;
+        if (entry.ReassignedIds is { Length: > 0 } list)
+        {
+            reassignmentMap = new Dictionary<Guid, Guid>(list.Length);
+            foreach (var pair in list)
+                reassignmentMap[undo ? pair.ToId : pair.FromId] = undo ? pair.FromId : pair.ToId;
+        }
+
+        if (_attachments is not null && entry.Transactions.Length != 0)
+        {
+            foreach (var change in entry.Transactions)
+            {
+                var beforeChange = undo ? change.After : change.Before;
+                var afterChange = undo ? change.Before : change.After;
+                var removedOrDeleted = afterChange is { Value.IsDeleted: true } ||
+                    (afterChange is null && beforeChange is { ExpectedRevision: 0 });
+                if (removedOrDeleted && (reassignmentMap is null || !reassignmentMap.ContainsKey(change.Id)) &&
+                    _attachments.GetAttachmentCount(change.Id) > 0)
+                    throw new InvalidOperationException(L.Get("Attachments.DeleteBlockedMessage"));
+            }
+        }
+
         var prepared = PrepareDraftReplay(entry, undo);
         baseline?.ValidateDraftHistoryReference();
 
@@ -217,6 +250,8 @@ public sealed partial class MainViewModel
         try
         {
             PublishDraftReplay(entry, prepared);
+            if (reassignmentMap is { Count: > 0 })
+                _attachments?.ReassignAttachments(reassignmentMap);
             SynchronizePresentationCurrencies();
             source.RemoveAt(source.Count - 1);
             target.Add(entry);
@@ -357,8 +392,11 @@ public sealed partial class MainViewModel
 
     private sealed record PreparedDraftPage(LedgerPage Page, IReadOnlyList<LedgerRow>? Rows);
 
+    private sealed record DraftReassignment(Guid FromId, Guid ToId);
+
     private sealed record DraftHistoryEntry(string Action, int? Count, DraftMapChange<TransactionChange>[] Transactions,
-        DraftMapChange<TransferChange>[] Transfers, DraftListChange<Account>? Accounts, DraftMetadataChange Metadata)
+        DraftMapChange<TransferChange>[] Transfers, DraftListChange<Account>? Accounts, DraftMetadataChange Metadata,
+        DraftReassignment[]? ReassignedIds = null)
     {
         internal bool IsEmpty => Transactions.Length == 0 && Transfers.Length == 0 && Accounts is null && Metadata.IsEmpty;
         internal long Bytes { get; } = 256 +

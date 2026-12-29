@@ -280,8 +280,7 @@ public partial class InvestmentsWindow : Window, IRecoverableModal
     private void PrintCharts_Click(object sender, RoutedEventArgs e)
     {
         if (!IsLive() || _refresh is not null || _values.Count == 0 || SelectedPortfolio is not { } portfolio) return;
-        if (_workspace.DisclosureWarning(Disclosure.Preview) is { } warning &&
-            MonetaDialog.Show(this, warning, L.Get("Export.PrintPreview"), DialogButtons.YesNo, DialogKind.Warning) != DialogChoice.Yes) return;
+        if (!DisclosureGuard.Confirm(this, _workspace.DisclosureWarning, Disclosure.Preview, L.Get("Export.PrintPreview"))) return;
         if (!IsLive()) return;
         var context = $"{portfolio.Name} · {_values[^1].Date.ToString(L.DatePattern, Format)} · {portfolio.CurrencyCode}";
         var content = new PrintableContent(K("Title"), context, L.Culture, [])
@@ -290,7 +289,7 @@ public partial class InvestmentsWindow : Window, IRecoverableModal
             Charts = [HistoryPlot.CaptureForPrint(K("History"), OverviewNote.Text),
                 AllocationPlot.CaptureForPrint(K("Allocation"), AllocationNote.Text)]
         };
-        new ExportPreviewWindow(content, landscape: true) { Owner = this }.ShowDialog();
+        new ExportPreviewWindow(content, landscape: true, disclosureWarning: _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
     }
 
     private void RenderPositions()

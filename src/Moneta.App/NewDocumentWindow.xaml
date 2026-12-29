@@ -49,7 +49,7 @@
                             <PasswordBox x:Name="PasswordBox" Height="30" Padding="8,4" VerticalContentAlignment="Center"
                                          MaxLength="512" PasswordChanged="Password_Changed" AutomationProperties.AutomationId="NewDocPasswordBox" />
                             <TextBox x:Name="PasswordRevealBox" Height="30" Padding="8,4" VerticalContentAlignment="Center"
-                                     MaxLength="512" Visibility="Collapsed" TextChanged="PasswordReveal_Changed" />
+                                     MaxLength="512" IsUndoEnabled="False" Visibility="Collapsed" TextChanged="PasswordReveal_Changed" />
                             <ToggleButton x:Name="RevealBtn" Grid.Column="1" Width="30" Height="30" Margin="6,0,0,0"
                                           Style="{StaticResource RevealToggleButton}" ToolTip="{loc:LocalizedText Security.ToggleVisibility}"
                                           Checked="Reveal_Changed" Unchecked="Reveal_Changed"
@@ -60,7 +60,7 @@
                         <PasswordBox x:Name="ConfirmBox" Height="30" Padding="8,4" VerticalContentAlignment="Center"
                                      MaxLength="512" Margin="0,0,0,8" AutomationProperties.AutomationId="NewDocConfirmBox" />
                         <TextBox x:Name="ConfirmRevealBox" Height="30" Padding="8,4" VerticalContentAlignment="Center"
-                                 MaxLength="512" Visibility="Collapsed" Margin="0,0,0,8" />
+                                 MaxLength="512" IsUndoEnabled="False" Visibility="Collapsed" Margin="0,0,0,8" />
 
                         <Grid Margin="0,0,0,4">
                             <TextBlock x:Name="StrengthLabel" FontSize="12" Foreground="{DynamicResource MutedBrush}" />

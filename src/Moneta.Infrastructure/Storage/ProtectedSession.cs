@@ -57,6 +57,7 @@ public sealed class ProtectedSession : IDisposable
     private readonly ITimer timer;
     private long activity;
     private long commitEpoch;
+    private long sessionOpenGeneration = 1;
     private string revision;
     private MonetaFile? file;
     private byte[]? draft;
@@ -79,24 +80,30 @@ public sealed class ProtectedSession : IDisposable
         this.invalidate = invalidate;
         this.beforeInactivityLock = beforeInactivityLock;
         this.clock = clock ?? TimeProvider.System;
-        file = opened;
-        activity = this.clock.GetTimestamp();
+        Interlocked.Exchange(ref activity, this.clock.GetTimestamp());
+        Volatile.Write(ref file, opened);
         timer = this.clock.CreateTimer(_ => CheckInactivity(), null, timeout, Timeout.InfiniteTimeSpan);
     }
 
-    public bool Locked { get { lock (sync) return file is null || locking != 0 || clock.GetElapsedTime(activity) >= timeout; } }
+    // Lock-free state queries preserve strict lock hierarchy (ProtectedSession.sync -> DocumentWorkspace._stateSync)
+    // so callers holding _stateSync never acquire sync.
+    public bool Locked =>
+        Volatile.Read(ref file) is null ||
+        Volatile.Read(ref locking) != 0 ||
+        clock.GetElapsedTime(Interlocked.Read(ref activity)) >= timeout;
     public bool IsLockRequested => Volatile.Read(ref locking) != 0;
     public long CommitEpoch => Volatile.Read(ref commitEpoch);
-    public bool HasDraft { get { lock (sync) return draft is not null; } }
+    public bool HasDraft => Volatile.Read(ref draft) is not null;
     public bool InvalidationFailed { get => Volatile.Read(ref invalidationFailed); private set => Volatile.Write(ref invalidationFailed, value); }
     public void ConfirmUiCleared() { lock (sync) InvalidationFailed = false; }
 
     private MonetaFile RequireOpen()
     {
-        ObjectDisposedException.ThrowIf(disposed, this);
-        if (closingSession || file is null || locking != 0 || clock.GetElapsedTime(activity) >= timeout)
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed), this);
+        var current = Volatile.Read(ref file);
+        if (closingSession || current is null || Volatile.Read(ref locking) != 0 || clock.GetElapsedTime(Interlocked.Read(ref activity)) >= timeout)
             throw new DocumentException(DocumentError.Locked, L.Get("Security.Authentication"));
-        return file;
+        return current;
     }
 
     public void Activity()
@@ -104,7 +111,7 @@ public sealed class ProtectedSession : IDisposable
         lock (sync)
         {
             RequireOpen();
-            activity = clock.GetTimestamp();
+            Interlocked.Exchange(ref activity, clock.GetTimestamp());
             timer.Change(timeout, Timeout.InfiniteTimeSpan);
         }
     }
@@ -167,21 +174,23 @@ public sealed class ProtectedSession : IDisposable
     {
         lock (sync)
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed), this);
             if (expectedCommitEpoch.HasValue && Volatile.Read(ref commitEpoch) != expectedCommitEpoch.Value)
                 return false;
-            if (closingSession || file is null || locking != 0 || (!Volatile.Read(ref allowInactivityDraftStage) && clock.GetElapsedTime(activity) >= timeout))
+            var current = Volatile.Read(ref file);
+            if (closingSession || current is null || Volatile.Read(ref locking) != 0 ||
+                (!Volatile.Read(ref allowInactivityDraftStage) && clock.GetElapsedTime(Interlocked.Read(ref activity)) >= timeout))
                 throw new DocumentException(DocumentError.Locked, L.Get("Security.Authentication"));
-            var pending = file.ProtectDraft(serialized);
-            ClearDraft();
-            draft = pending;
+            var pending = current.ProtectDraft(serialized);
+            var previous = Interlocked.Exchange(ref draft, pending);
+            if (previous is not null) CryptographicOperations.ZeroMemory(previous);
             return true;
         }
     }
 
     public void ReadDraft(ReadOnlySpanAction<byte, object?> consume)
     {
-        lock (sync) RequireOpen().ReadDraft(draft ?? throw new InvalidOperationException(), consume);
+        lock (sync) RequireOpen().ReadDraft(Volatile.Read(ref draft) ?? throw new InvalidOperationException(), consume);
     }
 
     public void ConfirmSavedOrDiscarded()
@@ -191,49 +200,92 @@ public sealed class ProtectedSession : IDisposable
 
     private void ClearDraft()
     {
-        if (draft is not null) CryptographicOperations.ZeroMemory(draft);
-        draft = null;
+        var previous = Interlocked.Exchange(ref draft, null);
+        if (previous is not null) CryptographicOperations.ZeroMemory(previous);
     }
 
     public void CheckInactivity()
     {
-        var remaining = timeout - clock.GetElapsedTime(Interlocked.Read(ref activity));
-        if (remaining <= TimeSpan.Zero)
+        long observedGeneration;
+        lock (sync)
         {
-            if (beforeInactivityLock is not null && !disposed && Volatile.Read(ref locking) == 0)
+            if (Volatile.Read(ref disposed) || closingSession || Volatile.Read(ref file) is null || Volatile.Read(ref locking) != 0)
+                return;
+            var remaining = timeout - clock.GetElapsedTime(Interlocked.Read(ref activity));
+            if (remaining > TimeSpan.Zero)
             {
-                Volatile.Write(ref allowInactivityDraftStage, true);
-                try { beforeInactivityLock(LockReason.Inactivity); }
-                catch (Exception) { }
-                finally { Volatile.Write(ref allowInactivityDraftStage, false); }
+                timer.Change(remaining, Timeout.InfiniteTimeSpan);
+                return;
             }
-            Lock(LockReason.Inactivity);
+            observedGeneration = Volatile.Read(ref sessionOpenGeneration);
         }
-        else lock (sync) { if (!disposed && file is not null) timer.Change(remaining, Timeout.InfiniteTimeSpan); }
+
+        if (beforeInactivityLock is not null && !Volatile.Read(ref disposed) && Volatile.Read(ref locking) == 0)
+        {
+            Volatile.Write(ref allowInactivityDraftStage, true);
+            try { beforeInactivityLock(LockReason.Inactivity); }
+            catch (Exception) { }
+            finally { Volatile.Write(ref allowInactivityDraftStage, false); }
+        }
+
+        LockCore(LockReason.Inactivity, requireInactiveGeneration: observedGeneration);
     }
 
-    public void Lock(LockReason reason = LockReason.Manual)
+    public void Lock(LockReason reason = LockReason.Manual) => LockCore(reason, requireInactiveGeneration: null);
+
+    private void LockCore(LockReason reason, long? requireInactiveGeneration)
     {
         if (Monitor.IsEntered(sync) && busy) throw new InvalidOperationException();
+        if (requireInactiveGeneration is { } preGen &&
+            (Volatile.Read(ref sessionOpenGeneration) != preGen ||
+             clock.GetElapsedTime(Interlocked.Read(ref activity)) < timeout))
+            return;
+
         Interlocked.Increment(ref locking);
+        var lockedNow = false;
         try
         {
+            if (requireInactiveGeneration is { } midGen &&
+                (Volatile.Read(ref sessionOpenGeneration) != midGen ||
+                 clock.GetElapsedTime(Interlocked.Read(ref activity)) < timeout))
+                return;
+
             try { work.Cancel(); }
             catch (ObjectDisposedException) { }
             catch (AggregateException) { InvalidationFailed = true; }
+
             lock (sync)
             {
-                if (file is null) return;
+                var current = Volatile.Read(ref file);
+                if (current is null) return;
+                if (requireInactiveGeneration is { } syncGen)
+                {
+                    var remaining = timeout - clock.GetElapsedTime(Interlocked.Read(ref activity));
+                    if (Volatile.Read(ref sessionOpenGeneration) != syncGen || remaining > TimeSpan.Zero)
+                    {
+                        if (!Volatile.Read(ref disposed))
+                        {
+                            work.Dispose();
+                            work = new();
+                            if (remaining > TimeSpan.Zero)
+                                timer.Change(remaining, Timeout.InfiniteTimeSpan);
+                        }
+                        return;
+                    }
+                }
                 timer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-                var closing = file;
-                file = null;
-                revision = closing.Revision;
-                try { closing.Dispose(); }
+                Volatile.Write(ref file, null);
+                revision = current.Revision;
+                lockedNow = true;
+                try { current.Dispose(); }
                 catch (Exception) { InvalidationFailed = true; }
             }
             // The host may need to marshal to the dispatcher. Do not hold the operation monitor.
-            try { invalidate(reason); }
-            catch (Exception) { InvalidationFailed = true; }
+            if (lockedNow)
+            {
+                try { invalidate(reason); }
+                catch (Exception) { InvalidationFailed = true; }
+            }
         }
         finally { Interlocked.Decrement(ref locking); }
     }
@@ -242,14 +294,17 @@ public sealed class ProtectedSession : IDisposable
     {
         lock (sync)
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (closingSession || file is not null || locking != 0 || InvalidationFailed) throw new InvalidOperationException();
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed), this);
+            if (closingSession || Volatile.Read(ref file) is not null || Volatile.Read(ref locking) != 0 || InvalidationFailed)
+                throw new InvalidOperationException();
             var candidate = MonetaFile.OpenProtected(path, password);
-            if (candidate.Revision != revision || locking != 0) { candidate.Close(); throw ProtectedEnvelope.Failure(); }
+            if (candidate.Revision != revision || Volatile.Read(ref locking) != 0) { candidate.Close(); throw ProtectedEnvelope.Failure(); }
             work.Dispose();
             work = new();
-            file = candidate;
-            activity = clock.GetTimestamp();
+            // Publish fresh activity timestamp & generation BEFORE exposing `file` to lock-free readers.
+            Interlocked.Exchange(ref activity, clock.GetTimestamp());
+            Interlocked.Increment(ref sessionOpenGeneration);
+            Volatile.Write(ref file, candidate);
             timer.Change(timeout, Timeout.InfiniteTimeSpan);
         }
     }
@@ -258,19 +313,19 @@ public sealed class ProtectedSession : IDisposable
     {
         lock (sync)
         {
-            if (disposed) return;
+            if (Volatile.Read(ref disposed)) return;
             if (busy) throw new InvalidOperationException();
             closingSession = true;
         }
         Lock(LockReason.Closing);
         lock (sync)
         {
-            if (draft is not null)
+            if (Volatile.Read(ref draft) is not null)
             {
                 closingSession = false;
                 throw new InvalidOperationException(L.Get("Security.Recovery"));
             }
-            disposed = true;
+            Volatile.Write(ref disposed, true);
             timer.Dispose();
             work.Dispose();
         }

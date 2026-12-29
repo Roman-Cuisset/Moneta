@@ -13,7 +13,7 @@ using Moneta.Infrastructure.Storage;
 
 namespace Moneta.App;
 
-internal sealed class ExportWindow : Window
+internal sealed class ExportWindow : Window, ILockClosable
 {
     private enum Scope { Ledger, Filtered, Page, Selected, Statement }
 
@@ -47,6 +47,7 @@ internal sealed class ExportWindow : Window
     private readonly Button _cancel;
     private readonly ScrollViewer _form;
     private CancellationTokenSource? _work;
+    private bool _forceClosing;
 
     internal ExportWindow(string path, FinancialDocument saved, ExportFormat format, Guid? account,
         IReadOnlySet<Guid>? page, IReadOnlySet<Guid>? selected, LedgerSearchCriteria? filter = null, bool dirty = false,
@@ -209,9 +210,13 @@ internal sealed class ExportWindow : Window
             _status.Text = summary;
             if (format == ExportFormat.Pdf)
             {
+                if (!string.IsNullOrWhiteSpace(disclosure) &&
+                    MonetaDialog.Show(this, summary + "\n\n" + string.Join("\n", notices), Title,
+                        DialogButtons.ConfirmCancel, DialogKind.Warning) != DialogChoice.Confirm)
+                    return;
                 var printable = await Task.Run(() => PrintableContent.Ledger(ledger, culture, L.FormatCulture), token);
                 token.ThrowIfCancellationRequested();
-                new ExportPreviewWindow(printable) { Owner = this }.ShowDialog();
+                new ExportPreviewWindow(printable, disclosureWarning: _disclosureWarning) { Owner = this }.ShowDialog();
                 return;
             }
             if (MonetaDialog.Show(this, summary + "\n\n" + string.Join("\n", notices), Title,
@@ -235,9 +240,17 @@ internal sealed class ExportWindow : Window
         }
     }
 
+    public void ForceCloseForLock()
+    {
+        _forceClosing = true;
+        try { _work?.Cancel(); } catch (ObjectDisposedException) { }
+        _status.Text = string.Empty;
+        try { Close(); } catch (InvalidOperationException) { }
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (_work is not null) { _work.Cancel(); e.Cancel = true; }
+        if (!_forceClosing && _work is not null) { _work.Cancel(); e.Cancel = true; }
         base.OnClosing(e);
     }
 }
