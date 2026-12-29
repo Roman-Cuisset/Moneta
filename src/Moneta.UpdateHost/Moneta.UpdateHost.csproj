@@ -2,6 +2,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
+    <VersionPrefix>0.8.2</VersionPrefix>
+    <Product>Moneta</Product>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Moneta.Updates/Moneta.Updates.csproj" />

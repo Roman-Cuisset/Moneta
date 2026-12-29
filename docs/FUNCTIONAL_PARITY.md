@@ -1,5 +1,9 @@
 # Fidélité fonctionnelle à BankPerfect
 
+**0.8.2 Alpha en qualification (M53).** Consolidation de 33 constats d’intégrité, de concurrence, de confidentialité et d’exactitude financière (M51–M52) issus de l’audit indépendant M50, sans changement du schéma SQLite 14. [Notes de version](releases/0.8.2.md) · [Rapport M51](MISSION_51_REPORT.md) · [Rapport M52](MISSION_52_REPORT.md)
+
+**0.8.1 Alpha publique.** Durcissement de `Moneta.UpdateHost` et garde-fou de packaging (M49B). [Notes de version](releases/0.8.1.md) · [Rapport M49B](MISSION_49B_REPORT.md)
+
 **0.8.0 Alpha publiée (missions 46 à 49).** Moneta utilise le schéma SQLite 14, avec champs supplémentaires typés, calculs décimaux, chargement F10, gestion avancée des catégories, portefeuilles d’investissement (FIFO et coût moyen pondéré, cotations manuelles/CSV, valorisation historique, patrimoine) et taux manuel propre à un virement. Le registre affiche au choix les montants signés ou séparés et le solde natif. La recherche avancée filtre et trie les champs Extra sur le registre enregistré. Les modèles et l’impression/PDF des graphiques sont décrits dans le guide. Les formats V5 et texte natif BankPerfect conservent les limites décrites dans les rapports. [Guide des champs](ADDITIONAL_FIELDS.md) · [Guide des investissements](INVESTMENTS.md) · [Rapport M49](MISSION_49_REPORT.md)
 
 **0.7.1 Alpha publique.** Correctifs de fiabilité (`Save`/`Lock`, brouillons binaires v2 `MONETADR`, conservation des 7 fenêtres modales financières `IRecoverableModal`, 7 messages localisés dans les 15 langues). [Version 0.7.1](releases/0.7.1.md) · [Guide de première utilisation](GUIDE-DE-PREMIERE-UTILISATION.md) · [Rapport M45](MISSION_45_REPORT.md) · [Imports](BANK_STATEMENT_IMPORT.md) · [Exports](EXPORTS_AND_PRINTING.md)
