@@ -26,7 +26,7 @@ Les versions 0.1.0 à 0.6.0 sont des préversions Alpha publiques. La 0.4.0 util
 | **0.9.0** | Prévue (M54–M57) | **M54** : performances et consommation mémoire (`AUD-009`, `AUD-021`, `AUD-032`). **M55** : design, ergonomie et traductions (`AUD-025`, `AUD-026`, `AUD-028`, etc.). **M56** : mises à jour (`1.0.0 Stable`), CI et infrastructure de qualification (`AUD-010`, `AUD-018`, `AUD-033`, `AUD-035`). **M57** : qualification finale et publication `0.9.0 Beta`. |
 | **1.0.0** | Prévue (M58–M60) | **M58** : pérennité du format et récupération (migration atomique sur place, rétention 30 j, schéma 15). **M59** : internationalisation complète et accessibilité. **M60** : qualification RC et publication `1.0.0 Stable`. |
 
-Le périmètre et l’ordre des versions futures restent ajustables selon les retours utilisateurs. La compatibilité des données existantes, la sécurité financière et les performances sont des priorités permanentes. Les règles de migration, de restauration et de non-régression s’appliquent à chaque version. La [matrice de parité](FUNCTIONAL_PARITY.md) indique les capacités présentes et les écarts encore ouverts.
+Le périmètre et l’ordre des versions futures restent ajustables selon les retours utilisateurs. La compatibilité des données existantes, la sécurité financière et les performances sont des priorités permanentes. Les règles de migration, de restauration et de non-régression s’appliquent à chaque version. La [matrice de parité](FUNCTIONAL_PARITY.md) indique les capacités présentes et les écarts encore ouverts. Les pistes exploratoires hors feuille de route et sans engagement sont rassemblées dans [FUTURE_IDEAS.md](FUTURE_IDEAS.md).
 
 ### Suivi de l’import BankPerfect V5
 
