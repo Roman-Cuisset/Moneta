@@ -116,6 +116,15 @@ public static partial class BankStatementReader
         return XDocument.Load(reader).Root ?? throw Invalid("OfxInvalid");
     }
 
+    private static readonly HashSet<string> KnownSgmlLeafTags = new(StringComparer.Ordinal)
+    {
+        "TRNTYPE", "DTPOSTED", "DTUSER", "DTAVAIL", "TRNAMT", "FITID", "CORRECTFITID", "CORRECTACTION",
+        "SRVRTID", "CHECKNUM", "REFNUM", "SIC", "PAYEEID", "NAME", "EXTDNAME", "MEMO", "INV401KSOURCE",
+        "CURDEF", "CURSYM", "CURRATE", "BANKID", "BRANCHID", "ACCTID", "ACCTTYPE", "ACCTKEY",
+        "CODE", "SEVERITY", "MESSAGE", "DTSERVER", "LANGUAGE", "DTPROFUP", "DTACCTUP", "ORG", "FID",
+        "INTU.BID", "BALAMT", "DTASOF", "DTSTART", "DTEND", "TRNUID", "CLTCOOKIE"
+    };
+
     private static XElement ReadSgml(string text, CancellationToken token)
     {
         var start = text.IndexOf("<OFX>", StringComparison.OrdinalIgnoreCase);
@@ -138,9 +147,19 @@ public static partial class BankStatementReader
                 current.Value = WebUtility.HtmlDecode(value.ToString());
                 if (match.Groups[1].Length == 0 || name != current.Name.LocalName) stack.Pop();
             }
+            else if (match.Groups[1].Length == 0 && !current.HasElements && KnownSgmlLeafTags.Contains(current.Name.LocalName))
+            {
+                // Empty unclosed leaf tag (e.g. <CHECKNUM>\r\n<NAME>...) closes before the next sibling tag.
+                stack.Pop();
+            }
             position = match.Index + match.Length;
             if (match.Groups[1].Length > 0)
             {
+                while (stack.Count > 0 && stack.Peek().Name.LocalName != name &&
+                       !stack.Peek().HasElements && string.IsNullOrEmpty(stack.Peek().Value))
+                {
+                    stack.Pop();
+                }
                 if (stack.Count == 0 || stack.Pop().Name.LocalName != name) throw Invalid("OfxInvalid");
                 continue;
             }

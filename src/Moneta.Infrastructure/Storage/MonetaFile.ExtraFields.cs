@@ -77,7 +77,7 @@ public sealed partial class MonetaFile : IExtraFieldUsage
         {
             var byId = definitions.ToDictionary(item => item.Id);
             foreach (var old in baseline.ExtraFieldDefinitions)
-                if ((!byId.TryGetValue(old.Id, out var replacement) || replacement.Kind != old.Kind) &&
+                if ((!byId.TryGetValue(old.Id, out var replacement) || replacement.Kind != old.Kind || replacement.Formula != old.Formula) &&
                     ExtraFieldInUse(connection, transaction, old.Id))
                     throw Error(DocumentError.InvalidData, L.Get("ExtraFields.InUse"));
         }

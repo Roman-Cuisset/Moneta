@@ -52,7 +52,7 @@ public static class FinancialCalculator
         if (string.IsNullOrWhiteSpace(expression)) throw new ArgumentException(L.Get("Calculator.Empty"));
         if (expression.Length > MaximumLength) throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
         var parser = new Parser(expression, culture, resolve, validateOnly);
-        var value = parser.ParseExpression();
+        var value = parser.ParseExpression().Value;
         parser.SkipSpaces();
         if (!parser.AtEnd) throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
         return value;
@@ -81,7 +81,7 @@ public static class FinancialCalculator
             _position++;
         }
 
-        public decimal ParseExpression()
+        public (decimal Value, bool IsConstant) ParseExpression()
         {
             var value = ParseTerm();
             while (Peek() is '+' or '-')
@@ -93,7 +93,7 @@ public static class FinancialCalculator
             return value;
         }
 
-        private decimal ParseTerm()
+        private (decimal Value, bool IsConstant) ParseTerm()
         {
             var value = ParseFactor();
             while (Peek() is '*' or '/')
@@ -105,14 +105,14 @@ public static class FinancialCalculator
             return value;
         }
 
-        private decimal ParseFactor()
+        private (decimal Value, bool IsConstant) ParseFactor()
         {
             var sign = 1m;
             while (Peek() is '+' or '-')
             {
                 if (text[_position++] == '-') sign = -sign;
             }
-            decimal value;
+            (decimal Value, bool IsConstant) value;
             var next = Peek();
             if (next == '(')
             {
@@ -126,23 +126,24 @@ public static class FinancialCalculator
                 var end = text.IndexOf('}', start);
                 if (end < 0) throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
                 _position = end + 1;
-                value = resolve(text[start..end]);
+                value = (resolve(text[start..end]), false);
             }
             else if (next == 'a' && resolve is not null && text.AsSpan(_position).StartsWith("abs(", StringComparison.Ordinal))
             {
                 _position += 4;
-                value = Math.Abs(ParseExpression());
+                var inner = ParseExpression();
                 Consume(')');
+                value = (Math.Abs(inner.Value), inner.IsConstant);
             }
             else if (next is not null && (char.IsAsciiDigit(next.Value) || IsSeparator(next.Value)))
-                value = ParseNumber();
+                value = (ParseNumber(), true);
             else throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
             while (Peek() == '%')
             {
                 _position++;
-                value = Operation(value, 100m, '/');
+                value = Operation(value, (100m, true), '/');
             }
-            return sign * value;
+            return (sign * value.Value, value.IsConstant);
         }
 
         private bool IsSeparator(char character) =>
@@ -175,19 +176,29 @@ public static class FinancialCalculator
             return value;
         }
 
-        private decimal Operation(decimal left, decimal right, char op)
+        private (decimal Value, bool IsConstant) Operation((decimal Value, bool IsConstant) left, (decimal Value, bool IsConstant) right, char op)
         {
-            if (validateOnly) return 0m;
+            var bothConstant = left.IsConstant && right.IsConstant;
+            if (validateOnly && !bothConstant)
+            {
+                if (op == '/' && right.IsConstant)
+                {
+                    if (right.Value == 0m) throw new ArgumentException(L.Get("Calculator.DivisionByZero"));
+                    if (resolve is not null && !HasTerminatingBase10Reciprocal(right.Value))
+                        throw new ArgumentException(L.Get("ExtraFields.Inexact"));
+                }
+                return (0m, false);
+            }
             var result = op switch
             {
-                '+' => Add(left, right),
-                '-' => Subtract(left, right),
-                '*' => Multiply(left, right),
-                _ => Divide(left, right)
+                '+' => Add(left.Value, right.Value),
+                '-' => Subtract(left.Value, right.Value),
+                '*' => Multiply(left.Value, right.Value),
+                _ => Divide(left.Value, right.Value)
             };
-            if (resolve is null) return result;
-            var (a, sa) = Coefficient(left);
-            var (b, sb) = Coefficient(right);
+            if (resolve is null) return (result, bothConstant);
+            var (a, sa) = Coefficient(left.Value);
+            var (b, sb) = Coefficient(right.Value);
             var (c, sc) = Coefficient(result);
             var exact = op switch
             {
@@ -196,7 +207,17 @@ public static class FinancialCalculator
                 '*' => a * b * sc == c * sa * sb,
                 _ => a * sb * sc == c * sa * b
             };
-            return exact ? result : throw new ArgumentException(L.Get("ExtraFields.Inexact"));
+            return exact ? (result, bothConstant) : throw new ArgumentException(L.Get("ExtraFields.Inexact"));
+        }
+
+        private static bool HasTerminatingBase10Reciprocal(decimal divisor)
+        {
+            var (num, _) = Coefficient(divisor);
+            var mag = BigInteger.Abs(num);
+            if (mag.IsZero) return false;
+            while (mag % 2 == 0) mag /= 2;
+            while (mag % 5 == 0) mag /= 5;
+            return mag == BigInteger.One;
         }
 
         private static (BigInteger Number, BigInteger Scale) Coefficient(decimal value)

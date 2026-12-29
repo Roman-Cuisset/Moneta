@@ -657,7 +657,10 @@ public partial class ReportsWindow : Window
     private ForecastDisplay? _lastForecastDisplay;
     private CashFlowProjectionResult? _lastProjection;
     private IReadOnlyList<ForecastRow> _lastForecastRows = [];
+    private IReadOnlyDictionary<string, decimal>? _lastForecastRates;
+    private IReadOnlyDictionary<string, DateOnly>? _lastForecastQuoteDates;
     private IReadOnlyList<AnnualBudgetRow> _lastAnnualBudgets = [];
+    private int? _lastAnnualBudgetsYear;
 
     private async void Project_Click(object sender, RoutedEventArgs e) => await Run(L.Get("ReportsWindow.CalculationOfTheForecast"), async token =>
     {
@@ -678,20 +681,26 @@ public partial class ReportsWindow : Window
             .Where(a => effectiveCriteria.Accounts.Contains(a.Id))
             .GroupBy(a => a.Currency.Code, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.Sum(a => _model.Accounts.FirstOrDefault(x => x.Account.Id == a.Id)?.Balance ?? a.OpeningBalance), StringComparer.Ordinal);
-        var quoteRates = new Dictionary<string, decimal>(StringComparer.Ordinal);
-        var quoteDates = new Dictionary<string, DateOnly>(StringComparer.Ordinal);
+        IReadOnlyDictionary<string, decimal>? quoteRates = null;
+        IReadOnlyDictionary<string, DateOnly>? quoteDates = null;
         if (estimate)
         {
-            foreach (var r in rows.RawRows.Where(x => x.Value.HasValue && x.Native != 0m && x.Currency != effectiveCriteria.Target.Code))
-            {
-                quoteRates[r.Currency] = Math.Abs(r.Value!.Value / r.Native);
-                if (r.Effective.HasValue) quoteDates[r.Currency] = r.Effective.Value;
-            }
+            var neededCurrencies = startBalances.Keys
+                .Concat(rows.RawRows.Select(r => r.Currency))
+                .Concat(rows.RawRows.Select(r => r.TransferCurrency).OfType<string>())
+                .Concat(_model.Budgets.Select(b => b.CurrencyCode));
+            var (resolvedRates, resolvedDates) = await _forecast.ResolveLatestRatesAsync(
+                neededCurrencies, effectiveCriteria.Target, effectiveCriteria.Provider, Today, access, token);
+            token.ThrowIfCancellationRequested();
+            if (resolvedRates.Count > 0) quoteRates = resolvedRates;
+            if (resolvedDates.Count > 0) quoteDates = resolvedDates;
         }
         _lastForecastRows = rows.RawRows;
+        _lastForecastRates = quoteRates;
+        _lastForecastQuoteDates = quoteDates;
         _lastProjection = CashFlowProjectionEngine.Project(Today, endDate, effectiveCriteria.Target, startBalances,
             snapshot.Currencies, rows.RawRows, _model.Budgets, snapshot.Categories, sourceMode, fxMode,
-            quoteRates.Count > 0 ? quoteRates : null, quoteDates.Count > 0 ? quoteDates : null, selectedAccountIds: effectiveCriteria.Accounts);
+            quoteRates, quoteDates, selectedAccountIds: effectiveCriteria.Accounts);
         _lastForecastDisplay = rows;
         ShowForecast(rows);
         if (_lastProjection.FirstDeficitDate is { } deficit)
@@ -712,7 +721,10 @@ public partial class ReportsWindow : Window
         var sourceMode = (ForecastSourceMode)Math.Max(0, ForecastSourceBox.SelectedIndex);
         var fxMode = Estimate.IsChecked == true ? ForecastFxMode.LatestOfficialHypothesis : ForecastFxMode.NativeOnly;
         new ScenarioWindow(Today, endDate, criteria.Target, startBalances, snapshot.Currencies, _lastForecastRows,
-            _model.Budgets, snapshot.Categories, sourceMode, fxMode, null, null, _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
+            _model.Budgets, snapshot.Categories, sourceMode, fxMode,
+            fxMode == ForecastFxMode.LatestOfficialHypothesis ? _lastForecastRates : null,
+            fxMode == ForecastFxMode.LatestOfficialHypothesis ? _lastForecastQuoteDates : null,
+            _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
     }
 
     private void ExportForecast_Click(object sender, RoutedEventArgs e)
@@ -808,23 +820,19 @@ public partial class ReportsWindow : Window
         catch (ArgumentException ex) { Status.Text = ex.Message; }
     }
 
-    private void ExportBudget_Click(object sender, RoutedEventArgs e)
+    private async void ExportBudget_Click(object sender, RoutedEventArgs e) => await Run(L.Get("ReportsWindow.CalculationOfTheBudgetaryAchievement"), async token =>
     {
         var year = BudgetEditorWindow.ReadMonth(BudgetMonth.Text).Year;
-        if (_lastAnnualBudgets.Count == 0)
+        if (_lastAnnualBudgetsYear != year || _lastAnnualBudgets.Count == 0)
         {
-            var fallback = _model.Budgets.Where(b => b.Month.Year == year).Select(b =>
-            {
-                var cur = _model.ResolveCurrency(b.CurrencyCode);
-                var empty = new ReportContent(ReportContent.CurrentVersion,
-                    new ReportCriteria(new(year, 1, 1), new(year, 12, 31), b.Accounts, true, null, cur, SelectedProvider, Today), [], [], []);
-                return BudgetAllocation.EvaluateAnnual(b, empty, Today);
-            }).ToArray();
-            _lastAnnualBudgets = fallback;
+            var annualRows = await CalculateAnnualBudgets(year, Access, token);
+            token.ThrowIfCancellationRequested();
+            _lastAnnualBudgets = annualRows;
+            _lastAnnualBudgetsYear = year;
         }
         new ExportPreviewWindow(PrintableContent.BudgetAnnual(year, _lastAnnualBudgets, L.Culture, L.FormatCulture),
             exportTable: true, disclosureWarning: _workspace.DisclosureWarning) { Owner = this }.ShowDialog();
-    }
+    });
 
     private async void Budgets_Click(object sender, RoutedEventArgs e) => await Run(L.Get("ReportsWindow.CalculationOfTheBudgetaryAchievement"), async token =>
     {
@@ -834,6 +842,7 @@ public partial class ReportsWindow : Window
             var annualRows = await CalculateAnnualBudgets(month.Year, Access, token);
             token.ThrowIfCancellationRequested();
             _lastAnnualBudgets = annualRows;
+            _lastAnnualBudgetsYear = month.Year;
             AnnualBudgetGrid.ItemsSource = annualRows.Select(r => new
             {
                 Name = r.Plan.Name,
@@ -857,21 +866,23 @@ public partial class ReportsWindow : Window
         var snapshot = Saved;
         var today = Today;
         var provider = SelectedProvider;
-        var plans = _model.Budgets.Where(b => b.Month.Year == year && b.Accounts.All(id => snapshot.Accounts.Any(a => a.Id == id))).ToArray();
+        var yearStart = new DateOnly(year, 1, 1);
+        var yearEnd = new DateOnly(year, 12, 31);
+        var plans = _model.Budgets.Where(b => b.Month <= yearEnd && b.End >= yearStart && b.Accounts.All(id => snapshot.Accounts.Any(a => a.Id == id))).ToArray();
+        var currencies = plans.Select(p => p.CurrencyCode).Distinct(StringComparer.Ordinal)
+            .ToDictionary(code => code, _model.ResolveCurrency, StringComparer.Ordinal);
         return Task.Run<IReadOnlyList<AnnualBudgetRow>>(async () =>
         {
             var result = new List<AnnualBudgetRow>();
             foreach (var group in plans.GroupBy(p => p.CurrencyCode))
             {
-                var currency = snapshot.Currencies.Single(c => c.Code == group.Key);
-                var start = new DateOnly(year, 1, 1);
-                var end = new DateOnly(year, 12, 31);
-                var criterion = new ReportCriteria(start, end, group.SelectMany(p => p.Accounts).Distinct().Order().ToArray(), true, null, currency, provider, today);
-                var source = start > today ? new ReportSource([], []) : _workspace.WithReader((reader, ct) =>
+                var currency = currencies[group.Key];
+                var criterion = new ReportCriteria(yearStart, yearEnd, group.SelectMany(p => p.Accounts).Distinct().Order().ToArray(), true, null, currency, provider, today);
+                var source = yearStart > today ? new ReportSource([], []) : _workspace.WithReader((reader, ct) =>
                     MonetaFile.ReadReport(reader, snapshot, criterion, balances: false, cancellationToken: ct), token);
                 var report = await _engine.GenerateAsync(criterion, source, access, token).ConfigureAwait(false);
                 foreach (var plan in group)
-                    result.Add(BudgetAllocation.EvaluateAnnual(plan, report, today));
+                    result.Add(BudgetAllocation.EvaluateAnnual(plan, report, today, year: year));
             }
             return result.AsReadOnly();
         }, token);
@@ -883,32 +894,55 @@ public partial class ReportsWindow : Window
         var snapshot = Saved;
         var today = Today;
         var provider = SelectedProvider;
-        var plans = _model.Budgets.Where(item => item.Month == month && item.Accounts.All(id => snapshot.Accounts.Any(account => account.Id == id))).ToArray();
+        var monthEnd = month.AddMonths(1).AddDays(-1);
+        var plans = _model.Budgets.Where(item => item.Month <= monthEnd && item.End >= month && item.Accounts.All(id => snapshot.Accounts.Any(account => account.Id == id))).ToArray();
+        var currencies = plans.Select(p => p.CurrencyCode).Distinct(StringComparer.Ordinal)
+            .ToDictionary(code => code, _model.ResolveCurrency, StringComparer.Ordinal);
         return Task.Run<IReadOnlyList<BudgetUsage>>(async () =>
         {
             var values = new List<BudgetUsage>();
             foreach (var currencyGroup in plans.GroupBy(item => item.CurrencyCode))
             {
-                var currency = snapshot.Currencies.Single(item => item.Code == currencyGroup.Key);
-                var criterion = new ReportCriteria(month, currencyGroup.First().End, currencyGroup.SelectMany(plan => plan.Accounts).Distinct().Order().ToArray(),
-                    true, null, currency, provider, today);
-                ReportContent report;
-                if (shared is { Version: ReportContent.CurrentVersion } && !shared.Criteria.HasCategoryFilter && shared.Criteria.Provider == criterion.Provider &&
-                    shared.Criteria.Target == currency && shared.Criteria.From <= month && shared.Criteria.Through >= criterion.Through &&
-                    !criterion.Accounts.Except(shared.Criteria.Accounts).Any())
-                    report = shared with { Flows = shared.Flows.Where(row => row.Input.Date >= month && row.Input.Date <= criterion.Through).ToArray() };
+                var currency = currencies[currencyGroup.Key];
+                var groupFrom = currencyGroup.Min(p => p.Month);
+                var groupThrough = currencyGroup.Max(p => p.End);
+                var canBatch = (groupThrough.Year - groupFrom.Year) * 12 + groupThrough.Month - groupFrom.Month < ReportCriteria.MaximumMonths;
+                if (canBatch)
+                {
+                    var criterion = new ReportCriteria(groupFrom, groupThrough, currencyGroup.SelectMany(plan => plan.Accounts).Distinct().Order().ToArray(),
+                        true, null, currency, provider, today);
+                    ReportContent report;
+                    if (shared is { Version: ReportContent.CurrentVersion } && !shared.Criteria.HasCategoryFilter && shared.Criteria.Provider == criterion.Provider &&
+                        shared.Criteria.Target == currency && shared.Criteria.From <= groupFrom && shared.Criteria.Through >= groupThrough &&
+                        !criterion.Accounts.Except(shared.Criteria.Accounts).Any())
+                        report = shared with { Flows = shared.Flows.Where(row => row.Input.Date >= groupFrom && row.Input.Date <= groupThrough).ToArray() };
+                    else
+                    {
+                        var source = groupFrom > today ? new ReportSource([], []) : _workspace.WithReader((reader, ct) =>
+                            MonetaFile.ReadReport(reader, snapshot, criterion, balances: false, cancellationToken: ct), token);
+                        report = await _engine.GenerateAsync(criterion, source, access, token).ConfigureAwait(false);
+                    }
+                    foreach (var plan in currencyGroup)
+                    {
+                        var accounts = plan.Accounts.ToHashSet();
+                        var slice = report with
+                        {
+                            Criteria = criterion with { From = plan.Month, Through = plan.End, Accounts = plan.Accounts },
+                            Flows = report.Flows.Where(row => row.Input.Date >= plan.Month && row.Input.Date <= plan.End && accounts.Contains(row.Subject.AccountId)).ToArray()
+                        };
+                        values.Add(slice.Budget(plan, today));
+                    }
+                }
                 else
                 {
-                    var source = month > today ? new ReportSource([], []) : _workspace.WithReader((reader, ct) =>
-                        MonetaFile.ReadReport(reader, snapshot, criterion, balances: false, cancellationToken: ct), token);
-                    report = await _engine.GenerateAsync(criterion, source, access, token).ConfigureAwait(false);
-                }
-                foreach (var plan in currencyGroup)
-                {
-                    var accounts = plan.Accounts.ToHashSet();
-                    var slice = report with { Criteria = criterion with { Accounts = plan.Accounts },
-                        Flows = report.Flows.Where(row => accounts.Contains(row.Subject.AccountId)).ToArray() };
-                    values.Add(slice.Budget(plan, today));
+                    foreach (var plan in currencyGroup)
+                    {
+                        var criterion = new ReportCriteria(plan.Month, plan.End, plan.Accounts, true, null, currency, provider, today);
+                        var source = plan.Month > today ? new ReportSource([], []) : _workspace.WithReader((reader, ct) =>
+                            MonetaFile.ReadReport(reader, snapshot, criterion, balances: false, cancellationToken: ct), token);
+                        var report = await _engine.GenerateAsync(criterion, source, access, token).ConfigureAwait(false);
+                        values.Add(report.Budget(plan, today));
+                    }
                 }
             }
             return values.AsReadOnly();
@@ -917,10 +951,16 @@ public partial class ReportsWindow : Window
 
     private void UpdateBudgetRows(IReadOnlyList<BudgetUsage> values)
     {
+        if (values.Count == 0)
+        {
+            _lastAnnualBudgets = [];
+            _lastAnnualBudgetsYear = null;
+        }
         var month = BudgetEditorWindow.ReadMonth(BudgetMonth.Text);
+        var monthEnd = month.AddMonths(1).AddDays(-1);
         var usages = values.ToDictionary(item => item.Plan.Id);
         var selected = (BudgetGrid.SelectedItem as BudgetView)?.Plan.Id;
-        var rows = _model.Budgets.Where(plan => plan.Month == month).OrderBy(plan => plan.Name, StringComparer.CurrentCultureIgnoreCase)
+        var rows = _model.Budgets.Where(plan => plan.Month <= monthEnd && plan.End >= month).OrderBy(plan => plan.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(plan => new BudgetView(plan, _model.ResolveCurrency(plan.CurrencyCode), usages.GetValueOrDefault(plan.Id))).ToArray();
         BudgetGrid.ItemsSource = rows;
         BudgetGrid.SelectedItem = rows.FirstOrDefault(row => row.Plan.Id == selected);

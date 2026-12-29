@@ -23,16 +23,22 @@ public sealed record PeriodRange(DateOnly Start, DateOnly End)
         if (mode == ReportComparisonMode.PreviousYear)
         {
             if (start.Year <= 1 || end.Year <= 1) return null;
-            return new(start.AddYears(-1), end.AddYears(-1));
+            var prevStart = start.AddYears(-1);
+            var prevEnd = end.AddYears(-1);
+            if (start.Day == 1 && end.Month == 2 && end.Day == DateTime.DaysInMonth(end.Year, 2))
+                prevEnd = new DateOnly(prevEnd.Year, 2, DateTime.DaysInMonth(prevEnd.Year, 2));
+            return new(prevStart, prevEnd);
         }
 
         // Exact full-month / quarter / year shift when boundaries align with calendar months; otherwise equal day-count shift.
-        var lastDayOfStart = DateTime.DaysInMonth(end.Year, end.Month);
-        if (start.Day == 1 && end.Day == lastDayOfStart)
+        var lastDayOfEnd = DateTime.DaysInMonth(end.Year, end.Month);
+        if (start.Day == 1 && end.Day == lastDayOfEnd)
         {
+            if (start == DateOnly.MinValue) return null;
             var months = (end.Year - start.Year) * 12 + (end.Month - start.Month) + 1;
             var prevEnd = start.AddDays(-1);
-            if (prevEnd.Year == 1 && prevEnd.Month == 1 && months > 1) return null;
+            var prevEndTotalMonths = (prevEnd.Year - 1) * 12 + (prevEnd.Month - 1);
+            if (prevEndTotalMonths < months - 1) return null;
             var prevStart = new DateOnly(prevEnd.Year, prevEnd.Month, 1).AddMonths(-(months - 1));
             return new(prevStart, prevEnd);
         }

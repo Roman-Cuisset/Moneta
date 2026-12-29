@@ -133,9 +133,15 @@ internal sealed class InvestmentEditor : DockPanel
     private void PortfolioFields()
     {
         var old = Book.Portfolios.SingleOrDefault(item => item.Id == TargetId);
+        var used = old is not null && Book.Trades.Any(t => t.PortfolioId == old.Id || t.TargetPortfolioId == old.Id);
         Text("name", L.Get("Common.NameAccessKey"), old?.Name, 120);
         ChooseCurrency("currency", K("Currency"), old?.CurrencyCode);
         Options("method", K("CostMethod"), "Method.", old?.CostMethod ?? InvestmentCostMethod.Fifo);
+        if (used)
+        {
+            _fields["currency"].IsEnabled = false;
+            _fields["method"].IsEnabled = false;
+        }
         Flag("wealth", K("Include"), old?.IncludeInNetWorth ?? false);
         Select("account", K("CashAccount"), Accounts(old?.CashAccountId), IdText(old?.CashAccountId), true);
         ApplyButton(() =>

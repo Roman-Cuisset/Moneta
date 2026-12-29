@@ -212,7 +212,7 @@ Versions constatées dans `Moneta.App.deps.json`, les fichiers projet et les mé
 
 ### Ce qui est correct
 
-- `LICENSE` contient le texte MIT complet et le copyright 2026 Roman Cuisset.
+- `LICENSE` contient le texte MIT complet et la mention `Copyright (c) 2026–2027 Roman Cuisset`.
 - README et README français déclarent la licence MIT et renvoient vers `LICENSE`.
 - Le dépôt GitHub est public et reconnaît la licence MIT.
 - Les fichiers source n’ont pas besoin d’un en-tête individuel : la licence du dépôt couvre l’œuvre, et la notice doit accompagner les copies.

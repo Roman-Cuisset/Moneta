@@ -49,8 +49,7 @@ public partial class BudgetEditorWindow : Window, IRecoverableModal
                 _monthBoxes[i].Text = MoneyInput.FormatForEdit(ExactMoney.FromMinorUnits(allocs[i], currency));
         }
         AlertsEnabledInput.IsChecked = original?.AlertsEnabled ?? true;
-        ThresholdsInput.Text = string.Join(", ", (original?.EffectiveThresholds ?? BudgetPlan.DefaultThresholds)
-            .Select(t => t.ToString("G29", CultureInfo.InvariantCulture)));
+        ThresholdsInput.Text = BudgetAllocation.FormatAlertThresholds(original?.EffectiveThresholds ?? BudgetPlan.DefaultThresholds, L.FormatCulture);
 
         AccountsInput.ItemsSource = AccountChoices(document);
         CategoriesInput.ItemsSource = CategoryChoices(document);
@@ -207,14 +206,7 @@ public partial class BudgetEditorWindow : Window, IRecoverableModal
             decimal[]? thresholds = null;
             if (!string.IsNullOrWhiteSpace(ThresholdsInput.Text))
             {
-                thresholds = ThresholdsInput.Text
-                    .Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .Select(s => decimal.TryParse(s, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var t) ? t
-                        : decimal.TryParse(s, NumberStyles.AllowDecimalPoint, L.FormatCulture, out var t2) ? t2
-                        : throw new ArgumentException(L.Get("Budget.InvalidThreshold")))
-                    .Distinct()
-                    .Order()
-                    .ToArray();
+                thresholds = BudgetAllocation.ParseAlertThresholds(ThresholdsInput.Text, L.FormatCulture);
             }
 
             var result = new BudgetPlan(_id, NameInput.Text.Trim(), start, currency.Code, plannedMinor,

@@ -52,16 +52,36 @@ public sealed class ReportForecast(HistoricalValuation valuation)
             {
                 var debit = selection.Contains(terms.AccountId);
                 var hasDestination = terms.DestinationId is { } destination && selection.Contains(destination);
-                if (debit || hasDestination)
+                var source = accounts[terms.AccountId];
+                var target = accounts[terms.DestinationId!.Value];
+                if (debit && hasDestination)
                 {
-                    var source = accounts[terms.AccountId];
-                    var target = accounts[terms.DestinationId!.Value];
                     var native = ExactMoney.FromMinorUnits(terms.AmountMinor, source.Currency);
                     var credit = terms.DestinationMinor is { } received ? ExactMoney.FromMinorUnits(received, target.Currency)
                         : source.Currency.Code == target.Currency.Code ? native : (decimal?)null;
                     result.Add(new(item.Date, terms.Label, source.Id, $"{source.Name} → {target.Name}", native, source.Currency.Code,
                         false, false, ForecastValuation.Transfer, Detail: L.Get("ReportForecast.InternalTransferExcluded"),
                         TransferCredit: credit, TransferCurrency: target.Currency.Code, PlanId: item.PlanId));
+                }
+                else if (debit)
+                {
+                    // Outgoing transfer leaving the selected account scope is a real cash outflow for this scope.
+                    Add(item.Date, terms.Label, terms.AccountId, terms.AmountMinor, false, false, item.PlanId, terms.Category, terms.Subcategory);
+                }
+                else if (hasDestination)
+                {
+                    // Incoming transfer entering the selected account scope is a real cash inflow when the target amount is known.
+                    if (terms.DestinationMinor is { } received)
+                        Add(item.Date, terms.Label, terms.DestinationId.Value, received, true, false, item.PlanId, terms.Category, terms.Subcategory);
+                    else if (source.Currency.Code == target.Currency.Code)
+                        Add(item.Date, terms.Label, terms.DestinationId.Value, terms.AmountMinor, true, false, item.PlanId, terms.Category, terms.Subcategory);
+                    else
+                    {
+                        var native = ExactMoney.FromMinorUnits(terms.AmountMinor, source.Currency);
+                        result.Add(new(item.Date, terms.Label, source.Id, $"{source.Name} → {target.Name}", native, source.Currency.Code,
+                            false, false, ForecastValuation.Transfer, Detail: L.Get("ReportForecast.InternalTransferExcluded"),
+                            TransferCredit: null, TransferCurrency: target.Currency.Code, PlanId: item.PlanId));
+                    }
                 }
                 if (terms.FeeAccountId is { } fee && selection.Contains(fee))
                     Add(item.Date, L.Format("ReportForecast.FeeSuffix", terms.Label), fee, terms.FeeMinor, false, true, item.PlanId, terms.Category, terms.Subcategory);
@@ -101,6 +121,41 @@ public sealed class ReportForecast(HistoricalValuation valuation)
                 Detail: sameCurrency ? null : L.Get("ReportForecast.MulticurrencyEstimateDisabled"),
                 PlanId: planId, Category: category, Subcategory: subcategory));
         }
+    }
+
+    public async Task<(IReadOnlyDictionary<string, decimal> Rates, IReadOnlyDictionary<string, DateOnly> QuoteDates)> ResolveLatestRatesAsync(
+        IEnumerable<string> currencyCodes, Currency target, RateProvider provider, DateOnly today,
+        HistoricalRateAccess access, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(currencyCodes);
+        ArgumentNullException.ThrowIfNull(target);
+        var foreign = currencyCodes
+            .Where(code => !string.IsNullOrWhiteSpace(code) && !string.Equals(code, target.Code, StringComparison.Ordinal))
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        if (foreign.Length == 0)
+            return (new Dictionary<string, decimal>(StringComparer.Ordinal), new Dictionary<string, DateOnly>(StringComparer.Ordinal));
+
+        var inputs = foreign.Select(code => new HistoricalInput(HistoricalUse.Conversion, today, 1m, code)).ToArray();
+        var valued = await valuation.ValueBatchAsync(inputs, target, provider, access, token).ConfigureAwait(false);
+        var rates = new Dictionary<string, decimal>(StringComparer.Ordinal);
+        var dates = new Dictionary<string, DateOnly>(StringComparer.Ordinal);
+        var unitTarget = target with { DecimalPlaces = 16 };
+        for (var i = 0; i < foreign.Length; i++)
+        {
+            if (valued[i].Proof is { Quotation: { } quote })
+            {
+                // Compute the exact unit rate directly from the official quote fraction (never from a rounded transaction amount).
+                var unitRate = RateConverter.ConvertQuoted(1m, unitTarget, quote.Source, quote.Target);
+                if (unitRate > 0m)
+                {
+                    rates[foreign[i]] = unitRate;
+                    dates[foreign[i]] = quote.EffectiveDate;
+                }
+            }
+        }
+        return (rates, dates);
     }
 
     public static IReadOnlyList<ForecastMonth> Monthly(IReadOnlyList<ForecastRow> rows, IReadOnlyList<Currency> currencies,

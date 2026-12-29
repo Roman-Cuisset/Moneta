@@ -6,8 +6,12 @@ public sealed class HistoricalRateResolver(IHistoricalRateCache cache, IEnumerab
 {
     private readonly IReadOnlyDictionary<RateProvider, IOfficialRateSource> _sources = sources.ToDictionary(source => source.Provider);
 
-    public async Task<HistoricalRateResolution> ResolveAsync(RateProvider provider, DateOnly date, HistoricalRateAccess access,
-        CancellationToken cancellationToken = default)
+    public Task<HistoricalRateResolution> ResolveAsync(RateProvider provider, DateOnly date, HistoricalRateAccess access,
+        CancellationToken cancellationToken = default) =>
+        ResolveAsync(provider, date, access, TimeZoneInfo.Local, cancellationToken);
+
+    internal async Task<HistoricalRateResolution> ResolveAsync(RateProvider provider, DateOnly date, HistoricalRateAccess access,
+        TimeZoneInfo localTimeZone, CancellationToken cancellationToken)
     {
         _ = RateRules.ReferenceCurrency(provider);
         if (date == default || !Enum.IsDefined(access)) throw new ArgumentException(L.GetCanonical("HistoricalRateResolver.ApplicationForInvalidRates"));
@@ -21,7 +25,7 @@ public sealed class HistoricalRateResolver(IHistoricalRateCache cache, IEnumerab
                     .ConfigureAwait(false);
                 if (stored is not null)
                 {
-                    Check(stored, provider, date);
+                    Check(stored, provider, date, localTimeZone);
                     return new(stored, true);
                 }
             }
@@ -33,17 +37,17 @@ public sealed class HistoricalRateResolver(IHistoricalRateCache cache, IEnumerab
         if (!_sources.TryGetValue(provider, out var source))
             throw new RateException(RateFailure.Unavailable, L.GetCanonical("HistoricalRateResolver.ThisOfficialSourceIsNotAvailable"));
         var download = await source.FetchAsync(date, cancellationToken).ConfigureAwait(false);
-        Check(download.Rates, provider, date);
+        Check(download.Rates, provider, date, localTimeZone);
         try { await Task.Run(() => cache.Store(download, cancellationToken), cancellationToken).ConfigureAwait(false); }
         catch (RateException error) { notice = L.Get("HistoricalRateResolver.RateReceivedCacheNotSaved") + " " + error.Message; }
         return new(download.Rates, false, notice);
     }
 
-    private static void Check(OfficialRateSet rates, RateProvider provider, DateOnly date)
+    private static void Check(OfficialRateSet rates, RateProvider provider, DateOnly date, TimeZoneInfo localTimeZone)
     {
         RateRules.Validate(rates);
         if (rates.Provider != provider) throw new RateException(RateFailure.InvalidResponse, L.GetCanonical("HistoricalRateResolver.TheSourceIsDifferentFromTheSourceRequested"));
-        HistoricalValuation.ValidateDate(provider, date, rates.RequestedDate, rates.EffectiveDate, rates.RetrievedUtc);
+        HistoricalValuation.ValidateDate(provider, date, rates.RequestedDate, rates.EffectiveDate, rates.RetrievedUtc, localTimeZone);
     }
 }
 
@@ -115,7 +119,7 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
         {
             if (publications.TryGetValue((bank, date), out var previous)) return previous;
             (HistoricalRateResolution?, RateException?) value;
-            try { value = (await resolver.ResolveAsync(bank, date, access, cancellationToken).ConfigureAwait(false), null); }
+            try { value = (await resolver.ResolveAsync(bank, date, access, _clock.LocalTimeZone, cancellationToken).ConfigureAwait(false), null); }
             catch (RateException error) { value = (null, error); }
             publications.Add((bank, date), value);
             return value;
@@ -215,13 +219,16 @@ public sealed class HistoricalValuation(HistoricalRateResolver resolver, TimePro
             throw new ArgumentException(L.GetCanonical("HistoricalRateResolver.TheOrderMustIdentifyTheAccountAndThe"));
     }
 
-    internal static void ValidateDate(RateProvider provider, DateOnly date, DateOnly requested, DateOnly effective, DateTimeOffset retrieved)
+    internal static void ValidateDate(RateProvider provider, DateOnly date, DateOnly requested, DateOnly effective, DateTimeOffset retrieved,
+        TimeZoneInfo? localTimeZone = null)
     {
         // Providers with AllowsPriorEffectiveDate supply the official quotation in force on requestedDate (e.g. CBR, CNB, CBA, CBAR, monthly tables).
         // Exact-date providers attest the requested date itself.
+        // Convert technical UTC retrieval timestamp into the active local timezone before comparing with the local financial date.
         var allowsPrior = RateProviders.Get(provider).AllowsPriorEffectiveDate;
+        var retrievedLocalDay = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(retrieved, localTimeZone ?? TimeZoneInfo.Local).DateTime);
         if (date != requested || effective > date || (!allowsPrior && effective != date) ||
-            (effective < date && DateOnly.FromDateTime(retrieved.UtcDateTime) < date))
+            (effective < date && retrievedLocalDay < date))
             throw new RateException(RateFailure.InvalidResponse, L.GetCanonical("HistoricalRateResolver.TheAnswerDoesNotAttestToARate"));
     }
 }

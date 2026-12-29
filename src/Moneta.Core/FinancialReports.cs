@@ -123,7 +123,7 @@ public sealed record ReportGroup(string Key, string Label, ReportTotal Total);
 public sealed record BudgetUsage(BudgetPlan Plan, decimal Planned, decimal Known, int Missing, bool HasPastDates)
 {
     public decimal? Difference => Missing == 0 && HasPastDates ? RateConverter.Difference(Planned, Known) : null;
-    public bool Overrun => Known > Planned;
+    public bool Overrun => Plan.Kind == BudgetKind.Expense && Known > Planned;
     public decimal? Percent
     {
         get
@@ -173,11 +173,15 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
             !plan.Accounts.Order().SequenceEqual(Criteria.Accounts.Order()) || Criteria.HasCategoryFilter)
             throw new ArgumentException(L.Get("FinancialReports.TheScopeOfTheReportShouldCoverExactly"));
         var categories = plan.Categories.ToHashSet();
-        var costs = Flows.Where(row => row.Input.Date <= asOf && row.Input.FlowKind != HistoricalFlowKind.Income &&
+        var matched = Flows.Where(row => row.Input.Date <= asOf &&
+            (plan.Kind == BudgetKind.IncomeTarget
+                ? row.Input.FlowKind == HistoricalFlowKind.Income
+                : row.Input.FlowKind != HistoricalFlowKind.Income) &&
             ((row.Subject.CategoryId is { } root && categories.Contains(root)) ||
              (row.Subject.SubcategoryId is { } leaf && categories.Contains(leaf))));
-        var amounts = Sum(costs, Criteria.Target);
-        return new(plan, ExactMoney.FromMinorUnits(plan.PlannedMinor, Criteria.Target), amounts.Expense, amounts.Missing, plan.Month <= asOf);
+        var amounts = Sum(matched, Criteria.Target);
+        var known = plan.Kind == BudgetKind.IncomeTarget ? amounts.Income : amounts.Expense;
+        return new(plan, ExactMoney.FromMinorUnits(plan.PlannedMinor, Criteria.Target), known, amounts.Missing, plan.Month <= asOf);
     }
 
     public void Verify()
@@ -242,8 +246,11 @@ public sealed partial record ReportContent(int Version, ReportCriteria Criteria,
             .OrderByDescending(row => row.Total.Expense).ThenBy(row => row.Key, StringComparer.Ordinal).ToArray();
         if (categories.Length <= maxCategories) return categories;
         var top = categories.Take(maxCategories - 1);
-        var remainder = RateConverter.SumRounded(categories.Skip(maxCategories - 1).Select(row => row.Total.Expense), Criteria.Target);
-        return top.Append(new ReportGroup("others", L.Get("Reports.OtherCategories"), new(0m, remainder, 0, 0))).ToArray();
+        var tail = categories.Skip(maxCategories - 1).ToArray();
+        var remainder = RateConverter.SumRounded(tail.Select(row => row.Total.Expense), Criteria.Target);
+        var eligible = tail.Sum(row => row.Total.Eligible);
+        var missing = tail.Sum(row => row.Total.Missing);
+        return top.Append(new ReportGroup("others", L.Get("Reports.OtherCategories"), new(0m, remainder, eligible, missing))).ToArray();
     }
 
     private static ReportTotal Sum(IEnumerable<ReportLine> rows, Currency target)

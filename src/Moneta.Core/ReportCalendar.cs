@@ -4,7 +4,11 @@ public enum ReportCalendarMetric { Income, Expense, Net }
 
 public sealed record ReportCalendarCell(decimal Amount, int Entries, int Missing)
 {
-    public decimal Average(int periods, Currency currency) => RateConverter.Average(Amount, periods, currency);
+    public decimal Average(int periods, Currency currency)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(periods, 0);
+        return RateConverter.Average(Amount, periods, currency);
+    }
 }
 
 public sealed record ReportCalendarRow((string Key, string Label)? Group, ReportCalendarMetric Metric,

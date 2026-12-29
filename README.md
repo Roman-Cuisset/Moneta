@@ -172,7 +172,7 @@ flowchart LR
 
 Moneta is an independent open-source project inspired by [BankPerfect](https://chelly.net/bankperfect/). It is not an official BankPerfect release and is not affiliated with or endorsed by BankPerfect or its author.
 
-- **License:** [MIT License](LICENSE) — Copyright © 2026 Roman Cuisset.
+- **License:** [MIT License](LICENSE) — Copyright (c) 2026–2027 Roman Cuisset.
 - **Third-party notices:** Third-party components retain their own licenses and notices. See [src/Moneta.BankPerfect/THIRD-PARTY-NOTICE.md](src/Moneta.BankPerfect/THIRD-PARTY-NOTICE.md) for the BankPerfect V5 codec notice; other notices ship with the installer.
 - **Bug reports & feedback:** [Open an issue](https://github.com/Roman-Cuisset/Moneta/issues). **Never attach real financial documents or personal data to an issue.**
 

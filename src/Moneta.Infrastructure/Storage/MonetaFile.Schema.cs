@@ -193,7 +193,7 @@ public sealed partial class MonetaFile
         if (hasProvenance)
             document = document with { BankPerfectProvenanceHash = VerifyBankPerfectProvenance(connection, transaction) };
         if (version >= 7) document = ReadSchedule(connection, document, transaction);
-        if (version >= 8) document = ReadAnalysis(connection, document, transaction);
+        if (version >= 8) document = ReadAnalysis(connection, document, transaction, validateBudgets: version < 11);
         if (version >= 9) document = ReadAllocations(connection, document, transaction);
         if (version >= 11) document = ReadPlanning(connection, document, transaction);
         if (version >= 12) document = document with { AttachmentDigest = VerifyAttachments(connection, transaction) };

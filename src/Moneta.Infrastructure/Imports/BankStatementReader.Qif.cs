@@ -55,7 +55,7 @@ public static partial class BankStatementReader
                     var (category, subcategory, transfer) = QifCategory(type);
                     var splits = QifSplits(fields, options.DecimalSeparator, signed);
                     var draft = Draft(date, signed, Blank(payee) ?? Blank(memo) ?? Blank(type), payee, category, subcategory, null, memo, reference);
-                    var status = Field(fields, 'C') is "*" or "X" or "x" or "R" ? ReconciliationStatus.Marked : ReconciliationStatus.Unmarked;
+                    var status = Field(fields, 'C') is "*" or "X" or "x" or "R" or "r" or "C" or "c" ? ReconciliationStatus.Marked : ReconciliationStatus.Unmarked;
                     rows.Add(new(start, account, null, draft, BankReference: reference, Status: status,
                         Splits: splits, TransferReference: transfer ?? splits?.FirstOrDefault(split => split.Category.StartsWith('['))?.Category));
                 }

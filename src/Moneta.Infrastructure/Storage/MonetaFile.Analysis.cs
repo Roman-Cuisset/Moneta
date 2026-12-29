@@ -64,7 +64,8 @@ public sealed partial class MonetaFile
         }
     }
 
-    private static FinancialDocument ReadAnalysis(SqliteConnection connection, FinancialDocument snapshot, SqliteTransaction transaction)
+    private static FinancialDocument ReadAnalysis(SqliteConnection connection, FinancialDocument snapshot, SqliteTransaction transaction,
+        bool validateBudgets = true)
     {
         using var query = connection.CreateCommand();
         query.Transaction = transaction;
@@ -93,7 +94,7 @@ public sealed partial class MonetaFile
                 var value = new BudgetPlan(id, reader.GetString(1), month, reader.GetString(3), reader.GetInt64(4),
                     Array.AsReadOnly((accounts.GetValueOrDefault(id) ?? []).Order().ToArray()),
                     Array.AsReadOnly((categories.GetValueOrDefault(id) ?? []).Order().ToArray()));
-                value.Validate(snapshot);
+                if (validateBudgets) value.Validate(snapshot);
                 budgets.Add(value);
             }
 

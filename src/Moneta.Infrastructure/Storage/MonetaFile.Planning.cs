@@ -150,7 +150,11 @@ public sealed partial class MonetaFile
 
         var budgets = snapshot.Budgets.Select(b =>
         {
-            if (!extended.TryGetValue(b.Id, out var ext)) return b;
+            if (!extended.TryGetValue(b.Id, out var ext))
+            {
+                b.Validate(snapshot);
+                return b;
+            }
             var updated = b with
             {
                 Kind = ext.Kind,

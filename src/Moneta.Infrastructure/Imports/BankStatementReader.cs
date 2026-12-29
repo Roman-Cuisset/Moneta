@@ -79,7 +79,11 @@ public static partial class BankStatementReader
         var columns = options.Mapping;
         var rows = new List<BankImportRow>();
         var accounts = new Dictionary<string, BankImportAccount>(StringComparer.Ordinal);
-        if (options.Header) _ = parser.ReadFields();
+        if (options.Header)
+        {
+            try { _ = parser.ReadFields(); }
+            catch (MalformedLineException error) { throw new FormatException(L.Get("BankImport.CsvInvalid"), error); }
+        }
         while (!parser.EndOfData)
         {
             token.ThrowIfCancellationRequested();
@@ -165,22 +169,63 @@ public static partial class BankStatementReader
     {
         var outgoing = debit.Length == 0 ? 0 : Amount(debit, separator);
         var incoming = credit.Length == 0 ? 0 : Amount(credit, separator);
-        if (outgoing < 0 || incoming < 0 || (outgoing == 0) == (incoming == 0)) throw Invalid("Amount");
+        if (outgoing < 0) outgoing = Math.Abs(outgoing);
+        if (incoming < 0 || (outgoing == 0) == (incoming == 0)) throw Invalid("Amount");
         return incoming - outgoing;
     }
 
     private static decimal Amount(string text, string separator)
     {
-        var culture = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
-        culture.NumberDecimalSeparator = separator;
-        if (text.Length > 48 || !decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, culture, out var amount))
-            throw Invalid("Amount");
-        // decimal.TryParse rounds excess significant digits. Verify the parsed coefficient against the source.
-        var unsigned = text.TrimStart('+', '-').Split(separator, StringSplitOptions.None);
-        var integer = unsigned[0].TrimStart('0');
-        var fraction = unsigned.Length == 2 ? unsigned[1].TrimEnd('0') : "";
+        var span = text.AsSpan().Trim();
+        if (span.IsEmpty || span.Length > 48) throw Invalid("Amount");
+        var negative = false;
+        if (span[0] is '+' or '-')
+        {
+            negative = span[0] == '-';
+            span = span[1..].TrimStart();
+        }
+        if (span.IsEmpty) throw Invalid("Amount");
+
+        var decChar = separator[0];
+        var oppChar = decChar == ',' ? '.' : ',';
+        var decIndex = span.IndexOf(decChar);
+        if (decIndex >= 0 && span[(decIndex + 1)..].IndexOf(decChar) >= 0) throw Invalid("Amount");
+        var intSpan = decIndex >= 0 ? span[..decIndex] : span;
+        var fracSpan = decIndex >= 0 ? span[(decIndex + 1)..] : ReadOnlySpan<char>.Empty;
+        if (intSpan.IsEmpty || (decIndex >= 0 && fracSpan.IsEmpty)) throw Invalid("Amount");
+
+        var intDigits = new StringBuilder(intSpan.Length);
+        var groupChar = '\0';
+        var groupLen = 0;
+        for (var i = 0; i < intSpan.Length; i++)
+        {
+            var c = intSpan[i];
+            if (char.IsAsciiDigit(c))
+            {
+                intDigits.Append(c);
+                groupLen++;
+                continue;
+            }
+            var kind = c is ' ' or '\u00A0' or '\u202F' ? ' ' : c;
+            if ((kind != ' ' && kind != oppChar) ||
+                (groupChar == '\0' ? groupLen is < 1 or > 3 || intSpan[0] == '0' : groupChar != kind || groupLen != 3))
+                throw Invalid("Amount");
+            groupChar = kind;
+            groupLen = 0;
+        }
+        if (groupLen == 0 || (groupChar != '\0' && groupLen != 3)) throw Invalid("Amount");
+
+        foreach (var c in fracSpan)
+            if (!char.IsAsciiDigit(c)) throw Invalid("Amount");
+
+        var integer = intDigits.ToString().TrimStart('0');
+        var fraction = fracSpan.ToString().TrimEnd('0');
         var exact = (integer.Length == 0 ? "0" : integer) + (fraction.Length == 0 ? "" : "." + fraction);
-        if (exact != Math.Abs(amount).ToString("0.############################", CultureInfo.InvariantCulture)) throw Invalid("Amount");
+        var signedExact = negative ? "-" + exact : exact;
+        if (!decimal.TryParse(signedExact, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount))
+            throw Invalid("Amount");
+        if (exact != Math.Abs(amount).ToString("0.############################", CultureInfo.InvariantCulture))
+            throw Invalid("Amount");
         return amount;
     }
 

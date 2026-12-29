@@ -200,7 +200,9 @@ public sealed record PrintableContent(string Title, string Context, CultureInfo 
         {
             TypedRows = lines.Select(line => new ExportCell[]
             {
-                new(line.Input.Date), new(line.Subject.Account), new(line.Subject.Category), new(line.Input.SourceCode),
+                new(line.Input.Date), new(line.Subject.Account),
+                new(string.Join(" / ", new[] { line.Subject.Category, line.Subject.Subcategory }.OfType<string>())),
+                new(line.Input.SourceCode),
                 new(line.Input.NativeAmount, (decimal.GetBits(line.Input.NativeAmount)[3] >> 16) & 255),
                 new(line.Converted, target.DecimalPlaces), new(Evidence(line))
             })

@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF>
     <VersionPrefix>0.8.0</VersionPrefix>
     <Product>Moneta</Product>
-    <Copyright>Copyright (c) 2026 Roman Cuisset</Copyright>
+    <Copyright>Copyright (c) 2026–2027 Roman Cuisset</Copyright>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>

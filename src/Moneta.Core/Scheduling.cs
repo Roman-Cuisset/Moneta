@@ -124,7 +124,8 @@ public sealed record ScheduleTerms(ScheduleKind Kind, Guid AccountId, long Amoun
             throw new ArgumentException(L.Get("Scheduling.InvalidScheduledTransactionTypeOrAmount"));
         Text(Label, Kind == ScheduleKind.Transfer ? 120 : 240, required: true);
         Text(Notes, 2000, required: true, allowEmpty: true);
-        foreach (var value in new[] { Payee, Category, Subcategory, Method }) Text(value, 120);
+        foreach (var value in new[] { Payee, Category, Subcategory }) Text(value, 120);
+        Text(Method, 80);
         if (Subcategory is not null && Category is null) throw new ArgumentException(L.Get("Scheduling.ChooseTheCategoryInTheSubcategory"));
         if (Kind != ScheduleKind.Transfer)
         {
@@ -193,7 +194,7 @@ public sealed record SchedulePlan(Guid Id, ScheduleTerms Terms, ScheduleRule Rul
         Terms.Validate(accounts);
         if (AmountSchedule is not null)
         {
-            if (AmountSchedule.Count is < 1 or > 600 || End is null || IsTemplate)
+            if (AmountSchedule.Count is < 1 or > 601 || End is null || IsTemplate)
                 throw new ArgumentException(L.Get("Scheduling.IdentityPeriodOrInvalidProgrammingPosition"));
             if (AmountSchedule.Values.Any(v => Terms.Kind == ScheduleKind.Transfer ? v <= 0 : v < 0))
                 throw new ArgumentException(L.Get("Scheduling.InvalidScheduledTransactionTypeOrAmount"));

@@ -88,7 +88,8 @@ public static partial class OfficialRateParsers
                 currentCode = (fx, seriesName) switch
                 {
                     ("ZAL", "RXI_N.B.SF") => "ZAR",
-                    ("VEB", "RXI_N.B.VES") => "VES",
+                    ("VEB", "RXI_N.B.VES") when requested >= new DateOnly(2018, 8, 20) => "VES",
+                    ("VEB", "RXI_N.B.VES") => null,
                     _ => fx
                 };
             }
@@ -102,6 +103,7 @@ public static partial class OfficialRateParsers
                 var obs = reader.GetAttribute("OBS_VALUE");
                 if (period is null || ParseIso(period) != requested) throw ExtendedInvalid();
                 if (string.IsNullOrEmpty(obs) || obs == "ND" || currentCode == "USD" || IsExcludedNonMonetary(currentCode)) continue;
+                if (CurrencyHistory.GetIntroductionDate(currentCode) is { } introduced && requested < introduced) continue;
                 quotes.Add(new(currentCode, RateRules.ParseOfficialDecimal(obs), 1, currentSeries ?? "", UnitsPerReference: currentUnitsPerRef));
                 if (quotes.Count > MaximumEntries) throw ExtendedInvalid();
             }
@@ -677,6 +679,7 @@ public static partial class OfficialRateParsers
             if (!row.TryGetProperty("isoA3Code", out var codeEl) || codeEl.ValueKind != JsonValueKind.String) continue;
             var code = codeEl.GetString()!;
             if (code == "EUR" || !RateRules.IsCurrencyCode(code) || IsExcludedNonMonetary(code)) continue;
+            if (CurrencyHistory.GetIntroductionDate(code) is { } introduced && effective < introduced) continue;
             if (!row.TryGetProperty("value", out var valEl) || valEl.ValueKind != JsonValueKind.Number) continue;
             var rate = RateRules.ParseOfficialDecimal(valEl.GetRawText());
             if (byCode.TryGetValue(code, out var existing))

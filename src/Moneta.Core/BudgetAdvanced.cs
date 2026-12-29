@@ -1,3 +1,7 @@
+using System.Globalization;
+using System.Numerics;
+using System.Text.RegularExpressions;
+
 namespace Moneta.Core;
 
 public enum BudgetKind { Expense = 0, IncomeTarget = 1 }
@@ -106,15 +110,145 @@ public static class BudgetAllocation
     }
 
     /// <summary>
-    /// Returns the exact minor-unit allocation for a specific 1-based month of an annual budget.
+    /// Returns the exact minor-unit allocation for a specific 1-based month of a budget within its start year.
+    /// Monthly budgets apply only to their own calendar month (0 in other months).
+    /// Annual budgets use explicit monthly allocations or exact 12-month split.
+    /// Custom budgets apportion <see cref="BudgetPlan.PlannedMinor"/> proportionally by exact day count
+    /// using largest-remainder exact minor-unit distribution across touched calendar months.
     /// </summary>
-    public static long MonthPlannedMinor(BudgetPlan plan, int month)
+    public static long MonthPlannedMinor(BudgetPlan plan, int month) =>
+        MonthPlannedMinor(plan, plan.Month.Year, month);
+
+    /// <summary>
+    /// Returns the exact minor-unit allocation for a specific (<paramref name="year"/>, <paramref name="month"/>)
+    /// of any budget period kind (Monthly, Annual, or Custom, including cross-year custom budgets).
+    /// </summary>
+    public static long MonthPlannedMinor(BudgetPlan plan, int year, int month)
     {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentOutOfRangeException.ThrowIfLessThan(year, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(year, 9999);
         ArgumentOutOfRangeException.ThrowIfLessThan(month, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(month, 12);
-        if (plan.PeriodKind != BudgetPeriodKind.Annual) return plan.PlannedMinor;
-        if (plan.MonthlyAllocationsMinor is { Count: 12 } allocs) return allocs[month - 1];
-        return SplitAnnualExact(plan.PlannedMinor)[month - 1];
+
+        if (plan.PeriodKind == BudgetPeriodKind.Annual)
+        {
+            if (year != plan.Month.Year) return 0L;
+            if (plan.MonthlyAllocationsMinor is { Count: 12 } allocs) return allocs[month - 1];
+            return SplitAnnualExact(plan.PlannedMinor)[month - 1];
+        }
+
+        if (plan.PeriodKind == BudgetPeriodKind.Monthly)
+            return year == plan.Month.Year && month == plan.Month.Month ? plan.PlannedMinor : 0L;
+
+        // Custom period: exact Hamilton / largest-remainder day apportionment across all touched months.
+        var mStart = new DateOnly(year, month, 1);
+        var mEnd = new DateOnly(year, month, DateTime.DaysInMonth(year, month));
+        if (mEnd < plan.Month || mStart > plan.End) return 0L;
+
+        var slices = ApportionCustomMonths(plan);
+        return slices.GetValueOrDefault((year, month));
+    }
+
+    private static Dictionary<(int Year, int Month), long> ApportionCustomMonths(BudgetPlan plan)
+    {
+        var totalDays = (BigInteger)(plan.End.DayNumber - plan.Month.DayNumber + 1);
+        var planned = (BigInteger)plan.PlannedMinor;
+        var entries = new List<(int Year, int Month, long BaseMinor, BigInteger Remainder, int Order)>();
+        var cursor = new DateOnly(plan.Month.Year, plan.Month.Month, 1);
+        var lastMonth = new DateOnly(plan.End.Year, plan.End.Month, 1);
+        long assigned = 0;
+        var order = 0;
+        while (cursor <= lastMonth)
+        {
+            var mEnd = new DateOnly(cursor.Year, cursor.Month, DateTime.DaysInMonth(cursor.Year, cursor.Month));
+            var overlapStart = cursor > plan.Month ? cursor : plan.Month;
+            var overlapEnd = mEnd < plan.End ? mEnd : plan.End;
+            var days = (BigInteger)(overlapEnd.DayNumber - overlapStart.DayNumber + 1);
+            var numerator = planned * days;
+            var quotient = BigInteger.DivRem(numerator, totalDays, out var remainder);
+            var baseMinor = (long)quotient;
+            assigned += baseMinor;
+            entries.Add((cursor.Year, cursor.Month, baseMinor, remainder, order++));
+            if (cursor.Year == 9999 && cursor.Month == 12) break;
+            cursor = cursor.AddMonths(1);
+        }
+
+        var leftover = plan.PlannedMinor - assigned;
+        var bonusMonths = entries
+            .OrderByDescending(e => e.Remainder)
+            .ThenBy(e => e.Order)
+            .Take(checked((int)leftover))
+            .Select(e => (e.Year, e.Month))
+            .ToHashSet();
+
+        var result = new Dictionary<(int Year, int Month), long>(entries.Count);
+        foreach (var e in entries)
+            result[(e.Year, e.Month)] = e.BaseMinor + (bonusMonths.Contains((e.Year, e.Month)) ? 1L : 0L);
+        return result;
+    }
+
+    public static string FormatAlertThresholds(IReadOnlyList<decimal> thresholds, CultureInfo formatCulture)
+    {
+        ArgumentNullException.ThrowIfNull(thresholds);
+        ArgumentNullException.ThrowIfNull(formatCulture);
+        var separator = formatCulture.NumberFormat.NumberDecimalSeparator == "," ? "; " : ", ";
+        return string.Join(separator, thresholds.Select(t => t.ToString("G29", formatCulture)));
+    }
+
+    public static decimal[] ParseAlertThresholds(string text, CultureInfo formatCulture)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(formatCulture);
+        var trimmed = text.Trim();
+        if (trimmed.Length == 0) return [];
+
+        var commaDecimal = formatCulture.NumberFormat.NumberDecimalSeparator == ",";
+        string[] tokens;
+        if (trimmed.Contains(';'))
+        {
+            tokens = trimmed.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        }
+        else if (!commaDecimal)
+        {
+            tokens = trimmed.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        }
+        else
+        {
+            var normalized = Regex.Replace(trimmed, @",\s+", ";");
+            if (normalized.Contains(';'))
+                tokens = normalized.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            else if (trimmed.Any(char.IsWhiteSpace))
+                tokens = trimmed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            else
+                tokens = [trimmed];
+        }
+
+        var result = new List<decimal>(tokens.Length);
+        foreach (var token in tokens)
+        {
+            if (decimal.TryParse(token, NumberStyles.AllowDecimalPoint, formatCulture, out var localValue))
+                result.Add(localValue);
+            else if (decimal.TryParse(token, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var invValue))
+                result.Add(invValue);
+            else
+                throw new ArgumentException(L.Get("Budget.InvalidThreshold"));
+        }
+
+        var ordered = result.Distinct().Order().ToArray();
+        if (ordered.Length > 10 || ordered.Any(t => t <= 0m || t > 10_000m))
+            throw new ArgumentException(L.Get("Budget.InvalidThreshold"));
+        return ordered;
+    }
+
+    private static void ValidateReportScope(BudgetPlan plan, ReportContent report, DateOnly requiredFrom, DateOnly requiredThrough)
+    {
+        if (!string.Equals(report.Criteria.Target.Code, plan.CurrencyCode, StringComparison.Ordinal) ||
+            report.Criteria.HasCategoryFilter ||
+            report.Criteria.From > requiredFrom ||
+            report.Criteria.Through < requiredThrough ||
+            plan.Accounts.Except(report.Criteria.Accounts).Any())
+            throw new ArgumentException(L.Get("FinancialReports.TheScopeOfTheReportShouldCoverExactly"));
     }
 
     /// <summary>
@@ -182,6 +316,7 @@ public static class BudgetAllocation
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(report);
+        ValidateReportScope(plan, report, plan.Month, plan.End);
         var currency = report.Criteria.Target;
         var planned = ExactMoney.FromMinorUnits(plan.PlannedMinor, currency);
         var start = plan.Month;
@@ -276,14 +411,21 @@ public static class BudgetAllocation
     }
 
     public static AnnualBudgetRow EvaluateAnnual(BudgetPlan plan, ReportContent report, DateOnly asOf,
-        BudgetCreditMode creditMode = BudgetCreditMode.GrossExpenseOnly)
+        BudgetCreditMode creditMode = BudgetCreditMode.GrossExpenseOnly, int? year = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(report);
+        var targetYear = year ?? plan.Month.Year;
+        var yearStart = new DateOnly(targetYear, 1, 1);
+        var yearEnd = new DateOnly(targetYear, 12, 31);
+        var overlapsYear = plan.Month <= yearEnd && plan.End >= yearStart;
+        var reqFrom = overlapsYear ? (plan.Month > yearStart ? plan.Month : yearStart) : yearStart;
+        var reqThrough = overlapsYear ? (plan.End < yearEnd ? plan.End : yearEnd) : yearEnd;
+        ValidateReportScope(plan, report, reqFrom, reqThrough);
+
         var currency = report.Criteria.Target;
         var accountSet = plan.Accounts.ToHashSet();
         var categorySet = plan.Categories.ToHashSet();
-        var year = plan.Month.Year;
 
         var cells = new List<BudgetMonthlyCell>(12);
         var totalPlanned = 0m;
@@ -292,33 +434,40 @@ public static class BudgetAllocation
 
         for (var m = 1; m <= 12; m++)
         {
-            var mStart = new DateOnly(year, m, 1);
-            var mEnd = new DateOnly(year, m, DateTime.DaysInMonth(year, m));
-            var isFuture = mStart > asOf;
-            var plannedMinor = MonthPlannedMinor(plan, m);
+            var mStart = new DateOnly(targetYear, m, 1);
+            var mEnd = new DateOnly(targetYear, m, DateTime.DaysInMonth(targetYear, m));
+            var effStart = mStart > plan.Month ? mStart : plan.Month;
+            var effEnd = mEnd < plan.End ? mEnd : plan.End;
+            var activeInMonth = effEnd >= effStart;
+            var isFuture = (activeInMonth ? effStart : mStart) > asOf;
+            var plannedMinor = activeInMonth ? MonthPlannedMinor(plan, targetYear, m) : 0L;
             var planned = ExactMoney.FromMinorUnits(plannedMinor, currency);
 
-            var matched = report.Flows.Where(row =>
-                row.Input.Date >= mStart && row.Input.Date <= mEnd && row.Input.Date <= asOf &&
-                accountSet.Contains(row.Subject.AccountId) &&
-                ((row.Subject.CategoryId is { } root && categorySet.Contains(root)) ||
-                 (row.Subject.SubcategoryId is { } leaf && categorySet.Contains(leaf))))
-                .ToArray();
-
-            var inc = new List<decimal>();
-            var exp = new List<decimal>();
+            decimal actual = 0m;
             var missing = 0;
-            foreach (var row in matched)
+            if (activeInMonth)
             {
-                if (row.Converted is not { } v) { missing++; continue; }
-                if (row.Input.FlowKind == HistoricalFlowKind.Income) inc.Add(v);
-                else exp.Add(-v);
+                var matched = report.Flows.Where(row =>
+                    row.Input.Date >= effStart && row.Input.Date <= effEnd && row.Input.Date <= asOf &&
+                    accountSet.Contains(row.Subject.AccountId) &&
+                    ((row.Subject.CategoryId is { } root && categorySet.Contains(root)) ||
+                     (row.Subject.SubcategoryId is { } leaf && categorySet.Contains(leaf))))
+                    .ToArray();
+
+                var inc = new List<decimal>();
+                var exp = new List<decimal>();
+                foreach (var row in matched)
+                {
+                    if (row.Converted is not { } v) { missing++; continue; }
+                    if (row.Input.FlowKind == HistoricalFlowKind.Income) inc.Add(v);
+                    else exp.Add(-v);
+                }
+                var sInc = RateConverter.SumRounded(inc, currency);
+                var sExp = RateConverter.SumRounded(exp, currency);
+                actual = plan.Kind == BudgetKind.Expense
+                    ? (creditMode == BudgetCreditMode.TreatSameCategoryCreditsAsRefunds ? RateConverter.Difference(sExp, sInc) : sExp)
+                    : sInc;
             }
-            var sInc = RateConverter.SumRounded(inc, currency);
-            var sExp = RateConverter.SumRounded(exp, currency);
-            var actual = plan.Kind == BudgetKind.Expense
-                ? (creditMode == BudgetCreditMode.TreatSameCategoryCreditsAsRefunds ? RateConverter.Difference(sExp, sInc) : sExp)
-                : sInc;
 
             decimal? rem = missing == 0 && !isFuture ? RateConverter.Difference(planned, actual) : null;
             decimal? varc = missing == 0 && !isFuture ? RateConverter.Difference(actual, planned) : null;
@@ -335,7 +484,7 @@ public static class BudgetAllocation
             totalMissing += missing;
         }
 
-        var hasPast = new DateOnly(year, 1, 1) <= asOf;
+        var hasPast = reqFrom <= asOf;
         decimal? totalRem = totalMissing == 0 && hasPast ? RateConverter.Difference(totalPlanned, totalActual) : null;
         decimal? totalVar = totalMissing == 0 && hasPast ? RateConverter.Difference(totalActual, totalPlanned) : null;
         decimal? totalPct = null;
@@ -361,7 +510,7 @@ public static class BudgetAllocation
         {
             if (missing > 0) return (BudgetAlertLevel.InsufficientData, null);
             if (netActual >= planned) return (BudgetAlertLevel.Reached, 100m);
-            return asOf > plan.End || percent < 100m ? (BudgetAlertLevel.IncomeShortfall, null) : (BudgetAlertLevel.OnTrack, null);
+            return asOf >= plan.End ? (BudgetAlertLevel.IncomeShortfall, null) : (BudgetAlertLevel.OnTrack, null);
         }
 
         // Expense budget alerts

@@ -17,8 +17,8 @@ public static class MoneyInput
         var text = value.ToString(decimalPlaces is { } places ? $"F{places}" : "0.############################", format);
         var separator = text.IndexOf(format.NumberFormat.NumberDecimalSeparator, StringComparison.Ordinal);
         var magnitude = Math.Abs(value);
-        // Disambiguate the generated text while keeping the exact amount editable.
-        return separator >= 0 && text.Length - separator == 4 && magnitude is >= 1 and < 1000
+        // For currency-agnostic inputs or < 3 decimal places, append a trailing zero to disambiguate 3 fractional digits.
+        return (decimalPlaces is null or < 3) && separator >= 0 && text.Length - separator == 4 && magnitude is >= 1 and < 1000
             ? text + "0" : text;
     }
 
@@ -41,7 +41,7 @@ public static class MoneyInput
             catch (OverflowException) { throw new ArgumentException(L.Get("Money.InvalidInput", messageCulture)); }
             catch (ArgumentOutOfRangeException) { throw new ArgumentException(L.Get("Money.InvalidInput", messageCulture)); }
         }
-        var (whole, fraction, negative) = ReadParts(text, allowNegative, messageCulture);
+        var (whole, fraction, negative) = ReadParts(text, allowNegative, messageCulture, currency, numberCulture);
         if (fraction.Length > currency.DecimalPlaces)
             throw new ArgumentException(L.Format("MoneyInput.ThisAmountExceedsTheAccuracyOf0Decimals", currency.DecimalPlaces, currency.Code));
         // Accumulate exact minor units, retaining the symmetric bounds of ExactMoney.
@@ -74,7 +74,8 @@ public static class MoneyInput
         return amount;
     }
 
-    private static (string Whole, string Fraction, bool Negative) ReadParts(string text, bool allowSign, CultureInfo culture)
+    private static (string Whole, string Fraction, bool Negative) ReadParts(
+        string text, bool allowSign, CultureInfo culture, Currency? currency = null, CultureInfo? numberCulture = null)
     {
         var input = text.AsSpan().Trim();
         ArgumentException Invalid() => new(L.Get("Money.InvalidInput", culture));
@@ -94,7 +95,14 @@ public static class MoneyInput
             separator = -1; // Repeated punctuation can only describe groups of three.
         if (first > 0 && first == last && first <= 3 && input.Length - first == 4 &&
             input[0] != '0' && AllDigits(input[..first]) && AllDigits(input[(first + 1)..]))
-            throw new ArgumentException(L.Get("Money.AmbiguousInput", culture));
+        {
+            var isNativeThreeDecimal = currency is { DecimalPlaces: >= 3 } &&
+                numberCulture is not null &&
+                numberCulture.NumberFormat.NumberDecimalSeparator.Length == 1 &&
+                input[first] == numberCulture.NumberFormat.NumberDecimalSeparator[0];
+            if (!isNativeThreeDecimal)
+                throw new ArgumentException(L.Get("Money.AmbiguousInput", culture));
+        }
 
         var whole = separator < 0 ? input : input[..separator];
         var fraction = separator < 0 ? ReadOnlySpan<char>.Empty : input[(separator + 1)..];

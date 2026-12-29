@@ -90,16 +90,53 @@ public sealed class InvestmentValuation(HistoricalValuation fx)
                 NetWorth = bankPoint.NetWorth + investment,
                 MissingCurrencies = missingCurrencies,
                 UsesPriorQuote = bankPoint.UsesPriorQuote || values.Any(item =>
-                    item.Result?.Proof?.Quotation is { } quote && quote.EffectiveDate < point.Date),
+                    (item.Position.Quote is { } assetQuote && assetQuote.Date < point.Date) ||
+                    (item.Result?.Proof?.Quotation is { } quote && quote.EffectiveDate < point.Date)),
                 UsesFallback = bankPoint.UsesFallback || values.Any(item => item.Result?.Proof?.Quotation?.FallbackFor is not null)
             };
         }).ToArray();
         var holdsInvestments = positions.Count != 0;
+        var latestBreakdown = bank.LatestCurrencyBreakdown;
+        if (points.Length > 0 && positions[points[^1].Date].Any())
+        {
+            var latestPoint = points[^1];
+            var latestPositions = positions[latestPoint.Date].ToArray();
+            var currenciesByCode = document.Currencies.ToDictionary(c => c.Code, StringComparer.Ordinal);
+            var bankByCode = latestPoint.Accounts.ToLookup(a => a.CurrencyCode, StringComparer.Ordinal);
+            var posByCode = latestPositions.ToLookup(p => p.Position.Asset.CurrencyCode, StringComparer.Ordinal);
+            var allCodes = bankByCode.Select(g => g.Key).Concat(posByCode.Select(g => g.Key))
+                .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
+            var breakdown = new List<AssetCurrencyBreakdown>();
+            foreach (var code in allCodes)
+            {
+                var bankGroup = bankByCode[code].ToArray();
+                var posGroup = posByCode[code].ToArray();
+                var nativeCurrency = currenciesByCode.GetValueOrDefault(code, currency);
+                var posValued = posGroup.Select(p =>
+                {
+                    var result = p.Position.Quote is not null ? lookup[(latestPoint.Date, code)] : null;
+                    var mv = result is not null ? MarketValue(p.Position, currency, result) : null;
+                    return (p.Position.NativeValue, MarketValue: mv);
+                }).ToArray();
+                var complete = bankGroup.All(a => a.ConvertedBalance.HasValue) && posValued.All(v => v.MarketValue.HasValue);
+                var nativeTotal = RateConverter.SumRounded(
+                    bankGroup.Select(a => a.NativeBalance).Concat(posValued.Where(v => v.NativeValue.HasValue).Select(v => v.NativeValue!.Value)),
+                    nativeCurrency);
+                decimal? convertedTotal = complete
+                    ? RateConverter.SumRounded(
+                        bankGroup.Select(a => a.ConvertedBalance!.Value).Concat(posValued.Select(v => v.MarketValue!.Value)),
+                        currency)
+                    : null;
+                breakdown.Add(new AssetCurrencyBreakdown(code, nativeTotal, convertedTotal, bankGroup.Length + posGroup.Length, complete));
+            }
+            latestBreakdown = breakdown.ToArray();
+        }
         return bank with
         {
             Points = points,
             Decomposition = holdsInvestments ? null : bank.Decomposition,
-            MissingCurrencies = points.SelectMany(point => point.MissingCurrencies).Distinct().Order().ToArray()
+            MissingCurrencies = points.SelectMany(point => point.MissingCurrencies).Distinct().Order().ToArray(),
+            LatestCurrencyBreakdown = latestBreakdown
         };
     }
 

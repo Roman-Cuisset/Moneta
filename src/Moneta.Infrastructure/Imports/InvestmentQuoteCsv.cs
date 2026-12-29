@@ -9,13 +9,16 @@ public static class InvestmentQuoteCsv
 {
     public static IReadOnlyList<InvestmentQuote> Parse(Stream stream, InvestmentBook book, CancellationToken token = default)
     {
-        using var parser = new TextFieldParser(stream, new UTF8Encoding(false, true), detectEncoding: false, leaveOpen: true)
+        using var reader = new StreamReader(stream, new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+        using var parser = new TextFieldParser(reader)
         {
             HasFieldsEnclosedInQuotes = true,
             TrimWhiteSpace = false
         };
         parser.SetDelimiters(",");
         var header = parser.ReadFields();
+        if (header is { Length: > 0 } && header[0].StartsWith('\uFEFF'))
+            header[0] = header[0][1..];
         if (header is null || !header.SequenceEqual(new[] { "asset_id", "date", "currency", "price", "source", "observed_at" }))
             throw InvestmentRules.Invalid("Investments.CsvInvalid");
         var assets = book.Assets.ToDictionary(item => item.Id);
@@ -40,8 +43,10 @@ public static class InvestmentQuoteCsv
                 DateTimeOffset? observed = null;
                 if (fields[5].Length != 0)
                 {
-                    if (!DateTimeOffset.TryParseExact(fields[5], "yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture,
-                            DateTimeStyles.None, out var timestamp) || DateOnly.FromDateTime(timestamp.Date) != date || timestamp > imported)
+                    if (!DateTimeOffset.TryParseExact(fields[5],
+                            ["yyyy-MM-dd'T'HH:mm:sszzz", "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'"],
+                            CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var timestamp) ||
+                        DateOnly.FromDateTime(timestamp.Date) != date || timestamp > imported)
                         throw InvestmentRules.Invalid("Investments.CsvInvalid");
                     observed = timestamp;
                 }

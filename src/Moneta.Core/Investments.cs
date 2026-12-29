@@ -105,7 +105,7 @@ public static class InvestmentRules
         if (after.Assets.Any(item => usedAssets.Contains(item.Id) && beforeAssets.TryGetValue(item.Id, out var old) &&
                 (item.CurrencyCode != old.CurrencyCode || item.QuantityDecimals != old.QuantityDecimals)) ||
             after.Portfolios.Any(item => usedPortfolios.Contains(item.Id) && beforePortfolios.TryGetValue(item.Id, out var old) &&
-                item.CurrencyCode != old.CurrencyCode))
+                (item.CurrencyCode != old.CurrencyCode || item.CostMethod != old.CostMethod)))
             throw Invalid("Investments.IdentityLocked");
     }
 

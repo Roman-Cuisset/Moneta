@@ -118,7 +118,13 @@ public sealed record EarlyRepaymentComparison(
     decimal InterestSaved,
     decimal RemainingCostDelta,
     decimal PenaltyIncluded,
-    bool PenaltyUnknownWarning);
+    bool PenaltyUnknownWarning)
+{
+    public DateOnly EventDate { get; init; }
+    public decimal PrincipalApplied { get; init; }
+    public decimal UpfrontFeesInLumpSum { get; init; }
+    public decimal LumpSumTotal => RateConverter.SumRounded([PrincipalApplied, PenaltyIncluded, UpfrontFeesInLumpSum], After.Currency);
+}
 
 public static class LoanCalculator
 {
@@ -238,14 +244,15 @@ public static class LoanCalculator
         var before = Compute(terms, currency);
 
         var penaltyUnknown = !spec.PenaltyAmount.HasValue;
-        var penalty = spec.PenaltyAmount ?? 0m;
+        var penalty = Math.Round(spec.PenaltyAmount ?? 0m, currency.DecimalPlaces, MidpointRounding.ToEven);
         if (penalty < 0m) throw new ArgumentException(L.Get("Loan.InvalidFees"));
         if (spec.Amount <= 0m) throw new ArgumentException(L.Get("Loan.InvalidEarlyAmount"));
 
         var idx = Math.Clamp(spec.AfterInstallment, 0, before.Rows.Count);
         var paidRows = before.Rows.Take(idx).ToList();
         var balanceAfter = idx == 0 ? before.InitialPrincipal : before.Rows[idx - 1].RemainingPrincipal;
-        var applied = Math.Min(balanceAfter, spec.Amount);
+        var eventDate = idx == 0 ? terms.StartDate : before.Rows[idx - 1].Date;
+        var applied = Math.Min(balanceAfter, Math.Round(spec.Amount, currency.DecimalPlaces, MidpointRounding.ToEven));
         var newBalance = RateConverter.Difference(balanceAfter, applied);
         var fees = ExactMoney.FromMinorUnits(terms.FeesMinor, currency);
         var insurance = ExactMoney.FromMinorUnits(terms.InsurancePerPeriodMinor, currency);
@@ -257,7 +264,8 @@ public static class LoanCalculator
         var totalInterest = RateConverter.SumRounded(paidRows.Select(r => r.Interest), currency);
         var totalInsurance = RateConverter.SumRounded(paidRows.Select(r => r.Insurance), currency);
         var totalFees = RateConverter.SumRounded([fees, penalty], currency);
-        var totalPaid = RateConverter.SumRounded(paidRows.Select(r => r.TotalPayment).Concat([applied, penalty]), currency);
+        var upfrontFeesInLumpSum = idx == 0 && newBalance == 0m ? fees : 0m;
+        var totalPaid = RateConverter.SumRounded(paidRows.Select(r => r.TotalPayment).Concat([applied, penalty, upfrontFeesInLumpSum]), currency);
 
         if (newBalance > 0m)
         {
@@ -269,15 +277,19 @@ public static class LoanCalculator
                 : effectiveKind == LoanAmortizationKind.ZeroInterest
                     ? Math.Round(newBalance / remainingPeriods, currency.DecimalPlaces, MidpointRounding.ToEven)
                     : ComputeAnnuity(newBalance, periodicRate, remainingPeriods, currency);
-            var newConstantPrincipal = Math.Round(newBalance / remainingPeriods, currency.DecimalPlaces, MidpointRounding.ToEven);
+            var origConstantPrincipal = Math.Round(before.InitialPrincipal / terms.PeriodCount, currency.DecimalPlaces, MidpointRounding.ToEven);
+            var newConstantPrincipal = spec.Mode == EarlyRepaymentMode.ReduceTerm && origConstantPrincipal > 0m
+                ? origConstantPrincipal
+                : Math.Round(newBalance / remainingPeriods, currency.DecimalPlaces, MidpointRounding.ToEven);
 
             var rem = newBalance;
-            for (var k = 1; rem > 0m && k <= 600; k++)
+            for (var k = 1; rem > 0m && k <= remainingPeriods; k++)
             {
                 var number = idx + k;
                 var date = AdvanceDate(terms.StartDate, number * terms.MonthsPerPeriod);
+                var periodFees = idx == 0 && k == 1 ? fees : 0m;
                 var interest = periodicRate == 0m ? 0m : Math.Round(rem * periodicRate, currency.DecimalPlaces, MidpointRounding.ToEven);
-                var isLast = spec.Mode == EarlyRepaymentMode.ReducePayment && k == remainingPeriods;
+                var isLast = k == remainingPeriods;
 
                 decimal principalPart;
                 if (isLast)
@@ -291,17 +303,17 @@ public static class LoanCalculator
                 else
                 {
                     var targetP = newPayment - interest;
-                    if (targetP <= 0m) targetP = rem;
+                    if (targetP < 0m) targetP = 0m;
                     principalPart = Math.Min(rem, targetP);
                 }
                 rem = RateConverter.Difference(rem, principalPart);
-                if (rem <= 0.0001m * (currency.DecimalPlaces == 0 ? 1m : 1m / (decimal)Math.Pow(10, currency.DecimalPlaces)))
+                if (isLast && rem != 0m)
                 {
                     principalPart = RateConverter.SumRounded([principalPart, rem], currency);
                     rem = 0m;
                 }
-                var rowTotal = RateConverter.SumRounded([principalPart, interest, insurance], currency);
-                afterRows.Add(new(number, date, rowTotal, principalPart, interest, insurance, 0m, rem));
+                var rowTotal = RateConverter.SumRounded([principalPart, interest, insurance, periodFees], currency);
+                afterRows.Add(new(number, date, rowTotal, principalPart, interest, insurance, periodFees, rem));
                 totalInterest = RateConverter.SumRounded([totalInterest, interest], currency);
                 totalInsurance = RateConverter.SumRounded([totalInsurance, insurance], currency);
                 totalPaid = RateConverter.SumRounded([totalPaid, rowTotal], currency);
@@ -317,7 +329,12 @@ public static class LoanCalculator
 
         var interestSaved = RateConverter.Difference(before.TotalInterest, after.TotalInterest);
         var costDelta = RateConverter.Difference(after.TotalCost, before.TotalCost);
-        return new(before, after, interestSaved, costDelta, penalty, penaltyUnknown);
+        return new(before, after, interestSaved, costDelta, penalty, penaltyUnknown)
+        {
+            EventDate = eventDate,
+            PrincipalApplied = applied,
+            UpfrontFeesInLumpSum = upfrontFeesInLumpSum
+        };
     }
 
     private static decimal ComputeAnnuity(decimal principal, decimal periodicRate, int periods, Currency currency)
@@ -435,7 +452,7 @@ public static class LoanIntegration
         if (rows.Length == 0) return [];
 
         var marker = LoanNoteMarker(terms.Id);
-        var rule = terms.Frequency switch
+        var baseRule = terms.Frequency switch
         {
             LoanFrequency.Quarterly => new ScheduleRule(ScheduleUnit.Month, 3),
             LoanFrequency.SemiAnnual => new ScheduleRule(ScheduleUnit.Month, 6),
@@ -444,10 +461,51 @@ public static class LoanIntegration
         };
         var plans = new List<SchedulePlan>();
 
-        // Helper: returns null when every occurrence has the exact same amount (compact constant plan),
-        // or the full exact per-installment series when any installment differs.
-        static ScheduleAmountSeries? SeriesIfVariable(long[] amounts) =>
-            amounts.Length > 1 && amounts.Any(a => a != amounts[0]) ? new ScheduleAmountSeries(amounts) : null;
+        // Builds a SchedulePlan whose generated calendar dates match LoanCalculator.AdvanceDate exactly
+        // (including end-of-month anchor days 29/30/31 and leap years without drifting to the 28th).
+        SchedulePlan BuildSegmentPlan(ScheduleTerms segTerms, LoanScheduleRow firstRow, LoanScheduleRow lastRow, long[] segAmounts, bool includeDestinationSeries)
+        {
+            var isVariable = segAmounts.Length > 1 && segAmounts.Any(a => a != segAmounts[0]);
+            if (segAmounts.Length == 1)
+            {
+                return new SchedulePlan(Guid.NewGuid(), segTerms, new ScheduleRule(ScheduleUnit.Once), firstRow.Date, firstRow.Date);
+            }
+
+            ScheduleRule effectiveRule;
+            DateOnly anchor;
+            int cursor;
+            ScheduleAmountSeries? series;
+
+            if (terms.StartDate.Day == 31)
+            {
+                effectiveRule = baseRule with { EndOfMonth = true };
+                anchor = firstRow.Date;
+                cursor = 0;
+                series = isVariable ? new ScheduleAmountSeries(segAmounts) : null;
+            }
+            else if (firstRow.Date.Day < terms.StartDate.Day)
+            {
+                // Anchor day is 29 or 30 and the first installment fell in February (28/29):
+                // anchor one period earlier (preserving day 29/30) and start at Cursor = 1.
+                effectiveRule = baseRule;
+                anchor = LoanCalculator.AdvanceDate(terms.StartDate, (firstRow.Number - 1) * terms.MonthsPerPeriod);
+                cursor = 1;
+                series = isVariable ? new ScheduleAmountSeries(new[] { segAmounts[0] }.Concat(segAmounts)) : null;
+            }
+            else
+            {
+                effectiveRule = baseRule;
+                anchor = firstRow.Date;
+                cursor = 0;
+                series = isVariable ? new ScheduleAmountSeries(segAmounts) : null;
+            }
+
+            return new SchedulePlan(Guid.NewGuid(), segTerms, effectiveRule, anchor, lastRow.Date, Cursor: cursor)
+            {
+                AmountSchedule = series,
+                DestinationSchedule = includeDestinationSeries ? series : null
+            };
+        }
 
         var principalAmounts = rows.Select(r => ExactMoney.ToMinorUnits(r.Principal, paymentAccount.Currency)).ToArray();
         if (principalAmounts.Any(a => a > 0))
@@ -458,7 +516,6 @@ public static class LoanIntegration
             var slice = principalAmounts[startIdx..(endIdx + 1)];
             if (slice.All(a => a > 0))
             {
-                var series = SeriesIfVariable(slice);
                 var transferTerms = new ScheduleTerms(
                     ScheduleKind.Transfer,
                     paymentAccount.Id,
@@ -467,11 +524,7 @@ public static class LoanIntegration
                     Notes: marker,
                     DestinationId: debtAccount.Id,
                     DestinationMinor: slice[0]);
-                plans.Add(new SchedulePlan(Guid.NewGuid(), transferTerms, rule, rows[startIdx].Date, rows[endIdx].Date)
-                {
-                    AmountSchedule = series,
-                    DestinationSchedule = series
-                });
+                plans.Add(BuildSegmentPlan(transferTerms, rows[startIdx], rows[endIdx], slice, includeDestinationSeries: true));
             }
             else
             {
@@ -485,7 +538,6 @@ public static class LoanIntegration
                     while (idx <= endIdx && principalAmounts[idx] > 0) idx++;
                     var segEnd = idx - 1;
                     var seg = principalAmounts[segStart..(segEnd + 1)];
-                    var series = SeriesIfVariable(seg);
                     var transferTerms = new ScheduleTerms(
                         ScheduleKind.Transfer,
                         paymentAccount.Id,
@@ -494,12 +546,7 @@ public static class LoanIntegration
                         Notes: marker,
                         DestinationId: debtAccount.Id,
                         DestinationMinor: seg[0]);
-                    plans.Add(new SchedulePlan(Guid.NewGuid(), transferTerms, seg.Length == 1 ? new ScheduleRule(ScheduleUnit.Once) : rule,
-                        rows[segStart].Date, rows[segEnd].Date)
-                    {
-                        AmountSchedule = series,
-                        DestinationSchedule = series
-                    });
+                    plans.Add(BuildSegmentPlan(transferTerms, rows[segStart], rows[segEnd], seg, includeDestinationSeries: true));
                 }
             }
         }
@@ -510,7 +557,6 @@ public static class LoanIntegration
             var startIdx = Array.FindIndex(interestAmounts, a => a > 0);
             var endIdx = Array.FindLastIndex(interestAmounts, a => a > 0);
             var slice = interestAmounts[startIdx..(endIdx + 1)];
-            var series = SeriesIfVariable(slice);
             var interestTerms = new ScheduleTerms(
                 ScheduleKind.Expense,
                 paymentAccount.Id,
@@ -518,11 +564,7 @@ public static class LoanIntegration
                 L.Format("Loan.ScheduleInterestLabel", terms.Name),
                 Notes: marker,
                 Category: interestCategory);
-            plans.Add(new SchedulePlan(Guid.NewGuid(), interestTerms, slice.Length == 1 ? new ScheduleRule(ScheduleUnit.Once) : rule,
-                rows[startIdx].Date, rows[endIdx].Date)
-            {
-                AmountSchedule = series
-            });
+            plans.Add(BuildSegmentPlan(interestTerms, rows[startIdx], rows[endIdx], slice, includeDestinationSeries: false));
         }
 
         var insuranceAmounts = rows.Select(r => ExactMoney.ToMinorUnits(r.Insurance, paymentAccount.Currency)).ToArray();
@@ -531,7 +573,6 @@ public static class LoanIntegration
             var startIdx = Array.FindIndex(insuranceAmounts, a => a > 0);
             var endIdx = Array.FindLastIndex(insuranceAmounts, a => a > 0);
             var slice = insuranceAmounts[startIdx..(endIdx + 1)];
-            var series = SeriesIfVariable(slice);
             var insTerms = new ScheduleTerms(
                 ScheduleKind.Expense,
                 paymentAccount.Id,
@@ -539,11 +580,7 @@ public static class LoanIntegration
                 L.Format("Loan.ScheduleInsuranceLabel", terms.Name),
                 Notes: marker,
                 Category: insuranceCategory);
-            plans.Add(new SchedulePlan(Guid.NewGuid(), insTerms, slice.Length == 1 ? new ScheduleRule(ScheduleUnit.Once) : rule,
-                rows[startIdx].Date, rows[endIdx].Date)
-            {
-                AmountSchedule = series
-            });
+            plans.Add(BuildSegmentPlan(insTerms, rows[startIdx], rows[endIdx], slice, includeDestinationSeries: false));
         }
 
         var feeAmounts = rows.Select(r => ExactMoney.ToMinorUnits(r.Fees, paymentAccount.Currency)).ToArray();
@@ -551,34 +588,15 @@ public static class LoanIntegration
         {
             var startIdx = Array.FindIndex(feeAmounts, a => a > 0);
             var endIdx = Array.FindLastIndex(feeAmounts, a => a > 0);
-            if (startIdx == endIdx)
-            {
-                var feeTerms = new ScheduleTerms(
-                    ScheduleKind.Expense,
-                    paymentAccount.Id,
-                    feeAmounts[startIdx],
-                    L.Format("Loan.ScheduleFeesLabel", terms.Name),
-                    Notes: marker,
-                    Category: feesCategory);
-                plans.Add(new SchedulePlan(Guid.NewGuid(), feeTerms, new ScheduleRule(ScheduleUnit.Once),
-                    rows[startIdx].Date, rows[startIdx].Date));
-            }
-            else
-            {
-                var slice = feeAmounts[startIdx..(endIdx + 1)];
-                var series = SeriesIfVariable(slice);
-                var feeTerms = new ScheduleTerms(
-                    ScheduleKind.Expense,
-                    paymentAccount.Id,
-                    slice[0],
-                    L.Format("Loan.ScheduleFeesLabel", terms.Name),
-                    Notes: marker,
-                    Category: feesCategory);
-                plans.Add(new SchedulePlan(Guid.NewGuid(), feeTerms, rule, rows[startIdx].Date, rows[endIdx].Date)
-                {
-                    AmountSchedule = series
-                });
-            }
+            var slice = feeAmounts[startIdx..(endIdx + 1)];
+            var feeTerms = new ScheduleTerms(
+                ScheduleKind.Expense,
+                paymentAccount.Id,
+                slice[0],
+                L.Format("Loan.ScheduleFeesLabel", terms.Name),
+                Notes: marker,
+                Category: feesCategory);
+            plans.Add(BuildSegmentPlan(feeTerms, rows[startIdx], rows[endIdx], slice, includeDestinationSeries: false));
         }
 
         return plans.AsReadOnly();

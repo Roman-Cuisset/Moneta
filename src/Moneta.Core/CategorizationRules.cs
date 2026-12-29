@@ -71,7 +71,7 @@ public sealed record CategoryRule(
             throw new ArgumentException(L.Get("Rules.EmptyAction"));
         if (CategoryId is { } cat && !document.Categories.Any(c => c.Id == cat && c.ParentId is null))
             throw new ArgumentException(L.Get("Rules.CategoryNotFound"));
-        if (SubcategoryId is { } sub && !document.Categories.Any(c => c.Id == sub && (CategoryId is null || c.ParentId == CategoryId)))
+        if (SubcategoryId is { } sub && (CategoryId is null || !document.Categories.Any(c => c.Id == sub && c.ParentId == CategoryId)))
             throw new ArgumentException(L.Get("Rules.SubcategoryNotFound"));
         if (PayeeId is { } p && !document.Payees.Any(x => x.Id == p))
             throw new ArgumentException(L.Get("Rules.PayeeNotFound"));

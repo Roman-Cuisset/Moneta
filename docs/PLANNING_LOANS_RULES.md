@@ -15,10 +15,12 @@ Ce document décrit les formules financières, conventions d’arrondi, politiqu
   - `BudgetPeriodKind.Monthly` (mois calendaire, ancré au 1er du mois).
   - `BudgetPeriodKind.Annual` (année civile du 1er janvier au 31 décembre).
   - `BudgetPeriodKind.Custom` (plage inclusive bornée à `ReportCriteria.MaximumMonths`).
-- **Répartition mensuelle exacte (`SplitAnnualExact`) :**
-  - Pour une enveloppe annuelle de $A$ unités mineures : quotient entier $q = \lfloor A / 12 \rfloor$, reste $r = A \bmod 12$.
-  - Les $r$ premiers mois reçoivent $q + 1$, les $12 - r$ suivants reçoivent $q$.
-  - **Garantie :** $\sum_{m=1}^{12} a_m = A$ exactement à la précision native de la devise (0, 2 ou 3 décimales).
+- **Répartition mensuelle exacte (`SplitAnnualExact` & `MonthPlannedMinor`) :**
+  - Pour une enveloppe annuelle de $A$ unités mineures : quotient entier $q = \lfloor A / 12 \rfloor$, reste $r = A \bmod 12$. Les $r$ premiers mois reçoivent $q + 1$, les $12 - r$ suivants reçoivent $q$ ($\sum_{m=1}^{12} a_m = A$).
+  - Un budget `Monthly` porte uniquement sur son mois civil (`Month..End`) et vaut `0` sur les autres mois dans `EvaluateAnnual`.
+  - Un budget `Custom` répartit $A$ entre ses mois civils touchés proportionnellement au nombre exact de jours selon la méthode des plus forts restes en unités mineures (`BigInteger`, conservation exacte $\sum a_m = A$).
+  - `Evaluate` et `EvaluateAnnual` vérifient systématiquement la correspondance de devise (`Target.Code == Plan.CurrencyCode`), la couverture de période, la couverture complète des comptes et l’absence de filtre de catégorie.
+- **Seuils d’alerte configurables :** valeurs par défaut `75 %`, `90 %`, `100 %` (modifiables et désactivables par budget ; séparateur `;` privilégié en locales décimales à virgule via `FormatAlertThresholds`/`ParseAlertThresholds`). Pour `IncomeTarget`, `IncomeShortfall` est levé à l’échéance (`asOf >= End`) et jamais prématurément au premier jour de la période. Niveaux : `Future`, `OnTrack`, `Approaching`, `Reached`, `Exceeded`, `IncomeShortfall`, `InsufficientData`, `ZeroTarget`.
 - **Mensuel constant (`ConstantMonthly`) :** enveloppe annuelle $A = 12 \times M$ (`checked`).
 - **Copie d’une année vers une autre (`CopyToYear`) :** crée de nouveaux UUID indépendants sans altérer les données historiques.
 - **Remboursements et pourcentages :**
@@ -26,7 +28,6 @@ Ce document décrit les formules financières, conventions d’arrondi, politiqu
   - L’option explicite `BudgetCreditMode.TreatSameCategoryCreditsAsRefunds` permet de déduire ces crédits uniquement lorsque l’utilisateur sait que le périmètre ne contient que des remboursements (`NetActual = GrossExpense − RefundAmount`).
   - Le pourcentage de consommation (`RateConverter.Percentage`) **n’est jamais plafonné à 100 %** en affichage numérique (seule la barre visuelle WPF est bornée à `[0, 100]`).
   - Un budget de montant nul retourne un pourcentage `null` et le statut `ZeroTarget`.
-- **Seuils d’alerte configurables :** valeurs par défaut `75 %`, `90 %`, `100 %` (modifiables et désactivables par budget). Niveaux : `Future`, `OnTrack`, `Approaching`, `Reached`, `Exceeded`, `IncomeShortfall`, `InsufficientData`, `ZeroTarget`.
 - **Chevauchement (`BudgetOverlap.Detect`) :** deux budgets sont signalés en recouvrement lorsqu’ils partagent le même type, des périodes qui se coupent, au moins un compte commun et une intersection d’arbres catégorie/sous-catégorie. Leurs consommations ne sont jamais additionnées comme indépendantes.
 
 ---
@@ -65,13 +66,15 @@ Ce document décrit les formules financières, conventions d’arrondi, politiqu
   - La dernière échéance absorbe exactement le capital résiduel afin de garantir `RemainingPrincipal == 0` et $\sum \text{Principal} = \text{InitialPrincipal}$.
   - Dates avancées en préservant le jour d’ancrage, borné à la fin du mois cible (`31/01 → 28/02` ou `29/02`).
 - **Remboursement anticipé :**
-  - Modes `ReduceTerm` et `ReducePayment`.
+  - Modes `ReduceTerm` et `ReducePayment` distincts tant en `ConstantPayment` qu’en `ConstantPrincipal`.
+  - Conservation exacte garantie pour tout `AfterInstallment >= 0` (y compris avant la première échéance et en remboursement total) : $\text{InitialPrincipal} + \text{TotalCost} = \text{TotalPaid} = \sum \text{Rows.TotalPayment} + \text{LumpSumTotal}$.
+  - Les projections de trésorerie (`CashFlowProjectionEngine`) déduisent explicitement `LumpSumTotal` (capital remboursé + pénalité + frais initiaux éventuels) à `EventDate`.
   - Si la pénalité n’est pas renseignée (`null`), **elle n’est jamais supposée nulle** et un avertissement explicite est affiché.
 - **Intégration à l’échéancier (`LoanIntegration.BuildSchedulePlans`) :**
   - Toujours explicite, prévisualisée et confirmée par l’utilisateur (compatible `Ctrl+Z`, `Ctrl+Y`, `Ctrl+S`).
   - Détection anti-doublon (`FindExistingSchedules`, `SchedulesMatch`) via marqueur `LoanId:` et correspondance de compte/libellé/type : une régénération sans modification ne crée aucun doublon ; une modification des paramètres propose explicitement le remplacement des seules échéances futures actives (l’historique déjà comptabilisé reste intact).
-  - Limitation connue : l’échéancier Moneta stocke des montants récurrents fixes basés sur la première échéance ; pour un amortissement variable, ajustez le montant lors de la validation de chaque occurrence.
-  - Le remboursement du **capital** est modélisé en **virement interne** (`ScheduleKind.Transfer`) entre compte de paiement et compte de dette (neutre dans les dépenses consolidées).
+  - Les montants variables par échéance sont conservés dans `ScheduleAmountSeries`, et les ancrages de fin de mois (29/30/31 et années bissextiles) reproduisent exactement les dates de `LoanCalculator.AdvanceDate` sans dérive au 28.
+  - Le remboursement du **capital** est modélisé en **virement interne** (`ScheduleKind.Transfer`) entre compte de paiement et compte de dette (neutre lorsque les deux comptes sont dans le périmètre, et traité en sortie réelle de trésorerie lorsque seul le compte de paiement est sélectionné).
   - Les **intérêts**, **frais** et **assurances** sont modélisés en **dépenses** (`ScheduleKind.Expense`).
 
 ---

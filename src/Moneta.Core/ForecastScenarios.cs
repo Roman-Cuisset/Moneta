@@ -116,7 +116,20 @@ public sealed class CashFlowProjectionEngine
             foreach (var row in scheduledRows)
             {
                 if (row.Date < startDate || row.Date > endDate) continue;
-                if (row.Status is ForecastValuation.Transfer or ForecastValuation.Draft) continue;
+                if (row.Status == ForecastValuation.Draft) continue;
+                if (row.Status == ForecastValuation.Transfer)
+                {
+                    // Same-currency internal transfers are net-zero; cross-currency internal transfers with a confirmed
+                    // credit amount shift balances between native currencies.
+                    if (row.TransferCurrency is { } targetCurrency &&
+                        !string.Equals(targetCurrency, row.Currency, StringComparison.Ordinal) &&
+                        row.TransferCredit is { } credit)
+                    {
+                        events.Add((row.Date, row.Currency, -row.Native, row.Label));
+                        events.Add((row.Date, targetCurrency, credit, row.Label));
+                    }
+                    continue;
+                }
                 if (accountScope is not null && !accountScope.Contains(row.AccountId)) continue;
                 var amt = row.IsIncome ? row.Native * incomeFactor : -row.Native * expenseFactor;
                 var cur = byCode.GetValueOrDefault(row.Currency, target);
@@ -177,7 +190,18 @@ public sealed class CashFlowProjectionEngine
 
             foreach (var budget in budgets)
             {
-                if (accountScope is not null && !budget.Accounts.Any(accountScope.Contains)) continue;
+                if (accountScope is not null)
+                {
+                    if (!budget.Accounts.Any(accountScope.Contains)) continue;
+                    if (!budget.Accounts.All(accountScope.Contains))
+                    {
+                        // A multi-account budget partially outside the selected account scope cannot be split arbitrarily.
+                        overlapWarnings.Add(L.Format("Forecast.CombinedOverlapUncertain",
+                            budget.Name, startDate.ToString("MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)));
+                        continue;
+                    }
+                }
+                if (budget.End < startDate || budget.Month > endDate) continue;
                 var bCur = byCode.GetValueOrDefault(budget.CurrencyCode, target);
                 var bAccountSet = budget.Accounts.ToHashSet();
                 var bCatSet = ExpandBudgetCategories(budget);
@@ -189,20 +213,37 @@ public sealed class CashFlowProjectionEngine
                 {
                     var mStart = cursor;
                     var mEnd = new DateOnly(cursor.Year, cursor.Month, DateTime.DaysInMonth(cursor.Year, cursor.Month));
-                    var overlapStart = mStart > budget.Month ? mStart : budget.Month;
-                    var overlapEnd = mEnd < budget.End ? mEnd : budget.End;
+                    var monthBudgetStart = mStart > budget.Month ? mStart : budget.Month;
+                    var monthBudgetEnd = mEnd < budget.End ? mEnd : budget.End;
+                    var overlapStart = monthBudgetStart > startDate ? monthBudgetStart : startDate;
+                    var overlapEnd = monthBudgetEnd < endDate ? monthBudgetEnd : endDate;
                     if (overlapEnd >= overlapStart)
                     {
-                        var eventDate = overlapEnd > endDate ? endDate : (overlapEnd < startDate ? startDate : overlapEnd);
+                        var eventDate = overlapEnd;
+                        var monthDays = mEnd.DayNumber - mStart.DayNumber + 1;
+                        var overlapDays = overlapEnd.DayNumber - overlapStart.DayNumber + 1;
                         decimal planned;
                         if (budget.PeriodKind == BudgetPeriodKind.Annual)
-                            planned = ExactMoney.FromMinorUnits(BudgetAllocation.MonthPlannedMinor(budget, cursor.Month), bCur);
+                        {
+                            var fullMonth = ExactMoney.FromMinorUnits(BudgetAllocation.MonthPlannedMinor(budget, cursor.Year, cursor.Month), bCur);
+                            planned = overlapDays == monthDays
+                                ? fullMonth
+                                : Math.Round(fullMonth * overlapDays / monthDays, bCur.DecimalPlaces, MidpointRounding.ToEven);
+                        }
                         else if (budget.PeriodKind == BudgetPeriodKind.Monthly)
-                            planned = ExactMoney.FromMinorUnits(budget.PlannedMinor, bCur);
+                        {
+                            var fullMonth = ExactMoney.FromMinorUnits(budget.PlannedMinor, bCur);
+                            planned = overlapDays == monthDays
+                                ? fullMonth
+                                : Math.Round(fullMonth * overlapDays / monthDays, bCur.DecimalPlaces, MidpointRounding.ToEven);
+                        }
+                        else if (overlapStart == monthBudgetStart && overlapEnd == monthBudgetEnd)
+                        {
+                            // Exact minor-unit apportionment guarantees sum across months equals PlannedMinor with zero drift.
+                            planned = ExactMoney.FromMinorUnits(BudgetAllocation.MonthPlannedMinor(budget, cursor.Year, cursor.Month), bCur);
+                        }
                         else
                         {
-                            // Prorate custom budgets by exact overlapping day count (handles partial months faithfully).
-                            var overlapDays = overlapEnd.DayNumber - overlapStart.DayNumber + 1;
                             planned = Math.Round(ExactMoney.FromMinorUnits(budget.PlannedMinor, bCur) * overlapDays / totalBudgetDays,
                                 bCur.DecimalPlaces, MidpointRounding.ToEven);
                         }
@@ -218,7 +259,7 @@ public sealed class CashFlowProjectionEngine
                             for (var idx = 0; idx < eligibleScheduled.Count; idx++)
                             {
                                 var r = eligibleScheduled[idx];
-                                if (r.Date.Year != cursor.Year || r.Date.Month != cursor.Month) continue;
+                                if (r.Date < overlapStart || r.Date > overlapEnd) continue;
                                 if (!string.Equals(r.Currency, budget.CurrencyCode, StringComparison.Ordinal)) continue;
                                 if (r.IsIncome != bIsIncome) continue;
                                 if (!bAccountSet.Contains(r.AccountId)) continue;
@@ -289,6 +330,10 @@ public sealed class CashFlowProjectionEngine
             if (activeScenario.EarlyRepayment is { } er)
             {
                 var comparison = LoanCalculator.CompareEarlyRepayment(loan, loanCur, er);
+                if (comparison.EventDate >= startDate && comparison.EventDate <= endDate && comparison.LumpSumTotal > 0m)
+                {
+                    events.Add((comparison.EventDate, loan.CurrencyCode, -comparison.LumpSumTotal, loan.Name));
+                }
                 foreach (var row in comparison.After.Rows)
                 {
                     if (row.Date >= startDate && row.Date <= endDate)
@@ -323,6 +368,7 @@ public sealed class CashFlowProjectionEngine
             }
 
             var sum = 0m;
+            var hasMissing = false;
             foreach (var (code, amount) in map)
             {
                 if (code == target.Code)
@@ -338,16 +384,19 @@ public sealed class CashFlowProjectionEngine
                 else
                 {
                     missingCurrencies.Add(code);
-                    return null;
+                    hasMissing = true;
                 }
             }
-            return sum;
+            return hasMissing ? null : sum;
         }
+
+        static bool IsPointDeficit(decimal? consolidated, IReadOnlyDictionary<string, decimal> map) =>
+            consolidated.HasValue ? consolidated.Value < 0m : map.Values.Any(v => v < 0m);
 
         var grouped = events.GroupBy(e => e.Date).OrderBy(g => g.Key).ToArray();
         var startConsolidated = Consolidate(balances);
         points.Add(new(startDate, new Dictionary<string, decimal>(balances, StringComparer.Ordinal),
-            startConsolidated, startConsolidated is < 0m, L.Get("Forecast.StartingBalance"), usesHypotheticalFx));
+            startConsolidated, IsPointDeficit(startConsolidated, balances), L.Get("Forecast.StartingBalance"), usesHypotheticalFx));
 
         foreach (var group in grouped)
         {
@@ -362,12 +411,12 @@ public sealed class CashFlowProjectionEngine
             if (group.Key == startDate && points.Count == 1)
             {
                 points[0] = new(startDate, new Dictionary<string, decimal>(balances, StringComparer.Ordinal),
-                    consolidated, consolidated is < 0m, summary, usesHypotheticalFx);
+                    consolidated, IsPointDeficit(consolidated, balances), summary, usesHypotheticalFx);
             }
             else
             {
                 points.Add(new(group.Key, new Dictionary<string, decimal>(balances, StringComparer.Ordinal),
-                    consolidated, consolidated is < 0m, summary, usesHypotheticalFx));
+                    consolidated, IsPointDeficit(consolidated, balances), summary, usesHypotheticalFx));
             }
         }
 
@@ -375,7 +424,7 @@ public sealed class CashFlowProjectionEngine
         {
             var endConsolidated = Consolidate(balances);
             points.Add(new(endDate, new Dictionary<string, decimal>(balances, StringComparer.Ordinal),
-                endConsolidated, endConsolidated is < 0m, string.Empty, usesHypotheticalFx));
+                endConsolidated, IsPointDeficit(endConsolidated, balances), string.Empty, usesHypotheticalFx));
         }
 
         var firstDeficit = points.FirstOrDefault(p => p.IsDeficit)?.Date;
