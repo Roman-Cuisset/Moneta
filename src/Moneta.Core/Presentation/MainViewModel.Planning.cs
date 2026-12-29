@@ -83,7 +83,7 @@ public sealed partial class MainViewModel
             throw new InvalidOperationException(L.Get("MainViewModel.FirstSaveTheReconciliationDraftWithCtrlS"));
 
         var document = CaptureDocument();
-        FinancialRules.ValidateCatalog(document);
+        FinancialRules.ValidateCatalog(document, allowLegacyFormulas: true);
         var changes = new Dictionary<Guid, TransactionChange>(_pending);
         var affectedAccounts = new HashSet<Guid>();
         var appliedCount = 0;

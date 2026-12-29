@@ -14,6 +14,12 @@ public static class ExtraFields
     public const int MaxEncodedLength = 48_000;
 
     public static void ValidateDefinitions(IReadOnlyList<ExtraFieldDefinition> definitions)
+        => ValidateDefinitions(definitions, baseline: null, allowAllLegacyDivisors: false);
+
+    internal static void ValidateDefinitions(IReadOnlyList<ExtraFieldDefinition> definitions, bool allowAllLegacyDivisors)
+        => ValidateDefinitions(definitions, baseline: null, allowAllLegacyDivisors);
+
+    internal static void ValidateDefinitions(IReadOnlyList<ExtraFieldDefinition> definitions, IReadOnlyList<ExtraFieldDefinition>? baseline, bool allowAllLegacyDivisors = false)
     {
         if (definitions.Count > MaxDefinitions) throw Invalid();
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -26,23 +32,34 @@ public static class ExtraFields
                 !names.Add(FinancialRules.NameKey(definition.Name)) ||
                 definition.Formula is not null && definition.Kind != ExtraFieldKind.Number)
                 throw Invalid();
-        if (definitions.Any(item => item.Formula is not null)) ValidateFormulas(definitions);
+        if (definitions.Any(item => item.Formula is not null))
+            ValidateFormulas(definitions, baseline, allowAllLegacyDivisors);
     }
 
-    private static void ValidateFormulas(IReadOnlyList<ExtraFieldDefinition> definitions)
+    private static void ValidateFormulas(IReadOnlyList<ExtraFieldDefinition> definitions, IReadOnlyList<ExtraFieldDefinition>? baseline, bool allowAllLegacyDivisors)
     {
         var fields = definitions.ToDictionary(item => item.Id);
+        HashSet<Guid>? legacyAllowed = null;
+        if (!allowAllLegacyDivisors && baseline is { Count: > 0 })
+        {
+            legacyAllowed = [];
+            foreach (var previous in baseline)
+                if (previous.Formula is not null && fields.TryGetValue(previous.Id, out var current) &&
+                    current.Kind == previous.Kind && string.Equals(current.Formula, previous.Formula, StringComparison.Ordinal))
+                    legacyAllowed.Add(previous.Id);
+        }
         var active = new HashSet<Guid>();
         var validated = new HashSet<Guid>();
         void Visit(ExtraFieldDefinition item)
         {
             if (item.Formula is null || validated.Contains(item.Id)) return;
             if (!active.Add(item.Id)) throw ReferenceError();
+            var allowLegacy = allowAllLegacyDivisors || legacyAllowed?.Contains(item.Id) == true;
             _ = FinancialCalculator.EvaluateField(item.Formula, token =>
             {
                 if (token != "amount") Visit(ResolveNumber(fields, token));
                 return 0;
-            }, validateOnly: true);
+            }, validateOnly: true, allowLegacyDivisors: allowLegacy);
             active.Remove(item.Id);
             validated.Add(item.Id);
         }

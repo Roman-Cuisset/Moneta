@@ -36,7 +36,7 @@ public sealed partial class MainViewModel
         var account = EditableAccount();
         if (selection.Count == 0) throw new ArgumentException(L.Get("MainViewModel.SelectAtLeastOneTransaction"), nameof(selection));
         var metadata = CaptureDocument();
-        FinancialRules.ValidateCatalog(metadata);
+        FinancialRules.ValidateCatalog(metadata, allowLegacyFormulas: true);
         var transactions = new Dictionary<Guid, TransactionChange>(_pending);
         var transfers = new Dictionary<Guid, TransferChange>(_pendingTransfers);
         var selectedIds = new HashSet<Guid>();

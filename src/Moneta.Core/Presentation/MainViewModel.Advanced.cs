@@ -37,7 +37,7 @@ public sealed partial class MainViewModel
         IEnumerable<Transaction> rows, string action, Guid? anchor = null,
         IReadOnlyDictionary<Guid, Guid>? reassignments = null)
     {
-        FinancialRules.ValidateCatalog(document);
+        FinancialRules.ValidateCatalog(document, allowLegacyFormulas: true);
         var affected = new HashSet<Guid>();
         foreach (var row in rows)
         {

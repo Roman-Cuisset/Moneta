@@ -22,9 +22,15 @@ public static class FinancialRules
     }
 
     public static void ValidateCatalog(FinancialDocument metadata)
+        => ValidateCatalog(metadata, baselineExtraDefinitions: null, allowLegacyFormulas: false);
+
+    public static void ValidateCatalog(FinancialDocument metadata, bool allowLegacyFormulas)
+        => ValidateCatalog(metadata, baselineExtraDefinitions: null, allowLegacyFormulas);
+
+    public static void ValidateCatalog(FinancialDocument metadata, IReadOnlyList<ExtraFieldDefinition>? baselineExtraDefinitions, bool allowLegacyFormulas = false)
     {
         ArgumentNullException.ThrowIfNull(metadata);
-        ExtraFields.ValidateDefinitions(metadata.ExtraFieldDefinitions);
+        ExtraFields.ValidateDefinitions(metadata.ExtraFieldDefinitions, baselineExtraDefinitions, allowLegacyFormulas);
         var categories = new Dictionary<Guid, LedgerCategory>();
         var categoryNames = new HashSet<(Guid?, string)>();
         foreach (var category in metadata.Categories)

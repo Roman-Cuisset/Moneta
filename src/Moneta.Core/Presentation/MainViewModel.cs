@@ -91,7 +91,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         ArgumentNullException.ThrowIfNull(document);
         _document = document;
         _savedDocument = document;
-        FinancialRules.ValidateCatalog(document);
+        FinancialRules.ValidateCatalog(document, allowLegacyFormulas: true);
         _source = source;
         _newestFirst = newestFirst;
         CurrencyRegistry = new CurrencyRegistry(document.Currencies);
@@ -186,7 +186,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         var document = _document ?? throw new InvalidOperationException(L.Get("MainViewModel.TheDemonstrationCannotBeRecordedInADocument"));
         if (snapshot.Id != document.Id)
             throw new ArgumentException(L.Get("MainViewModel.TheSavedDocumentDoesNotMatchTheCurrent"), nameof(snapshot));
-        FinancialRules.ValidateCatalog(snapshot);
+        FinancialRules.ValidateCatalog(snapshot, allowLegacyFormulas: true);
         // SQL has already committed. A refresh error must not resurrect committed drafts.
         _document = snapshot;
         _savedDocument = snapshot;
@@ -296,7 +296,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
 
     private void Stage(FinancialDocument metadata, TransactionChange change, Guid? anchorId, string historyAction)
     {
-        FinancialRules.ValidateCatalog(metadata);
+        FinancialRules.ValidateCatalog(metadata, allowLegacyFormulas: true);
         FinancialRules.ValidateTransaction(change.Value, metadata);
         var proposed = new Dictionary<Guid, TransactionChange>(_pending) { [change.Value.Id] = change };
         ValidateChangedInvestmentCash(metadata, proposed, _pendingTransfers);

@@ -13,7 +13,7 @@ public sealed partial class MainViewModel
     {
         var document = TransferContext();
         var revised = definitions.ToArray();
-        ExtraFields.ValidateDefinitions(revised);
+        ExtraFields.ValidateDefinitions(revised, ExtraFieldDefinitions);
         if (ExtraFieldDefinitions.SequenceEqual(revised)) return;
         var byId = revised.ToDictionary(value => value.Id);
         foreach (var previous in ExtraFieldDefinitions)

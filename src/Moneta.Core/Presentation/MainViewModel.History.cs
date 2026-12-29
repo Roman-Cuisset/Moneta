@@ -273,7 +273,7 @@ public sealed partial class MainViewModel
         var lookup = desired.ToDictionary(account => account.Id);
         var document = entry.Metadata.Apply(_document!, undo) with { Accounts = desired };
         document = document with { Currencies = FinancialCurrencies(desired, document.Budgets, document.Investments) };
-        if (entry.Metadata.ChangesCatalog) FinancialRules.ValidateCatalog(document);
+        if (entry.Metadata.ChangesCatalog) FinancialRules.ValidateCatalog(document, allowLegacyFormulas: true);
         if (entry.Metadata.Investments is not null) new InvestmentEngine(document).ValidateHistory();
         if (entry.Transactions.Length != 0)
             FinancialRules.ValidateTransactions(entry.Transactions.Select(change => transactions.GetValueOrDefault(change.Id))

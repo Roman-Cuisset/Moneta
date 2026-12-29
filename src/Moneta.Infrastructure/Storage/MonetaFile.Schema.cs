@@ -305,9 +305,9 @@ public sealed partial class MonetaFile
         return result.ToString();
     }
 
-    internal static void ValidateSnapshot(FinancialDocument snapshot) => ValidateSnapshot(snapshot, false);
+    internal static void ValidateSnapshot(FinancialDocument snapshot) => ValidateSnapshot(snapshot, false, null);
 
-    private static void ValidateSnapshot(FinancialDocument snapshot, bool allowLegacy)
+    internal static void ValidateSnapshot(FinancialDocument snapshot, bool allowLegacy, IReadOnlyList<ExtraFieldDefinition>? baselineExtraDefinitions = null)
     {
         try
         {
@@ -346,7 +346,7 @@ public sealed partial class MonetaFile
                 _ = ExactMoney.ToMinorUnits(account.OpeningBalance, account.Currency);
             }
             if (snapshot.SelectedAccountId is { } selected && !ids.Contains(selected)) throw new ArgumentException(L.Get("MonetaFile.SelectedAccountMissing"));
-            FinancialRules.ValidateCatalog(snapshot);
+            FinancialRules.ValidateCatalog(snapshot, baselineExtraDefinitions, allowLegacyFormulas: allowLegacy);
             if (snapshot.SchemaVersion >= 14) new InvestmentEngine(snapshot).ValidateHistory();
             else if (!snapshot.Investments.ContentEquals(InvestmentBook.Empty)) throw InvestmentRules.Invalid();
         }

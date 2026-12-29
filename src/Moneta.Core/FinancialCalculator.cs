@@ -43,22 +43,22 @@ public static class FinancialCalculator
     public static decimal Evaluate(string? expression, CultureInfo culture)
         => EvaluateCore(expression, culture, null, false);
 
-    internal static decimal EvaluateField(string expression, Func<string, decimal> resolve, bool validateOnly = false)
-        => EvaluateCore(expression, CultureInfo.InvariantCulture, resolve, validateOnly);
+    internal static decimal EvaluateField(string expression, Func<string, decimal> resolve, bool validateOnly = false, bool allowLegacyDivisors = false)
+        => EvaluateCore(expression, CultureInfo.InvariantCulture, resolve, validateOnly, allowLegacyDivisors);
 
-    private static decimal EvaluateCore(string? expression, CultureInfo culture, Func<string, decimal>? resolve, bool validateOnly)
+    private static decimal EvaluateCore(string? expression, CultureInfo culture, Func<string, decimal>? resolve, bool validateOnly, bool allowLegacyDivisors = false)
     {
         ArgumentNullException.ThrowIfNull(culture);
         if (string.IsNullOrWhiteSpace(expression)) throw new ArgumentException(L.Get("Calculator.Empty"));
         if (expression.Length > MaximumLength) throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
-        var parser = new Parser(expression, culture, resolve, validateOnly);
+        var parser = new Parser(expression, culture, resolve, validateOnly, allowLegacyDivisors);
         var value = parser.ParseExpression().Value;
         parser.SkipSpaces();
         if (!parser.AtEnd) throw new ArgumentException(L.Get("Calculator.InvalidExpression"));
         return value;
     }
 
-    private sealed class Parser(string text, CultureInfo culture, Func<string, decimal>? resolve, bool validateOnly)
+    private sealed class Parser(string text, CultureInfo culture, Func<string, decimal>? resolve, bool validateOnly, bool allowLegacyDivisors)
     {
         private int _position;
 
@@ -181,7 +181,7 @@ public static class FinancialCalculator
             var bothConstant = left.IsConstant && right.IsConstant;
             if (validateOnly && !bothConstant)
             {
-                if (op == '/' && right.IsConstant)
+                if (op == '/' && right.IsConstant && !allowLegacyDivisors)
                 {
                     if (right.Value == 0m) throw new ArgumentException(L.Get("Calculator.DivisionByZero"));
                     if (resolve is not null && !HasTerminatingBase10Reciprocal(right.Value))

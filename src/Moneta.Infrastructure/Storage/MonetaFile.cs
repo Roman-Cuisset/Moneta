@@ -177,7 +177,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         IReadOnlyCollection<AttachmentEdit>? attachments = null)
     {
         ObjectDisposedException.ThrowIf(closed, this);
-        ValidateSnapshot(snapshot);
+        ValidateSnapshot(snapshot, allowLegacy: false, baselineExtraDefinitions: Snapshot.ExtraFieldDefinitions);
         snapshot = Freeze(snapshot);
         changes = changes?.ToArray() ?? Array.Empty<TransactionChange>();
         reconciliation = FreezeBatch(reconciliation);

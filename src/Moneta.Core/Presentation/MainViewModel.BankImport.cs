@@ -73,7 +73,7 @@ public sealed partial class MainViewModel
             added.Add(value);
         }
         metadata = catalog.Capture() with { Allocations = allocations.ToArray() };
-        FinancialRules.ValidateCatalog(metadata);
+        FinancialRules.ValidateCatalog(metadata, allowLegacyFormulas: true);
         FinancialRules.ValidateTransactions(added, metadata);
         var categories = metadata.Categories.ToDictionary(category => category.Id);
         var splits = allocations.Skip(Allocations.Count).ToLookup(part => part.TransactionId);

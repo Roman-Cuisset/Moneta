@@ -66,7 +66,7 @@ public sealed partial class MainViewModel
             ReferenceKind.PaymentMethod when parentId is null => document with { PaymentMethods = [.. document.PaymentMethods, new PaymentMethod(id, cleansed)] },
             _ => throw new ArgumentException(L.Get("References.UnexpectedParent"), nameof(parentId))
         };
-        FinancialRules.ValidateCatalog(updated);
+        FinancialRules.ValidateCatalog(updated, allowLegacyFormulas: true);
         PublishCatalog(updated, "Advanced.ReferenceAdd");
         return id;
     }
@@ -125,7 +125,7 @@ public sealed partial class MainViewModel
 
     private void PublishCatalog(FinancialDocument document, string historyAction)
     {
-        FinancialRules.ValidateCatalog(document);
+        FinancialRules.ValidateCatalog(document, allowLegacyFormulas: true);
         var before = DraftHistoryStart();
         _document = document;
         CompleteDraft(before, historyAction);
