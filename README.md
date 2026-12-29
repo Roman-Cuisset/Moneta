@@ -13,18 +13,18 @@ Your financial documents stay local `.moneta` files that you control — no onli
 
 <br>
 
-**[⬇ Download Moneta 0.8.1 Alpha for Windows](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.1/Moneta-0.8.1-win-x64.exe)**<br>
+**[⬇ Download Moneta 0.8.2 Alpha for Windows](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.2/Moneta-0.8.2-win-x64.exe)**<br>
 <sub>Windows 11 x64 · standalone installer · .NET 10 runtime included · no SDK required</sub>
 
 <p>
-  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.1"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
+  <a href="https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.2"><img alt="Status: Alpha" src="https://img.shields.io/badge/status-alpha-b45309?style=flat-square"></a>
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Latest public version" src="https://img.shields.io/github/v/release/Roman-Cuisset/Moneta?include_prereleases&amp;label=version&amp;style=flat-square&amp;color=0e7490"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square"></a>
   <img alt="Platform: Windows 11 x64" src="https://img.shields.io/badge/platform-Windows%2011%20x64-0b1f3a?style=flat-square">
   <a href="https://github.com/Roman-Cuisset/Moneta/releases"><img alt="Total GitHub release asset downloads" src="https://img.shields.io/github/downloads/Roman-Cuisset/Moneta/total?label=downloads&amp;style=flat-square&amp;color=475569"></a>
 </p>
 
-**[Website](https://moneta-site.pages.dev)** &nbsp;·&nbsp; **[All Releases](https://github.com/Roman-Cuisset/Moneta/releases)** &nbsp;·&nbsp; **[What’s New](docs/releases/0.8.1.md)** &nbsp;·&nbsp; **[First-Use Guide](docs/GUIDE-DE-PREMIERE-UTILISATION.md)** &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
+**[Website](https://moneta-site.pages.dev)** &nbsp;·&nbsp; **[All Releases](https://github.com/Roman-Cuisset/Moneta/releases)** &nbsp;·&nbsp; **[What’s New](docs/releases/0.8.2.md)** &nbsp;·&nbsp; **[First-Use Guide](docs/GUIDE-DE-PREMIERE-UTILISATION.md)** &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
 
 <sub>The downloads badge counts GitHub release assets across all versions, including technical assets — not distinct users.</sub>
 
@@ -97,12 +97,12 @@ Your financial documents stay local `.moneta` files that you control — no onli
 
 **Target platform:** Windows 11 x64.
 
-1. **Download** **[Moneta-0.8.1-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.1/Moneta-0.8.1-win-x64.exe)** from the [v0.8.1 release](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.1).
-2. **Verify the checksum** against the published [SHA256SUMS.txt](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.1/SHA256SUMS.txt):
+1. **Download** **[Moneta-0.8.2-win-x64.exe](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.2/Moneta-0.8.2-win-x64.exe)** from the [v0.8.2 release](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.2).
+2. **Verify the checksum** against the published [SHA256SUMS.txt](https://github.com/Roman-Cuisset/Moneta/releases/download/v0.8.2/SHA256SUMS.txt):
    ```powershell
-   Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.8.1-win-x64.exe'
+   Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.8.2-win-x64.exe'
    ```
-   Expected SHA-256: `a842a01a8cf708b3cd56c26f8bd8b0b5c00633857425acb20852e13d7a0ad90b`
+   Expected SHA-256: `bb3ab99618e538fb9e2f92d7c63c91cd89593496629539ce028f4283aca30760`
 3. **Install & launch.** Run the installer (per-user install in `%LOCALAPPDATA%\Programs\Moneta`, .NET 10 runtime included), then open **Moneta** from the Start menu.
 4. **Explore safely (Demo mode).** Choose **File → Demo mode** (*Fichier → Mode démonstration*) to browse fictional data without saving changes.
 5. **Create your document.** Choose **File → New folder**, add an account via **Accounts → Add account**, and save with **`Ctrl+S`**.
@@ -110,18 +110,18 @@ Your financial documents stay local `.moneta` files that you control — no onli
 For a full walkthrough, see the [First-use guide](docs/GUIDE-DE-PREMIERE-UTILISATION.md) (French).
 
 > [!IMPORTANT]
-> **Upgrading from Moneta 0.7.1 Alpha:** please close Moneta 0.7.1, download and run **`Moneta-0.8.1-win-x64.exe`** manually once (after verifying its SHA-256 above), **without uninstalling first**. Your `.moneta` folders and preferences are preserved, and future updates can use the in-app updater again.
+> **Upgrading from Moneta 0.7.1 Alpha:** please close Moneta 0.7.1, download and run **`Moneta-0.8.2-win-x64.exe`** manually once (after verifying its SHA-256 above), **without uninstalling first**. Your `.moneta` folders and preferences are preserved, and future updates can use the in-app updater again.
 
 > [!WARNING]
-> **SmartScreen & installer signing.** The 0.8.1 Alpha installer is currently **not Authenticode-signed** (`NotSigned`). Windows SmartScreen may display an unknown-publisher warning. Do **not** disable SmartScreen or Microsoft Defender — verify the SHA-256 checksum above before installing manually. The built-in updater (**Help → Check for updates…**) verifies an **ECDSA P-256** signed catalog (`moneta-update.json`) and checks the installer digest.
+> **SmartScreen & installer signing.** The 0.8.2 Alpha installer is currently **not Authenticode-signed** (`NotSigned`). Windows SmartScreen may display an unknown-publisher warning. Do **not** disable SmartScreen or Microsoft Defender — verify the SHA-256 checksum above before installing manually. The built-in updater (**Help → Check for updates…**) verifies an **ECDSA P-256** signed catalog (`moneta-update.json`) and checks the installer digest.
 
 > [!NOTE]
-> **Alpha status & important limits.** Moneta **0.8.1 Alpha** is usable, but still pre-1.0. Try it with fictional data first and keep independent backups.
+> **Alpha status & important limits.** Moneta **0.8.2 Alpha** is usable, but still pre-1.0. Try it with fictional data first and keep independent backups.
 > - **No password recovery:** forgetting the passphrase of a protected folder or encrypted backup results in permanent loss of access.
 > - **v1 capacity limits:** 256 MiB protected folder, 16 MiB per attachment, 128 MiB total attachments, 4,096 attachments max, 64 MiB sealed in-memory drafts.
 > - **No external security certification:** encryption uses standard .NET primitives and automated testing, with no independent third-party audit.
 > - **Partial BankPerfect import:** supports a qualified subset of EUR BankPerfect V5 files (8.0.0.373); unsupported files are refused rather than approximated.
-> - **Schema migration (0.7.x → 0.8.1):** opening a schema 12/13 file creates a **migrated schema 14 copy** with a verified pre-migration backup while keeping the original intact bit-for-bit.
+> - **Schema migration (0.7.x → 0.8.2):** opening a schema 12/13 file creates a **migrated schema 14 copy** with a verified pre-migration backup while keeping the original intact bit-for-bit.
 > - **Deferred to Beta (0.9.x):** in-place transparent migration, automatic online stock quotes, cross-currency security transfers, OR/NOT search operators, virtual BankPerfect accounts, and exhaustive native linguistic/multi-DPI review.
 
 <br>
@@ -159,7 +159,7 @@ flowchart LR
 
 | Topic | Resources |
 | --- | --- |
-| **Releases & History** | [0.8.1 Alpha release notes](docs/releases/0.8.1.md) · [All releases](https://github.com/Roman-Cuisset/Moneta/releases) · [CHANGELOG.md](CHANGELOG.md) · [Archive README](README_ARCHIVE.md) |
+| **Releases & History** | [0.8.2 Alpha release notes](docs/releases/0.8.2.md) · [All releases](https://github.com/Roman-Cuisset/Moneta/releases) · [CHANGELOG.md](CHANGELOG.md) · [Archive README](README_ARCHIVE.md) |
 | **Getting Started** | [First-use guide](docs/GUIDE-DE-PREMIERE-UTILISATION.md) (FR) · [Alpha guide](docs/ALPHA_GUIDE.md) (FR) · [Roadmap](docs/ROADMAP.md) (FR) |
 | **Features** | [Investments](docs/INVESTMENTS.md) · [Extra fields](docs/ADDITIONAL_FIELDS.md) · [Manual FX rates](docs/MANUAL_EXCHANGE_RATES.md) · [Planning, loans & rules](docs/PLANNING_LOANS_RULES.md) · [Analytics](docs/FINANCIAL_ANALYTICS.md) |
 | **Import, Export & Search** | [Bank statements](docs/BANK_STATEMENT_IMPORT.md) · [Exports & printing](docs/EXPORTS_AND_PRINTING.md) · [Search & filters](docs/SEARCH_AND_FILTERS.md) · [BankPerfect scope](docs/BANKPERFECT_QUALIFICATION_10E.md) |
