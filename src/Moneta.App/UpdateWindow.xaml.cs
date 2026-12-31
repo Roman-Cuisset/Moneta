@@ -2,7 +2,9 @@ using System.ComponentModel;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using Moneta.Updates;
 
 namespace Moneta.App;
@@ -13,6 +15,8 @@ public partial class UpdateWindow : Window, ILockClosable
     private readonly UpdateOffer _offer;
     private readonly Version _installed;
     private CancellationTokenSource? _download;
+    private ScrollViewer? _notesScrollViewer;
+    private double? _pendingVerticalOffset;
     private bool _forceClosing;
     public UpdateStage? Stage { get; private set; }
 
@@ -92,6 +96,55 @@ public partial class UpdateWindow : Window, ILockClosable
     }
 
     private void Later_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Notes_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (e.Delta == 0 || (Keyboard.Modifiers & ModifierKeys.Control) != 0) return;
+        var scrollViewer = ResolveNotesScrollViewer();
+        if (scrollViewer is null || scrollViewer.ScrollableHeight <= 0) return;
+
+        // WPF's FlowDocumentView.MouseWheelDown ignores SystemParameters.WheelScrollLines and
+        // e.Delta magnitude, moving only 16 DIPs per wheel notch. Honor standard Windows scroll
+        // lines (including -1 = one screen) and high-resolution precision touchpad deltas.
+        var lineHeight = Notes.Document is { LineHeight: > 0 } doc && !double.IsNaN(doc.LineHeight)
+            ? doc.LineHeight
+            : 20.0;
+        var wheelLines = SystemParameters.WheelScrollLines;
+        var stepPerNotch = wheelLines < 0
+            ? Math.Max(lineHeight, scrollViewer.ViewportHeight - lineHeight)
+            : Math.Max(1, wheelLines) * lineHeight;
+        var deltaOffset = -(e.Delta / (double)Mouse.MouseWheelDeltaForOneLine) * stepPerNotch;
+        var baseOffset = _pendingVerticalOffset ?? scrollViewer.VerticalOffset;
+        var targetOffset = Math.Clamp(baseOffset + deltaOffset, 0.0, scrollViewer.ScrollableHeight);
+        _pendingVerticalOffset = targetOffset;
+        scrollViewer.ScrollToVerticalOffset(targetOffset);
+        e.Handled = true;
+    }
+
+    private ScrollViewer? ResolveNotesScrollViewer()
+    {
+        if (_notesScrollViewer is not null) return _notesScrollViewer;
+        var found = Notes.Template?.FindName("PART_ContentHost", Notes) as ScrollViewer
+            ?? FindVisualDescendant<ScrollViewer>(Notes);
+        if (found is not null)
+        {
+            found.ScrollChanged += (_, _) => _pendingVerticalOffset = null;
+            _notesScrollViewer = found;
+        }
+        return _notesScrollViewer;
+    }
+
+    private static T? FindVisualDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) return match;
+            if (FindVisualDescendant<T>(child) is { } nested) return nested;
+        }
+        return null;
+    }
 
     private void KeyPressed(object sender, KeyEventArgs e)
     {

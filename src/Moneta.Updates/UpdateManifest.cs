@@ -40,7 +40,137 @@ public sealed record UpdateManifest(
             if (localized.TryGetValue(L.French, out var fr) && !string.IsNullOrWhiteSpace(fr))
                 return (fr, target != L.French);
         }
+        if (TryExtractLanguageSection(ReleaseNotes, target, out var extracted, out var extractedFallback))
+            return (extracted, extractedFallback);
         return (ReleaseNotes, target is not (L.French or L.English));
+    }
+
+    private static bool TryExtractLanguageSection(string markdown, string targetLanguage, out string notes, out bool isFallback)
+    {
+        notes = string.Empty;
+        isFallback = false;
+        if (string.IsNullOrWhiteSpace(markdown)) return false;
+
+        var lines = markdown.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n');
+        var preamble = new List<string>();
+        var sections = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        string? currentLang = null;
+        var inCodeFence = false;
+
+        foreach (var line in lines)
+        {
+            var trimmedStart = line.TrimStart();
+            if (trimmedStart.StartsWith("```", StringComparison.Ordinal) || trimmedStart.StartsWith("~~~", StringComparison.Ordinal))
+                inCodeFence = !inCodeFence;
+
+            if (!inCodeFence && TryParseLanguageHeading(line, out var langCode))
+            {
+                currentLang = langCode;
+                if (!sections.ContainsKey(langCode))
+                    sections[langCode] = [];
+                continue;
+            }
+
+            if (currentLang is null) preamble.Add(line);
+            else sections[currentLang].Add(line);
+        }
+
+        if (sections.Count < 2) return false;
+
+        string? chosenLang = null;
+        var exactHit = false;
+        if (sections.ContainsKey(targetLanguage))
+        {
+            chosenLang = targetLanguage;
+            exactHit = true;
+        }
+        else
+        {
+            var dash = targetLanguage.IndexOf('-');
+            if (dash > 0 && sections.ContainsKey(targetLanguage[..dash]))
+            {
+                chosenLang = targetLanguage[..dash];
+                exactHit = true;
+            }
+            else if (sections.ContainsKey(L.English))
+            {
+                chosenLang = L.English;
+                exactHit = string.Equals(targetLanguage, L.English, StringComparison.OrdinalIgnoreCase);
+            }
+            else if (sections.ContainsKey("en"))
+            {
+                chosenLang = "en";
+                exactHit = targetLanguage.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+            }
+            else if (sections.ContainsKey(L.French))
+            {
+                chosenLang = L.French;
+                exactHit = string.Equals(targetLanguage, L.French, StringComparison.OrdinalIgnoreCase);
+            }
+            else if (sections.ContainsKey("fr"))
+            {
+                chosenLang = "fr";
+                exactHit = targetLanguage.StartsWith("fr", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
+        if (chosenLang is null) return false;
+
+        var bodyLines = TrimSectionEdges(sections[chosenLang]);
+        if (bodyLines.Count == 0) return false;
+
+        var headerLines = TrimSectionEdges(preamble);
+        notes = headerLines.Count > 0
+            ? string.Join('\n', headerLines) + "\n\n" + string.Join('\n', bodyLines)
+            : string.Join('\n', bodyLines);
+        isFallback = !exactHit;
+        return true;
+    }
+
+    private static List<string> TrimSectionEdges(List<string> lines)
+    {
+        var start = 0;
+        var end = lines.Count - 1;
+        while (start <= end && string.IsNullOrWhiteSpace(lines[start])) start++;
+        while (end >= start && (string.IsNullOrWhiteSpace(lines[end]) || IsThematicBreak(lines[end]))) end--;
+        var result = new List<string>(Math.Max(0, end - start + 1));
+        for (var i = start; i <= end; i++) result.Add(lines[i]);
+        return result;
+    }
+
+    private static bool IsThematicBreak(string line)
+    {
+        var trimmed = line.Trim();
+        return trimmed.Length >= 3 && (trimmed.All(c => c == '-') || trimmed.All(c => c == '*') || trimmed.All(c => c == '_'));
+    }
+
+    private static bool TryParseLanguageHeading(string line, out string languageCode)
+    {
+        languageCode = string.Empty;
+        if (!line.StartsWith("## ", StringComparison.Ordinal)) return false;
+        var title = line[3..].Trim().TrimEnd('#').Trim();
+        if (title.Length == 0 || title.Length > 40) return false;
+        var normalized = title.ToLowerInvariant();
+        languageCode = normalized switch
+        {
+            "english" or "en" or "en-us" or "en-gb" => L.English,
+            "français" or "francais" or "french" or "fr" or "fr-fr" => L.French,
+            "deutsch" or "german" or "de" or "de-de" => L.German,
+            "español" or "espanol" or "spanish" or "es" or "es-es" => L.Spanish,
+            "italiano" or "italian" or "it" or "it-it" => L.Italian,
+            "português" or "portugues" or "portuguese" or "pt" or "pt-br" or "pt-pt" => L.Portuguese,
+            "nederlands" or "dutch" or "nl" or "nl-nl" => L.Dutch,
+            "čeština" or "cestina" or "czech" or "cs" or "cs-cz" => L.Czech,
+            "polski" or "polish" or "pl" or "pl-pl" => L.Polish,
+            "русский" or "russian" or "ru" or "ru-ru" => L.Russian,
+            "українська" or "ukrainian" or "uk" or "uk-ua" => L.Ukrainian,
+            "беларуская" or "belarusian" or "be" or "be-by" => L.Belarusian,
+            "中文" or "简体中文" or "chinese" or "zh" or "zh-hans" or "zh-cn" => L.ChineseSimplified,
+            "日本語" or "japanese" or "ja" or "ja-jp" => L.Japanese,
+            "türkçe" or "turkce" or "turkish" or "tr" or "tr-tr" => L.Turkish,
+            _ => string.Empty
+        };
+        return languageCode.Length > 0;
     }
 
     public static UpdateManifest Verify(ReadOnlySpan<byte> bytes, ReadOnlySpan<byte> publicKey)

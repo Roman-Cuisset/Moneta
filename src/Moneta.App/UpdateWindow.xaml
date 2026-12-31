@@ -17,7 +17,9 @@
             <TextBlock Text="{loc:LocalizedText Update.OriginalNotes}" TextWrapping="Wrap" Style="{StaticResource BodyMuted}" />
         </StackPanel>
         <FlowDocumentScrollViewer x:Name="Notes" Grid.Row="1" VerticalScrollBarVisibility="Auto"
-                 IsToolBarVisible="False" Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextBrush}"
+                 IsToolBarVisible="False" MinZoom="100" MaxZoom="100"
+                 PreviewMouseWheel="Notes_PreviewMouseWheel"
+                 Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource TextBrush}"
                  AutomationProperties.Name="{loc:LocalizedText UpdateWindow.SignedPublicationNotes}" />
         <StackPanel Grid.Row="2" Margin="0,10,0,0">
             <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6" />

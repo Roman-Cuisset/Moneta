@@ -110,12 +110,16 @@ internal static class ReleaseNotesDocument
                     blocks.Add(codeParagraph);
                     break;
                 case ThematicBreakBlock:
-                    var divider = new BlockUIContainer(new System.Windows.Controls.Border
+                    // Pure FlowDocument border avoids BlockUIContainer measure/arrange passes in PTS during scrolling.
+                    var divider = new Paragraph
                     {
-                        Height = 1,
-                        Margin = new Thickness(0, 8, 0, 8)
-                    });
-                    ((FrameworkElement)divider.Child).SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "DividerBrush");
+                        FontSize = 1,
+                        LineHeight = 1,
+                        Margin = new Thickness(0, 8, 0, 8),
+                        Padding = new Thickness(0),
+                        BorderThickness = new Thickness(0, 0, 0, 1)
+                    };
+                    divider.SetResourceReference(System.Windows.Documents.Block.BorderBrushProperty, "DividerBrush");
                     blocks.Add(divider);
                     break;
                 case ContainerBlock children:
