@@ -879,7 +879,7 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
                                 _savedSnapshot = savedPlainSnapshot;
                                 _committedAttachmentCounts = savedPlainCounts;
                                 ClearPendingAttachmentsLocked();
-                                model.SetLedgerSource(candidate);
+                                model.SetLedgerSource(new PlainLedgerProxy(candidate, _plainFileSync));
                                 model.AcceptSaved(savedPlainSnapshot);
                             }
                             candidate = null;
@@ -929,7 +929,7 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
                         _savedSnapshot = savedSnapshot;
                         _committedAttachmentCounts = counts;
                         ClearPendingAttachmentsLocked();
-                        model.SetLedgerSource(plainFile);
+                        model.SetLedgerSource(new PlainLedgerProxy(plainFile, _plainFileSync));
                         model.AcceptSaved(savedSnapshot);
                     }
                 }
@@ -1302,7 +1302,7 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
 
     private MainViewModel CreateModel(MonetaFile file, FinancialDocument snapshot)
     {
-        var model = new MainViewModel(snapshot, file, _newestFirst());
+        var model = new MainViewModel(snapshot, new PlainLedgerProxy(file, _plainFileSync), _newestFirst());
         model.SelectedAccount ??= model.VisibleAccounts.FirstOrDefault();
         return model;
     }
@@ -1419,6 +1419,57 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
             m.DiscardDraftHistoryQuietly();
         }
         if (detached.OldSession is { } s) s.Dispose();
+    }
+
+    /// <summary>Serializes all MainViewModel reads on a plain MonetaFile under Level-1 _plainFileSync.</summary>
+    private sealed class PlainLedgerProxy(MonetaFile file, object sync)
+        : ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline,
+          IReferenceSource, IExtraFieldUsage, ICheckNumberSource
+    {
+        private T Call<T>(Func<MonetaFile, T> op)
+        {
+            lock (sync) return op(file);
+        }
+
+        public void ValidateDraftHistoryReference() { lock (sync) file.ValidateDraftHistoryReference(); }
+
+        public IReadOnlyList<(Guid Id, string Label, string Notes)> CheckTexts(Guid accountId) =>
+            Call(f => f.CheckTexts(accountId));
+
+        public bool ExtraFieldInUse(Guid id) => Call(f => f.ExtraFieldInUse(id));
+
+        public bool HasHistoricalReference(ReferenceKind kind, Guid id) => Call(f => f.HasHistoricalReference(kind, id));
+
+        public IReadOnlyList<Transaction> Referencing(ReferenceKind kind, Guid id) => Call(f => f.Referencing(kind, id));
+
+        public LedgerPage ReadPage(Account account, int offset, int pageSize,
+            IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null, bool newestFirst = false) =>
+            Call(f => f.ReadPage(account, offset, pageSize, pending, anchorId, newestFirst));
+
+        public ReconciliationCandidatePage ReadReconciliationCandidates(Account account, DateOnly statementDate,
+            IReadOnlySet<Guid> selectedIds, int offset, int pageSize) =>
+            Call(f => f.ReadReconciliationCandidates(account, statementDate, selectedIds, offset, pageSize));
+
+        public IReadOnlyList<Transaction> ReadTransactions(IReadOnlyCollection<Guid> ids) =>
+            Call(f => f.ReadTransactions(ids));
+
+        public ReconciliationHistoryPage ReadReconciliationHistory(Guid accountId, int offset, int pageSize) =>
+            Call(f => f.ReadReconciliationHistory(accountId, offset, pageSize));
+
+        public ReconciliationDetails ReadReconciliation(Guid sessionId) =>
+            Call(f => f.ReadReconciliation(sessionId));
+
+        public TransferDetails ReadTransfer(Guid id) =>
+            Call(f => f.ReadTransfer(id));
+
+        public Guid? FindTransferId(Guid transactionId) =>
+            Call(f => f.FindTransferId(transactionId));
+
+        public AccountHistory ReadAccountHistory(Guid accountId) =>
+            Call(f => f.ReadAccountHistory(accountId));
+
+        public Guid? FindAccountOperation(Guid accountId, string query, Guid? afterId, bool newestFirst = false) =>
+            Call(f => f.FindAccountOperation(accountId, query, afterId, newestFirst));
     }
 
     /// <summary>Routes all MainViewModel storage reads strictly through ProtectedSession.Use.</summary>
