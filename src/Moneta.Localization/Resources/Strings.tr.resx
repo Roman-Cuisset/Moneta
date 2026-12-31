@@ -43,7 +43,7 @@
     <value>Üçüncü taraf bildirimleri</value>
   </data>
   <data name="AboutWindow.VersionFormat" xml:space="preserve">
-    <value>Alfa {0}</value>
+    <value>Beta {0}</value>
   </data>
   <data name="AboutWindow.ViewLicense" xml:space="preserve">
     <value>Lisansı görüntüle</value>

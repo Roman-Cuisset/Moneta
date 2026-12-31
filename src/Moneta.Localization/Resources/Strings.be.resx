@@ -43,7 +43,7 @@
     <value>Звесткі пра староннія кампаненты</value>
   </data>
   <data name="AboutWindow.VersionFormat" xml:space="preserve">
-    <value>Альфа {0}</value>
+    <value>Бэта {0}</value>
   </data>
   <data name="AboutWindow.ViewLicense" xml:space="preserve">
     <value>Праглядзець ліцэнзію</value>

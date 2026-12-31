@@ -43,7 +43,7 @@
     <value>Повідомлення про сторонні компоненти</value>
   </data>
   <data name="AboutWindow.VersionFormat" xml:space="preserve">
-    <value>Alpha {0}</value>
+    <value>Бета {0}</value>
   </data>
   <data name="AboutWindow.ViewLicense" xml:space="preserve">
     <value>Переглянути ліцензію</value>

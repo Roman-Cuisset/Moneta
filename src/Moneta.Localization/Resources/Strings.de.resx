@@ -43,7 +43,7 @@
     <value>Hinweise zu Drittanbietern</value>
   </data>
   <data name="AboutWindow.VersionFormat" xml:space="preserve">
-    <value>Alpha {0}</value>
+    <value>Beta {0}</value>
   </data>
   <data name="AboutWindow.ViewLicense" xml:space="preserve">
     <value>Lizenz anzeigen</value>
