@@ -19,10 +19,15 @@ public partial class MainWindow
     internal void InitializeUpdates(IReadOnlyList<string> args)
     {
         Closed += (_, _) => _updateLifetime.Cancel();
+        Guid? activeResultId = null;
         if (args.Count == 2 && args[0] == "--update-result" && Guid.TryParseExact(args[1], "N", out var id))
+        {
+            activeResultId = id;
             _ = ShowUpdateResultAsync(new UpdateStage(id));
+        }
         else if (App.Settings.Current.CheckUpdatesAtStartup)
             _ = CheckForUpdatesAsync(manual: false);
+        _ = Task.Run(() => UpdateStage.SweepStale(UpdateStage.DefaultStaleAge, excludeId: activeResultId));
     }
 
     private async void CheckUpdates_Executed(object sender, ExecutedRoutedEventArgs e) => await CheckForUpdatesAsync(manual: true);
@@ -77,6 +82,7 @@ public partial class MainWindow
 
     private async Task<bool> StartUpdateHostAsync(UpdateStage stage)
     {
+        if (StartUpdateHostForTests is { } overrideStart) return await overrideStart(stage);
         try
         {
             var source = Path.Combine(UpdateChannel.InstallDirectory, "Moneta.UpdateHost.exe");
@@ -106,6 +112,7 @@ public partial class MainWindow
 
     private bool AuthorizeUpdate(UpdateStage stage)
     {
+        if (AuthorizeUpdateForTests is { } overrideAuth) return overrideAuth(stage);
         try
         {
             using var marker = new FileStream(stage.Ready, FileMode.CreateNew, FileAccess.Write, FileShare.None);

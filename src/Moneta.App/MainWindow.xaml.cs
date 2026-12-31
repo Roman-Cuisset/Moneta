@@ -247,7 +247,9 @@ public partial class MainWindow : Window
         }
         catch (Exception error) when (error is DocumentException or IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
-            MonetaDialog.Show(this, error is DocumentException ? error.Message : L.Get("MainWindow.TheTransactionDidNotSucceedMemoryChangesAre"), L.Get("MainWindow.MonetaTransactionInterrupted"), DialogButtons.Ok, DialogKind.Warning);
+            var msg = error is DocumentException ? error.Message : L.Get("MainWindow.TheTransactionDidNotSucceedMemoryChangesAre");
+            if (SaveErrorNotificationForTests is { } notify) notify(msg);
+            else MonetaDialog.Show(this, msg, L.Get("MainWindow.MonetaTransactionInterrupted"), DialogButtons.Ok, DialogKind.Warning);
             return false;
         }
         finally
@@ -312,18 +314,30 @@ public partial class MainWindow : Window
         finally { PasswordPolicy.ZeroChars(newPassword); }
     }
 
+    internal Func<DialogChoice>? UnvalidatedQuickEntryPromptForTests { get; set; }
+    internal Func<DialogChoice>? PendingChangesPromptForTests { get; set; }
+    internal Func<Moneta.Updates.UpdateStage, Task<bool>>? StartUpdateHostForTests { get; set; }
+    internal Func<Moneta.Updates.UpdateStage, bool>? AuthorizeUpdateForTests { get; set; }
+    internal Action<string>? SaveErrorNotificationForTests { get; set; }
+    internal Action<string>? LockedDraftWarningForTests { get; set; }
+
     private async Task<bool> ConfirmReplacement()
     {
         if (_workspace.IsLocked && _workspace.HasDraft)
         {
-            MonetaDialog.Show(this, L.Get("Security.UnlockToResolveDraft"), L.Get("Security.LockedTitle"), DialogButtons.Ok, DialogKind.Warning);
+            if (LockedDraftWarningForTests is { } warn) warn(L.Get("Security.UnlockToResolveDraft"));
+            else MonetaDialog.Show(this, L.Get("Security.UnlockToResolveDraft"), L.Get("Security.LockedTitle"), DialogButtons.Ok, DialogKind.Warning);
             return false;
         }
-        if (QuickTransaction.HasUnvalidatedInput && MonetaDialog.Show(this, L.Get("QuickEntry.DiscardBeforeClosing"),
-            L.Get("QuickEntry.Name"), DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes)
-            return false;
+        if (QuickTransaction.HasUnvalidatedInput)
+        {
+            var quickChoice = UnvalidatedQuickEntryPromptForTests?.Invoke()
+                ?? MonetaDialog.Show(this, L.Get("QuickEntry.DiscardBeforeClosing"), L.Get("QuickEntry.Name"), DialogButtons.YesNo, DialogKind.Question);
+            if (quickChoice != DialogChoice.Yes) return false;
+        }
         if (!_workspace.HasUnsavedChanges) return true;
-        var answer = MonetaDialog.Show(this, L.Get("MainWindow.ThisDocumentContainsUnrecordedChangesDoYouWant"), L.Get("MainWindow.MonetaPendingChanges"), DialogButtons.SaveDiscardCancel, DialogKind.Question);
+        var answer = PendingChangesPromptForTests?.Invoke()
+            ?? MonetaDialog.Show(this, L.Get("MainWindow.ThisDocumentContainsUnrecordedChangesDoYouWant"), L.Get("MainWindow.MonetaPendingChanges"), DialogButtons.SaveDiscardCancel, DialogKind.Question);
         if (answer == DialogChoice.No)
         {
             if (_workspace.IsProtected && !_workspace.IsLocked) _workspace.ConfirmDraftSavedOrDiscarded();
