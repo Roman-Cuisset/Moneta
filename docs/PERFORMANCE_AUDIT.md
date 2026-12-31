@@ -1,5 +1,14 @@
 # Audit de performances et qualification WPF — mission 9
 
+## Campagne de la mission 54 (cycle 0.9.0 Beta)
+
+Le [rapport consolidé de la mission 54](MISSION_54_REPORT.md) documente les mesures Release avant/après (`03ca1e0` → `be9068a`) sur jeux de données synthétiques isolés (1 000, 10 000 et 50 000 opérations avec pièces jointes jusqu’à 3×16 Mio, dossiers ordinaires et protégés, portefeuille 365 dates, cache de taux SQLite et défilement `UpdateWindow`), sans changement du schéma SQLite 14 ni affaiblissement cryptographique :
+
+- **Enregistrement sans modification (`AUD-009`) :** `SaveWithOutcome` ordinaire 50k ramené de `17 003,5 ms` à **`17,0 ms`** (`MonetaFile.Save` no-op à **`1,1 ms`**), protégé ~18 Mio de `856,1 ms` à **`85,8 ms`** ; contrôle `RunProtected(Daily)` no-op sur 10 versions × 18 Mio ramené de `2 098,6 ms` (`429,0 Mio` alloc) à **`194,1 ms`** (`0,1 Mio` alloc, contrôle SHA-256 intégral maintenu ; 0 ms côté minuteur périodique UI sur 15 min).
+- **Stockage et recherche (`AUD-032`) :** `Save` 50 000 opérations (+ 16 Mio PJ) ramené de `14 023,0 ms` à **`2 286,0 ms`** en ordinaire et de `11 933,7 ms` à **`2 400,2 ms`** en protégé ; recherche protégée 10 000 opérations (+ 16 Mio PJ) ramenée de `506,0 ms` à **`37,3 ms`** (médiane chaude, `−92,6 %`).
+- **Pic mémoire protégé (`AUD-021`) :** en processus isolé sur `49,21 Mio`, le delta mémoire privée de `Save` passe de `+312,2 Mio` (`6,35×`) à **`+113,9 Mio` (`2,31×`)** (allocations managées de `209,1 Mio` à **`3,3 Mio`**) et celui d’ouverture de `3,13×` à **`1,08×`**.
+- **Interface WPF et `UpdateWindow` (`AUD-045` & Section 9) :** `MainWindow` froid de `1 852,3 ms` à **`1 154,3 ms`** ; défilement molette sur `0.8.2.md` corrigé de `16,0` à **`60,0 DIPs`/cran** (`202,3` → **`31,2` crans** pour le document complet).
+
 ## Campagne ciblée de la mission 48
 
 Le [rapport de la mission 48](MISSION_48_REPORT.md) donne les mesures courantes. Le scénario Release `Moneta.DropDownTests.dll --mission48-benchmark <dossier>` crée des registres synthétiques de 50 000 et 100 000 écritures. Il mesure la recherche paginée et le tri exact d’un Extra numérique sur un même compte. Il vérifie les effectifs attendus indépendamment du rendu. Sur le dossier protégé de 100 000 écritures, il appelle la commande WPF Enregistrer, contrôle la disponibilité du dispatcher et relit le montant de l’écriture ajoutée après réouverture.
