@@ -6,51 +6,76 @@ using SQLitePCL;
 
 namespace Moneta.Infrastructure.Storage;
 
+internal sealed class DocumentReadLease(SqliteConnection connection, Action release) : IDisposable
+{
+    private Action? _release = release;
+    internal SqliteConnection Connection { get; } = connection;
+    public void Dispose() => Interlocked.Exchange(ref _release, null)?.Invoke();
+}
+
 /// <summary>Explicit access to committed data. A path alone never unlocks a protected file.</summary>
 public sealed class DocumentReader
 {
-    private readonly Func<SqliteConnection> open;
-    internal DocumentReader(Func<SqliteConnection> open) => this.open = open;
-    internal SqliteConnection Open() => open();
+    private readonly Func<DocumentReadLease> acquire;
+    internal DocumentReader(Func<DocumentReadLease> acquire) => this.acquire = acquire;
+    internal DocumentReadLease Acquire() => acquire();
     public static implicit operator DocumentReader(string path) =>
-        new(() => MonetaFile.OpenConnection(MonetaFile.ValidatePath(path, true), true));
+        new(() =>
+        {
+            var connection = MonetaFile.OpenConnection(MonetaFile.ValidatePath(path, true), true);
+            return new DocumentReadLease(connection, connection.Dispose);
+        });
 }
 
 public sealed partial class MonetaFile
 {
-    public DocumentReader Reader => IsProtected ? new DocumentReader(OpenCommitted) : FilePath;
+    public DocumentReader Reader => IsProtected ? new DocumentReader(AcquireCommittedReadLease) : FilePath;
 
-    private SqliteConnection OpenCommitted()
+    private DocumentReadLease AcquireCommittedReadLease()
     {
-        ObjectDisposedException.ThrowIf(closed, this);
-        var envelope = Committed();
-        var db = Decrypt(envelope, protection!);
-        try { Execute(db, "PRAGMA query_only=ON;"); return db; }
-        catch { db.Dispose(); throw; }
+        Monitor.Enter(protectedWriter);
+        try
+        {
+            ObjectDisposedException.ThrowIf(closed, this);
+            return new DocumentReadLease(Connection, () => Monitor.Exit(protectedWriter));
+        }
+        catch
+        {
+            Monitor.Exit(protectedWriter);
+            throw;
+        }
     }
 
     private static SqliteConnection MemoryDatabase(byte[]? image = null)
+    {
+        if (image is null) return OpenMemoryDatabaseCore(IntPtr.Zero, 0, transferOwnershipToSqlite: false, readOnly: false);
+        if (!image.AsSpan().StartsWith("SQLite format 3\0"u8) || image[18] != 1 || image[19] != 1)
+            throw ProtectedEnvelope.Failure();
+        var buffer = raw.sqlite3_malloc(image.Length);
+        if (buffer == IntPtr.Zero) throw new OutOfMemoryException();
+        try { Marshal.Copy(image, 0, buffer, image.Length); }
+        catch { ZeroNativeMemory(buffer, image.Length); raw.sqlite3_free(buffer); throw; }
+        return OpenMemoryDatabaseCore(buffer, image.Length, transferOwnershipToSqlite: true, readOnly: false);
+    }
+
+    private static SqliteConnection OpenMemoryDatabaseCore(IntPtr buffer, int length, bool transferOwnershipToSqlite, bool readOnly)
     {
         var db = new SqliteConnection("Data Source=:memory:;Pooling=False;Cache=Private");
         try
         {
             db.Open();
             db.EnableExtensions(false);
-            if (image is not null)
+            if (buffer != IntPtr.Zero)
             {
-                if (!image.AsSpan().StartsWith("SQLite format 3\0"u8) || image[18] != 1 || image[19] != 1)
-                    throw ProtectedEnvelope.Failure();
-                var buffer = raw.sqlite3_malloc(image.Length);
-                if (buffer == IntPtr.Zero) throw new OutOfMemoryException();
-                try { Marshal.Copy(image, 0, buffer, image.Length); }
-                catch { ZeroNativeMemory(buffer, image.Length); raw.sqlite3_free(buffer); throw; }
                 // FREEONCLOSE transfers ownership to SQLite, including on a failed call.
                 const int freeOnClose = 1, resizable = 2;
-                if (raw.sqlite3_deserialize(db.Handle!, "main", buffer, image.Length, image.Length, freeOnClose | resizable) != 0)
+                var flags = transferOwnershipToSqlite ? (freeOnClose | resizable) : 0;
+                if (raw.sqlite3_deserialize(db.Handle!, "main", buffer, length, length, flags) != 0)
                     throw ProtectedEnvelope.Failure();
             }
             Execute(db, "PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY;" +
-                "PRAGMA journal_mode=MEMORY; PRAGMA secure_delete=ON; PRAGMA cache_spill=OFF;");
+                "PRAGMA journal_mode=MEMORY; PRAGMA secure_delete=ON; PRAGMA cache_spill=OFF;" +
+                (readOnly ? " PRAGMA query_only=ON;" : ""));
             if (Integer(db, "PRAGMA trusted_schema") != 0 || Integer(db, "PRAGMA foreign_keys") != 1 ||
                 Integer(db, "PRAGMA temp_store") != 2 || Scalar(db, "PRAGMA journal_mode")?.ToString() != "memory" ||
                 !Version.TryParse(db.ServerVersion, out var version) || version < new Version(3, 51, 3))
@@ -58,6 +83,40 @@ public sealed partial class MonetaFile
             return db;
         }
         catch { db.Dispose(); throw; }
+    }
+
+    private static SqliteConnection OpenDecryptedConnection(
+        string path,
+        ProtectionKey key,
+        bool backup,
+        string? expectedFingerprint,
+        out EnvelopeHeader header,
+        out string fingerprint,
+        bool readOnly = false)
+    {
+        var buffer = ProtectedEnvelope.OpenNative(path, key, backup, expectedFingerprint, out var length, out header, out fingerprint);
+        // transferOwnershipToSqlite: true hands `buffer` to SQLite (including on deserialize error).
+        return OpenMemoryDatabaseCore(buffer, length, transferOwnershipToSqlite: true, readOnly: readOnly);
+    }
+
+    private static T WithDecryptedReadOnly<T>(
+        string path,
+        ProtectionKey key,
+        bool backup,
+        string? expectedFingerprint,
+        Func<SqliteConnection, EnvelopeHeader, string, T> action)
+    {
+        var buffer = ProtectedEnvelope.OpenNative(path, key, backup, expectedFingerprint, out var length, out var header, out var fingerprint);
+        try
+        {
+            using var db = OpenMemoryDatabaseCore(buffer, length, transferOwnershipToSqlite: false, readOnly: true);
+            return action(db, header, fingerprint);
+        }
+        finally
+        {
+            ZeroNativeMemory(buffer, length);
+            raw.sqlite3_free(buffer);
+        }
     }
 
     private static SqliteConnection Decrypt(ProtectedEnvelope envelope, ProtectionKey key)
@@ -81,32 +140,44 @@ public sealed partial class MonetaFile
             throw ProtectedEnvelope.TooLarge();
     }
 
-    private static readonly byte[] NativeZeroChunk = new byte[65536];
-
-    internal static void ZeroNativeMemory(IntPtr pointer, long length)
+    internal static unsafe void ZeroNativeMemory(IntPtr pointer, long length)
     {
         if (pointer == IntPtr.Zero || length <= 0) return;
+        const int maxChunk = 64 * 1024 * 1024;
         long offset = 0;
+        var basePtr = (byte*)pointer;
         while (offset < length)
         {
-            var chunk = (int)Math.Min(NativeZeroChunk.Length, length - offset);
-            Marshal.Copy(NativeZeroChunk, 0, new IntPtr(pointer.ToInt64() + offset), chunk);
+            var chunk = (int)Math.Min(maxChunk, length - offset);
+            CryptographicOperations.ZeroMemory(new Span<byte>(basePtr + offset, chunk));
             offset += chunk;
         }
     }
 
-    private static byte[] Serialize(SqliteConnection db)
+    private static unsafe (IntPtr Buffer, int Length) SerializeNative(SqliteConnection db)
     {
         CheckSize(db);
         var bytes = raw.sqlite3_serialize(db.Handle!, "main", out var length, 0);
         if (bytes == IntPtr.Zero) throw new OutOfMemoryException();
+        if (length is < 512 or > ProtectedEnvelope.Maximum)
+        {
+            ZeroNativeMemory(bytes, length);
+            raw.sqlite3_free(bytes);
+            throw ProtectedEnvelope.TooLarge();
+        }
+        // SQLite documents these version bytes for deserializing an online backup from WAL.
+        var span = new Span<byte>((void*)bytes, (int)length);
+        span[18] = span[19] = 1;
+        return (bytes, (int)length);
+    }
+
+    private static byte[] Serialize(SqliteConnection db)
+    {
+        var (bytes, length) = SerializeNative(db);
         try
         {
-            if (length is < 512 or > ProtectedEnvelope.Maximum) throw ProtectedEnvelope.TooLarge();
-            var result = new byte[(int)length];
-            Marshal.Copy(bytes, result, 0, result.Length);
-            // SQLite documents these version bytes for deserializing an online backup from WAL.
-            result[18] = result[19] = 1;
+            var result = new byte[length];
+            Marshal.Copy(bytes, result, 0, length);
             return result;
         }
         finally

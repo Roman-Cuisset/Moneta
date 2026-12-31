@@ -46,21 +46,24 @@ public sealed partial class MonetaFile
     internal ProtectedVersion VerifyGeneration(string path)
     {
         RejectCompanions(path);
-        var envelope = ProtectedEnvelope.Read(path, true);
-        using var db = Decrypt(envelope, Key);
-        if (ReadValidated(db, true).Id != Snapshot.Id) throw ProtectedEnvelope.Failure();
-        return DescribeBackup(path, envelope);
+        return WithDecryptedReadOnly(path, Key, backup: true, expectedFingerprint: null, (db, header, hash) =>
+        {
+            if (ReadValidated(db, true).Id != Snapshot.Id) throw ProtectedEnvelope.Failure();
+            return new ProtectedVersion(path, header.Generation, header.CreatedUtc, header.Kind, hash);
+        });
     }
 
     public static ProtectedVersion InspectProtectedBackup(string path, ReadOnlySpan<char> password)
     {
         path = ValidatePath(path, true);
         RejectCompanions(path);
-        var envelope = ProtectedEnvelope.Read(path, true);
-        using var key = ProtectionKey.Derive(password, envelope.Salt);
-        using var db = Decrypt(envelope, key);
-        _ = ReadValidated(db, true);
-        return DescribeBackup(path, envelope);
+        var header = ProtectedEnvelope.ReadHeader(path, backup: true);
+        using var key = ProtectionKey.Derive(password, header.Salt);
+        return WithDecryptedReadOnly(path, key, backup: true, expectedFingerprint: null, (db, verifiedHeader, hash) =>
+        {
+            _ = ReadValidated(db, true);
+            return new ProtectedVersion(path, verifiedHeader.Generation, verifiedHeader.CreatedUtc, verifiedHeader.Kind, hash);
+        });
     }
 
     public static MonetaFile RestoreProtected(string source, string destination, ReadOnlySpan<char> password,
@@ -70,10 +73,10 @@ public sealed partial class MonetaFile
         source = ValidatePath(source, true);
         RejectCompanions(source);
         using var file = File.OpenRead(source);
-        var envelope = ProtectedEnvelope.Read(source, true);
-        using var key = ProtectionKey.Derive(password, envelope.Salt);
-        using var db = Decrypt(envelope, key);
-        var actual = DescribeBackup(source, envelope);
+        var header = ProtectedEnvelope.ReadHeader(source, backup: true);
+        using var key = ProtectionKey.Derive(password, header.Salt);
+        using var db = OpenDecryptedConnection(source, key, backup: true, expectedFingerprint: null, out var verifiedHeader, out var hash, readOnly: false);
+        var actual = new ProtectedVersion(source, verifiedHeader.Generation, verifiedHeader.CreatedUtc, verifiedHeader.Kind, hash);
         if (expected is not null && expected != actual) throw ProtectedEnvelope.Failure();
         var snapshot = MonetaBackup.Upgrade(db, ReadValidated(db, true));
         using var restoredKey = ProtectionKey.Derive(password);

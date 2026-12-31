@@ -1,6 +1,9 @@
+using System.Buffers;
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
 using Moneta.Core;
+using SQLitePCL;
 
 namespace Moneta.Infrastructure.Storage;
 
@@ -78,10 +81,10 @@ public sealed partial class MonetaFile
         try
         {
             RejectCompanions(path);
-            var envelope = ProtectedEnvelope.Read(path);
-            key = ProtectionKey.Derive(password, envelope.Salt);
-            db = Decrypt(envelope, key);
-            return new MonetaFile(path, db, gate, ReadValidated(db)) { protection = key, fingerprint = envelope.Fingerprint };
+            var header = ProtectedEnvelope.ReadHeader(path, backup: false);
+            key = ProtectionKey.Derive(password, header.Salt);
+            db = OpenDecryptedConnection(path, key, backup: false, expectedFingerprint: null, out _, out var hash, readOnly: true);
+            return new MonetaFile(path, db, gate, ReadValidated(db)) { protection = key, fingerprint = hash };
         }
         catch
         {
@@ -129,22 +132,22 @@ public sealed partial class MonetaFile
         using var ownership = AcquireOwnership(source);
         using var pinnedSource = File.OpenRead(source);
         RejectCompanions(source);
-        var envelope = ProtectedEnvelope.Read(source);
-        using var sourceKey = ProtectionKey.Derive(password, envelope.Salt);
-        using var db = Decrypt(envelope, sourceKey);
+        var header = ProtectedEnvelope.ReadHeader(source, backup: false);
+        using var sourceKey = ProtectionKey.Derive(password, header.Salt);
+        using var db = OpenDecryptedConnection(source, sourceKey, backup: false, expectedFingerprint: null, out _, out var sourceHash, readOnly: false);
         var original = ReadValidated(db, true);
         if (original.SchemaVersion >= CurrentSchemaVersion)
             throw Error(DocumentError.InvalidData, L.Get("MonetaFile.UnknownMigration"));
         EnsureNewDestination(destination);
         using (AcquireOwnership(recoveryPath))
-            PublishBytes(recoveryPath, envelope.Bytes, null, temporary =>
+            PublishStream(recoveryPath, output => CopyFileWithProbe(source, output), null, temporary =>
             {
-                CheckOriginal(temporary, envelope.Fingerprint);
-                CheckOriginal(source, envelope.Fingerprint);
+                CheckOriginal(temporary, sourceHash);
+                CheckOriginal(source, sourceHash);
             });
         var migrated = MonetaBackup.Upgrade(db, original);
         using var destinationKey = ProtectionKey.Derive(password);
-        return PublishNew(destination, destinationKey, db, migrated, () => CheckOriginal(source, envelope.Fingerprint));
+        return PublishNew(destination, destinationKey, db, migrated, () => CheckOriginal(source, sourceHash));
     }
 
     public static MonetaFile ProtectCopy(string source, string destination, ReadOnlySpan<char> password)
@@ -177,17 +180,12 @@ public sealed partial class MonetaFile
         destination = ValidatePath(destination, false);
         using var original = OpenProtected(source, password);
         using var gate = AcquireOwnership(destination);
-        var image = Serialize(original.Connection);
-        try
+        PublishStream(destination, output => WriteSerializedPlainWithProbe(original.Connection, output), null, temporary =>
         {
-            PublishBytes(destination, image, null, temporary =>
-            {
-                using var db = OpenConnection(temporary, true);
-                VerifySnapshot(original.Snapshot, ReadValidated(db));
-                CheckOriginal(original.FilePath, original.fingerprint!);
-            });
-        }
-        finally { CryptographicOperations.ZeroMemory(image); }
+            using var db = OpenConnection(temporary, true);
+            VerifySnapshot(original.Snapshot, ReadValidated(db));
+            CheckOriginal(original.FilePath, original.fingerprint!);
+        });
         gate.Dispose();
         var reopened = Open(destination);
         try { VerifySnapshot(original.Snapshot, reopened.Snapshot); return reopened; }
@@ -210,9 +208,7 @@ public sealed partial class MonetaFile
         try
         {
             var hash = PublishEncrypted(path, db, key, snapshot, null, beforeCommit);
-            var published = ProtectedEnvelope.Read(path);
-            if (published.Fingerprint != hash) throw ProtectedEnvelope.Failure();
-            opened = Decrypt(published, key);
+            opened = OpenDecryptedConnection(path, key, backup: false, expectedFingerprint: hash, out _, out _, readOnly: true);
             var saved = ReadValidated(opened);
             VerifySnapshot(snapshot, saved);
             return new MonetaFile(path, opened, gate, saved) { protection = key.Clone(), fingerprint = hash };
@@ -230,30 +226,170 @@ public sealed partial class MonetaFile
         FinancialDocument snapshot, string? previous, Action? beforeCommit = null, BackupKind? kind = null,
         DateTimeOffset? now = null, Func<Guid, string>? generationPath = null)
     {
-        var image = Serialize(db);
+        byte[] headerBytes = new byte[ProtectedEnvelope.HeaderSize];
+        ProtectedEnvelope.BuildHeader(headerBytes, key, kind, now);
+        var isBackup = kind.HasValue;
+        var generation = new Guid(headerBytes.AsSpan(92, 16));
+        var created = DateTimeOffset.FromUnixTimeMilliseconds(BinaryPrimitives.ReadInt64LittleEndian(headerBytes.AsSpan(108, 8)));
+        var destination = generationPath?.Invoke(generation) ?? path;
+        string hash = string.Empty;
         try
         {
-            var envelope = ProtectedEnvelope.Seal(key, image, kind, now);
-            var hash = envelope.Fingerprint;
-            var generation = envelope.Generation;
-            var created = envelope.Created;
-            PublishBytes(generationPath?.Invoke(generation) ?? path, envelope.Bytes, previous, temporary =>
-            {
-                var disk = ProtectedEnvelope.Read(temporary, envelope.IsBackup);
-                if (disk.Fingerprint != hash) throw ProtectedEnvelope.Failure();
-                using var verified = Decrypt(disk, key);
-                VerifySnapshot(snapshot, ReadValidated(verified));
-                beforeCommit?.Invoke();
-            });
+            PublishStream(
+                destination,
+                output => hash = WriteEncryptedNativeWithProbe(db, key, headerBytes, output),
+                previous,
+                temporary =>
+                {
+                    WithDecryptedReadOnly(temporary, key, isBackup, hash, (verified, _, _) =>
+                    {
+                        VerifySnapshot(snapshot, ReadValidated(verified, quickCheck: previous is not null));
+                        beforeCommit?.Invoke();
+                        return true;
+                    });
+                });
             return (hash, generation, created);
         }
-        finally { CryptographicOperations.ZeroMemory(image); }
+        finally { CryptographicOperations.ZeroMemory(headerBytes); }
+    }
+
+    private static unsafe string WriteEncryptedNativeWithProbe(SqliteConnection db, ProtectionKey key, byte[] headerBytes, FileStream output)
+    {
+        var (nativePtr, payloadLength) = SerializeNative(db);
+        var chunk = ArrayPool<byte>.Shared.Rent(65536);
+        try
+        {
+            var nativeSpan = new Span<byte>((void*)nativePtr, payloadLength);
+            Span<byte> tag = stackalloc byte[16];
+            using (var cipher = key.Cipher(headerBytes.AsSpan(48, 32), "Moneta/image/v1"u8))
+                cipher.Encrypt(headerBytes.AsSpan(80, 12), nativeSpan, nativeSpan, tag, headerBytes);
+
+            using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            output.Write(headerBytes, 0, headerBytes.Length);
+            sha.AppendData(headerBytes, 0, headerBytes.Length);
+            output.Write(tag);
+            sha.AppendData(tag);
+
+            var midpoint = payloadLength / 2;
+            var probed = false;
+            var offset = 0;
+            while (offset < payloadLength)
+            {
+                var remaining = payloadLength - offset;
+                var toWrite = Math.Min(chunk.Length, remaining);
+                if (!probed && offset + toWrite >= midpoint)
+                {
+                    var beforeMid = midpoint - offset;
+                    if (beforeMid > 0)
+                    {
+                        nativeSpan.Slice(offset, beforeMid).CopyTo(chunk);
+                        output.Write(chunk, 0, beforeMid);
+                        sha.AppendData(chunk, 0, beforeMid);
+                        offset += beforeMid;
+                    }
+                    probed = true;
+                    PublicationProbe.Value?.Invoke("partial");
+                    continue;
+                }
+                nativeSpan.Slice(offset, toWrite).CopyTo(chunk);
+                output.Write(chunk, 0, toWrite);
+                sha.AppendData(chunk, 0, toWrite);
+                offset += toWrite;
+            }
+            if (!probed) PublicationProbe.Value?.Invoke("partial");
+            output.Flush(true);
+            return Convert.ToHexString(sha.GetHashAndReset());
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(chunk);
+            ArrayPool<byte>.Shared.Return(chunk);
+            ZeroNativeMemory(nativePtr, payloadLength);
+            raw.sqlite3_free(nativePtr);
+        }
+    }
+
+    private static unsafe void WriteSerializedPlainWithProbe(SqliteConnection db, FileStream output)
+    {
+        var (nativePtr, payloadLength) = SerializeNative(db);
+        var chunk = ArrayPool<byte>.Shared.Rent(65536);
+        try
+        {
+            var nativeSpan = new Span<byte>((void*)nativePtr, payloadLength);
+            var midpoint = payloadLength / 2;
+            var probed = false;
+            var offset = 0;
+            while (offset < payloadLength)
+            {
+                var toWrite = Math.Min(chunk.Length, payloadLength - offset);
+                if (!probed && offset + toWrite >= midpoint)
+                {
+                    var beforeMid = midpoint - offset;
+                    if (beforeMid > 0)
+                    {
+                        nativeSpan.Slice(offset, beforeMid).CopyTo(chunk);
+                        output.Write(chunk, 0, beforeMid);
+                        offset += beforeMid;
+                    }
+                    probed = true;
+                    PublicationProbe.Value?.Invoke("partial");
+                    continue;
+                }
+                nativeSpan.Slice(offset, toWrite).CopyTo(chunk);
+                output.Write(chunk, 0, toWrite);
+                offset += toWrite;
+            }
+            if (!probed) PublicationProbe.Value?.Invoke("partial");
+            output.Flush(true);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(chunk);
+            ArrayPool<byte>.Shared.Return(chunk);
+            ZeroNativeMemory(nativePtr, payloadLength);
+            raw.sqlite3_free(nativePtr);
+        }
+    }
+
+    private static void CopyFileWithProbe(string sourcePath, FileStream output)
+    {
+        using var input = File.OpenRead(sourcePath);
+        var total = input.Length;
+        var midpoint = total / 2;
+        var chunk = ArrayPool<byte>.Shared.Rent(65536);
+        var probed = false;
+        long copied = 0;
+        try
+        {
+            while (true)
+            {
+                var maxRead = !probed && copied < midpoint
+                    ? (int)Math.Min(chunk.Length, midpoint - copied)
+                    : chunk.Length;
+                var read = input.Read(chunk, 0, maxRead);
+                if (read == 0) break;
+                output.Write(chunk, 0, read);
+                copied += read;
+                if (!probed && copied >= midpoint)
+                {
+                    probed = true;
+                    PublicationProbe.Value?.Invoke("partial");
+                }
+            }
+            if (!probed) PublicationProbe.Value?.Invoke("partial");
+            output.Flush(true);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(chunk);
+            ArrayPool<byte>.Shared.Return(chunk);
+        }
     }
 
     // Test seam for process termination and I/O faults. No file data or key is passed.
     internal static readonly AsyncLocal<Action<string>?> PublicationProbe = new();
 
-    private static void PublishBytes(string path, byte[] bytes, string? previous, Action<string> verify)
+    private static void PublishStream(string path, Action<FileStream> writeContent, string? previous, Action<string> verify)
     {
         var temporary = Path.Combine(Path.GetDirectoryName(path)!, $".{Guid.NewGuid():N}.part");
         var owned = false;
@@ -263,10 +399,7 @@ public sealed partial class MonetaFile
             using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
                 owned = true;
-                output.Write(bytes, 0, bytes.Length / 2);
-                PublicationProbe.Value?.Invoke("partial");
-                output.Write(bytes.AsSpan(bytes.Length / 2));
-                output.Flush(true);
+                writeContent(output);
             }
             // Keep the checked bytes read-only through the rename on Windows.
             using var pin = new FileStream(temporary, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
@@ -314,6 +447,7 @@ public sealed partial class MonetaFile
             var candidate = new MonetaFile(FilePath, next, ownership, Snapshot);
             candidate.SaveCore(snapshot, changes, reconciliation, transfers, edits);
             fingerprint = PublishEncrypted(FilePath, next, protection!, candidate.Snapshot, fingerprint);
+            Execute(next, "PRAGMA query_only=ON;");
             Connection = next;
             Snapshot = candidate.Snapshot;
             ledgerLookup = candidate.ledgerLookup;

@@ -1,7 +1,9 @@
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using Moneta.Core;
+using SQLitePCL;
 
 namespace Moneta.Infrastructure.Storage;
 
@@ -122,13 +124,9 @@ internal sealed class ProtectedEnvelope
             ? MonetaFormat.ProtectedBackup : MonetaFormat.Invalid;
     }
 
-    internal static EnvelopeHeader ReadHeader(string path, bool backup = false)
+    internal static EnvelopeHeader ParseHeader(ReadOnlySpan<byte> header, long length, bool backup)
     {
-        using var stream = File.OpenRead(path);
-        var length = stream.Length;
-        Span<byte> header = stackalloc byte[HeaderSize];
-        var count = stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false);
-        var format = Inspect(header[..count], length);
+        var format = Inspect(header, length);
         if (format == MonetaFormat.FutureProtected)
             throw new DocumentException(DocumentError.UnsupportedVersion, L.Get("MonetaFile.VersionOfTheFileUnknownOrMoreRecent"));
         if (format != (backup ? MonetaFormat.ProtectedBackup : MonetaFormat.Protected)) throw Failure();
@@ -139,6 +137,99 @@ internal sealed class ProtectedEnvelope
             new Guid(header[92..108]),
             DateTimeOffset.FromUnixTimeMilliseconds(BinaryPrimitives.ReadInt64LittleEndian(header[108..])),
             (BackupKind)header[11]);
+    }
+
+    internal static EnvelopeHeader ReadHeader(string path, bool backup = false)
+    {
+        using var stream = File.OpenRead(path);
+        var length = stream.Length;
+        Span<byte> header = stackalloc byte[HeaderSize];
+        var count = stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false);
+        return ParseHeader(header[..count], length, backup);
+    }
+
+    internal static void BuildHeader(Span<byte> header, ProtectionKey key, BackupKind? kind = null, DateTimeOffset? now = null)
+    {
+        header.Clear();
+        Magic.CopyTo(header);
+        header[8] = header[10] = 1;
+        BinaryPrimitives.WriteInt32LittleEndian(header[12..], ProtectionKey.Iterations);
+        key.Salt.CopyTo(header[16..48]);
+        RandomNumberGenerator.Fill(header[48..92]);
+        if (kind.HasValue)
+        {
+            header[9] = 1;
+            header[11] = checked((byte)kind.Value);
+            Guid.NewGuid().TryWriteBytes(header[92..108]);
+            BinaryPrimitives.WriteInt64LittleEndian(header[108..], (now ?? DateTimeOffset.UtcNow).ToUnixTimeMilliseconds());
+        }
+    }
+
+    internal static unsafe IntPtr OpenNative(
+        string path,
+        ProtectionKey key,
+        bool backup,
+        string? expectedFingerprint,
+        out int payloadLength,
+        out EnvelopeHeader parsedHeader,
+        out string actualFingerprint)
+    {
+        using var stream = File.OpenRead(path);
+        var length = stream.Length;
+        Span<byte> header = stackalloc byte[HeaderSize];
+        var headerCount = stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false);
+        parsedHeader = ParseHeader(header[..headerCount], length, backup);
+        if (!CryptographicOperations.FixedTimeEquals(header[16..48], key.Salt)) throw Failure();
+        Span<byte> tag = stackalloc byte[16];
+        stream.ReadExactly(tag);
+        payloadLength = checked((int)(length - Offset));
+        if (payloadLength is < 512 or > Maximum) throw Failure();
+
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        hash.AppendData(header);
+        hash.AppendData(tag);
+
+        var native = raw.sqlite3_malloc(payloadLength);
+        if (native == IntPtr.Zero) throw new OutOfMemoryException();
+        var chunk = ArrayPool<byte>.Shared.Rent(65536);
+        var succeeded = false;
+        try
+        {
+            var nativeSpan = new Span<byte>((void*)native, payloadLength);
+            var offset = 0;
+            while (offset < payloadLength)
+            {
+                var toRead = Math.Min(chunk.Length, payloadLength - offset);
+                var read = stream.Read(chunk, 0, toRead);
+                if (read == 0) throw Failure();
+                hash.AppendData(chunk, 0, read);
+                chunk.AsSpan(0, read).CopyTo(nativeSpan.Slice(offset, read));
+                offset += read;
+            }
+            if (stream.ReadByte() != -1) throw Failure();
+            actualFingerprint = Convert.ToHexString(hash.GetHashAndReset());
+            if (expectedFingerprint is not null && !string.Equals(actualFingerprint, expectedFingerprint, StringComparison.Ordinal))
+                throw Failure();
+
+            using var cipher = key.Cipher(header[48..80], "Moneta/image/v1"u8);
+            try { cipher.Decrypt(header[80..92], nativeSpan, tag, nativeSpan, header); }
+            catch (CryptographicException) { throw Failure(); }
+
+            if (!nativeSpan.StartsWith("SQLite format 3\0"u8) || nativeSpan[18] != 1 || nativeSpan[19] != 1)
+                throw Failure();
+            succeeded = true;
+            return native;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(chunk);
+            ArrayPool<byte>.Shared.Return(chunk);
+            if (!succeeded)
+            {
+                MonetaFile.ZeroNativeMemory(native, payloadLength);
+                raw.sqlite3_free(native);
+            }
+        }
     }
 
     internal static ProtectedEnvelope Read(string path, bool backup = false)
