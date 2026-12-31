@@ -92,7 +92,7 @@ public sealed partial class MonetaFile
                 using var reader = command.ExecuteReader();
                 while (reader.Read())
                 {
-                    var value = ReadTransaction(reader, ledgerLookup, hasExtraValues: true); FinancialRules.ValidateTransaction(value, Snapshot); values.Add(value);
+                    var value = ReadTransaction(reader, ledgerLookup, hasExtraValues: true); FinancialRules.ValidateTransaction(value, Snapshot, ledgerLookup.Catalog); values.Add(value);
                 }
             }
             if (values.Count != frozen.Length) throw Error(DocumentError.InvalidData, L.Get("MonetaFile.ASelectedTransactionNoLongerExists"));
@@ -138,8 +138,15 @@ public sealed partial class MonetaFile
                 }
             }
             if (selectedCount != selected.Count) throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheSelectionContainsAnUnknownDeletedFutureAlready"));
-            var rows = pageIds.Select(id => FindTransaction(Connection, id, ledgerLookup, transaction) ?? throw Error(DocumentError.Corrupt, L.Get("MonetaFile.CandidateNotFound"))).ToArray();
-            foreach (var value in rows) FinancialRules.ValidateTransaction(value, Snapshot);
+            var byId = FindTransactionsByIds(Connection, pageIds, ledgerLookup, transaction);
+            var rows = new Transaction[pageIds.Count];
+            for (var index = 0; index < pageIds.Count; index++)
+            {
+                if (!byId.TryGetValue(pageIds[index], out var value))
+                    throw Error(DocumentError.Corrupt, L.Get("MonetaFile.CandidateNotFound"));
+                FinancialRules.ValidateTransaction(value, Snapshot, ledgerLookup.Catalog);
+                rows[index] = value;
+            }
             transaction.Commit();
             return new(Array.AsReadOnly(rows), total, offset, previous?.ExpectedClosingBalance ?? account.OpeningBalance, selectedNet, selectedCount, previous?.Id, legacy);
         }

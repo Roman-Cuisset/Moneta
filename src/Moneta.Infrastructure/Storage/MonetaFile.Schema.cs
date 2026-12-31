@@ -84,15 +84,17 @@ public sealed partial class MonetaFile
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception); }
     }
 
-    private static FinancialDocument ReadWithinTransaction(SqliteConnection connection, bool allowVersion1, SqliteTransaction transaction)
+    private static FinancialDocument ReadWithinTransaction(SqliteConnection connection, bool allowVersion1, SqliteTransaction transaction,
+        bool checkIntegrity = true, bool verifyAllAttachmentBlobs = true, IReadOnlySet<Guid>? verifyAttachmentIds = null)
     {
         if (Integer(connection, "PRAGMA application_id;", transaction) != ApplicationId)
             throw Error(DocumentError.InvalidFormat, L.Get("MonetaFile.ThisSqliteDatabaseDoesNotBelongToMoneta"));
         var version = Integer(connection, "PRAGMA user_version;", transaction);
         if (version is < 1 or > CurrentSchemaVersion) throw Error(DocumentError.UnsupportedVersion, L.Get("MonetaFile.VersionOfTheFileUnknownOrMoreRecent"));
         var hasProvenance = ValidateSchema(connection, (int)version, transaction);
-        using (var integrity = connection.CreateCommand())
+        if (checkIntegrity)
         {
+            using var integrity = connection.CreateCommand();
             integrity.Transaction = transaction;
             integrity.CommandText = "PRAGMA integrity_check;";
             using var reader = integrity.ExecuteReader();
@@ -196,7 +198,7 @@ public sealed partial class MonetaFile
         if (version >= 8) document = ReadAnalysis(connection, document, transaction, validateBudgets: version < 11);
         if (version >= 9) document = ReadAllocations(connection, document, transaction);
         if (version >= 11) document = ReadPlanning(connection, document, transaction);
-        if (version >= 12) document = document with { AttachmentDigest = VerifyAttachments(connection, transaction) };
+        if (version >= 12) document = document with { AttachmentDigest = VerifyAttachments(connection, transaction, verifyAllAttachmentBlobs, verifyAttachmentIds) };
         if (version < CurrentSchemaVersion && !allowVersion1) throw Error(DocumentError.MigrationRequired, L.Get("MonetaFile.ThisFileMustBeMigratedToANew"));
         return Freeze(document);
     }
@@ -519,10 +521,12 @@ public sealed partial class MonetaFile
         transaction.Commit();
     }
 
-    private static void WriteSnapshot(SqliteConnection connection, FinancialDocument snapshot, SqliteTransaction transaction)
+    private static void WriteSnapshot(SqliteConnection connection, FinancialDocument snapshot, SqliteTransaction transaction, FinancialDocument? baseline = null)
     {
-        using (var command = connection.CreateCommand())
+        if (baseline is null || snapshot.Name != baseline.Name || snapshot.ModifiedUtc != baseline.ModifiedUtc ||
+            snapshot.SelectedAccountId != baseline.SelectedAccountId)
         {
+            using var command = connection.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = "INSERT INTO Document(singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id) VALUES(1,'Moneta',$id,$name,$version,$version,$version,$creator,$created,$modified,$selected) ON CONFLICT(singleton) DO UPDATE SET name=excluded.name,modified_utc=excluded.modified_utc,selected_account_id=excluded.selected_account_id;";
             command.Parameters.AddWithValue("$version", CurrentSchemaVersion);
@@ -534,8 +538,21 @@ public sealed partial class MonetaFile
             command.Parameters.AddWithValue("$selected", (object?)snapshot.SelectedAccountId?.ToString("D") ?? DBNull.Value);
             command.ExecuteNonQuery();
         }
-        using (var command = connection.CreateCommand())
+        var writeCurrencies = baseline is null || !snapshot.Currencies.SequenceEqual(baseline.Currencies);
+        var writeAccounts = baseline is null || !snapshot.Accounts.SequenceEqual(baseline.Accounts);
+        if (!writeCurrencies && !writeAccounts) return;
+        if (writeCurrencies)
         {
+            var currencyOffset = Math.Max((long)snapshot.Currencies.Count,
+                Integer(connection, "SELECT COALESCE(MAX(ordinal), -1) FROM Currencies;", transaction) + 1);
+            using (var shift = connection.CreateCommand())
+            {
+                shift.Transaction = transaction;
+                shift.CommandText = "UPDATE Currencies SET ordinal=ordinal+$currencies;";
+                shift.Parameters.AddWithValue("$currencies", currencyOffset);
+                shift.ExecuteNonQuery();
+            }
+            using var command = connection.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = "INSERT INTO Currencies(code,name,decimal_places,symbol,culture_name,use_symbol,symbol_before_amount,ordinal) VALUES($code,$name,$places,$symbol,$culture,$use,$before,$ordinal) ON CONFLICT(code) DO UPDATE SET name=excluded.name,symbol=excluded.symbol,culture_name=excluded.culture_name,use_symbol=excluded.use_symbol,symbol_before_amount=excluded.symbol_before_amount,ordinal=excluded.ordinal;";
             var code = command.Parameters.Add("$code", SqliteType.Text);
@@ -546,20 +563,6 @@ public sealed partial class MonetaFile
             var use = command.Parameters.Add("$use", SqliteType.Integer);
             var before = command.Parameters.Add("$before", SqliteType.Integer);
             var ordinal = command.Parameters.Add("$ordinal", SqliteType.Integer);
-            // Shift strictly above both the final range and the current maximum ordinal to prevent
-            // UNIQUE(ordinal) collisions after mid-list account deletions.
-            var currencyOffset = Math.Max((long)snapshot.Currencies.Count,
-                Integer(connection, "SELECT COALESCE(MAX(ordinal), -1) FROM Currencies;", transaction) + 1);
-            var accountOffset = Math.Max((long)snapshot.Accounts.Count,
-                Integer(connection, "SELECT COALESCE(MAX(ordinal), -1) FROM Accounts;", transaction) + 1);
-            using (var shift = connection.CreateCommand())
-            {
-                shift.Transaction = transaction;
-                shift.CommandText = "UPDATE Currencies SET ordinal=ordinal+$currencies; UPDATE Accounts SET ordinal=ordinal+$accounts;";
-                shift.Parameters.AddWithValue("$currencies", currencyOffset);
-                shift.Parameters.AddWithValue("$accounts", accountOffset);
-                shift.ExecuteNonQuery();
-            }
             for (var index = 0; index < snapshot.Currencies.Count; index++)
             {
                 var currency = snapshot.Currencies[index];
@@ -569,8 +572,20 @@ public sealed partial class MonetaFile
                 command.ExecuteNonQuery();
             }
         }
-        using (var command = connection.CreateCommand())
+        if (writeAccounts)
         {
+            // Shift strictly above both the final range and the current maximum ordinal to prevent
+            // UNIQUE(ordinal) collisions after mid-list account deletions.
+            var accountOffset = Math.Max((long)snapshot.Accounts.Count,
+                Integer(connection, "SELECT COALESCE(MAX(ordinal), -1) FROM Accounts;", transaction) + 1);
+            using (var shift = connection.CreateCommand())
+            {
+                shift.Transaction = transaction;
+                shift.CommandText = "UPDATE Accounts SET ordinal=ordinal+$accounts;";
+                shift.Parameters.AddWithValue("$accounts", accountOffset);
+                shift.ExecuteNonQuery();
+            }
+            using var command = connection.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = """
                 INSERT INTO Accounts(account_id,name,type,native_code,opening_minor,notes,created_utc,modified_utc,ordinal,is_archived,bank_name,bank_reference,holder,bank_coordinates)

@@ -17,10 +17,11 @@ public sealed partial class MonetaFile
     private sealed class LedgerLookup(FinancialDocument metadata)
     {
         public readonly bool HasExtraFields = metadata.SchemaVersion >= 13;
-        public readonly Dictionary<Guid, Account> Accounts = metadata.Accounts.ToDictionary(value => value.Id);
-        public readonly Dictionary<Guid, LedgerCategory> Categories = metadata.Categories.ToDictionary(value => value.Id);
-        public readonly Dictionary<Guid, LedgerPayee> Payees = metadata.Payees.ToDictionary(value => value.Id);
-        public readonly Dictionary<Guid, PaymentMethod> Methods = metadata.PaymentMethods.ToDictionary(value => value.Id);
+        public readonly FinancialRules.TransactionCatalog Catalog = new(metadata);
+        public Dictionary<Guid, Account> Accounts => Catalog.Accounts;
+        public Dictionary<Guid, LedgerCategory> Categories => Catalog.Categories;
+        public Dictionary<Guid, LedgerPayee> Payees => Catalog.Payees;
+        public Dictionary<Guid, PaymentMethod> Methods => Catalog.Methods;
     }
 
     private static FinancialDocument ReadCatalog(SqliteConnection connection, FinancialDocument metadata, SqliteTransaction transaction)
@@ -50,25 +51,40 @@ public sealed partial class MonetaFile
         return metadata with { Categories = categories.AsReadOnly(), Payees = payees.AsReadOnly(), PaymentMethods = methods.AsReadOnly() };
     }
 
-    private static void WriteCatalog(SqliteConnection connection, FinancialDocument metadata, SqliteTransaction transaction)
+    private static void WriteCatalog(SqliteConnection connection, FinancialDocument metadata, SqliteTransaction transaction, FinancialDocument? baseline = null)
     {
+        var writeCategories = baseline is null || !metadata.Categories.SequenceEqual(baseline.Categories);
+        var writePayees = baseline is null || !metadata.Payees.SequenceEqual(baseline.Payees);
+        var writeMethods = baseline is null || !metadata.PaymentMethods.SequenceEqual(baseline.PaymentMethods);
+        if (!writeCategories && !writePayees && !writeMethods) return;
         // Names and ordinals can be reordered without transient unique-key collisions.
-        foreach (var table in new[] { "Categories", "Payees", "PaymentMethods" })
+        if (writeCategories)
         {
-            using var shift = connection.CreateCommand();
-            shift.Transaction = transaction;
-            var count = table == "Categories" ? metadata.Categories.Count : table == "Payees" ? metadata.Payees.Count : metadata.PaymentMethods.Count;
-            shift.CommandText = $"UPDATE {table} SET ordinal=ordinal+$count+(SELECT COUNT(*) FROM {table}),name_key='~temporary:'||" +
-                (table == "Categories" ? "category_id" : table == "Payees" ? "payee_id" : "payment_method_id") + ";";
-            shift.Parameters.AddWithValue("$count", count);
-            shift.ExecuteNonQuery();
+            ShiftCatalogTable(connection, transaction, "Categories", "category_id", metadata.Categories.Count);
+            foreach (var item in metadata.Categories.Select((value, index) => (value, index)).OrderBy(item => item.value.ParentId.HasValue))
+                WriteReference(connection, transaction, "Categories", "category_id", item.value.Id, item.value.Name, item.index, item.value.ParentId);
         }
-        foreach (var item in metadata.Categories.Select((value, index) => (value, index)).OrderBy(item => item.value.ParentId.HasValue))
-            WriteReference(connection, transaction, "Categories", "category_id", item.value.Id, item.value.Name, item.index, item.value.ParentId);
-        for (var index = 0; index < metadata.Payees.Count; index++)
-            WriteReference(connection, transaction, "Payees", "payee_id", metadata.Payees[index].Id, metadata.Payees[index].Name, index);
-        for (var index = 0; index < metadata.PaymentMethods.Count; index++)
-            WriteReference(connection, transaction, "PaymentMethods", "payment_method_id", metadata.PaymentMethods[index].Id, metadata.PaymentMethods[index].Name, index);
+        if (writePayees)
+        {
+            ShiftCatalogTable(connection, transaction, "Payees", "payee_id", metadata.Payees.Count);
+            for (var index = 0; index < metadata.Payees.Count; index++)
+                WriteReference(connection, transaction, "Payees", "payee_id", metadata.Payees[index].Id, metadata.Payees[index].Name, index);
+        }
+        if (writeMethods)
+        {
+            ShiftCatalogTable(connection, transaction, "PaymentMethods", "payment_method_id", metadata.PaymentMethods.Count);
+            for (var index = 0; index < metadata.PaymentMethods.Count; index++)
+                WriteReference(connection, transaction, "PaymentMethods", "payment_method_id", metadata.PaymentMethods[index].Id, metadata.PaymentMethods[index].Name, index);
+        }
+    }
+
+    private static void ShiftCatalogTable(SqliteConnection connection, SqliteTransaction transaction, string table, string idColumn, int count)
+    {
+        using var shift = connection.CreateCommand();
+        shift.Transaction = transaction;
+        shift.CommandText = $"UPDATE {table} SET ordinal=ordinal+$count+(SELECT COUNT(*) FROM {table}),name_key='~temporary:'||{idColumn};";
+        shift.Parameters.AddWithValue("$count", count);
+        shift.ExecuteNonQuery();
     }
 
     private static void WriteReference(SqliteConnection connection, SqliteTransaction transaction, string table, string idColumn, Guid id, string name, int ordinal, Guid? parent = null)
@@ -114,13 +130,15 @@ public sealed partial class MonetaFile
             var columns = metadata.SchemaVersion >= 13 ? TransactionColumns13 : metadata.SchemaVersion >= 4 ? TransactionColumns : LegacyTransactionColumns;
             command.CommandText = $"SELECT {columns} FROM Transactions ORDER BY transaction_id COLLATE BINARY;";
             using var reader = command.ExecuteReader();
+            var hasExtra = metadata.SchemaVersion >= 13;
             while (reader.Read())
             {
-                var value = ReadTransaction(reader, lookup, metadata.SchemaVersion >= 13);
-                FinancialRules.ValidateTransaction(value, metadata);
+                var value = ReadTransaction(reader, lookup, hasExtra);
+                FinancialRules.ValidateTransaction(value, metadata, lookup.Catalog);
                 HashValue(digest, "transaction");
-                for (var index = 0; index < Math.Min(reader.FieldCount, 19); index++)
-                    HashValue(digest, reader.IsDBNull(index) ? null : Convert.ToString(reader.GetValue(index), CultureInfo.InvariantCulture));
+                var hashedFields = Math.Min(reader.FieldCount, 19);
+                for (var index = 0; index < hashedFields; index++)
+                    HashColumn(digest, reader, index);
                 if (value.ExtraValues is { } extra)
                 {
                     HashValue(digest, "extra-values");
@@ -128,8 +146,9 @@ public sealed partial class MonetaFile
                 }
                 if (!value.IsDeleted)
                 {
-                    balances[value.AccountId] = checked(balances[value.AccountId] + FinancialRules.SignedAmount(value));
-                    if (value.Status != ReconciliationStatus.Unmarked) pointed[value.AccountId] = checked(pointed[value.AccountId] + FinancialRules.SignedAmount(value));
+                    var signed = FinancialRules.SignedAmount(value);
+                    balances[value.AccountId] = checked(balances[value.AccountId] + signed);
+                    if (value.Status != ReconciliationStatus.Unmarked) pointed[value.AccountId] = checked(pointed[value.AccountId] + signed);
                 }
                 count = checked(count + 1);
             }
@@ -153,21 +172,42 @@ public sealed partial class MonetaFile
 
     private static void HashValue(IncrementalHash digest, string? value)
     {
-        Span<byte> length = stackalloc byte[4];
-        BinaryPrimitives.WriteInt32LittleEndian(length, value is null ? -1 : Encoding.UTF8.GetByteCount(value));
-        digest.AppendData(length);
-        if (value is not null)
+        if (value is null)
         {
-            var size = Encoding.UTF8.GetByteCount(value);
-            byte[]? rented = null;
-            Span<byte> bytes = size <= 512 ? stackalloc byte[size] : (rented = ArrayPool<byte>.Shared.Rent(size));
-            try
-            {
-                var written = Encoding.UTF8.GetBytes(value.AsSpan(), bytes);
-                digest.AppendData(bytes[..written]);
-            }
-            finally { if (rented is not null) ArrayPool<byte>.Shared.Return(rented); }
+            Span<byte> nullLength = stackalloc byte[4];
+            BinaryPrimitives.WriteInt32LittleEndian(nullLength, -1);
+            digest.AppendData(nullLength);
+            return;
         }
+        var size = Encoding.UTF8.GetByteCount(value);
+        var total = 4 + size;
+        byte[]? rented = null;
+        Span<byte> bytes = total <= 516 ? stackalloc byte[total] : (rented = ArrayPool<byte>.Shared.Rent(total));
+        try
+        {
+            BinaryPrimitives.WriteInt32LittleEndian(bytes, size);
+            var written = Encoding.UTF8.GetBytes(value.AsSpan(), bytes[4..]);
+            digest.AppendData(bytes[..(4 + written)]);
+        }
+        finally { if (rented is not null) ArrayPool<byte>.Shared.Return(rented); }
+    }
+
+    private static void HashInt64(IncrementalHash digest, long value)
+    {
+        Span<byte> buffer = stackalloc byte[32];
+        if (!value.TryFormat(buffer[4..], out var written, default, CultureInfo.InvariantCulture))
+            throw new InvalidOperationException();
+        BinaryPrimitives.WriteInt32LittleEndian(buffer, written);
+        digest.AppendData(buffer[..(4 + written)]);
+    }
+
+    private static void HashColumn(IncrementalHash digest, SqliteDataReader reader, int index)
+    {
+        if (reader.IsDBNull(index)) { HashValue(digest, null); return; }
+        var fieldType = reader.GetFieldType(index);
+        if (fieldType == typeof(string)) HashValue(digest, reader.GetString(index));
+        else if (fieldType == typeof(long)) HashInt64(digest, reader.GetInt64(index));
+        else HashValue(digest, Convert.ToString(reader.GetValue(index), CultureInfo.InvariantCulture));
     }
 
     private static Transaction ReadTransaction(SqliteDataReader reader, LedgerLookup lookup, bool hasExtraValues = false)
@@ -175,7 +215,10 @@ public sealed partial class MonetaFile
         var account = lookup.Accounts[ReadGuid(reader.GetString(1))];
         if (reader.GetString(5) != account.Currency.Code) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.IncoherentTransactionNativeCurrency"));
         var dateText = reader.GetString(2);
-        if (!DateOnly.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) || date == default || date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) != dateText)
+        Span<char> canonicalDate = stackalloc char[10];
+        if (!DateOnly.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ||
+            date == default || !date.TryFormat(canonicalDate, out var dateLen, "yyyy-MM-dd", CultureInfo.InvariantCulture) ||
+            !dateText.AsSpan().SequenceEqual(canonicalDate[..dateLen]))
             throw Error(DocumentError.Corrupt, L.Get("MonetaFile.DateOfNonCanonicalTransaction"));
         Guid? OptionalId(int index) => reader.IsDBNull(index) ? null : ReadGuid(reader.GetString(index));
         var payee = OptionalId(9); var category = OptionalId(10); var subcategory = OptionalId(11); var method = OptionalId(12);
@@ -202,7 +245,7 @@ public sealed partial class MonetaFile
         {
             using var transaction = Connection.BeginTransaction(deferred: true);
             var value = FindTransaction(Connection, id, ledgerLookup, transaction);
-            if (value is not null) FinancialRules.ValidateTransaction(value, Snapshot);
+            if (value is not null) FinancialRules.ValidateTransaction(value, Snapshot, ledgerLookup.Catalog);
             transaction.Commit();
             return value is { IsDeleted: true } && !includeDeleted ? null : value;
         }
@@ -217,6 +260,33 @@ public sealed partial class MonetaFile
         command.Parameters.AddWithValue("$id", id.ToString("D"));
         using var reader = command.ExecuteReader();
         return reader.Read() ? ReadTransaction(reader, lookup, lookup.HasExtraFields) : null;
+    }
+
+    private static Dictionary<Guid, Transaction> FindTransactionsByIds(SqliteConnection connection, IReadOnlyList<Guid> ids, LedgerLookup lookup, SqliteTransaction transaction)
+    {
+        var result = new Dictionary<Guid, Transaction>(ids.Count);
+        if (ids.Count == 0) return result;
+        var columns = lookup.HasExtraFields ? TransactionColumns13 : TransactionColumns;
+        foreach (var chunk in ids.Chunk(128))
+        {
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            var names = new string[chunk.Length];
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                var paramName = "$id" + i.ToString(CultureInfo.InvariantCulture);
+                names[i] = paramName;
+                command.Parameters.AddWithValue(paramName, chunk[i].ToString("D"));
+            }
+            command.CommandText = $"SELECT {columns} FROM Transactions WHERE transaction_id IN ({string.Join(',', names)});";
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                var value = ReadTransaction(reader, lookup, lookup.HasExtraFields);
+                result[value.Id] = value;
+            }
+        }
+        return result;
     }
 
     private static void ApplyChanges(SqliteConnection connection, FinancialDocument metadata, IReadOnlyCollection<TransactionChange> changes, SqliteTransaction transaction, bool creating, FinancialDocument? baseline = null)

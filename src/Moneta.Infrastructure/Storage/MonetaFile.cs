@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 using Microsoft.Data.Sqlite;
@@ -141,15 +142,61 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         {
             gate = AcquireOwnership(path);
             ValidateSignature(path);
-            using (var diagnostic = OpenConnection(path, true)) _ = ReadValidated(diagnostic);
+            FinancialDocument diagnosticSnapshot;
+            bool beforeHasRecovery;
+            (byte WriteVersion, uint ChangeCounter, long Length) beforeStamp = default;
+            long beforeSchemaVersion = 0, beforePageCount = 0;
+            using (var diagnostic = OpenConnection(path, true))
+            {
+                diagnosticSnapshot = ReadValidated(diagnostic);
+                beforeHasRecovery = StorageCompanions.HasRecoveryFiles(path);
+                if (!beforeHasRecovery)
+                {
+                    beforeStamp = ReadSqliteHeaderStamp(path);
+                    beforeSchemaVersion = Integer(diagnostic, "PRAGMA schema_version;");
+                    beforePageCount = Integer(diagnostic, "PRAGMA page_count;");
+                }
+            }
             connection = OpenConnection(path, false);
-            var result = new MonetaFile(path, connection, gate, ReadValidated(connection));
+            var snapshot = CanReuseDiagnosticSnapshot(path, connection, beforeHasRecovery, beforeStamp, beforeSchemaVersion, beforePageCount)
+                ? diagnosticSnapshot
+                : ReadValidated(connection);
+            var result = new MonetaFile(path, connection, gate, snapshot);
             connection = null;
             gate = null;
             return result;
         }
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception); }
         finally { connection?.Dispose(); gate?.Dispose(); }
+    }
+
+    private static (byte WriteVersion, uint ChangeCounter, long Length) ReadSqliteHeaderStamp(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        Span<byte> header = stackalloc byte[28];
+        if (stream.Read(header) != header.Length)
+            throw Error(DocumentError.Corrupt, L.Get("MonetaFile.SqliteSignatureAbsentOrTruncatedNoFileWas"));
+        return (header[18], BinaryPrimitives.ReadUInt32BigEndian(header[24..28]), stream.Length);
+    }
+
+    private static bool CanReuseDiagnosticSnapshot(
+        string path,
+        SqliteConnection connection,
+        bool beforeHasRecovery,
+        (byte WriteVersion, uint ChangeCounter, long Length) beforeStamp,
+        long beforeSchemaVersion,
+        long beforePageCount)
+    {
+        if (beforeHasRecovery) return false;
+        if (File.Exists(path + "-journal")) return false;
+        var walPath = path + "-wal";
+        if (File.Exists(walPath) && new FileInfo(walPath).Length != 0) return false;
+        var afterStamp = ReadSqliteHeaderStamp(path);
+        var expectedCounter = unchecked(beforeStamp.ChangeCounter + (beforeStamp.WriteVersion == 2 ? 0u : 1u));
+        return afterStamp.Length == beforeStamp.Length &&
+               afterStamp.ChangeCounter == expectedCounter &&
+               Integer(connection, "PRAGMA schema_version;") == beforeSchemaVersion &&
+               Integer(connection, "PRAGMA page_count;") == beforePageCount;
     }
 
     public static FinancialDocument Inspect(string path)
@@ -212,8 +259,19 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         try
         {
             using var transaction = Connection.BeginTransaction();
-            var persisted = ReadWithinTransaction(Connection, false, transaction);
-            if (!SameSnapshot(Snapshot, persisted))
+            var externallyChanged = ReadDataVersion(transaction) != draftDataVersion;
+            if (!externallyChanged &&
+                changes.Count == 0 &&
+                reconciliation.IsEmpty &&
+                transfers.Count == 0 &&
+                (attachments is null || attachments.Count == 0) &&
+                SameEditableState(Snapshot, snapshot))
+            {
+                transaction.Commit();
+                return;
+            }
+            var persisted = externallyChanged ? ReadWithinTransaction(Connection, false, transaction) : Snapshot;
+            if (externallyChanged && !SameSnapshot(Snapshot, persisted))
                 throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheDocumentHasBeenModifiedByAnotherSqlite"));
             ValidateCategoryParentChanges(persisted, categories, transaction);
             RemoveObsoleteBudgets(Connection, transaction, snapshot, persisted);
@@ -222,8 +280,8 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             ValidateReconciliationChanges(Connection, snapshot, changes, reconciliation, transaction, creating: false, baseline: persisted);
             ValidateTransferChanges(Connection, snapshot, changes, transfers, transaction, creating: false, baseline: persisted);
             ValidateInvestmentEdit(Connection, transaction, persisted, snapshot.Investments);
-            WriteSnapshot(Connection, snapshot, transaction);
-            WriteCatalog(Connection, snapshot, transaction);
+            WriteSnapshot(Connection, snapshot, transaction, persisted);
+            WriteCatalog(Connection, snapshot, transaction, persisted);
             WriteExtraDefinitions(Connection, transaction, snapshot, persisted);
             WriteReconciliationChanges(Connection, snapshot, reconciliation, transaction);
             ApplyChanges(Connection, snapshot, changes, transaction, creating: false, persisted);
@@ -235,11 +293,24 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             WriteAllocations(Connection, transaction, snapshot, persisted, changes);
             // Rows absent from the new catalogue still have their shifted ordinals.
             // Foreign keys reject any residual use, including historical tombstones.
-            Execute(Connection, $"DELETE FROM Categories WHERE ordinal>={snapshot.Categories.Count};" +
-                $"DELETE FROM Payees WHERE ordinal>={snapshot.Payees.Count};" +
-                $"DELETE FROM PaymentMethods WHERE ordinal>={snapshot.PaymentMethods.Count};", transaction);
+            if (!snapshot.Categories.SequenceEqual(persisted.Categories) ||
+                !snapshot.Payees.SequenceEqual(persisted.Payees) ||
+                !snapshot.PaymentMethods.SequenceEqual(persisted.PaymentMethods))
+            {
+                Execute(Connection, $"DELETE FROM Categories WHERE ordinal>={snapshot.Categories.Count};" +
+                    $"DELETE FROM Payees WHERE ordinal>={snapshot.Payees.Count};" +
+                    $"DELETE FROM PaymentMethods WHERE ordinal>={snapshot.PaymentMethods.Count};", transaction);
+            }
             ApplyAttachments(Connection, transaction, attachments);
-            var saved = ReadWithinTransaction(Connection, false, transaction);
+            HashSet<Guid>? addedAttachmentIds = null;
+            if (attachments is { Count: > 0 })
+            {
+                foreach (var edit in attachments)
+                    if (edit is AttachmentEdit.Add add) (addedAttachmentIds ??= []).Add(add.Id);
+            }
+            var saved = externallyChanged
+                ? ReadWithinTransaction(Connection, false, transaction)
+                : ReadWithinTransaction(Connection, false, transaction, checkIntegrity: false, verifyAllAttachmentBlobs: false, verifyAttachmentIds: addedAttachmentIds);
             var savedLookup = new LedgerLookup(saved);
             var savedDataVersion = ReadDataVersion(transaction);
             transaction.Commit();
@@ -298,6 +369,27 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             if (File.Exists(path + suffix) || Directory.Exists(path + suffix))
                 throw Error(DocumentError.DestinationExists, L.Get("MonetaFile.TheDestinationOrASqliteJournalAlreadyExists"));
     }
+
+    private static bool SameEditableState(FinancialDocument expected, FinancialDocument actual) =>
+        expected.Id == actual.Id && expected.Name == actual.Name &&
+        expected.CreatedUtc == actual.CreatedUtc && expected.ModifiedUtc == actual.ModifiedUtc &&
+        expected.SchemaVersion == actual.SchemaVersion && expected.SelectedAccountId == actual.SelectedAccountId &&
+        expected.Currencies.SequenceEqual(actual.Currencies) && expected.Accounts.SequenceEqual(actual.Accounts) &&
+        expected.Categories.SequenceEqual(actual.Categories) &&
+        expected.Payees.SequenceEqual(actual.Payees) &&
+        expected.PaymentMethods.SequenceEqual(actual.PaymentMethods) &&
+        expected.RemovedCategories.Count == 0 && actual.RemovedCategories.Count == 0 &&
+        expected.ReparentedCategories.Count == 0 && actual.ReparentedCategories.Count == 0 &&
+        expected.RemovedPayees.Count == 0 && actual.RemovedPayees.Count == 0 &&
+        expected.RemovedMethods.Count == 0 && actual.RemovedMethods.Count == 0 &&
+        expected.ExtraFieldDefinitions.SequenceEqual(actual.ExtraFieldDefinitions) &&
+        expected.Investments.ContentEquals(actual.Investments) &&
+        expected.Schedules.OrderBy(value => value.Id).SequenceEqual(actual.Schedules.OrderBy(value => value.Id)) &&
+        expected.ScheduleHistory.OrderBy(value => (value.PlanId, value.Number, value.Step))
+            .SequenceEqual(actual.ScheduleHistory.OrderBy(value => (value.PlanId, value.Number, value.Step))) &&
+        SameAnalysis(expected, actual) &&
+        SamePlanning(expected, actual) &&
+        expected.Allocations.OrderBy(x => x.TransactionId).SequenceEqual(actual.Allocations.OrderBy(x => x.TransactionId));
 
     private static bool SameSnapshot(FinancialDocument expected, FinancialDocument actual) =>
         expected.Id == actual.Id && expected.Name == actual.Name &&

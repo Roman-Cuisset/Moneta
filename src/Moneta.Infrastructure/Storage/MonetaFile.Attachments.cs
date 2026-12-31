@@ -77,7 +77,8 @@ public sealed partial class MonetaFile
         return info;
     }
 
-    private static string? VerifyAttachments(SqliteConnection db, SqliteTransaction transaction)
+    private static string? VerifyAttachments(SqliteConnection db, SqliteTransaction transaction,
+        bool verifyAllBlobs = true, IReadOnlySet<Guid>? verifyBlobIds = null)
     {
         using var command = db.CreateCommand();
         command.Transaction = transaction;
@@ -90,8 +91,11 @@ public sealed partial class MonetaFile
         {
             var info = Describe(reader);
             if (++count > MaxAttachments || (total += info.Length) > MaxAttachmentTotal) throw BadAttachment();
-            using var blob = new SqliteBlob(db, "Attachments", "content", reader.GetInt64(5), readOnly: true);
-            if (Convert.ToHexString(SHA256.HashData(blob)) != info.Sha256) throw BadAttachment();
+            if (verifyAllBlobs || (verifyBlobIds is not null && verifyBlobIds.Contains(info.Id)))
+            {
+                using var blob = new SqliteBlob(db, "Attachments", "content", reader.GetInt64(5), readOnly: true);
+                if (Convert.ToHexString(SHA256.HashData(blob)) != info.Sha256) throw BadAttachment();
+            }
             digest.AppendData(JsonSerializer.SerializeToUtf8Bytes(info));
         }
         return count == 0 ? null : Convert.ToHexString(digest.GetHashAndReset());

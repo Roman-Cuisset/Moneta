@@ -37,16 +37,26 @@ public sealed partial class MonetaFile
             var balance = account.OpeningBalance;
             var pointedBalance = account.OpeningBalance;
             decimal unmarkedAmount = 0;
-            // Retain a bounded tail during the totals scan for the most recent pages.
+            // Retain a bounded tail during the totals scan for the most recent pages,
+            // or capture the chronological window directly when offset is known upfront.
             const int RecentWindowLimit = 1000;
             var tailLength = (long)offset + pageSize;
             var latestRows = newestFirst && tailLength <= RecentWindowLimit
                 ? new (Guid Id, decimal PriorBalance)[(int)tailLength]
                 : null;
+            var captureChronological = !newestFirst && anchorId is null;
+            var chronoPageIds = captureChronological ? new List<Guid>(pageSize) : null;
+            var chronoBefore = account.OpeningBalance;
+            var chronoCapturedBefore = false;
             foreach (var value in StreamEffectiveRows(account, overlay, pendingRows, transaction))
             {
                 if (value.Id == anchorId) anchorIndex = count;
                 if (latestRows is not null) latestRows[(int)(count % latestRows.Length)] = (value.Id, balance);
+                if (chronoPageIds is not null)
+                {
+                    if (count == offset) { chronoBefore = balance; chronoCapturedBefore = true; }
+                    if (count >= offset && chronoPageIds.Count < pageSize) chronoPageIds.Add(value.Id);
+                }
                 balance = checked(balance + value.SignedAmount);
                 if (value.Status == ReconciliationStatus.Unmarked) unmarkedAmount = checked(unmarkedAmount + value.SignedAmount);
                 else pointedBalance = checked(pointedBalance + value.SignedAmount);
@@ -66,6 +76,11 @@ public sealed partial class MonetaFile
                 for (var index = chronologicalStart; index < chronologicalStart + pageLength; index++)
                     pageIds.Add(latestRows[(int)(index % latestRows.Length)].Id);
             }
+            else if (chronoPageIds is not null && pageLength > 0 && actualOffset == offset && chronoCapturedBefore && chronoPageIds.Count == pageLength)
+            {
+                before = chronoBefore;
+                pageIds.AddRange(chronoPageIds);
+            }
             else if (pageLength > 0)
             {
                 long index = 0;
@@ -80,13 +95,18 @@ public sealed partial class MonetaFile
             if (newestFirst) pageIds.Reverse();
             var lookup = ledgerLookup;
             var rows = new List<Transaction>(pageIds.Count);
+            var storedIds = new List<Guid>(pageIds.Count);
+            foreach (var id in pageIds)
+                if (!overlay.ContainsKey(id)) storedIds.Add(id);
+            var storedById = FindTransactionsByIds(Connection, storedIds, lookup, transaction);
             foreach (var id in pageIds)
             {
                 if (overlay.TryGetValue(id, out var draft)) rows.Add(draft);
                 else
                 {
-                    var value = FindTransaction(Connection, id, lookup, transaction) ?? throw Error(DocumentError.Corrupt, L.Get("MonetaFile.AnTransactionOnThePageCouldNotBe"));
-                    FinancialRules.ValidateTransaction(value, Snapshot);
+                    if (!storedById.TryGetValue(id, out var value))
+                        throw Error(DocumentError.Corrupt, L.Get("MonetaFile.AnTransactionOnThePageCouldNotBe"));
+                    FinancialRules.ValidateTransaction(value, Snapshot, lookup.Catalog);
                     rows.Add(value);
                 }
             }

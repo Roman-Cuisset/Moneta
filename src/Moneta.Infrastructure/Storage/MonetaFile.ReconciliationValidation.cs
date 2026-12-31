@@ -11,14 +11,44 @@ public sealed partial class MonetaFile
         FinancialDocument metadata, LedgerLookup lookup, IncrementalHash digest, SqliteTransaction transaction)
     {
         long sessionCount = 0, eventCount = 0;
+        var sessionsById = new Dictionary<Guid, ReconciliationSession>();
+        var auditCounts = new Dictionary<Guid, (long Validated, long Reopened)>();
+        using (var audits = connection.CreateCommand())
+        {
+            audits.Transaction = transaction;
+            audits.CommandText = "SELECT session_id,kind,COUNT(*) FROM ReconciliationHistory WHERE session_id IS NOT NULL GROUP BY session_id,kind;";
+            using var auditReader = audits.ExecuteReader();
+            while (auditReader.Read())
+            {
+                var sid = ReadGuid(auditReader.GetString(0));
+                var kind = auditReader.GetInt64(1);
+                var count = auditReader.GetInt64(2);
+                auditCounts.TryGetValue(sid, out var currentCounts);
+                if (kind == 0) auditCounts[sid] = (count, currentCounts.Reopened);
+                else if (kind == 1) auditCounts[sid] = (currentCounts.Validated, count);
+                else throw new ArgumentException(L.Get("MonetaFile.InconsistentSurveyAudit"));
+            }
+        }
+        ReconciliationSession? GetSessionCached(Guid id)
+        {
+            if (sessionsById.TryGetValue(id, out var cached)) return cached;
+            var loaded = FindSession(connection, id, lookup, transaction);
+            if (loaded is not null) sessionsById[id] = loaded;
+            return loaded;
+        }
+        var hasExtra = lookup.HasExtraFields;
+        var txColumnsPrefixed = string.Join(",", (hasExtra ? TransactionColumns13 : TransactionColumns).Split(',').Select(c => "t." + c));
+        var entryColOffset = hasExtra ? 20 : 19;
         using (var command = connection.CreateCommand())
         {
             command.Transaction = transaction; command.CommandText = $"SELECT {SessionColumns} FROM Reconciliations ORDER BY session_id COLLATE BINARY;";
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
-                var session = ReadSession(reader, lookup); var account = lookup.Accounts[session.AccountId];
-                var previous = session.PreviousSessionId is { } previousId ? FindSession(connection, previousId, lookup, transaction) : null;
+                var session = ReadSession(reader, lookup);
+                sessionsById[session.Id] = session;
+                var account = lookup.Accounts[session.AccountId];
+                var previous = session.PreviousSessionId is { } previousId ? GetSessionCached(previousId) : null;
                 // Validate headers with an empty, balanced projection; the actual exact sum is streamed below.
                 ReconciliationRules.ValidateSession(session with { ExpectedClosingBalance = session.OpeningBalance, CalculatedBalance = session.OpeningBalance }, account, previous, Array.Empty<ReconciliationEntry>());
                 if (previous is not null && (previous.ValidatedUtc > session.ValidatedUtc ||
@@ -27,42 +57,45 @@ public sealed partial class MonetaFile
                     throw new ArgumentException(L.Get("MonetaFile.ChronologyOrOrderToReopenInvalidRecords"));
                 var calculated = session.OpeningBalance;
                 HashReader(digest, "session", reader);
-                foreach (var entry in StreamEntries(connection, session.Id, metadata, lookup, transaction, digest))
+                var sessionIdText = session.Id.ToString("D");
+                using (var entriesCommand = connection.CreateCommand())
                 {
-                    var original = entry.Original;
-                    if (original.AccountId != session.AccountId || original.Date > session.StatementDate || original.IsDeleted ||
-                        original.Status is not (ReconciliationStatus.Unmarked or ReconciliationStatus.Marked) || original.ReconciliationId is not null ||
-                        original.ModifiedUtc > session.ValidatedUtc)
-                        throw new ArgumentException(L.Get("MonetaFile.MemberOfTheIneligibleList"));
-                    calculated = checked(calculated + FinancialRules.SignedAmount(original));
-                    var current = FindTransaction(connection, original.Id, lookup, transaction) ?? throw new ArgumentException(L.Get("MonetaFile.MemberOfTheMissingStatement"));
-                    if (current.AccountId != session.AccountId || current.CreatedUtc != original.CreatedUtc ||
-                        current.Revision <= original.Revision || current.ModifiedUtc < original.ModifiedUtc)
-                        throw new ArgumentException(L.Get("MonetaFile.IncoherentIdentityOrHistoricalRevision"));
-                    if (session.State == ReconciliationSessionState.Validated &&
-                        (!ReconciliationRules.FinancialPayloadEquals(current, original) || current.Status != ReconciliationStatus.Reconciled ||
-                        current.ReconciliationId != session.Id || current.Revision != checked(original.Revision + 1) || current.MarkedOn is null ||
-                        (original.MarkedOn is not null && current.MarkedOn != original.MarkedOn)))
-                        throw new ArgumentException(L.Get("MonetaFile.TheActiveContentDoesNotCorrespondToIts"));
-                    if (session.State == ReconciliationSessionState.Reopened && current.Revision < checked(original.Revision + 2))
-                        throw new ArgumentException(L.Get("MonetaFile.ReviewOfReopeningAbsent"));
+                    entriesCommand.Transaction = transaction;
+                    entriesCommand.CommandText = $"SELECT {txColumnsPrefixed},e.transaction_id,e.snapshot_version,e.snapshot_json FROM ReconciliationEntries e LEFT JOIN Transactions t ON t.transaction_id=e.transaction_id WHERE e.session_id=$id ORDER BY e.transaction_id COLLATE BINARY;";
+                    entriesCommand.Parameters.AddWithValue("$id", sessionIdText);
+                    using var entryReader = entriesCommand.ExecuteReader();
+                    while (entryReader.Read())
+                    {
+                        if (entryReader.GetInt64(entryColOffset + 1) != 1) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownInstantVersion"));
+                        var entryTxIdText = entryReader.GetString(entryColOffset);
+                        var json = entryReader.GetString(entryColOffset + 2);
+                        var original = DecodeOperationSnapshot(json, metadata, lookup);
+                        if (original.Id != ReadGuid(entryTxIdText)) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.IdentityOfTheIncoherentInstant"));
+                        HashValue(digest, "entry"); HashValue(digest, sessionIdText); HashValue(digest, entryTxIdText);
+                        HashValue(digest, "1"); HashValue(digest, json);
+                        if (original.AccountId != session.AccountId || original.Date > session.StatementDate || original.IsDeleted ||
+                            original.Status is not (ReconciliationStatus.Unmarked or ReconciliationStatus.Marked) || original.ReconciliationId is not null ||
+                            original.ModifiedUtc > session.ValidatedUtc)
+                            throw new ArgumentException(L.Get("MonetaFile.MemberOfTheIneligibleList"));
+                        calculated = checked(calculated + FinancialRules.SignedAmount(original));
+                        if (entryReader.IsDBNull(0)) throw new ArgumentException(L.Get("MonetaFile.MemberOfTheMissingStatement"));
+                        var current = ReadTransaction(entryReader, lookup, hasExtra);
+                        if (current.AccountId != session.AccountId || current.CreatedUtc != original.CreatedUtc ||
+                            current.Revision <= original.Revision || current.ModifiedUtc < original.ModifiedUtc)
+                            throw new ArgumentException(L.Get("MonetaFile.IncoherentIdentityOrHistoricalRevision"));
+                        if (session.State == ReconciliationSessionState.Validated &&
+                            (!ReconciliationRules.FinancialPayloadEquals(current, original) || current.Status != ReconciliationStatus.Reconciled ||
+                            current.ReconciliationId != session.Id || current.Revision != checked(original.Revision + 1) || current.MarkedOn is null ||
+                            (original.MarkedOn is not null && current.MarkedOn != original.MarkedOn)))
+                            throw new ArgumentException(L.Get("MonetaFile.TheActiveContentDoesNotCorrespondToIts"));
+                        if (session.State == ReconciliationSessionState.Reopened && current.Revision < checked(original.Revision + 2))
+                            throw new ArgumentException(L.Get("MonetaFile.ReviewOfReopeningAbsent"));
+                    }
                 }
                 if (calculated != session.CalculatedBalance || calculated != session.ExpectedClosingBalance)
                     throw new ArgumentException(L.Get("MonetaFile.NonZeroHistoricalDeviation"));
-                using var audits = connection.CreateCommand(); audits.Transaction = transaction;
-                audits.CommandText = "SELECT kind,COUNT(*) FROM ReconciliationHistory WHERE session_id=$id GROUP BY kind;";
-                audits.Parameters.AddWithValue("$id", session.Id.ToString("D"));
-                long validated = 0, reopened = 0;
-                using (var auditReader = audits.ExecuteReader())
-                {
-                    while (auditReader.Read())
-                    {
-                        if (auditReader.GetInt64(0) == 0) validated = auditReader.GetInt64(1);
-                        else if (auditReader.GetInt64(0) == 1) reopened = auditReader.GetInt64(1);
-                        else throw new ArgumentException(L.Get("MonetaFile.InconsistentSurveyAudit"));
-                    }
-                }
-                if (validated != 1 || reopened != (session.State == ReconciliationSessionState.Reopened ? 1 : 0))
+                auditCounts.TryGetValue(session.Id, out var counts);
+                if (counts.Validated != 1 || counts.Reopened != (session.State == ReconciliationSessionState.Reopened ? 1 : 0))
                     throw new ArgumentException(L.Get("MonetaFile.HistoryOfIncompleteValidationOrReopening"));
                 sessionCount++;
             }
@@ -76,7 +109,7 @@ public sealed partial class MonetaFile
                 var audit = ReadEvent(reader, metadata, lookup); ValidateAuditShape(audit, metadata, lookup);
                 if (audit.SessionId is { } id)
                 {
-                    var session = FindSession(connection, id, lookup, transaction) ?? throw new ArgumentException(L.Get("MonetaFile.AuditStatementMissing"));
+                    var session = GetSessionCached(id) ?? throw new ArgumentException(L.Get("MonetaFile.AuditStatementMissing"));
                     if (audit.Kind == ReconciliationEventKind.Validated ? audit.OccurredUtc != session.ValidatedUtc :
                         session.State != ReconciliationSessionState.Reopened || audit.OccurredUtc != session.ReopenedUtc || audit.Reason != session.ReopenReason)
                         throw new ArgumentException(L.Get("MonetaFile.IncoherentSurveyAudit"));
@@ -130,6 +163,6 @@ public sealed partial class MonetaFile
     {
         HashValue(digest, kind);
         for (var index = 0; index < reader.FieldCount; index++)
-            HashValue(digest, reader.IsDBNull(index) ? null : Convert.ToString(reader.GetValue(index), CultureInfo.InvariantCulture));
+            HashColumn(digest, reader, index);
     }
 }

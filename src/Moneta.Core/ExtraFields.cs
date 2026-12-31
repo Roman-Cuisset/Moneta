@@ -1,4 +1,6 @@
+using System.Buffers;
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 
 namespace Moneta.Core;
@@ -142,12 +144,87 @@ public static class ExtraFields
         catch (JsonException) { throw Invalid(); }
     }
 
+    [ThreadStatic]
+    private static ArrayBufferWriter<byte>? _validationWriterBuffer;
+
     public static void ValidateValues(string? encoded, IReadOnlyDictionary<Guid, ExtraFieldKind> definitions)
     {
         if (encoded is null) return;
-        foreach (var (id, value) in Decode(encoded))
-            if (!definitions.TryGetValue(id, out var kind) || Canonicalize(kind, value, CultureInfo.InvariantCulture) != value)
-                throw Invalid();
+        if (encoded.Length == 0 || encoded.Length > MaxEncodedLength) throw Invalid();
+        var utf8Length = Encoding.UTF8.GetByteCount(encoded);
+        byte[]? rentedInput = null;
+        Span<byte> inputUtf8 = utf8Length <= 1024 ? stackalloc byte[utf8Length] : (rentedInput = ArrayPool<byte>.Shared.Rent(utf8Length));
+        var output = _validationWriterBuffer ??= new ArrayBufferWriter<byte>(512);
+        output.ResetWrittenCount();
+        try
+        {
+            var writtenInput = Encoding.UTF8.GetBytes(encoded.AsSpan(), inputUtf8);
+            var reader = new Utf8JsonReader(inputUtf8[..writtenInput], new JsonReaderOptions { MaxDepth = 2 });
+            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject) throw Invalid();
+            using var writer = new Utf8JsonWriter(output);
+            writer.WriteStartObject();
+            var count = 0;
+            Guid previous = default;
+            Span<char> canonicalKey = stackalloc char[36];
+            while (reader.Read())
+            {
+                if (reader.TokenType == JsonTokenType.EndObject) break;
+                if (reader.TokenType != JsonTokenType.PropertyName) throw Invalid();
+                var keyText = reader.GetString();
+                if (keyText is null || !Guid.TryParseExact(keyText, "D", out var id) || id == Guid.Empty ||
+                    !id.TryFormat(canonicalKey, out var keyLen, "D") || !keyText.AsSpan().SequenceEqual(canonicalKey[..keyLen]))
+                    throw Invalid();
+                if (count > 0 && id.CompareTo(previous) <= 0) throw Invalid();
+                if (++count > MaxDefinitions) throw Invalid();
+                previous = id;
+                if (!reader.Read() || reader.TokenType != JsonTokenType.String) throw Invalid();
+                var value = reader.GetString()!;
+                if (!definitions.TryGetValue(id, out var kind) || !IsCanonicalInvariant(kind, value))
+                    throw Invalid();
+                writer.WriteString(keyText, value);
+            }
+            if (count == 0 || reader.Read()) throw Invalid();
+            writer.WriteEndObject();
+            writer.Flush();
+            if (!output.WrittenSpan.SequenceEqual(inputUtf8[..writtenInput])) throw Invalid();
+        }
+        catch (JsonException) { throw Invalid(); }
+        finally
+        {
+            if (output.Capacity > 65536) _validationWriterBuffer = null;
+            else output.ResetWrittenCount();
+            if (rentedInput is not null) ArrayPool<byte>.Shared.Return(rentedInput);
+        }
+    }
+
+    private static bool IsCanonicalInvariant(ExtraFieldKind kind, string value)
+    {
+        switch (kind)
+        {
+            case ExtraFieldKind.Text:
+                return value.Length <= MaxTextLength && !value.Contains('\0');
+            case ExtraFieldKind.Boolean:
+                return value is "true" or "false";
+            case ExtraFieldKind.Date:
+            {
+                if (!DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+                    return false;
+                Span<char> buffer = stackalloc char[10];
+                return date.TryFormat(buffer, out var len, "yyyy-MM-dd", CultureInfo.InvariantCulture) &&
+                       value.AsSpan().SequenceEqual(buffer[..len]);
+            }
+            case ExtraFieldKind.Number:
+            {
+                if (!decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+                        CultureInfo.InvariantCulture, out var number))
+                    return false;
+                Span<char> buffer = stackalloc char[64];
+                return number.TryFormat(buffer, out var len, "0.############################", CultureInfo.InvariantCulture) &&
+                       value.AsSpan().SequenceEqual(buffer[..len]);
+            }
+            default:
+                return false;
+        }
     }
 
     public static string Canonicalize(ExtraFieldKind kind, string value, CultureInfo culture) => kind switch

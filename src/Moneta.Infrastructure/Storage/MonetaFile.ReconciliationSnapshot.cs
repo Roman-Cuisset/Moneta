@@ -93,7 +93,7 @@ public sealed partial class MonetaFile
             Category = new(value.CategoryId is { } c ? lookup.Categories[c].Name : "")
                 { Subcategory = value.SubcategoryId is { } s ? lookup.Categories[s].Name : null },
             PaymentMode = value.PaymentMethodId is { } m ? lookup.Methods[m].Name : null
-        }, metadata);
+        }, metadata, lookup.Catalog);
     }
 
     private static ReconciliationBatch FreezeBatch(ReconciliationBatch? batch)
@@ -115,8 +115,11 @@ public sealed partial class MonetaFile
 
     private static DateOnly ReadDate(string text)
     {
+        Span<char> canonical = stackalloc char[10];
         if (!DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ||
-            date == default || DateText(date) != text) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.NonCanonicalDate"));
+            date == default || !date.TryFormat(canonical, out var length, "yyyy-MM-dd", CultureInfo.InvariantCulture) ||
+            !text.AsSpan().SequenceEqual(canonical[..length]))
+            throw Error(DocumentError.Corrupt, L.Get("MonetaFile.NonCanonicalDate"));
         return date;
     }
     private static string DateText(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);

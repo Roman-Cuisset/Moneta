@@ -37,7 +37,7 @@ public static class FinancialRules
         {
             if (category.Id == Guid.Empty || !categories.TryAdd(category.Id, category))
                 throw new ArgumentException(L.Get("FinancialRules.InvalidOrDuplicatedCategoryIdentifier"), nameof(metadata));
-            ValidateName(category.Name, 120, L.Get("FinancialRules.Field.Category"));
+            ValidateName(category.Name, 120, "FinancialRules.Field.Category");
             if (!categoryNames.Add((category.ParentId, NameKey(category.Name))))
                 throw new ArgumentException(L.Get("FinancialRules.ACategoryOfTheSameNameAlreadyExists"), nameof(metadata));
         }
@@ -47,8 +47,8 @@ public static class FinancialRules
                 (!categories.TryGetValue(parent, out var root) || root.ParentId is not null || parent == category.Id))
                 throw new ArgumentException(L.Get("FinancialRules.ASubcategoryMustDependOnARootCategory"), nameof(metadata));
         }
-        ValidateReferences(metadata.Payees.Select(value => (value.Id, value.Name)), 120, L.Get("FinancialRules.Field.Payee"));
-        ValidateReferences(metadata.PaymentMethods.Select(value => (value.Id, value.Name)), 80, L.Get("FinancialRules.Field.PaymentMethod"));
+        ValidateReferences(metadata.Payees.Select(value => (value.Id, value.Name)), 120, "FinancialRules.Field.Payee");
+        ValidateReferences(metadata.PaymentMethods.Select(value => (value.Id, value.Name)), 80, "FinancialRules.Field.PaymentMethod");
     }
 
     public static void ValidateTransaction(Transaction value, FinancialDocument metadata) =>
@@ -60,7 +60,7 @@ public static class FinancialRules
         foreach (var value in values) ValidateTransaction(value, metadata, index);
     }
 
-    private sealed class TransactionCatalog(FinancialDocument metadata)
+    public sealed class TransactionCatalog(FinancialDocument metadata)
     {
         public readonly Dictionary<Guid, Account> Accounts = metadata.Accounts.ToDictionary(account => account.Id);
         public readonly HashSet<Currency> Currencies = metadata.Currencies.ToHashSet();
@@ -70,7 +70,7 @@ public static class FinancialRules
         public readonly Dictionary<Guid, ExtraFieldKind> Extra = metadata.ExtraFieldDefinitions.ToDictionary(item => item.Id, item => item.Kind);
     }
 
-    private static void ValidateTransaction(Transaction value, FinancialDocument metadata, TransactionCatalog? index)
+    public static void ValidateTransaction(Transaction value, FinancialDocument metadata, TransactionCatalog? index)
     {
         ArgumentNullException.ThrowIfNull(value);
         ArgumentNullException.ThrowIfNull(metadata);
@@ -96,7 +96,7 @@ public static class FinancialRules
             value.CreatedUtc.Offset != TimeSpan.Zero || value.ModifiedUtc.Offset != TimeSpan.Zero ||
             value.ModifiedUtc < value.CreatedUtc || value.Revision < 1)
             throw new ArgumentException(L.Get("FinancialRules.InvalidUtcDatesOrRevisionOfTransaction"), nameof(value));
-        ValidateName(value.Label, 240, L.Get("FinancialRules.Field.Label"));
+        ValidateName(value.Label, 240, "FinancialRules.Field.Label");
         if (value.Details is null || value.Details.Length > 2000)
             throw new ArgumentException(L.Get("FinancialRules.NotesAreLimitedTo2000Characters"), nameof(value));
         if (value.Valuation is not null)
@@ -119,10 +119,10 @@ public static class FinancialRules
             ? (index is null ? metadata.PaymentMethods.SingleOrDefault(item => item.Id == methodId) : index.Methods.GetValueOrDefault(methodId))?.Name
                 ?? throw new ArgumentException(L.Get("FinancialRules.PaymentMethodMissingFromTheCatalogue"), nameof(value))
             : null;
-        if (value.PayeeId is not null) ValidateName(payee, 120, L.Get("FinancialRules.Field.Payee"));
-        if (category is not null) ValidateName(category, 120, L.Get("FinancialRules.Field.Category"));
-        if (subcategory is not null) ValidateName(subcategory, 120, L.Get("FinancialRules.Field.Subcategory"));
-        if (method is not null) ValidateName(method, 80, L.Get("FinancialRules.Field.PaymentMethod"));
+        if (value.PayeeId is not null) ValidateName(payee, 120, "FinancialRules.Field.Payee");
+        if (category is not null) ValidateName(category, 120, "FinancialRules.Field.Category");
+        if (subcategory is not null) ValidateName(subcategory, 120, "FinancialRules.Field.Subcategory");
+        if (method is not null) ValidateName(method, 80, "FinancialRules.Field.PaymentMethod");
         if (value.Payee?.Name != payee || value.Category?.Name != (category ?? string.Empty) ||
             (value.Category?.Subcategory ?? string.Empty) != (subcategory ?? string.Empty) ||
             (value.PaymentMode ?? string.Empty) != (method ?? string.Empty))
@@ -131,21 +131,21 @@ public static class FinancialRules
 
     internal static string CleanName(string name) => name.Trim().Normalize(NormalizationForm.FormC);
 
-    private static void ValidateName(string? name, int maximum, string field)
+    private static void ValidateName(string? name, int maximum, string fieldKey)
     {
         if (string.IsNullOrWhiteSpace(name) || name.Length > maximum)
-            throw new ArgumentException(L.Format("FinancialRules.TheNameOf0IsMandatoryAndLimited", (field), (maximum)));
+            throw new ArgumentException(L.Format("FinancialRules.TheNameOf0IsMandatoryAndLimited", L.Get(fieldKey), maximum));
     }
 
-    private static void ValidateReferences(IEnumerable<(Guid Id, string Name)> references, int maximum, string field)
+    private static void ValidateReferences(IEnumerable<(Guid Id, string Name)> references, int maximum, string fieldKey)
     {
         var ids = new HashSet<Guid>();
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (id, name) in references)
         {
-            ValidateName(name, maximum, field);
+            ValidateName(name, maximum, fieldKey);
             if (id == Guid.Empty || !ids.Add(id) || !names.Add(NameKey(name)))
-                throw new ArgumentException(L.Format("FinancialRules.NameOrIdentifierOf0DuplicatedOrInvalid", (field)));
+                throw new ArgumentException(L.Format("FinancialRules.NameOrIdentifierOf0DuplicatedOrInvalid", L.Get(fieldKey)));
         }
     }
 }

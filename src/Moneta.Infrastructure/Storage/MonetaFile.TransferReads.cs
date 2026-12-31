@@ -85,7 +85,7 @@ public sealed partial class MonetaFile
                 ReadTimestamp(reader.GetString(25)), ReadTimestamp(reader.GetString(26)), reader.GetInt64(27), ReadBoolean(reader, 28));
             if (reader.IsDBNull(0) || reader.IsDBNull(29)) throw new ArgumentException(L.Get("MonetaFile.TransferLegAbsentOrOrphan"));
             var value = ReadTransaction(reader, lookup) with { ExtraValues = reader.IsDBNull(30) ? null : reader.GetString(30) };
-            FinancialRules.ValidateTransaction(value, metadata);
+            FinancialRules.ValidateTransaction(value, metadata, lookup.Catalog);
             switch (reader.GetInt64(29))
             {
                 case 0 when debit is null: debit = value; break;
