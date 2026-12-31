@@ -1,20 +1,18 @@
-# Moneta 0.8.0 Alpha — Guide de première utilisation
+# Moneta 0.9.0 Beta — Guide de première utilisation
 
-*27 décembre 2026 · Windows 11 x64 · Logiciel libre et gratuit (licence MIT), 100 % local*
+*31 décembre 2026 · Windows 11 x64 · Logiciel libre et gratuit (licence MIT), 100 % local*
 
-Pour les fonctionnalités avancées de la **0.8.0 Alpha** (schéma SQLite **14**), consultez aussi : [champs supplémentaires Extra](ADDITIONAL_FIELDS.md), [portefeuilles d’investissement](INVESTMENTS.md), [taux de change manuels](MANUAL_EXCHANGE_RATES.md), [filtres et dispositions du registre](SEARCH_AND_FILTERS.md) et [aperçu/PDF des graphiques](EXPORTS_AND_PRINTING.md).
+Pour les fonctionnalités avancées de la **0.9.0 Beta** (schéma SQLite **14**), consultez aussi : [champs supplémentaires Extra](ADDITIONAL_FIELDS.md), [portefeuilles d’investissement](INVESTMENTS.md), [taux de change manuels](MANUAL_EXCHANGE_RATES.md), [filtres et dispositions du registre](SEARCH_AND_FILTERS.md) et [aperçu/PDF des graphiques](EXPORTS_AND_PRINTING.md).
 
 ---
 
 ## 1. Statut de la version et sécurité de téléchargement
 
-- **Statut Alpha** : Moneta 0.8.0 est une préversion publique de qualification clôturant le cycle 0.8.0. Testez-la d’abord avec des données synthétiques et conservez des sauvegardes indépendantes sur un autre support.
-- **Absence de signature Authenticode Windows** : l’installateur `Moneta-0.8.0-win-x64.exe` a le statut **`NotSigned`**. Windows SmartScreen peut afficher un avertissement « éditeur inconnu ». Ne désactivez pas Microsoft Defender ou SmartScreen. Vérifiez toujours l’empreinte **SHA-256** avant une installation manuelle :
+- **Statut Beta** : Moneta 0.9.0 Beta est une préversion publique (et non une version Stable 1.0.0). Testez-la d’abord avec des données synthétiques et conservez des sauvegardes indépendantes sur un autre support.
+- **Absence de signature Authenticode Windows** : l’installateur `Moneta-0.9.0-win-x64.exe` a le statut **`NotSigned`**. Windows SmartScreen peut afficher un avertissement « éditeur inconnu ». Ne désactivez pas Microsoft Defender ou SmartScreen. Vérifiez toujours l’empreinte **SHA-256** publiée dans `SHA256SUMS.txt` avant une installation manuelle :
   ```powershell
-  Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.8.0-win-x64.exe'
+  Get-FileHash -Algorithm SHA256 -LiteralPath '.\Moneta-0.9.0-win-x64.exe'
   ```
-  Empreinte officielle 0.8.0 :
-  `63d7fd640145829992b62987a46d6165763a4a41c819ca1fe84294ca492ddc7d`
 - **Signature du catalogue de mise à jour** : le canal intégré vérifie une signature **ECDSA P-256** sur `moneta-update.json` (distincte d’Authenticode).
 - **Absence de certification cryptographique professionnelle externe** : l’architecture de chiffrement et son intégration ont fait l’objet d’audits et de tests automatisés assistés par IA, sans certification ni audit tiers indépendant.
 
@@ -22,7 +20,7 @@ Pour les fonctionnalités avancées de la **0.8.0 Alpha** (schéma SQLite **14**
 
 ## 2. Installation
 
-1. Téléchargez `Moneta-0.8.0-win-x64.exe` depuis la [release officielle v0.8.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.0).
+1. Téléchargez `Moneta-0.9.0-win-x64.exe` et `SHA256SUMS.txt` depuis la [release officielle v0.9.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.9.0).
 2. Vérifiez son SHA-256 (voir ci-dessus).
 3. Lancez l’installateur. Il s’installe dans votre profil Windows (`%LOCALAPPDATA%\Programs\Moneta`) avec le runtime .NET 10 inclus (aucun SDK requis).
 4. Ouvrez **Moneta** depuis le menu Démarrer.
@@ -30,17 +28,17 @@ Pour les fonctionnalités avancées de la **0.8.0 Alpha** (schéma SQLite **14**
 
 ---
 
-## 3. Mise à jour depuis 0.7.0 / 0.7.1 Alpha
+## 3. Mise à jour depuis une version précédente
 
-- **Canal intégré (recommandé)** : ouvrez **Aide → Rechercher les mises à jour…**. Moneta détecte la 0.8.0, vérifie la signature ECDSA P-256 du catalogue, télécharge l’installateur depuis GitHub, contrôle son SHA-256, puis installe et redémarre via `Moneta.UpdateHost.exe` après votre confirmation.
-- **Mise à jour manuelle** : fermez Moneta, vérifiez le SHA-256 de l’installateur officiel et exécutez-le.
+- **Depuis 0.8.0 / 0.8.1 / 0.8.2 Alpha (recommandé)** : ouvrez **Aide → Rechercher les mises à jour…**. Moneta détecte la 0.9.0 Beta, vérifie la signature ECDSA P-256 du catalogue, télécharge l’installateur depuis GitHub, contrôle son SHA-256, puis installe et redémarre via `Moneta.UpdateHost.exe` après votre confirmation.
+- **Depuis 0.7.1 Alpha (mise à niveau manuelle requise)** : la 0.7.1 embarque un exécutable `Moneta.UpdateHost.exe` non autonome. Fermez Moneta 0.7.1, vérifiez le SHA-256 de `Moneta-0.9.0-win-x64.exe` et exécutez-le une seule fois **sans désinstallation préalable**.
 - **Préférences locales** : langue, thème, format régional, devises actives et sources de taux sont conservés (préférences schéma **8**).
 
 ---
 
-## 4. Migration d’un dossier 0.7.0 / 0.7.1 (schéma 12 → schéma 14)
+## 4. Migration d’un dossier ancien (schéma < 14 → schéma 14)
 
-À l’ouverture d’un dossier existant au schéma 12 (ou 13) :
+Les dossiers créés avec la **0.8.0 / 0.8.1 / 0.8.2 Alpha** (schéma 14) s’ouvrent directement sans migration. À l’ouverture d’un dossier existant au schéma 12 (ou antérieur) :
 
 1. Moneta **refuse de modifier l’original en place**.
 2. Moneta propose de créer une **copie migrée** au schéma **14** (champs supplémentaires Extra et portefeuilles d’investissement).

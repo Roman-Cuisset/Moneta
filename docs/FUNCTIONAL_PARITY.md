@@ -1,5 +1,7 @@
 # Fidélité fonctionnelle à BankPerfect
 
+**0.9.0 Beta (M57).** Transition Alpha → Beta intégrant performances/mémoire protégée (M54), ergonomie/thème sombre/localisation 15 langues × 3 164 clés (M55) et durcissement des mises à jour `1.0.0 Stable`, CI et qualification automatisée (M56), sans changement du schéma SQLite 14. [Notes de version](releases/0.9.0.md) · [Rapport M54](MISSION_54_REPORT.md) · [Rapport M55](MISSION_55_REPORT.md) · [Rapport M56](MISSION_56_REPORT.md)
+
 **0.8.2 Alpha publiée (M53).** Consolidation de 33 constats d’intégrité, de concurrence, de confidentialité et d’exactitude financière (M51–M52) issus de l’audit indépendant M50, sans changement du schéma SQLite 14. [Release v0.8.2](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.8.2) · [Notes de version](releases/0.8.2.md) · [Rapport M51](MISSION_51_REPORT.md) · [Rapport M52](MISSION_52_REPORT.md) · [Rapport M53](MISSION_53_REPORT.md)
 
 **0.8.1 Alpha publique.** Durcissement de `Moneta.UpdateHost` et garde-fou de packaging (M49B). [Notes de version](releases/0.8.1.md) · [Rapport M49B](MISSION_49B_REPORT.md)
