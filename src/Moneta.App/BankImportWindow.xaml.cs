@@ -90,7 +90,7 @@ public partial class BankImportWindow : Window, ILockClosable
             if (string.IsNullOrWhiteSpace(_columns[index].Value)) return 0;
             return int.TryParse(_columns[index].Value, out var value) ? value : throw new ArgumentException(Text("OptionsInvalid"));
         }
-        var format = (BankImportFormat)Format.SelectedItem;
+        var format = (BankImportFormat)Format.SelectedValue;
         var columns = format == BankImportFormat.Csv
             ? new CsvColumns(Read(0), Read(1), Read(2), Read(3), Read(4), Read(5), Read(6), Read(7), Read(8), Read(9), Read(10), Read(11), Read(12)) : null;
         var options = new BankImportOptions(format, (ImportEncoding)EncodingChoice.SelectedValue,
@@ -102,7 +102,7 @@ public partial class BankImportWindow : Window, ILockClosable
 
     private void SetOptions(BankImportOptions options)
     {
-        Format.SelectedItem = options.Format;
+        Format.SelectedValue = options.Format;
         EncodingChoice.SelectedValue = options.Encoding;
         Separator.SelectedValue = options.Separator;
         HasHeader.IsChecked = options.Header;
@@ -118,7 +118,7 @@ public partial class BankImportWindow : Window, ILockClosable
     private void Format_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!_ready) return;
-        var format = (BankImportFormat)Format.SelectedItem;
+        var format = (BankImportFormat)Format.SelectedValue;
         ColumnSettings.Visibility = HasHeader.Visibility = format == BankImportFormat.Csv ? Visibility.Visible : Visibility.Collapsed;
         Separator.IsEnabled = format == BankImportFormat.Csv;
         DateFormat.IsEnabled = DecimalSeparator.IsEnabled = format != BankImportFormat.Ofx;
@@ -140,7 +140,7 @@ public partial class BankImportWindow : Window, ILockClosable
     {
         _path = path;
         SourcePath.Text = Path.GetFileName(path);
-        Format.SelectedItem = Path.GetExtension(_path).ToUpperInvariant() switch
+        Format.SelectedValue = Path.GetExtension(_path).ToUpperInvariant() switch
         {
             ".QIF" => BankImportFormat.Qif,
             ".OFX" or ".QFX" => BankImportFormat.Ofx,
