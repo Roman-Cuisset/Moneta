@@ -356,8 +356,14 @@ public sealed class Mission54WpfTests
             {
                 attFull.Show();
                 recFull.Show();
-                await Task.Delay(150);
-                WpfTestHarness.PumpDispatcher();
+                var deadline = DateTime.UtcNow.AddSeconds(5);
+                while (DateTime.UtcNow < deadline &&
+                       (string.IsNullOrWhiteSpace(attFull.CapacityText.Text) ||
+                        string.IsNullOrWhiteSpace(recFull.StatementOpeningBalance.Text)))
+                {
+                    await Task.Delay(25);
+                    WpfTestHarness.PumpDispatcher();
+                }
                 Assert.IsFalse(string.IsNullOrWhiteSpace(attFull.CapacityText.Text), "AttachmentsWindow should populate CapacityText asynchronously.");
                 Assert.IsFalse(string.IsNullOrWhiteSpace(recFull.StatementOpeningBalance.Text), "ReconciliationWindow should populate opening balance asynchronously.");
             }
