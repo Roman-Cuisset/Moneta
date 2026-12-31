@@ -107,7 +107,8 @@ public partial class SecurityCenterWindow : Window
     private void AutoLock_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_loading || AutoLockCombo.SelectedItem is not DelayChoice choice) return;
-        App.SaveSettings(App.Settings.Current with { AutoLockMinutes = choice.Minutes }, this);
+        if (App.SaveSettings(App.Settings.Current with { AutoLockMinutes = choice.Minutes }, this))
+            _workspace.ApplyAutoLockTimeout();
     }
 
     private void Protect_Click(object sender, RoutedEventArgs e) { Close(); _onProtect(); }

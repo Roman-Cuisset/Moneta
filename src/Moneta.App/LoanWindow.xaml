@@ -19,7 +19,7 @@
     </Window.Resources>
     <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="14">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="264" />
             <ColumnDefinition Width="10" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>

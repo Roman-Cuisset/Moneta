@@ -35,6 +35,7 @@ public partial class MainWindow
 
     private void ManageRateSources_Click(object sender, RoutedEventArgs e)
     {
+        if (_busy || _workspace.IsLocked) return;
         var choices = _workspace.Model?.DisplayCurrencies as IEnumerable<Currency> ??
             CurrencyCatalog.Choices(App.Settings.Current.ActiveCurrencyCodes);
         new RateSourcesWindow(choices) { Owner = this }.ShowDialog();
@@ -44,6 +45,7 @@ public partial class MainWindow
 
     private void ManageCurrencies_Click(object sender, RoutedEventArgs e)
     {
+        if (_busy || _workspace.IsLocked) return;
         var model = _workspace.Model;
         var required = (model?.Accounts.Select(account => account.CurrencyCode) ?? [])
             .Concat(model?.Budgets.Select(budget => budget.CurrencyCode) ?? []).ToHashSet(StringComparer.Ordinal);

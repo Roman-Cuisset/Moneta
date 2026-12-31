@@ -66,6 +66,8 @@ public partial class ReportsWindow : Window
         _categorySaveTimer.Tick += (_, _) => { _categorySaveTimer.Stop(); SaveCategoryFilter(); };
         _categoryRefreshTimer.Tick += async (_, _) => await RefreshForCategoryChangeAsync();
         Provider.SelectedIndex = provider == RateProvider.Cbr ? 1 : 0;
+        var hasRubOrByn = snapshot.Accounts.Any(a => a.Currency.Code is "RUB" or "BYN");
+        ProviderPanel.Visibility = hasRubOrByn ? Visibility.Visible : Visibility.Collapsed;
         var dashboard = tab == DashboardView;
         var calendar = tab == CalendarView;
         var annualBudget = tab == AnnualBudgetView;

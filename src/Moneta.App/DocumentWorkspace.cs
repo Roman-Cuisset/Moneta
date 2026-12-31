@@ -84,6 +84,8 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
         return configured;
     }
 
+    public void ApplyAutoLockTimeout() => _session?.UpdateTimeout(CurrentAutoLockTimeout());
+
     public string? DisclosureWarning(Disclosure destination)
     {
         if (!IsProtected) return null;

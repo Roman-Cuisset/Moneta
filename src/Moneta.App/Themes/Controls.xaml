@@ -227,6 +227,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style TargetType="ListBox" BasedOn="{StaticResource FinancialScopeList}" />
     <Style TargetType="TabItem">
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             <Setter Property="Background" Value="Transparent" />
@@ -549,6 +550,7 @@
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
                         <TextBox x:Name="PART_EditableTextBox" Style="{StaticResource {x:Type TextBox}}"
                                  Visibility="Collapsed" Margin="{TemplateBinding Padding}" MinHeight="0" Padding="0"
+                                 IsInactiveSelectionHighlightEnabled="False"
                                  Background="{TemplateBinding Background}" Foreground="{TemplateBinding Foreground}"
                                  BorderThickness="0" IsReadOnly="{TemplateBinding IsReadOnly}"
                                  AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}" />

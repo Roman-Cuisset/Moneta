@@ -33,7 +33,10 @@ public partial class BankImportWindow : Window, ILockClosable
     {
         _workspace = workspace;
         InitializeComponent();
-        Format.ItemsSource = Enum.GetValues<BankImportFormat>();
+        Format.ItemsSource = Enum.GetValues<BankImportFormat>()
+            .Select(value => new Choice<BankImportFormat>(value, value.ToString().ToUpperInvariant())).ToArray();
+        Format.DisplayMemberPath = "Label";
+        Format.SelectedValuePath = "Value";
         EncodingChoice.ItemsSource = new Choice<ImportEncoding>[]
         {
             new(ImportEncoding.Automatic, Text("Auto")), new(ImportEncoding.Utf8, "UTF-8"),
@@ -398,6 +401,9 @@ public partial class BankImportWindow : Window, ILockClosable
             return;
         }
         if (Profiles.SelectedItem is not BankImportProfile profile) return;
+        if (MonetaDialog.Show(this, profile.Name, L.Get("BankImport.DeleteProfile"),
+                DialogButtons.YesNo, DialogKind.Destructive) != DialogChoice.Yes)
+            return;
         var settings = App.Settings.Current;
         if (App.SaveSettings(settings with { BankImportProfiles = settings.BankImportProfiles.Where(item => item.Id != profile.Id).ToArray() }, this))
         {

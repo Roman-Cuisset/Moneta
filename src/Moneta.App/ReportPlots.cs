@@ -68,6 +68,7 @@ public sealed class ReportPlots : FrameworkElement
     }
 
     public bool IsCompact { get; set; }
+    public string EmptyDonutMessageKey { get; set; } = "ReportPlots.NoExpenditureValued";
 
     internal PrintableChart CaptureForPrint(string title, string caption)
     {
@@ -155,7 +156,11 @@ public sealed class ReportPlots : FrameworkElement
         {
             if (bounds.Contains(pos))
             {
-                _hoverTip.Content = tip;
+                if (!Equals(_hoverTip.Content, tip))
+                {
+                    _hoverTip.IsOpen = false;
+                    _hoverTip.Content = tip;
+                }
                 ToolTipService.SetIsEnabled(this, true);
                 _hoverTip.IsOpen = true;
                 return;
@@ -203,9 +208,9 @@ public sealed class ReportPlots : FrameworkElement
 
     private void DrawDonut(DrawingContext drawing, Brush text)
     {
-        if (_groups.Count == 0) { Write(drawing, L.Get("ReportPlots.NoExpenditureValued"), 10, 20, text); return; }
+        if (_groups.Count == 0) { Write(drawing, L.Get(EmptyDonutMessageKey), 10, 20, text); return; }
         var total = _groups.Sum(row => row.Total.Expense);
-        if (total == 0) { Write(drawing, L.Get("ReportPlots.NoExpenditureValued"), 10, 20, text); return; }
+        if (total == 0) { Write(drawing, L.Get(EmptyDonutMessageKey), 10, 20, text); return; }
         var radius = IsCompact ? 62.0 : 80.0;
         var thickness = IsCompact ? 24.0 : 32.0;
         var center = new Point(IsCompact ? 86 : 113, IsCompact ? 108 : 134);
@@ -265,12 +270,14 @@ public sealed class ReportPlots : FrameworkElement
         Write(drawing, _currency!.Code, 10, 22, text, 86);
         Write(drawing, Number(maximum), 6, top - 8, text, 90);
         Write(drawing, "0", 6, baseline - 8, text, 90);
+        var expensesLabel = L.Get("Common.Expenses");
         drawing.DrawRectangle(costs, null, new Rect(origin, 22, 12, 12));
-        Write(drawing, L.Get("Common.Expenses"), origin + 18, 19, text, 140);
+        Write(drawing, expensesLabel, origin + 18, 19, text, 140);
         if (_mode == ModeIncomeExpenseBars)
         {
-            drawing.DrawRectangle(accent, null, new Rect(origin + 120, 22, 12, 12));
-            Write(drawing, L.Get("Common.Income"), origin + 138, 19, text, 140);
+            var incomeX = origin + 18 + Math.Min(140, MeasureText(expensesLabel)) + 20;
+            drawing.DrawRectangle(accent, null, new Rect(incomeX, 22, 12, 12));
+            Write(drawing, L.Get("Common.Income"), incomeX + 18, 19, text, Math.Max(40, ActualWidth - incomeX - 24));
         }
         for (var index = 0; index < _groups.Count; index++)
         {
@@ -337,11 +344,12 @@ public sealed class ReportPlots : FrameworkElement
         Write(drawing, Number(minVal), 6, bottom - 8, muted, origin - 10);
 
         // Legend
+        var primaryLegend = _lineLabel ?? L.Get("Reports.NetWorth");
         drawing.DrawLine(new Pen(lineBrush, 2.2), new Point(origin, 22), new Point(origin + 18, 22));
-        Write(drawing, _lineLabel ?? L.Get("Reports.NetWorth"), origin + 24, 13, text, 180);
+        Write(drawing, primaryLegend, origin + 24, 13, text, 220);
         if (_comparisonNetWorth.Count > 0)
         {
-            var compX = origin + (IsCompact ? 150 : 190);
+            var compX = origin + 24 + Math.Min(220, MeasureText(primaryLegend)) + 20;
             drawing.DrawLine(new Pen(compBrush, 1.8) { DashStyle = DashStyles.Dash }, new Point(compX, 22), new Point(compX + 18, 22));
             Write(drawing, _comparisonLabel ?? L.Get("Reports.ComparisonSeries"), compX + 24, 13, text, Math.Max(40, ActualWidth - compX - 25));
         }
@@ -459,10 +467,12 @@ public sealed class ReportPlots : FrameworkElement
         var negBrush = TryFindResource("ChartExpenseBrush") as Brush ?? text;
         var warnBrush = TryFindResource("WarningBrush") as Brush ?? muted;
 
+        var assetsLabel = L.Get("Reports.Assets");
         drawing.DrawRectangle(posBrush, null, new Rect(labelW, 18, 12, 12));
-        Write(drawing, L.Get("Reports.Assets"), labelW + 18, 15, text, 110);
-        drawing.DrawRectangle(negBrush, null, new Rect(labelW + 125, 18, 12, 12));
-        Write(drawing, L.Get("Reports.Liabilities"), labelW + 143, 15, text, 110);
+        Write(drawing, assetsLabel, labelW + 18, 15, text, 140);
+        var liabX = labelW + 18 + Math.Min(140, MeasureText(assetsLabel)) + 20;
+        drawing.DrawRectangle(negBrush, null, new Rect(liabX, 18, 12, 12));
+        Write(drawing, L.Get("Reports.Liabilities"), liabX + 18, 15, text, Math.Max(40, ActualWidth - liabX - 24));
         drawing.DrawLine(new Pen(muted, 0.9), new Point(zeroX, 42), new Point(zeroX, 48 + _accountBalances.Count * 30));
 
         for (var i = 0; i < _accountBalances.Count; i++)
@@ -493,6 +503,10 @@ public sealed class ReportPlots : FrameworkElement
     }
 
     private string Number(decimal amount) => amount.ToString($"N{_currency!.DecimalPlaces}", DisplayCulture);
+
+    private double MeasureText(string value) =>
+        new FormattedText(value, DisplayCulture, FlowDirection.LeftToRight, ActiveTypeface(), 12.5, Brushes.Black,
+            VisualTreeHelper.GetDpi(this).PixelsPerDip).WidthIncludingTrailingWhitespace;
 
     private void Write(DrawingContext drawing, string value, double x, double y, Brush brush, double max = 240)
     {

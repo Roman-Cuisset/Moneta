@@ -47,19 +47,7 @@ internal sealed class AdvancedWindow : Window
 
     private static void StyleList(ListBox list)
     {
-        list.SetResourceReference(BackgroundProperty, "SurfaceBrush");
-        list.SetResourceReference(ForegroundProperty, "TextBrush");
-        list.SetResourceReference(BorderBrushProperty, "BorderBrush");
-        var item = new Style(typeof(ListBoxItem));
-        item.Setters.Add(new Setter(ForegroundProperty, new DynamicResourceExtension("TextBrush")));
-        item.Setters.Add(new Setter(PaddingProperty, new Thickness(6)));
-        foreach (var state in new[] { IsMouseOverProperty, ListBoxItem.IsSelectedProperty })
-        {
-            var trigger = new Trigger { Property = state, Value = true };
-            trigger.Setters.Add(new Setter(ForegroundProperty, System.Windows.Media.Brushes.Black));
-            item.Triggers.Add(trigger);
-        }
-        list.ItemContainerStyle = item;
+        list.SetResourceReference(StyleProperty, "FinancialScopeList");
     }
 
     private void Handle(Action action)
@@ -109,21 +97,34 @@ internal sealed class AdvancedWindow : Window
         var list = new ListBox { ItemsSource = values.Select(label).ToArray(), SelectedIndex = 0, Height = 250 };
         Field(Title, list);
         Loaded += (_, _) => list.Focus();
-        apply.IsEnabled = values.Length > 0;
-        Submit(() => select(values[list.SelectedIndex]));
+        apply.IsEnabled = values.Length > 0 && list.SelectedIndex >= 0;
+        list.SelectionChanged += (_, _) => apply.IsEnabled = list.SelectedIndex >= 0 && list.SelectedIndex < values.Length;
+        Submit(() =>
+        {
+            if (list.SelectedIndex < 0 || list.SelectedIndex >= values.Length) return;
+            select(values[list.SelectedIndex]);
+        });
         if (create is not null) PickAction("ReferencesWindow.New", create);
         if (edit is not null)
         {
-            var button = PickAction("MainWindow.Modify", () => edit(values[list.SelectedIndex]));
-            void RefreshEdit() => button.IsEnabled = list.SelectedIndex >= 0 &&
+            var button = PickAction("MainWindow.Modify", () =>
+            {
+                if (list.SelectedIndex < 0 || list.SelectedIndex >= values.Length) return;
+                edit(values[list.SelectedIndex]);
+            });
+            void RefreshEdit() => button.IsEnabled = list.SelectedIndex >= 0 && list.SelectedIndex < values.Length &&
                 (canEdit is null || canEdit(values[list.SelectedIndex]));
             list.SelectionChanged += (_, _) => RefreshEdit();
             RefreshEdit();
         }
         if (retire is not null)
         {
-            var button = PickAction("Advanced.Retire", () => retire(values[list.SelectedIndex]));
-            void RefreshRetire() => button.IsEnabled = list.SelectedIndex >= 0 &&
+            var button = PickAction("Advanced.Retire", () =>
+            {
+                if (list.SelectedIndex < 0 || list.SelectedIndex >= values.Length) return;
+                retire(values[list.SelectedIndex]);
+            });
+            void RefreshRetire() => button.IsEnabled = list.SelectedIndex >= 0 && list.SelectedIndex < values.Length &&
                 (canRetire is null || canRetire(values[list.SelectedIndex]));
             list.SelectionChanged += (_, _) => RefreshRetire();
             RefreshRetire();
