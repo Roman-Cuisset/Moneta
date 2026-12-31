@@ -77,12 +77,21 @@ internal sealed class ProtectionKey : IDisposable
     }
 }
 
+internal readonly record struct EnvelopeHeader(
+    MonetaFormat Format,
+    long Length,
+    byte[] Salt,
+    Guid Generation,
+    DateTimeOffset CreatedUtc,
+    BackupKind Kind);
+
 internal sealed class ProtectedEnvelope
 {
     internal const int Maximum = 256 * 1024 * 1024;
     internal const int HeaderSize = 120;
-    private const int Offset = HeaderSize + 16;
+    internal const int Offset = HeaderSize + 16;
     private static ReadOnlySpan<byte> Magic => "MONETASE"u8;
+    private string? _fingerprint;
     internal byte[] Bytes { get; }
     private Span<byte> Header => Bytes.AsSpan(0, HeaderSize);
     internal byte[] Salt => Header[16..48].ToArray();
@@ -90,7 +99,7 @@ internal sealed class ProtectedEnvelope
     internal DateTimeOffset Created => DateTimeOffset.FromUnixTimeMilliseconds(BinaryPrimitives.ReadInt64LittleEndian(Header[108..]));
     internal BackupKind Kind => (BackupKind)Header[11];
     internal bool IsBackup => Header[9] == 1;
-    internal string Fingerprint => Convert.ToHexString(SHA256.HashData(Bytes));
+    internal string Fingerprint => _fingerprint ??= Convert.ToHexString(SHA256.HashData(Bytes));
     private ProtectedEnvelope(int length) => Bytes = new byte[length];
     internal static DocumentException Failure() => new(DocumentError.AuthenticationFailed, L.Get("Security.Authentication"));
     internal static DocumentException TooLarge() => new(DocumentError.SizeLimit, L.Get("Security.Size"));
@@ -111,6 +120,25 @@ internal sealed class ProtectedEnvelope
         return header[11] <= (int)BackupKind.Manual && new Guid(header[92..108]) != Guid.Empty &&
             BinaryPrimitives.ReadInt64LittleEndian(header[108..]) is >= 0 and <= 253402300799999
             ? MonetaFormat.ProtectedBackup : MonetaFormat.Invalid;
+    }
+
+    internal static EnvelopeHeader ReadHeader(string path, bool backup = false)
+    {
+        using var stream = File.OpenRead(path);
+        var length = stream.Length;
+        Span<byte> header = stackalloc byte[HeaderSize];
+        var count = stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false);
+        var format = Inspect(header[..count], length);
+        if (format == MonetaFormat.FutureProtected)
+            throw new DocumentException(DocumentError.UnsupportedVersion, L.Get("MonetaFile.VersionOfTheFileUnknownOrMoreRecent"));
+        if (format != (backup ? MonetaFormat.ProtectedBackup : MonetaFormat.Protected)) throw Failure();
+        return new EnvelopeHeader(
+            format,
+            length,
+            header[16..48].ToArray(),
+            new Guid(header[92..108]),
+            DateTimeOffset.FromUnixTimeMilliseconds(BinaryPrimitives.ReadInt64LittleEndian(header[108..])),
+            (BackupKind)header[11]);
     }
 
     internal static ProtectedEnvelope Read(string path, bool backup = false)

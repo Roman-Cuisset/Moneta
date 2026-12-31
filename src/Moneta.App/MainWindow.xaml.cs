@@ -288,11 +288,13 @@ public partial class MainWindow : Window
                 }
             }
             var outcome = SaveState.Failed;
+            var hadChanges = true;
             string? savedCopyName = null;
             var ok = await RunIo(() =>
             {
                 var result = _workspace.SaveWithOutcome(path, newPassword);
                 outcome = result.State;
+                hadChanges = result.HadChanges;
                 if (result.IsNewCopy && result.SavedPath is not null)
                     savedCopyName = Path.GetFileName(result.SavedPath);
             }, L.Get("MainWindow.Saving"));
@@ -302,7 +304,7 @@ public partial class MainWindow : Window
                 NotifySaveCommittedBeforeLock(savedCopyName);
                 return true;
             }
-            if (outcome == SaveState.Committed)
+            if (outcome == SaveState.Committed && hadChanges)
                 _ = RequestBackup(BackupKind.AfterSave);
             return outcome == SaveState.Committed;
         }

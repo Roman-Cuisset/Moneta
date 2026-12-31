@@ -38,6 +38,28 @@ public sealed partial class MonetaFile
         return Convert.ToHexString(SHA256.HashData(file));
     }
 
+    public void VerifyCommittedUnmodified()
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        if (protection is null)
+        {
+            ValidateDraftHistoryReference();
+            return;
+        }
+        RejectCompanions(FilePath);
+        _ = ProtectedEnvelope.ReadHeader(FilePath, backup: false);
+        if (HashFile(FilePath) != fingerprint) throw ProtectedEnvelope.Failure();
+    }
+
+    internal bool MatchesSalt(ReadOnlySpan<byte> salt) =>
+        CryptographicOperations.FixedTimeEquals(Key.Salt, salt);
+
+    internal bool MatchesVerifiedBackupFile(string path, ProtectedVersion cached)
+    {
+        RejectCompanions(path);
+        return HashFile(path) == cached.Sha256;
+    }
+
     private ProtectedEnvelope Committed()
     {
         ObjectDisposedException.ThrowIf(closed, this);
@@ -200,6 +222,12 @@ public sealed partial class MonetaFile
 
     private static string PublishEncrypted(string path, SqliteConnection db, ProtectionKey key,
         FinancialDocument snapshot, string? previous, Action? beforeCommit = null, BackupKind? kind = null,
+        DateTimeOffset? now = null, Func<Guid, string>? generationPath = null) =>
+        PublishEncryptedWithMeta(path, db, key, snapshot, previous, beforeCommit, kind, now, generationPath).Hash;
+
+    private static (string Hash, Guid Generation, DateTimeOffset Created) PublishEncryptedWithMeta(
+        string path, SqliteConnection db, ProtectionKey key,
+        FinancialDocument snapshot, string? previous, Action? beforeCommit = null, BackupKind? kind = null,
         DateTimeOffset? now = null, Func<Guid, string>? generationPath = null)
     {
         var image = Serialize(db);
@@ -207,7 +235,9 @@ public sealed partial class MonetaFile
         {
             var envelope = ProtectedEnvelope.Seal(key, image, kind, now);
             var hash = envelope.Fingerprint;
-            PublishBytes(generationPath?.Invoke(envelope.Generation) ?? path, envelope.Bytes, previous, temporary =>
+            var generation = envelope.Generation;
+            var created = envelope.Created;
+            PublishBytes(generationPath?.Invoke(generation) ?? path, envelope.Bytes, previous, temporary =>
             {
                 var disk = ProtectedEnvelope.Read(temporary, envelope.IsBackup);
                 if (disk.Fingerprint != hash) throw ProtectedEnvelope.Failure();
@@ -215,7 +245,7 @@ public sealed partial class MonetaFile
                 VerifySnapshot(snapshot, ReadValidated(verified));
                 beforeCommit?.Invoke();
             });
-            return hash;
+            return (hash, generation, created);
         }
         finally { CryptographicOperations.ZeroMemory(image); }
     }

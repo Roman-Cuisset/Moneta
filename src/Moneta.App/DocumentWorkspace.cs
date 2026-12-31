@@ -11,7 +11,7 @@ namespace Moneta.App;
 
 public enum SaveState { NotStarted, InProgress, Committed, Failed, CommittedThenLocked }
 
-public sealed record SaveOutcome(SaveState State, bool IsNewCopy = false, string? SavedPath = null);
+public sealed record SaveOutcome(SaveState State, bool IsNewCopy = false, string? SavedPath = null, bool HadChanges = true);
 
 // Owns one folder at a time: either a plain MonetaFile or a ProtectedSession (never both).
 // Protected files are accessed strictly through ProtectedSession.Use / UseCommit; no second handle is retained.
@@ -612,6 +612,8 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
         MonetaFile? plainFile;
         string? protectedPath;
 
+        bool canSkipUnchanged;
+
         lock (_stateSync)
         {
             if (IsLocked)
@@ -633,6 +635,49 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
             pendingReconciliations = model.PendingReconciliations;
             pendingTransfers = model.PendingTransfers.ToArray();
             attachmentEdits = _pendingAttachments.Select(e => e.ToStorageEdit()).ToArray();
+            canSkipUnchanged = newPath is null
+                && (session is not null || plainFile is not null)
+                && _savedSnapshot is not null
+                && !model.IsDirty
+                && pendingChanges.Length == 0
+                && pendingReconciliations.IsEmpty
+                && pendingTransfers.Length == 0
+                && attachmentEdits.Length == 0
+                && !HasDraft
+                && snapshot.SelectedAccountId == _savedSnapshot.SelectedAccountId;
+        }
+
+        if (canSkipUnchanged)
+        {
+            Volatile.Write(ref _lastSaveState, (int)SaveState.InProgress);
+            try
+            {
+                if (session is not null)
+                {
+                    var lockObserved = session.UseCommit((file, _, _) => file.VerifyCommittedUnmodified());
+                    var state = lockObserved || session.IsLockRequested ? SaveState.CommittedThenLocked : SaveState.Committed;
+                    Volatile.Write(ref _lastSaveState, (int)state);
+                    Changed?.Invoke(this, EventArgs.Empty);
+                    return new SaveOutcome(state, IsNewCopy: false, SavedPath: protectedPath, HadChanges: false);
+                }
+                if (plainFile is not null)
+                {
+                    string unchangedPath;
+                    lock (_plainFileSync)
+                    {
+                        plainFile.Save(snapshot, pendingChanges, pendingReconciliations, pendingTransfers, attachmentEdits);
+                        unchangedPath = plainFile.FilePath;
+                    }
+                    Volatile.Write(ref _lastSaveState, (int)SaveState.Committed);
+                    Changed?.Invoke(this, EventArgs.Empty);
+                    return new SaveOutcome(SaveState.Committed, IsNewCopy: false, SavedPath: unchangedPath, HadChanges: false);
+                }
+            }
+            catch
+            {
+                Volatile.Write(ref _lastSaveState, (int)SaveState.Failed);
+                throw;
+            }
         }
 
         var committed = false;

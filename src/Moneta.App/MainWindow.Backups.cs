@@ -31,14 +31,31 @@ public partial class MainWindow
     private BackupJob? _runningBackup;
     private BackupJob? _queuedBackup;
     private (BackupPolicy Policy, string Path, Guid Id)? _backupContext;
+    private (BackupKey Key, DateTimeOffset CheckedUtc)? _lastDailyVerifiedCheck;
     private bool _stopBackupRequests;
 
     private void InitializeBackups()
     {
         _backupTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMinutes(1) };
-        _backupTimer.Tick += (_, _) => { _ = RequestBackup(BackupKind.Daily); };
+        _backupTimer.Tick += (_, _) =>
+        {
+            if (ShouldSkipPeriodicDailyCheck()) return;
+            _ = RequestBackup(BackupKind.Daily);
+        };
         _backupTimer.Start();
         Closed += (_, _) => _backupTimer.Stop();
+    }
+
+    private bool ShouldSkipPeriodicDailyCheck()
+    {
+        if (CurrentBackupKey() is not { } key) return true;
+        var notice = Notice(key);
+        if (notice.Failure is not null || notice.Latest is not { } latest) return false;
+        var nowLocal = DateOnly.FromDateTime(DateTime.Now);
+        if (DateOnly.FromDateTime(latest.CreatedUtc.ToLocalTime().DateTime) != nowLocal) return false;
+        return _lastDailyVerifiedCheck is { } last &&
+               last.Key == key &&
+               DateTimeOffset.UtcNow - last.CheckedUtc < TimeSpan.FromMinutes(15);
     }
 
     private void UpdateBackupContext()
@@ -54,6 +71,7 @@ public partial class MainWindow
         var next = (policy, path, snapshot.Id);
         if (_backupContext == next) return;
         _backupContext = next;
+        _lastDailyVerifiedCheck = null;
         // A first Ctrl+S gets the first chance to enqueue its after-save job.
         _ = Dispatcher.BeginInvoke(() =>
         {
@@ -118,6 +136,8 @@ public partial class MainWindow
                             ? new BackupVersion(1, p.Generation, current.Snapshot.Id, p.CreatedUtc, p.Kind, MonetaFile.CurrentSchemaVersion, 0, p.Sha256)
                             : notice.Latest;
                         notice = notice with { Latest = latest, Outcome = outcome };
+                        if (kind == BackupKind.Daily || result.Published is not null)
+                            _lastDailyVerifiedCheck = (current.Key, DateTimeOffset.UtcNow);
                     }
                     else
                     {
@@ -128,6 +148,8 @@ public partial class MainWindow
                             Latest = result.Latest ?? notice.Latest,
                             Outcome = result.RotationWarning ?? (result.Published is not null ? L.Get("Backups.BackupVerifiedAndPublished") : null)
                         };
+                        if (kind == BackupKind.Daily || result.Published is not null)
+                            _lastDailyVerifiedCheck = (current.Key, DateTimeOffset.UtcNow);
                     }
                 }
                 else

@@ -33,15 +33,14 @@ public sealed partial class MonetaFile
     {
         token.ThrowIfCancellationRequested();
         var key = Key;
-        using var committed = Decrypt(Committed(), key);
-        var snapshot = ReadValidated(committed);
-        VerifySnapshot(Snapshot, snapshot);
+        // Verify the committed file on disk still matches our verified in-memory Connection
+        // without re-reading and decrypting the entire archive before sealing.
+        VerifyCommittedUnmodified();
         string? path = null;
-        var hash = PublishEncrypted("", committed, key, snapshot, null, token.ThrowIfCancellationRequested, kind, now,
+        var published = PublishEncryptedWithMeta("", Connection, key, Snapshot, null, token.ThrowIfCancellationRequested, kind, now,
             id => path = choosePath(id));
-        var result = VerifyGeneration(path!);
-        if (result.Sha256 != hash) throw ProtectedEnvelope.Failure();
-        return result;
+        if (HashFile(path!) != published.Hash) throw ProtectedEnvelope.Failure();
+        return new ProtectedVersion(path!, published.Generation, published.Created, kind, published.Hash);
     }
 
     internal ProtectedVersion VerifyGeneration(string path)
@@ -84,6 +83,10 @@ public sealed partial class MonetaFile
 
 public sealed partial class BackupLibrary
 {
+    private sealed record CachedProtectedVersion(Guid DocumentId, string BackupGroup, ProtectedVersion Version);
+    private const int MaxVerifiedProtectedCacheEntries = 256;
+    private readonly Dictionary<string, CachedProtectedVersion> _verifiedProtectedCache = new(StringComparer.OrdinalIgnoreCase);
+
     private static string SecureFolder(BackupPolicy policy, MonetaFile source)
     {
         GuardOutsideLibrary(policy, source.FilePath);
@@ -93,7 +96,42 @@ public sealed partial class BackupLibrary
         return folder;
     }
 
-    private static List<ProtectedVersion> VerifiedHistory(string folder, MonetaFile source, CancellationToken token, out int unverified)
+    private void CacheVerified(string path, MonetaFile source, ProtectedVersion version)
+    {
+        var full = Path.GetFullPath(path);
+        lock (_verifiedProtectedCache)
+        {
+            if (_verifiedProtectedCache.Count >= MaxVerifiedProtectedCacheEntries && !_verifiedProtectedCache.ContainsKey(full))
+                _verifiedProtectedCache.Clear();
+            _verifiedProtectedCache[full] = new CachedProtectedVersion(source.Snapshot.Id, source.BackupGroup, version);
+        }
+    }
+
+    private void EvictVerified(string path)
+    {
+        var full = Path.GetFullPath(path);
+        lock (_verifiedProtectedCache) _verifiedProtectedCache.Remove(full);
+    }
+
+    private ProtectedVersion VerifyGenerationWithCache(string path, MonetaFile source)
+    {
+        CheckNotLinked(path);
+        var full = Path.GetFullPath(path);
+        CachedProtectedVersion? cached;
+        lock (_verifiedProtectedCache) _verifiedProtectedCache.TryGetValue(full, out cached);
+        if (cached is not null && cached.DocumentId == source.Snapshot.Id && cached.BackupGroup == source.BackupGroup)
+        {
+            if (source.MatchesVerifiedBackupFile(path, cached.Version))
+                return cached.Version with { Path = path };
+            EvictVerified(path);
+        }
+        var verified = source.VerifyGeneration(path);
+        if (Path.GetFileName(path) == $"{verified.Generation:N}.moneta")
+            CacheVerified(path, source, verified);
+        return verified;
+    }
+
+    private List<ProtectedVersion> VerifiedHistory(string folder, MonetaFile source, CancellationToken token, out int unverified)
     {
         unverified = 0;
         var versions = new List<ProtectedVersion>();
@@ -102,12 +140,15 @@ public sealed partial class BackupLibrary
             token.ThrowIfCancellationRequested();
             try
             {
-                CheckNotLinked(path);
-                var version = source.VerifyGeneration(path);
+                var version = VerifyGenerationWithCache(path, source);
                 if (Path.GetFileName(path) != $"{version.Generation:N}.moneta") unverified++;
                 else versions.Add(version);
             }
-            catch (Exception error) when (IsLibraryError(error)) { unverified++; }
+            catch (Exception error) when (IsLibraryError(error))
+            {
+                EvictVerified(path);
+                unverified++;
+            }
         }
         return versions.OrderByDescending(v => v.CreatedUtc).ToList();
     }
@@ -125,15 +166,93 @@ public sealed partial class BackupLibrary
     {
         policy.Validate();
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
+        token.ThrowIfCancellationRequested();
         if (kind != BackupKind.Manual && (!policy.Enabled || !(kind == BackupKind.Daily ? policy.Daily : policy.AfterSave)))
             return new(null, 0, false);
         var folder = SecureFolder(policy, source);
         using var gate = Enter(folder);
         var now = time.GetUtcNow();
-        var versions = VerifiedHistory(folder, source, token, out var unverified);
+        var unverified = 0;
+        var candidates = new List<(string Path, EnvelopeHeader Header)>();
+        foreach (var path in Directory.EnumerateFiles(folder, "*.moneta"))
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                CheckNotLinked(path);
+                var header = ProtectedEnvelope.ReadHeader(path, backup: true);
+                if (Path.GetFileName(path) != $"{header.Generation:N}.moneta" || !source.MatchesSalt(header.Salt))
+                {
+                    EvictVerified(path);
+                    unverified++;
+                }
+                else
+                {
+                    candidates.Add((path, header));
+                }
+            }
+            catch (Exception error) when (IsLibraryError(error))
+            {
+                EvictVerified(path);
+                unverified++;
+            }
+        }
+        candidates.Sort((a, b) => b.Header.CreatedUtc.CompareTo(a.Header.CreatedUtc));
+
+        // Fast no-op check for scheduled triggers: verify only the latest non-future candidate
+        // when its timestamp shows no new backup is due, falling back to older candidates if damaged.
+        var verifiedMap = new Dictionary<string, ProtectedVersion>(StringComparer.OrdinalIgnoreCase);
+        var failedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (kind != BackupKind.Manual)
+        {
+            foreach (var candidate in candidates)
+            {
+                token.ThrowIfCancellationRequested();
+                if (candidate.Header.CreatedUtc > now) continue;
+                if (IsDue(policy, kind, now, candidate.Header.CreatedUtc)) break;
+                try
+                {
+                    var version = VerifyGenerationWithCache(candidate.Path, source);
+                    verifiedMap[candidate.Path] = version;
+                    if (version.CreatedUtc <= now && !IsDue(policy, kind, now, version.CreatedUtc))
+                        return new(null, unverified, false);
+                }
+                catch (Exception error) when (IsLibraryError(error))
+                {
+                    EvictVerified(candidate.Path);
+                    failedPaths.Add(candidate.Path);
+                    unverified++;
+                }
+            }
+        }
+
+        var versions = new List<ProtectedVersion>(candidates.Count);
+        foreach (var candidate in candidates)
+        {
+            token.ThrowIfCancellationRequested();
+            if (failedPaths.Contains(candidate.Path)) continue;
+            if (verifiedMap.TryGetValue(candidate.Path, out var already))
+            {
+                versions.Add(already);
+                continue;
+            }
+            try
+            {
+                var version = VerifyGenerationWithCache(candidate.Path, source);
+                if (Path.GetFileName(candidate.Path) != $"{version.Generation:N}.moneta") unverified++;
+                else versions.Add(version);
+            }
+            catch (Exception error) when (IsLibraryError(error))
+            {
+                EvictVerified(candidate.Path);
+                unverified++;
+            }
+        }
+        versions.Sort((a, b) => b.CreatedUtc.CompareTo(a.CreatedUtc));
         var latest = versions.FirstOrDefault(v => v.CreatedUtc <= now);
         if (latest is not null && !IsDue(policy, kind, now, latest.CreatedUtc)) return new(null, unverified, false);
         var published = source.WriteBackup(kind, now, id => Path.Combine(folder, $"{id:N}.moneta"), token);
+        CacheVerified(published.Path, source, published);
         var incomplete = false;
         foreach (var old in versions.Where(v => v.CreatedUtc <= now).Skip(policy.VersionsToKeep - 1))
         {
@@ -141,9 +260,10 @@ public sealed partial class BackupLibrary
             {
                 if (token.IsCancellationRequested) { incomplete = true; break; }
                 CheckNotLinked(old.Path);
-                if (source.VerifyGeneration(old.Path) != old || source.VerifyGeneration(published.Path) != published)
+                if (VerifyGenerationWithCache(old.Path, source) != old || VerifyGenerationWithCache(published.Path, source) != published)
                     throw ProtectedEnvelope.Failure();
                 File.Delete(old.Path);
+                EvictVerified(old.Path);
             }
             catch (Exception error) when (IsLibraryError(error)) { incomplete = true; break; }
         }
