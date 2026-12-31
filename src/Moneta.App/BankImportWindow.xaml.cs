@@ -306,7 +306,7 @@ public partial class BankImportWindow : Window, ILockClosable
             token.ThrowIfCancellationRequested();
             await System.Windows.Threading.Dispatcher.Yield();
             token.ThrowIfCancellationRequested();
-            var count = _workspace.StageBankImport(preview, selected);
+            var count = await _workspace.StageBankImportAsync(preview, selected, token);
             Import.IsEnabled = false;
             StatusText.Text = L.Format("BankImport.Result", count, _reviewRows.Length - count, preview.Statement.Sha256);
         });

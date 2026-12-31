@@ -250,6 +250,7 @@ public sealed class CurrentRates : IDisposable
     private readonly Func<RateProvider, ExchangeRateSession>? _factory;
     private readonly TimeProvider _clock;
     private readonly SemaphoreSlim _refresh = new(1, 1);
+    private int _disposed;
 
     public CurrentRates(ExchangeRateSession nbrb, ExchangeRateSession cbr) : this(
         new Dictionary<RateProvider, ExchangeRateSession> { [RateProvider.Nbrb] = nbrb, [RateProvider.Cbr] = cbr }) { }
@@ -302,7 +303,7 @@ public sealed class CurrentRates : IDisposable
         return state.Provider == bank ? state : state with { Provider = bank, Rates = null };
     }
 
-    public bool IsRefreshing => _refresh.CurrentCount == 0;
+    public bool IsRefreshing => Volatile.Read(ref _disposed) == 0 && _refresh.CurrentCount == 0;
     public event EventHandler? Changed;
     private void OnChanged(object? sender, EventArgs args) => NotifyPreferenceChanged();
     public void NotifyPreferenceChanged() => Changed?.Invoke(this, EventArgs.Empty);
@@ -310,15 +311,22 @@ public sealed class CurrentRates : IDisposable
     public async Task LoadAsync(bool automatic, bool force = false, IEnumerable<RateProvider>? providers = null,
         CancellationToken token = default)
     {
+        if (Volatile.Read(ref _disposed) != 0) return;
         var selected = (providers ?? (_factory is null ? _sessions.Keys : [RateProvider.Nbrb, RateProvider.Cbr]))
             .Distinct().ToArray();
         if (selected.Length == 0) return;
         // An explicitly requested set can arrive while a different set is loading.
-        if (providers is null && !await _refresh.WaitAsync(0, token)) return;
-        if (providers is not null) await _refresh.WaitAsync(token);
+        bool entered;
         try
         {
-            if (token.IsCancellationRequested) return;
+            if (providers is null) entered = await _refresh.WaitAsync(0, token);
+            else { await _refresh.WaitAsync(token); entered = true; }
+        }
+        catch (ObjectDisposedException) { return; }
+        if (!entered) return;
+        try
+        {
+            if (token.IsCancellationRequested || Volatile.Read(ref _disposed) != 0) return;
             using var throttle = new SemaphoreSlim(MaxConcurrentRefreshes, MaxConcurrentRefreshes);
             async Task Read(RateProvider bank)
             {
@@ -335,17 +343,19 @@ public sealed class CurrentRates : IDisposable
         }
         finally
         {
-            _refresh.Release();
+            try { _refresh.Release(); } catch (ObjectDisposedException) { }
             NotifyPreferenceChanged();
         }
     }
 
     public void Dispose()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         foreach (var session in _sessions.Values)
         {
             session.Changed -= OnChanged;
             session.Dispose();
         }
+        _refresh.Dispose();
     }
 }

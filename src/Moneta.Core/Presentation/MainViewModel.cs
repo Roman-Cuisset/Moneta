@@ -17,6 +17,22 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
     private static readonly PropertyChangedEventArgs DisplayRateChanged = new(nameof(DisplayRateDescription));
     private static readonly PropertyChangedEventArgs DirtyChanged = new(nameof(IsDirty));
     private static readonly PropertyChangedEventArgs SelectedAccountIdChanged = new(nameof(SelectedAccountId));
+    private static readonly PropertyChangedEventArgs CanNextPageChanged = new(nameof(CanNextPage));
+    private static readonly PropertyChangedEventArgs CanPreviousPageChanged = new(nameof(CanPreviousPage));
+    private static readonly PropertyChangedEventArgs PageStatusTextChanged = new(nameof(PageStatusText));
+    private static readonly PropertyChangedEventArgs LedgerErrorTextChanged = new(nameof(LedgerErrorText));
+    private static readonly PropertyChangedEventArgs NewestFirstChanged = new(nameof(NewestFirst));
+    private static readonly PropertyChangedEventArgs PendingChangesChanged = new(nameof(PendingChanges));
+    private static readonly PropertyChangedEventArgs PendingTransfersChanged = new(nameof(PendingTransfers));
+    private static readonly PropertyChangedEventArgs CategoriesChanged = new(nameof(Categories));
+    private static readonly PropertyChangedEventArgs PayeesChanged = new(nameof(Payees));
+    private static readonly PropertyChangedEventArgs PaymentMethodsChanged = new(nameof(PaymentMethods));
+    private static readonly PropertyChangedEventArgs DateColumnHeaderChanged = new(nameof(DateColumnHeader));
+    private static readonly PropertyChangedEventArgs DisplayCurrenciesChanged = new(nameof(DisplayCurrencies));
+    private static readonly PropertyChangedEventArgs NativeBalanceDescriptionChanged = new(nameof(NativeBalanceDescription));
+    private static readonly PropertyChangedEventArgs HasBalanceRateDetailsChanged = new(nameof(HasBalanceRateDetails));
+    private static readonly PropertyChangedEventArgs DisplayRateSummaryChanged = new(nameof(DisplayRateSummary));
+    private static readonly PropertyChangedEventArgs DisplayRateWarningChanged = new(nameof(DisplayRateWarning));
     private readonly ObservableCollection<AccountSummary> _accounts = [];
     private readonly Dictionary<Guid, AccountLedger> _ledgers = [];
     private AccountSummary? _selectedAccount;
@@ -151,7 +167,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
                 _newestFirst = value;
                 if (IsDemo) PublishRows(Array.AsReadOnly(_rows.Reverse().ToArray()), anchor);
             }
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NewestFirst)));
+            PropertyChanged?.Invoke(this, NewestFirstChanged);
         }
     }
 
@@ -211,8 +227,8 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         {
             SetLedgerError(L.Format("MainViewModel.RecordMadeRecordReadingImpossible0", (exception.Message)));
         }
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingChanges)));
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PendingTransfers)));
+        PropertyChanged?.Invoke(this, PendingChangesChanged);
+        PropertyChanged?.Invoke(this, PendingTransfersChanged);
         if (IsDirty)
         {
             IsDirty = false;
@@ -319,8 +335,10 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         ApplyPage(page, rows, anchorId);
         SetLedgerError(string.Empty);
         CompleteDraft(before, historyAction);
-        foreach (var property in new[] { nameof(PendingChanges), nameof(Categories), nameof(Payees), nameof(PaymentMethods) })
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+        PropertyChanged?.Invoke(this, PendingChangesChanged);
+        PropertyChanged?.Invoke(this, CategoriesChanged);
+        PropertyChanged?.Invoke(this, PayeesChanged);
+        PropertyChanged?.Invoke(this, PaymentMethodsChanged);
     }
 
     private LedgerPage ReadPage(Account account, int offset, IReadOnlyCollection<TransactionChange> pending, Guid? anchorId = null,
@@ -369,22 +387,27 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         NotifyReconciliationChanged();
         _selectedRow = anchorId is { } anchor ? rows.FirstOrDefault(row => row.Transaction.Id == anchor) : null;
         _selectedRowDetails = _selectedRow is null ? string.Empty : FormatDetails(_selectedRow);
-        foreach (var args in new[] { RowsChanged, BalanceChanged, RowChanged, DetailsChanged, StatusChanged })
-            PropertyChanged?.Invoke(this, args);
+        PropertyChanged?.Invoke(this, RowsChanged);
+        PropertyChanged?.Invoke(this, BalanceChanged);
+        PropertyChanged?.Invoke(this, RowChanged);
+        PropertyChanged?.Invoke(this, DetailsChanged);
+        PropertyChanged?.Invoke(this, StatusChanged);
         NotifyDisplayCurrencyChanged();
         NotifyPagingChanged();
     }
 
     private void NotifyPagingChanged()
     {
-        foreach (var property in new[] { nameof(CanNextPage), nameof(CanPreviousPage), nameof(PageStatusText) })
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+        PropertyChanged?.Invoke(this, CanNextPageChanged);
+        PropertyChanged?.Invoke(this, CanPreviousPageChanged);
+        PropertyChanged?.Invoke(this, PageStatusTextChanged);
     }
 
     private void SetLedgerError(string message)
     {
+        if (string.Equals(_ledgerErrorText, message, StringComparison.Ordinal)) return;
         _ledgerErrorText = message;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LedgerErrorText)));
+        PropertyChanged?.Invoke(this, LedgerErrorTextChanged);
     }
 
     private void MarkDirty()
@@ -558,7 +581,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         PropertyChanged?.Invoke(this, DetailsChanged);
         PropertyChanged?.Invoke(this, StatusChanged);
         PropertyChanged?.Invoke(this, BalanceChanged);
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DateColumnHeader)));
+        PropertyChanged?.Invoke(this, DateColumnHeaderChanged);
         NotifyReconciliationChanged();
         NotifyDisplayCurrencyChanged();
         NotifyPagingChanged();
@@ -570,11 +593,11 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
     private void NotifyDisplayCurrencyChanged()
     {
         RefreshRateProjection();
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayCurrencies)));
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NativeBalanceDescription)));
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasBalanceRateDetails)));
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayRateSummary)));
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayRateWarning)));
+        PropertyChanged?.Invoke(this, DisplayCurrenciesChanged);
+        PropertyChanged?.Invoke(this, NativeBalanceDescriptionChanged);
+        PropertyChanged?.Invoke(this, HasBalanceRateDetailsChanged);
+        PropertyChanged?.Invoke(this, DisplayRateSummaryChanged);
+        PropertyChanged?.Invoke(this, DisplayRateWarningChanged);
         PropertyChanged?.Invoke(this, DisplayCurrencyChanged);
         PropertyChanged?.Invoke(this, DisplayBalanceChanged);
         PropertyChanged?.Invoke(this, DisplayRateChanged);

@@ -16,7 +16,12 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
     private readonly MainViewModel _model;
     private readonly IReconciliationSource _source;
     private readonly Account _account;
+    private readonly CancellationTokenSource _lifetime = new();
+    private CancellationTokenSource? _candidatesCts;
+    private CancellationTokenSource? _historyCts;
+    private CancellationTokenSource? _detailsCts;
     private HashSet<Guid> _selectedIds = new();
+    private HashSet<Guid> _requestedSelection = new();
     private ReconciliationCandidatePage? _candidatePage;
     private ReconciliationHistoryPage? _historyPage;
     private ReconciliationDetails? _details;
@@ -24,6 +29,7 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
     private Guid? _latestActiveSessionId;
     private DateOnly? _previousStatementDate;
     private bool _ready;
+    private bool _closed;
     private string _reopenReason = string.Empty;
     private bool _candidatesValid;
     private bool _submitting;
@@ -40,6 +46,15 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
         _account = model.SelectedAccount?.Account
             ?? throw new InvalidOperationException(L.Get("ReconciliationWindow.SelectAnActiveAccount"));
         InitializeComponent();
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            _candidatesCts?.Cancel();
+            _historyCts?.Cancel();
+            _detailsCts?.Cancel();
+            _lifetime.Cancel();
+            _lifetime.Dispose();
+        };
         AccountHeading.Text = L.Format("ReconciliationWindow.BankReconciliation0", (model.SelectedAccount!.DisplayName));
         StatementDate.Text = DateOnly.FromDateTime(DateTime.Today).ToString(L.DatePattern, DisplayCulture);
         _ready = true;
@@ -49,11 +64,11 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
             HistoryTab.Header = L.Get("ReconciliationWindow.History");
             ReconciliationTabs.SelectedItem = HistoryTab;
             ReconciliationNotice.Text = L.Get("ReconciliationWindow.ArchivedAccountReactivateItAndSaveToResume");
-            LoadHistory(0);
+            _ = LoadHistoryAsync(0);
             return;
         }
-        LoadCandidates(0, _selectedIds);
-        LoadHistory(0);
+        _ = LoadCandidatesAsync(0, _selectedIds);
+        _ = LoadHistoryAsync(0);
         Loaded += (_, _) => { StatementDate.Focus(); StatementDate.SelectAll(); };
     }
 
@@ -73,22 +88,41 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
         return date;
     }
 
-    private void LoadCandidates(int offset, HashSet<Guid> selection)
+    private async Task LoadCandidatesAsync(int offset, HashSet<Guid> selection)
     {
-        if (_submitting)
+        if (_submitting || _closed)
             return;
+        _candidatesCts?.Cancel();
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        _candidatesCts = request;
+        var token = request.Token;
+        _requestedSelection = new HashSet<Guid>(selection);
         try
         {
             EnsureAccount();
             var date = ReadDate();
-            // The source checks the entire selection, not only the visible hundred rows.
-            var page = _source.ReadReconciliationCandidates(_account, date, selection, offset, PageSize);
-            DateOnly? previousDate = _previousStatementDate;
-            if (page.PreviousSessionId != _latestActiveSessionId || (page.PreviousSessionId is not null && previousDate is null))
-                previousDate = page.PreviousSessionId is { } previous ? ReadPreviousStatementDate(previous) : null;
+            var selectionSnapshot = new HashSet<Guid>(selection);
+            var cachedHistory = _historyPage;
+            var latestKnownId = _latestActiveSessionId;
+            var latestKnownDate = _previousStatementDate;
+            // Offload SQLite candidate scan from the WPF Dispatcher and drop stale responses.
+            var (page, previousDate) = await Task.Run(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                // The source checks the entire selection, not only the visible hundred rows.
+                var loaded = _source.ReadReconciliationCandidates(_account, date, selectionSnapshot, offset, PageSize);
+                token.ThrowIfCancellationRequested();
+                DateOnly? prevDate = latestKnownDate;
+                if (loaded.PreviousSessionId != latestKnownId || (loaded.PreviousSessionId is not null && prevDate is null))
+                    prevDate = loaded.PreviousSessionId is { } previous ? ReadPreviousStatementDate(previous, cachedHistory) : null;
+                return (loaded, prevDate);
+            }, token);
+            if (_closed || _submitting || !ReferenceEquals(_candidatesCts, request) || token.IsCancellationRequested)
+                return;
             var highlighted = ReconciliationCandidates.SelectedItems.Cast<CandidateRow>().Select(row => row.Original.Id).ToHashSet();
-            var rows = page.Transactions.Select(value => new CandidateRow(value, selection.Contains(value.Id), _account.Currency)).ToArray();
-            _selectedIds = selection;
+            var rows = page.Transactions.Select(value => new CandidateRow(value, selectionSnapshot.Contains(value.Id), _account.Currency)).ToArray();
+            _selectedIds = selectionSnapshot;
+            _requestedSelection = new HashSet<Guid>(selectionSnapshot);
             _candidatePage = page;
             _loadedDate = date;
             _latestActiveSessionId = page.PreviousSessionId;
@@ -103,20 +137,33 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
             CandidatePageText.Text = Range(page.Offset, page.Transactions.Count, page.TotalCount, L.Get("ReconciliationWindow.Transactions"));
             ErrorText.Text = string.Empty;
         }
+        catch (OperationCanceledException) when (request.IsCancellationRequested)
+        {
+            return;
+        }
         catch (Exception error)
         {
+            if (_closed || !ReferenceEquals(_candidatesCts, request)) return;
             _candidatesValid = false;
+            _requestedSelection = new HashSet<Guid>(_selectedIds);
             ErrorText.Text = L.Get("ReconciliationWindow.ReadingImpossibleYourFieldsAndSelectionAreKept") + error.Message;
         }
-        UpdateSummary();
-        UpdateReopenButton();
+        finally
+        {
+            if (ReferenceEquals(_candidatesCts, request)) _candidatesCts = null;
+        }
+        if (!_closed)
+        {
+            UpdateSummary();
+            UpdateReopenButton();
+        }
     }
 
-    private DateOnly ReadPreviousStatementDate(Guid sessionId)
+    private DateOnly ReadPreviousStatementDate(Guid sessionId, ReconciliationHistoryPage? historyPage)
     {
         // Only statement metadata is needed here; do not load the previous statement's
         // potentially large collection of immutable operation snapshots for a preview.
-        var cached = _historyPage?.Sessions.FirstOrDefault(session => session.Id == sessionId);
+        var cached = historyPage?.Sessions.FirstOrDefault(session => session.Id == sessionId);
         if (cached is not null)
             return cached.StatementDate;
         for (var offset = 0; ;)
@@ -196,19 +243,20 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
         // Wait for a complete date, but invalidate the old preview immediately.
         if (DateOnly.TryParseExact(StatementDate.Text.Trim(), L.DatePattern, DisplayCulture, DateTimeStyles.None, out var date)
             && date != default && date <= DateOnly.FromDateTime(DateTime.Today))
-            LoadCandidates(0, _selectedIds);
+            _ = LoadCandidatesAsync(0, _selectedIds);
         else
         {
+            _candidatesCts?.Cancel();
             ErrorText.Text = L.Get("ReconciliationWindow.EnterAValidStatementDateInMmDd");
             UpdateSummary();
         }
     }
 
     private void ClosingBalance_Changed(object sender, TextChangedEventArgs e) => UpdateSummary();
-    private void CandidatesPrevious_Click(object sender, RoutedEventArgs e) => LoadCandidates(Math.Max(0, (_candidatePage?.Offset ?? 0) - PageSize), _selectedIds);
-    private void CandidatesNext_Click(object sender, RoutedEventArgs e) => LoadCandidates(checked((_candidatePage?.Offset ?? 0) + PageSize), _selectedIds);
-    private void ClearSelection_Click(object sender, RoutedEventArgs e) => LoadCandidates(0, new HashSet<Guid>());
-    private void RefreshCandidates_Click(object sender, RoutedEventArgs e) => LoadCandidates(_candidatePage?.Offset ?? 0, _selectedIds);
+    private void CandidatesPrevious_Click(object sender, RoutedEventArgs e) => _ = LoadCandidatesAsync(Math.Max(0, (_candidatePage?.Offset ?? 0) - PageSize), _selectedIds);
+    private void CandidatesNext_Click(object sender, RoutedEventArgs e) => _ = LoadCandidatesAsync(checked((_candidatePage?.Offset ?? 0) + PageSize), _selectedIds);
+    private void ClearSelection_Click(object sender, RoutedEventArgs e) => _ = LoadCandidatesAsync(0, new HashSet<Guid>());
+    private void RefreshCandidates_Click(object sender, RoutedEventArgs e) => _ = LoadCandidatesAsync(_candidatePage?.Offset ?? 0, _selectedIds);
 
     private void ToggleRows(IEnumerable<CandidateRow> rows)
     {
@@ -217,11 +265,12 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
         var values = rows.ToArray();
         if (values.Length == 0)
             return;
-        var select = values.Any(row => !_selectedIds.Contains(row.Original.Id));
-        var proposed = new HashSet<Guid>(_selectedIds);
+        var basis = _candidatesCts is not null ? _requestedSelection : _selectedIds;
+        var select = values.Any(row => !basis.Contains(row.Original.Id));
+        var proposed = new HashSet<Guid>(basis);
         foreach (var row in values)
             if (select) proposed.Add(row.Original.Id); else proposed.Remove(row.Original.Id);
-        LoadCandidates(_candidatePage?.Offset ?? 0, proposed);
+        _ = LoadCandidatesAsync(_candidatePage?.Offset ?? 0, proposed);
     }
 
     private void CandidateCheck_Changed(object sender, RoutedEventArgs e)
@@ -292,14 +341,24 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
         }
     }
 
-    private void LoadHistory(int offset)
+    private async Task LoadHistoryAsync(int offset)
     {
-        if (_submitting)
+        if (_submitting || _closed)
             return;
+        _historyCts?.Cancel();
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        _historyCts = request;
+        var token = request.Token;
         try
         {
             EnsureAccount();
-            var page = _source.ReadReconciliationHistory(_account.Id, offset, PageSize);
+            var page = await Task.Run(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                return _source.ReadReconciliationHistory(_account.Id, offset, PageSize);
+            }, token);
+            if (_closed || _submitting || !ReferenceEquals(_historyCts, request) || token.IsCancellationRequested)
+                return;
             var rows = page.Sessions.Select(session => new HistoryRow(session, _account.Currency)).ToArray();
             _historyPage = page;
             ReconciliationHistory.ItemsSource = rows;
@@ -308,42 +367,65 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
             HistoryNext.IsEnabled = page.Offset <= int.MaxValue - PageSize && page.Offset + (long)PageSize < page.TotalCount;
             if (rows.Length > 0) ReconciliationHistory.SelectedItem = rows[0];
         }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { }
         catch (Exception error)
         {
-            ErrorText.Text = L.Get("ReconciliationWindow.HistoryCouldNotBeReadYourFieldsAre") + error.Message;
+            if (!_closed && ReferenceEquals(_historyCts, request))
+                ErrorText.Text = L.Get("ReconciliationWindow.HistoryCouldNotBeReadYourFieldsAre") + error.Message;
+        }
+        finally
+        {
+            if (ReferenceEquals(_historyCts, request)) _historyCts = null;
         }
     }
 
-    private void HistoryPrevious_Click(object sender, RoutedEventArgs e) => LoadHistory(Math.Max(0, (_historyPage?.Offset ?? 0) - PageSize));
-    private void HistoryNext_Click(object sender, RoutedEventArgs e) => LoadHistory(checked((_historyPage?.Offset ?? 0) + PageSize));
+    private void HistoryPrevious_Click(object sender, RoutedEventArgs e) => _ = LoadHistoryAsync(Math.Max(0, (_historyPage?.Offset ?? 0) - PageSize));
+    private void HistoryNext_Click(object sender, RoutedEventArgs e) => _ = LoadHistoryAsync(checked((_historyPage?.Offset ?? 0) + PageSize));
 
-    private void History_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private async void History_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!ReferenceEquals(e.Source, ReconciliationHistory))
+        if (!ReferenceEquals(e.Source, ReconciliationHistory) || _closed)
             return;
+        _detailsCts?.Cancel();
         _details = null;
         ReconciliationEntries.ItemsSource = null;
         ReconciliationEvents.ItemsSource = null;
         EntrySnapshotText.Text = string.Empty;
-        if (ReconciliationHistory.SelectedItem is HistoryRow row)
-        {
-            try
-            {
-                EnsureAccount();
-                var details = _source.ReadReconciliation(row.Session.Id);
-                if (details.Session.AccountId != _account.Id)
-                    throw new InvalidOperationException(L.Get("ReconciliationWindow.ThisStatementBelongsToAnotherAccount"));
-                _details = details;
-                ReconciliationEntries.ItemsSource = details.Entries.Select(entry => new CandidateRow(entry.Original, false, _account.Currency)).ToArray();
-                ReconciliationEvents.ItemsSource = details.Events.Select(value => new EventRow(value)).ToArray();
-                if (ReconciliationEntries.Items.Count > 0) ReconciliationEntries.SelectedIndex = 0;
-            }
-            catch (Exception error)
-            {
-                ErrorText.Text = L.Get("ReconciliationWindow.TheDetailsOfTheSurveyCouldNotBe") + error.Message;
-            }
-        }
         UpdateReopenButton();
+        if (ReconciliationHistory.SelectedItem is not HistoryRow row)
+            return;
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        _detailsCts = request;
+        var token = request.Token;
+        try
+        {
+            EnsureAccount();
+            var sessionId = row.Session.Id;
+            var details = await Task.Run(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                return _source.ReadReconciliation(sessionId);
+            }, token);
+            if (_closed || !ReferenceEquals(_detailsCts, request) || token.IsCancellationRequested)
+                return;
+            if (details.Session.AccountId != _account.Id)
+                throw new InvalidOperationException(L.Get("ReconciliationWindow.ThisStatementBelongsToAnotherAccount"));
+            _details = details;
+            ReconciliationEntries.ItemsSource = details.Entries.Select(entry => new CandidateRow(entry.Original, false, _account.Currency)).ToArray();
+            ReconciliationEvents.ItemsSource = details.Events.Select(value => new EventRow(value)).ToArray();
+            if (ReconciliationEntries.Items.Count > 0) ReconciliationEntries.SelectedIndex = 0;
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { }
+        catch (Exception error)
+        {
+            if (!_closed && ReferenceEquals(_detailsCts, request))
+                ErrorText.Text = L.Get("ReconciliationWindow.TheDetailsOfTheSurveyCouldNotBe") + error.Message;
+        }
+        finally
+        {
+            if (ReferenceEquals(_detailsCts, request)) _detailsCts = null;
+        }
+        if (!_closed) UpdateReopenButton();
     }
 
     private void UpdateReopenButton() => ReopenReconciliation.IsEnabled = !_submitting && _model.CanReconcile
@@ -477,6 +559,6 @@ public partial class ReconciliationWindow : Window, IRecoverableModal
         if (f.TryGetValue("closingBalance", out var cb) && cb is not null) StatementClosingBalance.Text = cb;
         if (f.TryGetValue("reopenReason", out var rr) && rr is not null) _reopenReason = rr;
         var ids = state.Ids is { Length: > 0 } ? new HashSet<Guid>(state.Ids) : new HashSet<Guid>();
-        LoadCandidates(0, ids);
+        _ = LoadCandidatesAsync(0, ids);
     }
 }

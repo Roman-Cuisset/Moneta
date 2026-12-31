@@ -183,6 +183,53 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
         return WithReader((reader, _) => model.StageBankImport(preview, selected, MonetaFile.ImportLedger(reader, saved)));
     }
 
+    public async Task<int> StageBankImportAsync(BankImportPreview preview, IReadOnlySet<Guid> selected, CancellationToken token)
+    {
+        var model = Model ?? throw new InvalidOperationException(L.Get("BankImport.Unavailable"));
+        var saved = SavedSnapshot;
+        if (FilePath is null || saved is null) return model.StageBankImport(preview, selected, null);
+
+        var eligible = preview.Rows.Where(row => row.Source.Draft is not null && row.Destination is not null).ToArray();
+        if (eligible.Length == 0)
+            return model.StageBankImport(preview, selected, null);
+
+        var ids = eligible.Select(row => row.Id).ToArray();
+        var accountIds = eligible.Select(row => row.Destination!.Id).ToHashSet();
+        var min = eligible.Min(row => row.Source.Draft!.Date);
+        var max = eligible.Max(row => row.Source.Draft!.Date);
+
+        // Preload committed SQLite candidates off the WPF Dispatcher, then stage MVVM drafts on the UI thread.
+        var preloaded = await Task.Run(() =>
+            WithReader((reader, ct) => MonetaFile.ImportLedger(reader, saved).ReadImportCandidates(ids, accountIds, min, max, ct), token),
+            token);
+        token.ThrowIfCancellationRequested();
+        var ledger = new PreloadedImportLedger(preloaded, ids, accountIds, min, max,
+            (reqIds, reqAccounts, reqFrom, reqThrough, ct) =>
+                WithReader((reader, innerCt) => MonetaFile.ImportLedger(reader, saved).ReadImportCandidates(reqIds, reqAccounts, reqFrom, reqThrough, innerCt), ct));
+        return model.StageBankImport(preview, selected, ledger);
+    }
+
+    private sealed class PreloadedImportLedger(
+        IReadOnlyList<Transaction> rows,
+        Guid[] expectedIds,
+        HashSet<Guid> expectedAccounts,
+        DateOnly expectedFrom,
+        DateOnly expectedThrough,
+        Func<IReadOnlyCollection<Guid>, IReadOnlySet<Guid>, DateOnly, DateOnly, CancellationToken, IReadOnlyList<Transaction>> fallback) : IBankImportLedger
+    {
+        private readonly HashSet<Guid> _idSet = [.. expectedIds];
+
+        public IReadOnlyList<Transaction> ReadImportCandidates(IReadOnlyCollection<Guid> ids, IReadOnlySet<Guid> accountIds,
+            DateOnly from, DateOnly through, CancellationToken token)
+        {
+            if (from >= expectedFrom && through <= expectedThrough &&
+                accountIds.All(expectedAccounts.Contains) &&
+                ids.All(_idSet.Contains))
+                return rows;
+            return fallback(ids, accountIds, from, through, token);
+        }
+    }
+
     public async Task<BalanceInput[]> ReadBalancesAsync(DateOnly today, CancellationToken token)
     {
         var model = Model ?? throw new InvalidOperationException();

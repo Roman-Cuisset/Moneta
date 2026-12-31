@@ -57,6 +57,7 @@ public partial class MainWindow : Window
             App.Rates.Changed -= Rates_Changed;
             _rateSelection?.Cancel();
             if (_columnSaveTimer.IsEnabled) { _columnSaveTimer.Stop(); SaveRegisterColumnLayout(); }
+            DisposeRegisterColumns();
             if (_persistWindowPreferences) SaveWindowGeometry();
         };
         PropertyChangedEventManager.AddHandler(L.Current, LanguageChanged, nameof(L.CultureName));

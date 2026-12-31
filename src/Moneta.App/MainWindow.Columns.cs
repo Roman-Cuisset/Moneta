@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -20,6 +21,7 @@ public partial class MainWindow
     private bool _columnsDocumentProtected;
     private bool _applyingColumns;
     private readonly Dictionary<Guid, DataGridColumn> _extraColumns = [];
+    private DependencyPropertyDescriptor? _columnWidthDescriptor;
 
     private void InitializeRegisterColumns()
     {
@@ -32,15 +34,23 @@ public partial class MainWindow
         _columnKeys[RegisterCreditColumn] = "Credit";
         _columnKeys[RegisterBalanceColumn] = "Balance";
         _columnKeys[RegisterStatusColumn] = "Status";
+        _columnWidthDescriptor = DependencyPropertyDescriptor.FromProperty(DataGridColumn.WidthProperty, typeof(DataGridColumn));
         var columns = TransactionsGrid.Columns.OrderBy(column => column.DisplayIndex).ToArray();
         for (var index = 0; index < columns.Length; index++)
         {
             var column = columns[index];
             _layoutColumns.Add(column);
             if (ColumnKey(column) is { } key) _defaultColumns[key] = (column.Width, index, column.Visibility == Visibility.Visible);
-            DependencyPropertyDescriptor.FromProperty(DataGridColumn.WidthProperty, typeof(DataGridColumn))
-                .AddValueChanged(column, RegisterColumnWidth_Changed);
+            _columnWidthDescriptor?.AddValueChanged(column, RegisterColumnWidth_Changed);
         }
+    }
+
+    private void DisposeRegisterColumns()
+    {
+        if (_columnWidthDescriptor is null) return;
+        foreach (var column in _layoutColumns)
+            _columnWidthDescriptor.RemoveValueChanged(column, RegisterColumnWidth_Changed);
+        _columnWidthDescriptor = null;
     }
 
     private string? ColumnKey(DataGridColumn column) => _columnKeys.TryGetValue(column, out var key) ? key : null;
@@ -266,9 +276,15 @@ public partial class MainWindow
 
     private sealed class ExtraValueConverter(ExtraFieldDefinition definition) : IValueConverter
     {
-        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-            value is string encoded && ExtraFields.Decode(encoded).TryGetValue(definition.Id, out var field)
+        private static readonly ConditionalWeakTable<string, IReadOnlyDictionary<Guid, string>> DecodedCache = new();
+
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            if (value is not string encoded) return "";
+            var values = DecodedCache.GetValue(encoded, static raw => ExtraFields.Decode(raw));
+            return values.TryGetValue(definition.Id, out var field)
                 ? ExtraFields.FormatValue(definition.Kind, field, L.FormatCulture) : "";
+        }
 
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
             Binding.DoNothing;
