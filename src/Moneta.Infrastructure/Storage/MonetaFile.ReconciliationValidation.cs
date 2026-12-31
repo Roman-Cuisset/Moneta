@@ -134,8 +134,11 @@ public sealed partial class MonetaFile
             command.Transaction = transaction;
             command.CommandText = "SELECT 1 FROM Transactions t LEFT JOIN Reconciliations r ON r.session_id=t.reconciliation_id LEFT JOIN ReconciliationEntries e ON e.session_id=t.reconciliation_id AND e.transaction_id=t.transaction_id WHERE t.reconciliation_id IS NOT NULL AND (t.status<>2 OR t.is_deleted<>0 OR r.state<>0 OR r.account_id<>t.account_id OR e.transaction_id IS NULL) LIMIT 1;";
             if (command.ExecuteScalar() is not null) throw new ArgumentException(L.Get("MonetaFile.ReconciliationReferenceWithoutValidActiveMembership"));
-            command.CommandText = "SELECT 1 FROM Transactions t WHERE t.status=2 AND t.is_deleted=0 AND t.reconciliation_id IS NULL AND EXISTS(SELECT 1 FROM Reconciliations r WHERE r.account_id=t.account_id) LIMIT 1;";
-            if (command.ExecuteScalar() is not null) throw new ArgumentException(L.Get("MonetaFile.ActiveLegacyReconciliationIncompatibleWithSurveyHistory"));
+            if (sessionCount > 0)
+            {
+                command.CommandText = "SELECT 1 FROM Transactions t WHERE t.account_id IN (SELECT DISTINCT account_id FROM Reconciliations) AND t.status=2 AND t.is_deleted=0 AND t.reconciliation_id IS NULL LIMIT 1;";
+                if (command.ExecuteScalar() is not null) throw new ArgumentException(L.Get("MonetaFile.ActiveLegacyReconciliationIncompatibleWithSurveyHistory"));
+            }
         }
         // Stream sibling lifetimes in order; parent lifetime/date containment above then
         // proves a single active chain. Memory is constant even for repeated historical roots.

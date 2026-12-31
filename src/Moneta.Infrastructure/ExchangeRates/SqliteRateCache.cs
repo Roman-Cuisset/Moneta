@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
 using Moneta.Core;
 
@@ -29,6 +30,9 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
     private readonly RateProvider? _dedicatedProvider;
     private readonly string _tableSql;
     private readonly int _schemaVersion;
+    private readonly object _cacheGate = new();
+    private readonly Dictionary<string, OfficialRateSet> _parsedRowCache = new(StringComparer.Ordinal);
+    private const int MaxParsedRowCacheEntries = 128;
     public string FilePath { get; }
 
     public SqliteRateCache(string? path = null) : this(path, null) { }
@@ -215,11 +219,20 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
     private void ValidateDatabase(SqliteConnection connection, SqliteTransaction transaction, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (Convert.ToInt64(Scalar(connection, transaction, "PRAGMA application_id;"), CultureInfo.InvariantCulture) != ApplicationId)
-            throw CacheError(L.GetCanonical("SqliteRateCache.ThisFileIsNotAMonetaRateCache"));
-        if (Convert.ToInt64(Scalar(connection, transaction, "PRAGMA user_version;"), CultureInfo.InvariantCulture) != _schemaVersion)
-            throw new RateException(RateFailure.UnsupportedVersion, L.GetCanonical("SqliteRateCache.UnknownRateCacheVersion"));
-        ValidateJournalSettings(connection, transaction);
+        using (var pragmas = Command(connection, transaction,
+            "SELECT (SELECT application_id FROM pragma_application_id),(SELECT user_version FROM pragma_user_version),(SELECT journal_mode FROM pragma_journal_mode),(SELECT synchronous FROM pragma_synchronous);"))
+        using (var pragmaReader = pragmas.ExecuteReader())
+        {
+            if (!pragmaReader.Read()) throw CacheError(L.GetCanonical("SqliteRateCache.TheSqliteCacheIsCorrupt"));
+            if (pragmaReader.GetInt64(0) != ApplicationId)
+                throw CacheError(L.GetCanonical("SqliteRateCache.ThisFileIsNotAMonetaRateCache"));
+            if (pragmaReader.GetInt64(1) != _schemaVersion)
+                throw new RateException(RateFailure.UnsupportedVersion, L.GetCanonical("SqliteRateCache.UnknownRateCacheVersion"));
+            if (!string.Equals(pragmaReader.GetString(2), "delete", StringComparison.OrdinalIgnoreCase))
+                throw CacheError(L.GetCanonical("SqliteRateCache.TheCacheMustUseTheSqliteDeleteLog"));
+            if (pragmaReader.GetInt64(3) != 2)
+                throw CacheError(L.GetCanonical("SqliteRateCache.TheTimingOfTheCacheMustBeFull"));
+        }
         using (var command = Command(connection, transaction, "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name;"))
         using (var reader = command.ExecuteReader())
         {
@@ -256,19 +269,37 @@ public sealed class SqliteRateCache : IRateCache, IHistoricalRateCache
                 throw CacheError(L.GetCanonical("SqliteRateCache.InvalidBatchId"));
             var providerNumber = reader.GetInt64(1);
             if (_dedicatedProvider is { } dedicated ? providerNumber != (int)dedicated : providerNumber is not (0 or 1)) throw CacheError(L.GetCanonical("SqliteRateCache.SourceOfInvalidBatch"));
-            var requested = ReadDate(reader.GetString(2));
-            var effective = ReadDate(reader.GetString(3));
+            var requestedText = reader.GetString(2);
+            var effectiveText = reader.GetString(3);
+            var requested = ReadDate(requestedText);
+            var effective = ReadDate(effectiveText);
             var utcText = reader.GetString(4);
             if (!DateTimeOffset.TryParseExact(utcText, "O", CultureInfo.InvariantCulture, DateTimeStyles.None, out var utc) ||
                 utc.Offset != TimeSpan.Zero || utc.ToString("O", CultureInfo.InvariantCulture) != utcText)
                 throw CacheError(L.GetCanonical("SqliteRateCache.InvalidLotTimeStamping"));
+            var endpoint = reader.GetString(5);
+            var sha256 = reader.GetString(6);
             var length = reader.GetBytes(7, 0, null, 0, 0);
             if (length is < 1 or > MaximumPayloadBytes) throw CacheError(L.GetCanonical("SqliteRateCache.ResponseSizeOfInvalidCache"));
             var payload = (byte[])reader.GetValue(7);
-            var parsed = OfficialRateParsers.Parse((RateProvider)providerNumber, requested, utc, reader.GetString(5), payload).Rates;
-            if (parsed.EffectiveDate != effective || !string.Equals(parsed.PayloadSha256, reader.GetString(6), StringComparison.Ordinal))
+            var actualSha256 = Convert.ToHexString(SHA256.HashData(payload));
+            if (!string.Equals(actualSha256, sha256, StringComparison.Ordinal))
                 throw CacheError(L.GetCanonical("SqliteRateCache.TheOriginalResponseDoesNotMatchTheMetadata"));
-            yield return parsed with { Id = id };
+            var cacheKey = $"{providerNumber}|{idText}|{requestedText}|{effectiveText}|{utcText}|{sha256}|{endpoint}";
+            OfficialRateSet? cached;
+            lock (_cacheGate) _parsedRowCache.TryGetValue(cacheKey, out cached);
+            if (cached is not null) { yield return cached; continue; }
+            var parsed = OfficialRateParsers.Parse((RateProvider)providerNumber, requested, utc, endpoint, payload).Rates;
+            if (parsed.EffectiveDate != effective || !string.Equals(parsed.PayloadSha256, sha256, StringComparison.Ordinal))
+                throw CacheError(L.GetCanonical("SqliteRateCache.TheOriginalResponseDoesNotMatchTheMetadata"));
+            var finalSet = parsed with { Id = id };
+            lock (_cacheGate)
+            {
+                if (_parsedRowCache.Count >= MaxParsedRowCacheEntries && !_parsedRowCache.ContainsKey(cacheKey))
+                    _parsedRowCache.Clear();
+                _parsedRowCache[cacheKey] = finalSet;
+            }
+            yield return finalSet;
         }
     }
 

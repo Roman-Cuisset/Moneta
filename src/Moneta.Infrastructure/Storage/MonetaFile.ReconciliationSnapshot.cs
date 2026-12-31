@@ -115,12 +115,17 @@ public sealed partial class MonetaFile
 
     private static DateOnly ReadDate(string text)
     {
-        Span<char> canonical = stackalloc char[10];
-        if (!DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ||
-            date == default || !date.TryFormat(canonical, out var length, "yyyy-MM-dd", CultureInfo.InvariantCulture) ||
-            !text.AsSpan().SequenceEqual(canonical[..length]))
-            throw Error(DocumentError.Corrupt, L.Get("MonetaFile.NonCanonicalDate"));
-        return date;
+        if (text.Length == 10 && text[4] == '-' && text[7] == '-' &&
+            TryParseAsciiDigits(text, 0, 4, out var year) &&
+            TryParseAsciiDigits(text, 5, 2, out var month) &&
+            TryParseAsciiDigits(text, 8, 2, out var day) &&
+            year is >= 1 and <= 9999 && month is >= 1 and <= 12 &&
+            day >= 1 && day <= DateTime.DaysInMonth(year, month))
+        {
+            var date = new DateOnly(year, month, day);
+            if (date != default) return date;
+        }
+        throw Error(DocumentError.Corrupt, L.Get("MonetaFile.NonCanonicalDate"));
     }
     private static string DateText(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     private static string TimestampText(DateTimeOffset value) => value.ToString("O", CultureInfo.InvariantCulture);

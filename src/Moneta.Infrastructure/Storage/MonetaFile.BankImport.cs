@@ -15,7 +15,8 @@ public sealed partial class MonetaFile
         public IReadOnlyList<Transaction> ReadImportCandidates(IReadOnlyCollection<Guid> ids, IReadOnlySet<Guid> accountIds,
             DateOnly from, DateOnly through, CancellationToken token)
         {
-            using var connection = OpenSearchConnection(path, token);
+            using var lease = OpenSearchConnection(path, token);
+            var connection = lease.Connection;
             raw.sqlite3_progress_handler(connection.Handle!, 1000, _ => token.IsCancellationRequested ? 1 : 0, null);
             try
             {

@@ -143,14 +143,14 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             gate = AcquireOwnership(path);
             ValidateSignature(path);
             FinancialDocument diagnosticSnapshot;
-            bool beforeHasRecovery;
+            bool beforeHasPendingRecovery;
             (byte WriteVersion, uint ChangeCounter, long Length) beforeStamp = default;
             long beforeSchemaVersion = 0, beforePageCount = 0;
             using (var diagnostic = OpenConnection(path, true))
             {
                 diagnosticSnapshot = ReadValidated(diagnostic);
-                beforeHasRecovery = StorageCompanions.HasRecoveryFiles(path);
-                if (!beforeHasRecovery)
+                beforeHasPendingRecovery = HasPendingWalOrJournal(path);
+                if (!beforeHasPendingRecovery)
                 {
                     beforeStamp = ReadSqliteHeaderStamp(path);
                     beforeSchemaVersion = Integer(diagnostic, "PRAGMA schema_version;");
@@ -158,7 +158,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
                 }
             }
             connection = OpenConnection(path, false);
-            var snapshot = CanReuseDiagnosticSnapshot(path, connection, beforeHasRecovery, beforeStamp, beforeSchemaVersion, beforePageCount)
+            var snapshot = CanReuseDiagnosticSnapshot(path, connection, beforeHasPendingRecovery, beforeStamp, beforeSchemaVersion, beforePageCount)
                 ? diagnosticSnapshot
                 : ReadValidated(connection);
             var result = new MonetaFile(path, connection, gate, snapshot);
@@ -168,6 +168,14 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         }
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception); }
         finally { connection?.Dispose(); gate?.Dispose(); }
+    }
+
+    private static bool HasPendingWalOrJournal(string path)
+    {
+        if (File.Exists(path + "-journal")) return true;
+        var wal = path + "-wal";
+        try { return File.Exists(wal) && new FileInfo(wal).Length != 0; }
+        catch (IOException) { return true; }
     }
 
     private static (byte WriteVersion, uint ChangeCounter, long Length) ReadSqliteHeaderStamp(string path)
@@ -182,19 +190,17 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
     private static bool CanReuseDiagnosticSnapshot(
         string path,
         SqliteConnection connection,
-        bool beforeHasRecovery,
+        bool beforeHasPendingRecovery,
         (byte WriteVersion, uint ChangeCounter, long Length) beforeStamp,
         long beforeSchemaVersion,
         long beforePageCount)
     {
-        if (beforeHasRecovery) return false;
-        if (File.Exists(path + "-journal")) return false;
-        var walPath = path + "-wal";
-        if (File.Exists(walPath) && new FileInfo(walPath).Length != 0) return false;
+        if (beforeHasPendingRecovery || HasPendingWalOrJournal(path)) return false;
         var afterStamp = ReadSqliteHeaderStamp(path);
-        var expectedCounter = unchecked(beforeStamp.ChangeCounter + (beforeStamp.WriteVersion == 2 ? 0u : 1u));
+        var counterMatches = afterStamp.ChangeCounter == beforeStamp.ChangeCounter ||
+            (beforeStamp.WriteVersion != 2 && afterStamp.ChangeCounter == unchecked(beforeStamp.ChangeCounter + 1u));
         return afterStamp.Length == beforeStamp.Length &&
-               afterStamp.ChangeCounter == expectedCounter &&
+               counterMatches &&
                Integer(connection, "PRAGMA schema_version;") == beforeSchemaVersion &&
                Integer(connection, "PRAGMA page_count;") == beforePageCount;
     }

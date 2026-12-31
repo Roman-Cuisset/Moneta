@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Buffers.Text;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -165,14 +166,13 @@ public static class ExtraFields
             writer.WriteStartObject();
             var count = 0;
             Guid previous = default;
-            Span<char> canonicalKey = stackalloc char[36];
             while (reader.Read())
             {
                 if (reader.TokenType == JsonTokenType.EndObject) break;
-                if (reader.TokenType != JsonTokenType.PropertyName) throw Invalid();
-                var keyText = reader.GetString();
-                if (keyText is null || !Guid.TryParseExact(keyText, "D", out var id) || id == Guid.Empty ||
-                    !id.TryFormat(canonicalKey, out var keyLen, "D") || !keyText.AsSpan().SequenceEqual(canonicalKey[..keyLen]))
+                if (reader.TokenType != JsonTokenType.PropertyName || reader.ValueIsEscaped) throw Invalid();
+                var keyUtf8 = reader.ValueSpan;
+                if (keyUtf8.Length != 36 || keyUtf8.ContainsAnyInRange((byte)'A', (byte)'F') ||
+                    !Utf8Parser.TryParse(keyUtf8, out Guid id, out var consumed, 'D') || consumed != 36 || id == Guid.Empty)
                     throw Invalid();
                 if (count > 0 && id.CompareTo(previous) <= 0) throw Invalid();
                 if (++count > MaxDefinitions) throw Invalid();
@@ -181,7 +181,7 @@ public static class ExtraFields
                 var value = reader.GetString()!;
                 if (!definitions.TryGetValue(id, out var kind) || !IsCanonicalInvariant(kind, value))
                     throw Invalid();
-                writer.WriteString(keyText, value);
+                writer.WriteString(keyUtf8, value);
             }
             if (count == 0 || reader.Read()) throw Invalid();
             writer.WriteEndObject();

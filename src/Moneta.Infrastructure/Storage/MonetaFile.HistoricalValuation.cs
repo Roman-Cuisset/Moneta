@@ -126,7 +126,8 @@ public sealed partial class MonetaFile
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        using var connection = OpenSearchConnection(path, cancellationToken);
+        using var lease = OpenSearchConnection(path, cancellationToken);
+        var connection = lease.Connection;
         raw.sqlite3_progress_handler(connection.Handle!, 1000, _ => cancellationToken.IsCancellationRequested ? 1 : 0, null);
         try
         {
@@ -144,6 +145,10 @@ public sealed partial class MonetaFile
         }
         catch (SqliteException) when (cancellationToken.IsCancellationRequested) { throw new OperationCanceledException(cancellationToken); }
         catch (SqliteException error) { throw Translate(error); }
-        finally { raw.sqlite3_progress_handler(connection.Handle!, 0, null, null); }
+        finally
+        {
+            raw.sqlite3_progress_handler(connection.Handle!, 0, null, null);
+            ClearSearchFunctions(connection);
+        }
     }
 }

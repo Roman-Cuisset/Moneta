@@ -71,13 +71,13 @@ public sealed partial class MonetaFile
             (version >= 14 ? InvestmentSchemaSql : "");
     }
 
-    internal static FinancialDocument ReadValidated(SqliteConnection connection, bool allowVersion1 = false)
+    internal static FinancialDocument ReadValidated(SqliteConnection connection, bool allowVersion1 = false, bool quickCheck = false)
     {
         try
         {
             // Pin all checks and reads to the same committed SQLite snapshot.
             using var transaction = connection.BeginTransaction(deferred: true);
-            var snapshot = ReadWithinTransaction(connection, allowVersion1, transaction);
+            var snapshot = ReadWithinTransaction(connection, allowVersion1, transaction, quickCheck: quickCheck);
             transaction.Commit();
             return snapshot;
         }
@@ -85,7 +85,7 @@ public sealed partial class MonetaFile
     }
 
     private static FinancialDocument ReadWithinTransaction(SqliteConnection connection, bool allowVersion1, SqliteTransaction transaction,
-        bool checkIntegrity = true, bool verifyAllAttachmentBlobs = true, IReadOnlySet<Guid>? verifyAttachmentIds = null)
+        bool checkIntegrity = true, bool verifyAllAttachmentBlobs = true, IReadOnlySet<Guid>? verifyAttachmentIds = null, bool quickCheck = false)
     {
         if (Integer(connection, "PRAGMA application_id;", transaction) != ApplicationId)
             throw Error(DocumentError.InvalidFormat, L.Get("MonetaFile.ThisSqliteDatabaseDoesNotBelongToMoneta"));
@@ -96,7 +96,7 @@ public sealed partial class MonetaFile
         {
             using var integrity = connection.CreateCommand();
             integrity.Transaction = transaction;
-            integrity.CommandText = "PRAGMA integrity_check;";
+            integrity.CommandText = quickCheck ? "PRAGMA quick_check;" : "PRAGMA integrity_check;";
             using var reader = integrity.ExecuteReader();
             if (!reader.Read() || reader.GetString(0) != "ok" || reader.Read())
                 throw Error(DocumentError.Corrupt, L.Get("MonetaFile.SqliteStructuralIntegrityIsNotConfirmed"));
@@ -378,21 +378,45 @@ public sealed partial class MonetaFile
 
     private static Guid ReadGuid(string value)
     {
-        Span<char> canonical = stackalloc char[36];
-        if (!Guid.TryParseExact(value, "D", out var id) || id == Guid.Empty ||
-            !id.TryFormat(canonical, out var length, "D") || !value.AsSpan().SequenceEqual(canonical[..length]))
+        if (value.Length != 36 || value.AsSpan().ContainsAnyInRange('A', 'F') ||
+            !Guid.TryParseExact(value, "D", out var id) || id == Guid.Empty)
             throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UidNonCanonical"));
         return id;
     }
 
     private static DateTimeOffset ReadTimestamp(string value)
     {
-        Span<char> canonical = stackalloc char[33];
-        if (!DateTimeOffset.TryParseExact(value, "O", CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp) ||
-            timestamp.Offset != TimeSpan.Zero || !timestamp.TryFormat(canonical, out var length, "O", CultureInfo.InvariantCulture) ||
-            !value.AsSpan().SequenceEqual(canonical[..length]))
-            throw Error(DocumentError.Corrupt, L.Get("MonetaFile.NonCanonicalUtcTimeStamping"));
-        return timestamp;
+        if (value.Length == 33 &&
+            value[4] == '-' && value[7] == '-' && value[10] == 'T' &&
+            value[13] == ':' && value[16] == ':' && value[19] == '.' &&
+            value.AsSpan(27).SequenceEqual("+00:00".AsSpan()) &&
+            TryParseAsciiDigits(value, 0, 4, out var year) &&
+            TryParseAsciiDigits(value, 5, 2, out var month) &&
+            TryParseAsciiDigits(value, 8, 2, out var day) &&
+            TryParseAsciiDigits(value, 11, 2, out var hour) &&
+            TryParseAsciiDigits(value, 14, 2, out var minute) &&
+            TryParseAsciiDigits(value, 17, 2, out var second) &&
+            TryParseAsciiDigits(value, 20, 7, out var fractionTicks) &&
+            year is >= 1 and <= 9999 && month is >= 1 and <= 12 &&
+            day >= 1 && day <= DateTime.DaysInMonth(year, month) &&
+            hour <= 23 && minute <= 59 && second <= 59)
+        {
+            return new DateTimeOffset(year, month, day, hour, minute, second, TimeSpan.Zero).AddTicks(fractionTicks);
+        }
+        throw Error(DocumentError.Corrupt, L.Get("MonetaFile.NonCanonicalUtcTimeStamping"));
+    }
+
+    private static bool TryParseAsciiDigits(string text, int start, int length, out int value)
+    {
+        var acc = 0;
+        for (var i = 0; i < length; i++)
+        {
+            var digit = (uint)(text[start + i] - '0');
+            if (digit > 9) { value = 0; return false; }
+            acc = acc * 10 + (int)digit;
+        }
+        value = acc;
+        return true;
     }
 
     private static bool ReadBoolean(SqliteDataReader reader, int ordinal) => reader.GetInt64(ordinal) switch

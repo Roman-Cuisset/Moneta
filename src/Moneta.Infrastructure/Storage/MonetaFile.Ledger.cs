@@ -22,6 +22,77 @@ public sealed partial class MonetaFile
         public Dictionary<Guid, LedgerCategory> Categories => Catalog.Categories;
         public Dictionary<Guid, LedgerPayee> Payees => Catalog.Payees;
         public Dictionary<Guid, PaymentMethod> Methods => Catalog.Methods;
+        public readonly Dictionary<string, Account> AccountsByText = metadata.Accounts.ToDictionary(value => value.Id.ToString("D"), StringComparer.Ordinal);
+        public readonly Dictionary<string, LedgerCategory> CategoriesByText = metadata.Categories.ToDictionary(value => value.Id.ToString("D"), StringComparer.Ordinal);
+        public readonly Dictionary<string, LedgerPayee> PayeesByText = metadata.Payees.ToDictionary(value => value.Id.ToString("D"), StringComparer.Ordinal);
+        public readonly Dictionary<string, PaymentMethod> MethodsByText = metadata.PaymentMethods.ToDictionary(value => value.Id.ToString("D"), StringComparer.Ordinal);
+    }
+
+    private sealed class BufferedHashWriter : IDisposable
+    {
+        private readonly IncrementalHash _digest;
+        private readonly byte[] _buffer;
+        private int _pos;
+
+        public BufferedHashWriter(IncrementalHash digest)
+        {
+            _digest = digest;
+            _buffer = ArrayPool<byte>.Shared.Rent(65536);
+        }
+
+        public void Flush()
+        {
+            if (_pos > 0)
+            {
+                _digest.AppendData(_buffer, 0, _pos);
+                _pos = 0;
+            }
+        }
+
+        public void AppendValue(string? value)
+        {
+            if (value is null)
+            {
+                if (_pos + 4 > _buffer.Length) Flush();
+                BinaryPrimitives.WriteInt32LittleEndian(_buffer.AsSpan(_pos, 4), -1);
+                _pos += 4;
+                return;
+            }
+            var size = Encoding.UTF8.GetByteCount(value);
+            var total = 4 + size;
+            if (total <= _buffer.Length)
+            {
+                if (_pos + total > _buffer.Length) Flush();
+                BinaryPrimitives.WriteInt32LittleEndian(_buffer.AsSpan(_pos, 4), size);
+                var written = Encoding.UTF8.GetBytes(value.AsSpan(), _buffer.AsSpan(_pos + 4, size));
+                _pos += 4 + written;
+                return;
+            }
+            Flush();
+            var rented = ArrayPool<byte>.Shared.Rent(total);
+            try
+            {
+                BinaryPrimitives.WriteInt32LittleEndian(rented.AsSpan(0, 4), size);
+                var written = Encoding.UTF8.GetBytes(value.AsSpan(), rented.AsSpan(4, size));
+                _digest.AppendData(rented, 0, 4 + written);
+            }
+            finally { ArrayPool<byte>.Shared.Return(rented); }
+        }
+
+        public void AppendInt64(long value)
+        {
+            if (_pos + 32 > _buffer.Length) Flush();
+            if (!value.TryFormat(_buffer.AsSpan(_pos + 4, 28), out var written, default, CultureInfo.InvariantCulture))
+                throw new InvalidOperationException();
+            BinaryPrimitives.WriteInt32LittleEndian(_buffer.AsSpan(_pos, 4), written);
+            _pos += 4 + written;
+        }
+
+        public void Dispose()
+        {
+            Flush();
+            ArrayPool<byte>.Shared.Return(_buffer);
+        }
     }
 
     private static FinancialDocument ReadCatalog(SqliteConnection connection, FinancialDocument metadata, SqliteTransaction transaction)
@@ -110,59 +181,205 @@ public sealed partial class MonetaFile
             var balances = metadata.Accounts.ToDictionary(value => value.Id, value => value.OpeningBalance);
             var pointed = metadata.Accounts.ToDictionary(value => value.Id, value => value.OpeningBalance);
             using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            HashValue(digest, metadata.SchemaVersion >= 4 ? "Moneta-normalized-ledger-v4" : "Moneta-normalized-ledger-v3");
-            foreach (var value in metadata.Categories.OrderBy(value => value.Id.ToString("D"), StringComparer.Ordinal))
+            using (var hasher = new BufferedHashWriter(digest))
             {
-                HashValue(digest, "category"); HashValue(digest, value.Id.ToString("D")); HashValue(digest, value.Name);
-                HashValue(digest, FinancialRules.NameKey(value.Name)); HashValue(digest, value.ParentId?.ToString("D"));
-            }
-            foreach (var value in metadata.Payees.OrderBy(value => value.Id.ToString("D"), StringComparer.Ordinal))
-            {
-                HashValue(digest, "payee"); HashValue(digest, value.Id.ToString("D")); HashValue(digest, value.Name); HashValue(digest, FinancialRules.NameKey(value.Name));
-            }
-            foreach (var value in metadata.PaymentMethods.OrderBy(value => value.Id.ToString("D"), StringComparer.Ordinal))
-            {
-                HashValue(digest, "method"); HashValue(digest, value.Id.ToString("D")); HashValue(digest, value.Name); HashValue(digest, FinancialRules.NameKey(value.Name));
-            }
-            long count = 0;
-            using var command = connection.CreateCommand();
-            command.Transaction = transaction;
-            var columns = metadata.SchemaVersion >= 13 ? TransactionColumns13 : metadata.SchemaVersion >= 4 ? TransactionColumns : LegacyTransactionColumns;
-            command.CommandText = $"SELECT {columns} FROM Transactions ORDER BY transaction_id COLLATE BINARY;";
-            using var reader = command.ExecuteReader();
-            var hasExtra = metadata.SchemaVersion >= 13;
-            while (reader.Read())
-            {
-                var value = ReadTransaction(reader, lookup, hasExtra);
-                FinancialRules.ValidateTransaction(value, metadata, lookup.Catalog);
-                HashValue(digest, "transaction");
-                var hashedFields = Math.Min(reader.FieldCount, 19);
-                for (var index = 0; index < hashedFields; index++)
-                    HashColumn(digest, reader, index);
-                if (value.ExtraValues is { } extra)
+                hasher.AppendValue(metadata.SchemaVersion >= 4 ? "Moneta-normalized-ledger-v4" : "Moneta-normalized-ledger-v3");
+                foreach (var value in metadata.Categories.OrderBy(value => value.Id.ToString("D"), StringComparer.Ordinal))
                 {
-                    HashValue(digest, "extra-values");
-                    HashValue(digest, extra);
+                    hasher.AppendValue("category"); hasher.AppendValue(value.Id.ToString("D")); hasher.AppendValue(value.Name);
+                    hasher.AppendValue(FinancialRules.NameKey(value.Name)); hasher.AppendValue(value.ParentId?.ToString("D"));
                 }
-                if (!value.IsDeleted)
+                foreach (var value in metadata.Payees.OrderBy(value => value.Id.ToString("D"), StringComparer.Ordinal))
                 {
-                    var signed = FinancialRules.SignedAmount(value);
-                    balances[value.AccountId] = checked(balances[value.AccountId] + signed);
-                    if (value.Status != ReconciliationStatus.Unmarked) pointed[value.AccountId] = checked(pointed[value.AccountId] + signed);
+                    hasher.AppendValue("payee"); hasher.AppendValue(value.Id.ToString("D")); hasher.AppendValue(value.Name); hasher.AppendValue(FinancialRules.NameKey(value.Name));
                 }
-                count = checked(count + 1);
+                foreach (var value in metadata.PaymentMethods.OrderBy(value => value.Id.ToString("D"), StringComparer.Ordinal))
+                {
+                    hasher.AppendValue("method"); hasher.AppendValue(value.Id.ToString("D")); hasher.AppendValue(value.Name); hasher.AppendValue(FinancialRules.NameKey(value.Name));
+                }
+                long count = 0;
+                using var command = connection.CreateCommand();
+                command.Transaction = transaction;
+                var hasV4 = metadata.SchemaVersion >= 4;
+                var hasExtra = metadata.SchemaVersion >= 13;
+                var columns = hasExtra ? TransactionColumns13 : hasV4 ? TransactionColumns : LegacyTransactionColumns;
+                command.CommandText = $"SELECT {columns} FROM Transactions ORDER BY transaction_id COLLATE BINARY;";
+                using var reader = command.ExecuteReader();
+                var extraDefinitions = lookup.Catalog.Extra;
+                while (reader.Read())
+                {
+                    var txIdText = reader.GetString(0);
+                    _ = ReadGuid(txIdText);
+                    var accountIdText = reader.GetString(1);
+                    if (!lookup.AccountsByText.TryGetValue(accountIdText, out var account))
+                    {
+                        _ = ReadGuid(accountIdText);
+                        throw new ArgumentException(L.Get("FinancialRules.TheAccountOfTheTransactionIsMissingFrom"));
+                    }
+                    var currencyText = reader.GetString(5);
+                    if (currencyText != account.Currency.Code)
+                        throw Error(DocumentError.Corrupt, L.Get("MonetaFile.IncoherentTransactionNativeCurrency"));
+                    var dateText = reader.GetString(2);
+                    _ = ReadDate(dateText);
+                    var label = reader.GetString(3);
+                    if (string.IsNullOrWhiteSpace(label) || label.Length > 240)
+                        throw new ArgumentException(L.Format("FinancialRules.TheNameOf0IsMandatoryAndLimited", L.Get("FinancialRules.Field.Label"), 240));
+                    var amountMinor = reader.GetInt64(4);
+                    if (amountMinor < 0)
+                        throw new ArgumentOutOfRangeException("value", L.Get("FinancialRules.TheAmountMustBePositiveOrZero"));
+                    var amount = ExactMoney.FromMinorUnits(amountMinor, account.Currency);
+                    var directionLong = reader.GetInt64(6);
+                    var direction = (TransactionDirection)checked((int)directionLong);
+                    var statusLong = reader.GetInt64(7);
+                    var status = (ReconciliationStatus)checked((int)statusLong);
+                    if (!Enum.IsDefined(direction) || !Enum.IsDefined(status))
+                        throw new ArgumentException(L.Get("FinancialRules.DateMeaningOrConditionOfTransactionInvalid"));
+                    var notes = reader.GetString(8);
+                    if (notes.Length > 2000)
+                        throw new ArgumentException(L.Get("FinancialRules.NotesAreLimitedTo2000Characters"));
+
+                    string? payeeText = null;
+                    if (!reader.IsDBNull(9))
+                    {
+                        payeeText = reader.GetString(9);
+                        if (!lookup.PayeesByText.TryGetValue(payeeText, out var payee))
+                        {
+                            _ = ReadGuid(payeeText);
+                            throw new ArgumentException(L.Get("FinancialRules.PayeePartyMissingFromTheCatalogue"));
+                        }
+                        if (string.IsNullOrWhiteSpace(payee.Name) || payee.Name.Length > 120)
+                            throw new ArgumentException(L.Format("FinancialRules.TheNameOf0IsMandatoryAndLimited", L.Get("FinancialRules.Field.Payee"), 120));
+                    }
+
+                    string? categoryText = null;
+                    LedgerCategory? rootCategory = null;
+                    if (!reader.IsDBNull(10))
+                    {
+                        categoryText = reader.GetString(10);
+                        if (!lookup.CategoriesByText.TryGetValue(categoryText, out rootCategory) || rootCategory.ParentId is not null)
+                        {
+                            if (rootCategory is null) _ = ReadGuid(categoryText);
+                            throw new ArgumentException(L.Get("FinancialRules.RootCategoryAbsentFromTheCatalogue"));
+                        }
+                        if (string.IsNullOrWhiteSpace(rootCategory.Name) || rootCategory.Name.Length > 120)
+                            throw new ArgumentException(L.Format("FinancialRules.TheNameOf0IsMandatoryAndLimited", L.Get("FinancialRules.Field.Category"), 120));
+                    }
+
+                    string? subcategoryText = null;
+                    if (!reader.IsDBNull(11))
+                    {
+                        subcategoryText = reader.GetString(11);
+                        if (!lookup.CategoriesByText.TryGetValue(subcategoryText, out var leaf) || leaf.ParentId is null || leaf.ParentId != rootCategory?.Id)
+                        {
+                            if (leaf is null) _ = ReadGuid(subcategoryText);
+                            throw new ArgumentException(L.Get("FinancialRules.SubcategoryIncompatibleWithTheChosenCategory"));
+                        }
+                        if (string.IsNullOrWhiteSpace(leaf.Name) || leaf.Name.Length > 120)
+                            throw new ArgumentException(L.Format("FinancialRules.TheNameOf0IsMandatoryAndLimited", L.Get("FinancialRules.Field.Subcategory"), 120));
+                    }
+
+                    string? methodText = null;
+                    if (!reader.IsDBNull(12))
+                    {
+                        methodText = reader.GetString(12);
+                        if (!lookup.MethodsByText.TryGetValue(methodText, out var method))
+                        {
+                            _ = ReadGuid(methodText);
+                            throw new ArgumentException(L.Get("FinancialRules.PaymentMethodMissingFromTheCatalogue"));
+                        }
+                        if (string.IsNullOrWhiteSpace(method.Name) || method.Name.Length > 80)
+                            throw new ArgumentException(L.Format("FinancialRules.TheNameOf0IsMandatoryAndLimited", L.Get("FinancialRules.Field.PaymentMethod"), 80));
+                    }
+
+                    var isDeletedLong = reader.GetInt64(13);
+                    var isDeleted = isDeletedLong switch
+                    {
+                        0 => false,
+                        1 => true,
+                        _ => throw Error(DocumentError.Corrupt, L.Get("MonetaFile.InvalidBoolean"))
+                    };
+                    var createdText = reader.GetString(14);
+                    var createdUtc = ReadTimestamp(createdText);
+                    var modifiedText = reader.GetString(15);
+                    var modifiedUtc = string.Equals(modifiedText, createdText, StringComparison.Ordinal) ? createdUtc : ReadTimestamp(modifiedText);
+                    var revision = reader.GetInt64(16);
+                    if (modifiedUtc < createdUtc || revision < 1)
+                        throw new ArgumentException(L.Get("FinancialRules.InvalidUtcDatesOrRevisionOfTransaction"));
+
+                    string? markedOnText = null;
+                    string? reconciliationIdText = null;
+                    if (hasV4)
+                    {
+                        if (!reader.IsDBNull(17))
+                        {
+                            markedOnText = reader.GetString(17);
+                            _ = ReadDate(markedOnText);
+                            if (status == ReconciliationStatus.Unmarked)
+                                throw new ArgumentException(L.Get("FinancialRules.IncoherentDateOrReconciliationReference"));
+                        }
+                        if (!reader.IsDBNull(18))
+                        {
+                            reconciliationIdText = reader.GetString(18);
+                            _ = ReadGuid(reconciliationIdText);
+                            if (status != ReconciliationStatus.Reconciled || isDeleted)
+                                throw new ArgumentException(L.Get("FinancialRules.IncoherentDateOrReconciliationReference"));
+                        }
+                    }
+
+                    string? extra = hasExtra && !reader.IsDBNull(19) ? reader.GetString(19) : null;
+                    if (extra is not null)
+                        ExtraFields.ValidateValues(extra, extraDefinitions);
+
+                    hasher.AppendValue("transaction");
+                    hasher.AppendValue(txIdText);
+                    hasher.AppendValue(accountIdText);
+                    hasher.AppendValue(dateText);
+                    hasher.AppendValue(label);
+                    hasher.AppendInt64(amountMinor);
+                    hasher.AppendValue(currencyText);
+                    hasher.AppendInt64(directionLong);
+                    hasher.AppendInt64(statusLong);
+                    hasher.AppendValue(notes);
+                    hasher.AppendValue(payeeText);
+                    hasher.AppendValue(categoryText);
+                    hasher.AppendValue(subcategoryText);
+                    hasher.AppendValue(methodText);
+                    hasher.AppendInt64(isDeletedLong);
+                    hasher.AppendValue(createdText);
+                    hasher.AppendValue(modifiedText);
+                    hasher.AppendInt64(revision);
+                    if (hasV4)
+                    {
+                        hasher.AppendValue(markedOnText);
+                        hasher.AppendValue(reconciliationIdText);
+                    }
+                    if (extra is not null)
+                    {
+                        hasher.AppendValue("extra-values");
+                        hasher.AppendValue(extra);
+                    }
+
+                    if (!isDeleted)
+                    {
+                        var signed = direction == TransactionDirection.Debit ? -amount : amount;
+                        balances[account.Id] = checked(balances[account.Id] + signed);
+                        if (status != ReconciliationStatus.Unmarked) pointed[account.Id] = checked(pointed[account.Id] + signed);
+                    }
+                    count = checked(count + 1);
+                }
+                reader.Close();
+                hasher.Flush();
+                var historyCounts = metadata.SchemaVersion >= 4 ? ValidateAndHashReconciliations(connection, metadata, lookup, digest, transaction) : (Sessions: 0L, Events: 0L);
+                var transferCount = metadata.SchemaVersion >= 5 ? ValidateAndHashTransfers(connection, metadata, lookup, digest, transaction) : 0L;
+                return metadata with
+                {
+                    LedgerDigest = Convert.ToHexString(digest.GetHashAndReset()), OperationCount = count,
+                    AccountBalances = new System.Collections.ObjectModel.ReadOnlyDictionary<Guid, decimal>(balances),
+                    AccountPointedBalances = metadata.SchemaVersion >= 4 ? new System.Collections.ObjectModel.ReadOnlyDictionary<Guid, decimal>(pointed) : null,
+                    ReconciliationCount = historyCounts.Sessions, ReconciliationEventCount = historyCounts.Events,
+                    TransferCount = transferCount
+                };
             }
-            reader.Close();
-            var historyCounts = metadata.SchemaVersion >= 4 ? ValidateAndHashReconciliations(connection, metadata, lookup, digest, transaction) : (Sessions: 0L, Events: 0L);
-            var transferCount = metadata.SchemaVersion >= 5 ? ValidateAndHashTransfers(connection, metadata, lookup, digest, transaction) : 0L;
-            return metadata with
-            {
-                LedgerDigest = Convert.ToHexString(digest.GetHashAndReset()), OperationCount = count,
-                AccountBalances = new System.Collections.ObjectModel.ReadOnlyDictionary<Guid, decimal>(balances),
-                AccountPointedBalances = metadata.SchemaVersion >= 4 ? new System.Collections.ObjectModel.ReadOnlyDictionary<Guid, decimal>(pointed) : null,
-                ReconciliationCount = historyCounts.Sessions, ReconciliationEventCount = historyCounts.Events,
-                TransferCount = transferCount
-            };
         }
         catch (Exception exception) when (exception is ArgumentException or OverflowException or KeyNotFoundException)
         {
@@ -214,12 +431,7 @@ public sealed partial class MonetaFile
     {
         var account = lookup.Accounts[ReadGuid(reader.GetString(1))];
         if (reader.GetString(5) != account.Currency.Code) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.IncoherentTransactionNativeCurrency"));
-        var dateText = reader.GetString(2);
-        Span<char> canonicalDate = stackalloc char[10];
-        if (!DateOnly.TryParseExact(dateText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ||
-            date == default || !date.TryFormat(canonicalDate, out var dateLen, "yyyy-MM-dd", CultureInfo.InvariantCulture) ||
-            !dateText.AsSpan().SequenceEqual(canonicalDate[..dateLen]))
-            throw Error(DocumentError.Corrupt, L.Get("MonetaFile.DateOfNonCanonicalTransaction"));
+        var date = ReadDate(reader.GetString(2));
         Guid? OptionalId(int index) => reader.IsDBNull(index) ? null : ReadGuid(reader.GetString(index));
         var payee = OptionalId(9); var category = OptionalId(10); var subcategory = OptionalId(11); var method = OptionalId(12);
         return new Transaction(ReadGuid(reader.GetString(0)), account.Id, date, reader.GetString(3),

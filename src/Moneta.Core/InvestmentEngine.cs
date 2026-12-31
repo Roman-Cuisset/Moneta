@@ -34,16 +34,19 @@ public sealed class InvestmentEngine
         foreach (var date in dates)
         {
             Advance(date);
-            var positions = holdings.Where(pair => pair.Value.Quantity != 0).Select(pair =>
+            var positions = new List<InvestmentPosition>(holdings.Count);
+            foreach (var pair in holdings)
             {
-                var ((portfolio, assetId), position) = pair;
+                var position = pair.Value;
+                if (position.Quantity == 0) continue;
+                var (portfolio, assetId) = pair.Key;
                 var asset = _assets[assetId];
                 var quote = QuoteAt(assetId, date, position.LastSplit);
-                return new InvestmentPosition(portfolio, asset, position.Quantity, position.Cost, position.NativeCost, quote,
+                positions.Add(new InvestmentPosition(portfolio, asset, position.Quantity, position.Cost, position.NativeCost, quote,
                     quote is null ? null : RateConverter.RoundProduct(position.Quantity, quote.Price, _currencies[asset.CurrencyCode].DecimalPlaces),
-                    position.Realized, position.Income, position.Fees);
-            }).ToArray();
-            results.Add(new(date, positions, new Dictionary<Guid, InvestmentActivity>(activity)));
+                    position.Realized, position.Income, position.Fees));
+            }
+            results.Add(new(date, positions.ToArray(), new Dictionary<Guid, InvestmentActivity>(activity)));
         }
         if (validate) Advance(DateOnly.MaxValue);
         return results;
@@ -250,10 +253,14 @@ public sealed class InvestmentEngine
             if (method == InvestmentCostMethod.WeightedAverage)
             {
                 // The blended basis is a single lot. Its timestamp is the latest acquisition in the blend.
-                if (_lots.Count != 0 && _lots.First().Key.CompareTo((lot.Date, lot.Sequence)) > 0)
+                if (_lots.Count != 0)
                 {
-                    var latest = _lots.First().Value;
-                    lot = lot with { Date = latest.Date, Sequence = latest.Sequence };
+                    using var enumerator = _lots.GetEnumerator();
+                    if (enumerator.MoveNext() && enumerator.Current.Key.CompareTo((lot.Date, lot.Sequence)) > 0)
+                    {
+                        var latest = enumerator.Current.Value;
+                        lot = lot with { Date = latest.Date, Sequence = latest.Sequence };
+                    }
                 }
                 _lots.Clear();
                 _lots.Add((lot.Date, lot.Sequence), lot with { Quantity = Quantity, Cost = Cost, Native = NativeCost });
@@ -272,12 +279,18 @@ public sealed class InvestmentEngine
             if (quantity > Quantity) throw InvestmentRules.Invalid("Investments.NegativePosition");
             var taken = new List<Lot>();
             var remaining = quantity;
+            decimal takenCost = 0;
+            decimal takenNative = 0;
             while (remaining > 0)
             {
-                var (key, lot) = _lots.First();
+                using var enumerator = _lots.GetEnumerator();
+                if (!enumerator.MoveNext()) throw InvestmentRules.Invalid("Investments.NegativePosition");
+                var (key, lot) = enumerator.Current;
                 if (lot.Quantity <= remaining)
                 {
                     taken.Add(lot);
+                    takenCost += lot.Cost;
+                    takenNative += lot.Native;
                     remaining -= lot.Quantity;
                     _lots.Remove(key);
                 }
@@ -286,13 +299,15 @@ public sealed class InvestmentEngine
                     var cost = RateConverter.RoundProportion(lot.Cost, remaining, lot.Quantity, reference.DecimalPlaces);
                     var local = RateConverter.RoundProportion(lot.Native, remaining, lot.Quantity, native.DecimalPlaces);
                     taken.Add(lot with { Quantity = remaining, Cost = cost, Native = local });
+                    takenCost += cost;
+                    takenNative += local;
                     _lots[key] = lot with { Quantity = lot.Quantity - remaining, Cost = lot.Cost - cost, Native = lot.Native - local };
                     remaining = 0;
                 }
             }
             Quantity -= quantity;
-            Cost -= taken.Sum(lot => lot.Cost);
-            NativeCost -= taken.Sum(lot => lot.Native);
+            Cost -= takenCost;
+            NativeCost -= takenNative;
             return taken;
         }
 
