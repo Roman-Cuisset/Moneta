@@ -9562,4 +9562,22 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>Il processo di aggiornamento non ha risposto entro il tempo previsto.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>Nessuna operazione in questo conto. Fare clic su Nuova per iniziare.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>Nessuna operazione di esempio in questo conto.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Aggiungere prima un conto dal menu Conti.</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Questa funzionalità non è disponibile in questa versione.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Questa funzionalità non è disponibile in questa versione. La scorciatoia indicata non è attiva.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>File → Nuovo file o Apri per iniziare</value>
+  </data>
 </root>

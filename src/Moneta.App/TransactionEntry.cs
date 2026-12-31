@@ -8,10 +8,10 @@ internal sealed record TransactionEntry(string Date, int Direction, string Amoun
 {
     internal static string DatePattern(CultureInfo culture) => L.DatePatternFor(culture);
 
-    internal TransactionDraft CreateQuickDraft(Currency currency, CultureInfo culture)
+    internal TransactionDraft CreateQuickDraft(Currency currency, CultureInfo formatCulture, CultureInfo? uiCulture = null)
     {
-        var label = string.IsNullOrWhiteSpace(Payee) ? L.Get("QuickEntry.DefaultLabel", culture) : Payee.Trim();
-        return (this with { Label = label }).CreateDraft(currency, culture);
+        var label = string.IsNullOrWhiteSpace(Payee) ? L.Get("QuickEntry.DefaultLabel", uiCulture ?? formatCulture) : Payee.Trim();
+        return (this with { Label = label }).CreateDraft(currency, formatCulture);
     }
 
     internal TransactionDraft CreateDraft(Currency currency, CultureInfo culture)

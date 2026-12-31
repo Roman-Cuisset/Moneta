@@ -9562,4 +9562,22 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>更新进程在预期时间内未响应。</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>此账户暂无交易记录。点击“新建”开始。</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>此账户暂无演示交易。</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>请先通过“账户”菜单添加账户。</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>此版本暂不支持此功能。</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>此版本暂不支持此功能。所示快捷键未启用。</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>文件 → 新建文档或打开以开始</value>
+  </data>
 </root>

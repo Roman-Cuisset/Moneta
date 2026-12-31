@@ -9562,4 +9562,22 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>Proces aktualizace neodpověděl ve stanoveném čase.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>Na tomto účtu zatím nejsou žádné transakce. Klikněte na Nová pro zahájení.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>Na tomto účtu nejsou žádné ukázkové transakce.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Nejprve přidejte účet z nabídky Účty.</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Tato funkce není v této verzi dostupná.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Tato funkce není v této verzi dostupná. Uvedená klávesová zkratka je neaktivní.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Soubor → Nový dokument nebo Otevřít pro zahájení</value>
+  </data>
 </root>

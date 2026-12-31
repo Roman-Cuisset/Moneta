@@ -314,7 +314,7 @@ public partial class QuickEntry : UserControl
         _staging = true;
         try
         {
-            var draft = fields.CreateQuickDraft(_account.Currency, _inputCulture);
+            var draft = fields.CreateQuickDraft(_account.Currency, _inputCulture, L.Culture);
             // Apply automatic categorization rules only on fresh entries (never overwrite a manual
             // choice or a category intentionally prefilled from a BankPerfect single-click row).
             if (_prefilledFrom is null && !_model.IsDemo && _model.CategoryRules.Count > 0)

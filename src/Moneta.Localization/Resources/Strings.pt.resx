@@ -9562,4 +9562,22 @@ Ambos os movimentos e as taxas associadas serão removidos em conjunto. Os regis
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>O processo de atualização não respondeu no prazo esperado.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>Ainda não há movimentos nesta conta. Clique em Nova para começar.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>Não há movimentos de exemplo nesta conta.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Adicione primeiro uma conta a partir do menu Contas.</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Esta funcionalidade não está disponível nesta versão.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Esta funcionalidade não está disponível nesta versão. O atalho indicado está inativo.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Ficheiro → Novo documento ou Abrir para começar</value>
+  </data>
 </root>

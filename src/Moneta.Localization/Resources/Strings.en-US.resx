@@ -1063,7 +1063,7 @@ The removal of the blank account becomes final after Ctrl+S.</value>
     <value>Non-representable amount exactly in the minor units of the Moneta currency.</value>
   </data>
   <data name="BankPerfectDiagnostics.NonRepresentableScoreState" xml:space="preserve">
-    <value>The clearing status cannot be represented.</value>
+    <value>Unrepresentable clearing status.</value>
   </data>
   <data name="BankPerfectDiagnostics.NonUniqueReturnsOrDepartureIdentifiers" xml:space="preserve">
     <value>Non-unique returns or departure identifiers.</value>
@@ -1297,7 +1297,7 @@ The removal of the blank account becomes final after Ctrl+S.</value>
     <value>Choose a BankPerfect file</value>
   </data>
   <data name="BankPerfectImportWindow.ChooseTheBpFileAccessKey" xml:space="preserve">
-    <value>_Choose the .bp file…</value>
+    <value>_Choose .bp file…</value>
   </data>
   <data name="BankPerfectImportWindow.ChooseTheSourceFileToScan" xml:space="preserve">
     <value>Choose the source file to scan.</value>
@@ -1624,10 +1624,10 @@ Source SHA-256 {1}
     <value>Description</value>
   </data>
   <data name="Common.DocumentMonetaMonetaMoneta" xml:space="preserve">
-    <value>Document Moneta (*.moneta)|*.moneta</value>
+    <value>Moneta document (*.moneta)|*.moneta</value>
   </data>
   <data name="Common.DocumentRestoredMoneta" xml:space="preserve">
-    <value>Document restored.moneta</value>
+    <value>Restored document.moneta</value>
   </data>
   <data name="Common.EditAccessKey" xml:space="preserve">
     <value>_Edit…</value>
@@ -1738,7 +1738,7 @@ Source SHA-256 {1}
     <value>State</value>
   </data>
   <data name="Common.Subcategory" xml:space="preserve">
-    <value>subcategory</value>
+    <value>Subcategory</value>
   </data>
   <data name="Common.TheDraftCouldNotBeValidatedYourFields" xml:space="preserve">
     <value>The draft could not be validated. Your fields are preserved.
@@ -1763,7 +1763,7 @@ Source SHA-256 {1}
     <value>Type</value>
   </data>
   <data name="Common.UnknownSenseOfTransaction" xml:space="preserve">
-    <value>Unknown sense of transaction.</value>
+    <value>Unknown transaction direction.</value>
   </data>
   <data name="Common.UpdateAccessKey" xml:space="preserve">
     <value>_Update</value>
@@ -1775,7 +1775,7 @@ Source SHA-256 {1}
     <value>Validate in draft</value>
   </data>
   <data name="Common.ValorizationOfBalanceToDate" xml:space="preserve">
-    <value>Valorization of balance to date</value>
+    <value>Balance valuation as of date</value>
   </data>
   <data name="Controls.OtherOrders" xml:space="preserve">
     <value>Other orders</value>
@@ -1889,7 +1889,7 @@ Source SHA-256 {1}
     <value>Official response received and validated. </value>
   </data>
   <data name="ExchangeRateSession.OfflineOrInaccessibleSupplier" xml:space="preserve">
-    <value>Offline or inaccessible supplier. </value>
+    <value>Provider offline or unreachable.</value>
   </data>
   <data name="ExchangeRateSession.OverallDiscountTimeExceeded" xml:space="preserve">
     <value>Refreshing exchange rates timed out.</value>
@@ -1898,13 +1898,13 @@ Source SHA-256 {1}
     <value>Publication received for {0:d}, not applicable to {1:d}. </value>
   </data>
   <data name="ExchangeRateSession.RatesNotAvailableNoCacheApplicableInThe" xml:space="preserve">
-    <value>rates not available: no cache applicable in the previous 31 days.</value>
+    <value>Rates unavailable: no applicable cache entry within the last 31 days.</value>
   </data>
   <data name="ExchangeRateSession.RatesPreviouslyValidatedInMemoryOnlyPersistenceNot" xml:space="preserve">
-    <value>rates previously validated in memory only; persistence not confirmed for restarting.</value>
+    <value>Previously validated rates in memory only; persistence is not confirmed across restarts.</value>
   </data>
   <data name="ExchangeRateSession.RatesReceivedButCacheNotRecorded" xml:space="preserve">
-    <value>rates received, but cache not recorded: </value>
+    <value>Rates received, but cache was not saved: </value>
   </data>
   <data name="ExchangeRateSession.ReadingTheLocalCache" xml:space="preserve">
     <value>Reading the local cache…</value>
@@ -1913,7 +1913,7 @@ Source SHA-256 {1}
     <value>Couldn't refresh exchange rates. </value>
   </data>
   <data name="ExchangeRateSession.SupplierNotAvailable" xml:space="preserve">
-    <value>Supplier not available.</value>
+    <value>Provider unavailable.</value>
   </data>
   <data name="ExchangeRateSession.TheProviderOfTheAnswerDoesNotCorrespond" xml:space="preserve">
     <value>The provider of the answer does not correspond to the explicit choice.</value>
@@ -2318,7 +2318,7 @@ Source SHA-256 {1}
     <value>Choose accounts, a currency and a maximum period of ten years.</value>
   </data>
   <data name="FinancialReports.IncompatibleSupplier" xml:space="preserve">
-    <value>Incompatible supplier.</value>
+    <value>Incompatible provider.</value>
   </data>
   <data name="FinancialReports.InvalidRatingResultOrReference" xml:space="preserve">
     <value>Invalid rating result or reference.</value>
@@ -2342,7 +2342,7 @@ Source SHA-256 {1}
     <value>A subcategory must depend on a root category.</value>
   </data>
   <data name="FinancialRules.DateMeaningOrConditionOfTransactionInvalid" xml:space="preserve">
-    <value>Date, meaning or condition of transaction invalid.</value>
+    <value>Invalid transaction date, direction, or status.</value>
   </data>
   <data name="FinancialRules.Field.Category" xml:space="preserve">
     <value>category</value>
@@ -2674,7 +2674,7 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
     <value>The date and amount are derived from the recorded transaction.</value>
   </data>
   <data name="HistoricalValuationWindow.TheSupplierAndTheDateDetermineTheRate" xml:space="preserve">
-    <value>The supplier and the date determine the rate used.</value>
+    <value>The provider and the date determine the rate used.</value>
   </data>
   <data name="HistoricalValuationWindow.ToAccessKey" xml:space="preserve">
     <value>_To</value>
@@ -2749,7 +2749,7 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
     <value>Each text search is limited to 240 valid characters.</value>
   </data>
   <data name="LedgerSearch.EnterAnAmountSignedWithACommaAnd" xml:space="preserve">
-    <value>Enter an amount signed, with a comma and not more than 28 significant and decimal digits.</value>
+    <value>Enter a signed amount with up to 28 significant digits and decimals.</value>
   </data>
   <data name="LedgerSearch.TheFilterOrSortingIsUnknown" xml:space="preserve">
     <value>The filter or sorting is unknown.</value>
@@ -2761,7 +2761,7 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
     <value>The start date must precede or equal the end date.</value>
   </data>
   <data name="LedgerSearchWindow.0N0ResultS1" xml:space="preserve">
-    <value>{0:N0} result(s) {1}</value>
+    <value>{0:N0} result(s){1}</value>
   </data>
   <data name="LedgerSearchWindow.AccountCount" xml:space="preserve">
     <value>{0} accounts selected</value>
@@ -2776,7 +2776,7 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
     <value>All accounts</value>
   </data>
   <data name="LedgerSearchWindow.AllAccountsWithArchive" xml:space="preserve">
-    <value>All accounts with archive</value>
+    <value>All accounts (incl. archived)</value>
   </data>
   <data name="LedgerSearchWindow.AllDates" xml:space="preserve">
     <value>All dates</value>
@@ -2803,7 +2803,7 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
     <value>Descending</value>
   </data>
   <data name="LedgerSearchWindow.EnterTheDatesInMmDdYyyyFormat" xml:space="preserve">
-    <value>Enter the dates in mm/dd/yyyy format.</value>
+    <value>Enter dates in the active regional format.</value>
   </data>
   <data name="LedgerSearchWindow.ExactSignedAmount" xml:space="preserve">
     <value>Exact signed amount</value>
@@ -2854,7 +2854,7 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
     <value>No transactions recorded</value>
   </data>
   <data name="LedgerSearchWindow.NpPR" xml:space="preserve">
-    <value>NP/P/R</value>
+    <value>Status</value>
   </data>
   <data name="LedgerSearchWindow.Page01" xml:space="preserve">
     <value>Page {0} / {1}</value>
@@ -2923,7 +2923,7 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
     <value>Type of transaction</value>
   </data>
   <data name="LedgerSearchWindow.WordingNotesTransferReferencePayeeCategoriesAndMethod" xml:space="preserve">
-    <value>Wording, notes, transfer reference, payee, categories and method of payment.</value>
+    <value>Description, notes, transfer reference, payee, categories, and payment method.</value>
   </data>
   <data name="MainViewModel.0IsLimitedTo1ValidCharacters" xml:space="preserve">
     <value>{0} is limited to {1} valid characters.</value>
@@ -2968,7 +2968,7 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
     <value>An archived account cannot participate in a transfer change.</value>
   </data>
   <data name="MainViewModel.AnTransactionAppearsSeveralTimesInTheSelection" xml:space="preserve">
-    <value>An transaction appears several times in the selection.</value>
+    <value>A transaction appears more than once in the selection.</value>
   </data>
   <data name="MainViewModel.ChooseACurrencyFromTheRepository" xml:space="preserve">
     <value>Choose a currency from the repository.</value>
@@ -2995,18 +2995,18 @@ These two sources are automatic. Only the RUB ↔ BYN pair is configurable, in b
     <value>credit</value>
   </data>
   <data name="MainViewModel.CurrencyIncompatibleOnAccount01InsteadOf" xml:space="preserve">
-    <value>Currency incompatible on account {0}: {1} instead of {2} .</value>
+    <value>Incompatible currency on account {0}: {1} instead of {2}.</value>
   </data>
   <data name="MainViewModel.Date0Wording1Payee2Category3" xml:space="preserve">
     <value>Date: {0}
-Wording: {1}
- Payee: {2}
- Category: {3}
+Description: {1}
+Payee: {2}
+Category: {3}
 Subcategory: {4}
-Mode: {5}
-Original amount ({6}) : {7}
- Status: {8}
- Detail: {9}
+Payment method: {5}
+Original amount ({6}): {7}
+Status: {8}
+Notes: {9}
 {10}</value>
   </data>
   <data name="MainViewModel.DateRequested0MmDdYyyyRecoveredOn" xml:space="preserve">
@@ -3027,7 +3027,7 @@ Date requested: {0:d}. Retrieved on {1:g}. </value>
 Exchange rate of {1:d}</value>
   </data>
   <data name="MainViewModel.ExchangeRateNotAvailable01TheNative" xml:space="preserve">
-    <value>Exchange rate not available: {0} → {1} . The native balance remains unchanged. </value>
+    <value>Exchange rate unavailable: {0} → {1}. The native balance remains unchanged.</value>
   </data>
   <data name="MainViewModel.ExchangeRateUnavailable" xml:space="preserve">
     <value>Exchange rate unavailable</value>
@@ -3105,7 +3105,7 @@ Exchange rate of {1:d}</value>
     <value>Proof of new report or previous version not found.</value>
   </data>
   <data name="MainViewModel.RatingsIncompatibleWithTheSupplierOrDateOf" xml:space="preserve">
-    <value>Ratings incompatible with the supplier or date of recovery.</value>
+    <value>Rates are incompatible with the provider or retrieval date.</value>
   </data>
   <data name="MainViewModel.RecordMadeRecordReadingImpossible0" xml:space="preserve">
     <value>Record made; record reading impossible: {0}</value>
@@ -3132,7 +3132,7 @@ Exchange rate of {1:d}</value>
     <value>The accuracy of the account currency differs from the repository.</value>
   </data>
   <data name="MainViewModel.TheAmountOfATransactionMustBeA" xml:space="preserve">
-    <value>The amount of a transaction must be a positive or zero magnitude.</value>
+    <value>Transaction amount must be zero or positive.</value>
   </data>
   <data name="MainViewModel.TheBankingReference" xml:space="preserve">
     <value>The banking reference</value>
@@ -3171,10 +3171,10 @@ Exchange rate of {1:d}</value>
     <value>The fee account is immutable; keep the line and enter zero to cancel the fee.</value>
   </data>
   <data name="MainViewModel.TheFinancialContentOfACloseUpTransaction" xml:space="preserve">
-    <value>The financial content of a close-up transaction has changed.</value>
+    <value>The financial content of a reconciled transaction has changed.</value>
   </data>
   <data name="MainViewModel.TheGuy" xml:space="preserve">
-    <value>The guy</value>
+    <value>Type</value>
   </data>
   <data name="MainViewModel.TheHolder" xml:space="preserve">
     <value>The holder</value>
@@ -3195,7 +3195,7 @@ Exchange rate of {1:d}</value>
     <value>The next date must follow the occurrences that have already been decided.</value>
   </data>
   <data name="MainViewModel.ThePersistentDocumentRegistryIsNotLoggedIn" xml:space="preserve">
-    <value>The persistent document registry is not logged in.</value>
+    <value>The document's persistent ledger is not connected.</value>
   </data>
   <data name="MainViewModel.ThePreviousSurveyIsNoLongerActive" xml:space="preserve">
     <value>The previous statement is no longer active.</value>
@@ -3231,7 +3231,7 @@ Exchange rate of {1:d}</value>
     <value>The statement selection has changed or contains a missing transaction.</value>
   </data>
   <data name="MainViewModel.TheTransactionDoesNotBelongToTheCurrent" xml:space="preserve">
-    <value>The transaction does not belong to the current registry.</value>
+    <value>The transaction does not belong to the current ledger.</value>
   </data>
   <data name="MainViewModel.TheTransactionsOfAnArchivedAccountAreNot" xml:space="preserve">
     <value>The transactions of an archived account are not editable.</value>
@@ -3255,10 +3255,10 @@ Exchange rate of {1:d}</value>
     <value>This account is used by the timeline. Archive it to keep its references.</value>
   </data>
   <data name="MainViewModel.ThisDraftBelongsToTheScheduleSaveIt" xml:space="preserve">
-    <value>This draft belongs to the schedule. Save it before changing it in the registry.</value>
+    <value>This draft belongs to the schedule. Save it before editing it in the register.</value>
   </data>
   <data name="MainViewModel.ThisIsACloseUpTransactionOpenThe" xml:space="preserve">
-    <value>This is a close-up transaction. Open the record or explicitly release the inherited reconciliation before changing it.</value>
+    <value>This transaction is reconciled. Reopen its statement or explicitly release the inherited reconciliation before editing it.</value>
   </data>
   <data name="MainViewModel.ThisOccurrenceHasChangedHasAlreadyBeenDealt" xml:space="preserve">
     <value>This occurrence has changed, has already been dealt with or is awaiting a previous scheduled transaction.</value>
@@ -3321,7 +3321,7 @@ Exchange rate of {1:d}</value>
     <value>Additional fields…</value>
   </data>
   <data name="MainWindow.AdjustTheWidthOfTheAccountPanelLeft" xml:space="preserve">
-    <value>Adjust the width of the account panel; left/right arrows to the keyboard.</value>
+    <value>Adjust the width of the account panel; use the left/right arrow keys.</value>
   </data>
   <data name="MainWindow.AdvancedFilters" xml:space="preserve">
     <value>Advanced filters…</value>
@@ -3396,7 +3396,7 @@ Exchange rate of {1:d}</value>
     <value>_Check for updates…</value>
   </data>
   <data name="MainWindow.CheckedConsistentBackupKeepTogetherTheMonetaFile" xml:space="preserve">
-    <value>Checked consistent backup. Keep together the .moneta file and its .manifest.json file. Test a restore before considering this copy as your only backup.</value>
+    <value>Verified consistent backup. Keep the .moneta file and its .manifest.json file together. Test a restore before relying on this copy as your only backup.</value>
   </data>
   <data name="MainWindow.CheckingAndOpening" xml:space="preserve">
     <value>Checking and opening…</value>
@@ -3447,7 +3447,7 @@ Exchange rate of {1:d}</value>
     <value>CSV…</value>
   </data>
   <data name="MainWindow.CtrlOrShiftToSelectSeveralLinesFrom" xml:space="preserve">
-    <value>Ctrl or Shift to select several lines from this page. P / Space: toggle uncleared / cleared; Shift+P: toggle; Ctrl+Maj+R: toggle; F11: toggle dates. Ctrl+S records drafts.</value>
+    <value>Ctrl or Shift to select multiple rows on this page. P / Space: toggle uncleared / cleared; Shift+P: mark uncleared; Ctrl+Shift+R: bank reconciliation; F11: clearing dates. Ctrl+S saves drafts.</value>
   </data>
   <data name="MainWindow.CurrencyConversionsAccessKey" xml:space="preserve">
     <value>_Currency Conversions…</value>
@@ -3483,16 +3483,16 @@ Exchange rate of {1:d}</value>
     <value>_Demonstration Mode</value>
   </data>
   <data name="MainWindow.DepointSelection" xml:space="preserve">
-    <value>Depoint selection</value>
+    <value>Mark selection as uncleared</value>
   </data>
   <data name="MainWindow.Descending" xml:space="preserve">
-    <value>Descending</value>
+    <value>Move down</value>
   </data>
   <data name="MainWindow.DetailsOfTheSelectedTransaction" xml:space="preserve">
     <value>Details of the selected transaction</value>
   </data>
   <data name="MainWindow.DevelopmentLocalDocumentRegistered" xml:space="preserve">
-    <value>Local document registered</value>
+    <value>Local document saved</value>
   </data>
   <data name="MainWindow.DevelopmentVersionFictitiousData" xml:space="preserve">
     <value>Sample data</value>
@@ -3519,7 +3519,7 @@ Exchange rate of {1:d}</value>
     <value>Draft → Ctrl+S</value>
   </data>
   <data name="MainWindow.DraftCtrlSForLongTermRecording" xml:space="preserve">
-    <value>Draft — Ctrl+S for long-term recording</value>
+    <value>Draft — Ctrl+S to save</value>
   </data>
   <data name="MainWindow.EXportAccessKey" xml:space="preserve">
     <value>E_xport</value>
@@ -3552,7 +3552,7 @@ Exchange rate of {1:d}</value>
     <value>Forecast…</value>
   </data>
   <data name="MainWindow.FormerCtrlFBankperfectConflictDocumentedWithSearch" xml:space="preserve">
-    <value>Former Ctrl+F BankPerfect; conflict documented with Search, reserved by Mission 5.</value>
+    <value>Manage additional fields and formulas.</value>
   </data>
   <data name="MainWindow.HelpAccessKey" xml:space="preserve">
     <value>_Help</value>
@@ -3576,7 +3576,7 @@ Exchange rate of {1:d}</value>
     <value>Income and expenses…</value>
   </data>
   <data name="MainWindow.InitialBalanceTransactionsClearedToOrReconciledIn" xml:space="preserve">
-    <value>Initial balance + transactions cleared to or reconciled in the native currency.</value>
+    <value>Opening balance + transactions cleared or reconciled in the native currency.</value>
   </data>
   <data name="MainWindow.InternetAccessKey" xml:space="preserve">
     <value>_Internet</value>
@@ -3585,7 +3585,7 @@ Exchange rate of {1:d}</value>
     <value>_Light</value>
   </data>
   <data name="MainWindow.LinkedTransferToFileTwoExactNativeAmounts" xml:space="preserve">
-    <value>Linked transfer to file: two exact native amounts, separate fees.</value>
+    <value>Linked transfer in this document: two exact native amounts, separate fees.</value>
   </data>
   <data name="MainWindow.Lock" xml:space="preserve">
     <value>Lock</value>
@@ -3612,7 +3612,7 @@ Exchange rate of {1:d}</value>
     <value>Mode</value>
   </data>
   <data name="MainWindow.Modify" xml:space="preserve">
-    <value>Modify</value>
+    <value>Edit</value>
   </data>
   <data name="MainWindow.MonetaAccountChangeInterrupted" xml:space="preserve">
     <value>Moneta — account change interrupted</value>
@@ -3630,7 +3630,7 @@ Exchange rate of {1:d}</value>
     <value>Moneta — confirm deletion</value>
   </data>
   <data name="MainWindow.MonetaDiscontinuedDeletion" xml:space="preserve">
-    <value>Moneta — discontinued deletion</value>
+    <value>Moneta — deletion interrupted</value>
   </data>
   <data name="MainWindow.MonetaDocumentsMonetaMonetaBankperfectFilesBpBp" xml:space="preserve">
     <value>Moneta documents (*.moneta)|*.moneta|BankPerfect files (*.bp)|*.bp</value>
@@ -3654,7 +3654,7 @@ Exchange rate of {1:d}</value>
     <value>Monthly budget…</value>
   </data>
   <data name="MainWindow.Mount" xml:space="preserve">
-    <value>Mount</value>
+    <value>Move up</value>
   </data>
   <data name="MainWindow.MoveAccountDown" xml:space="preserve">
     <value>Move account down</value>
@@ -3684,7 +3684,7 @@ Exchange rate of {1:d}</value>
     <value>No document open</value>
   </data>
   <data name="MainWindow.NotRegistered" xml:space="preserve">
-    <value> · not registered</value>
+    <value> · unsaved</value>
   </data>
   <data name="MainWindow.Notes" xml:space="preserve">
     <value>Notes…</value>
@@ -3720,10 +3720,10 @@ Exchange rate of {1:d}</value>
     <value>_Paste</value>
   </data>
   <data name="MainWindow.PayeeOfTheTransaction" xml:space="preserve">
-    <value>payee of the transaction</value>
+    <value>Transaction payee</value>
   </data>
   <data name="MainWindow.PayeeWording" xml:space="preserve">
-    <value>payee / wording</value>
+    <value>Payee / Description</value>
   </data>
   <data name="MainWindow.PayeesAccessKey" xml:space="preserve">
     <value>_Payees…</value>
@@ -3735,7 +3735,7 @@ Exchange rate of {1:d}</value>
     <value>_Plugins</value>
   </data>
   <data name="MainWindow.PointSelection" xml:space="preserve">
-    <value>Point selection</value>
+    <value>Mark selection as cleared</value>
   </data>
   <data name="MainWindow.PrintARib" xml:space="preserve">
     <value>Print a RIB…</value>
@@ -3753,7 +3753,7 @@ Exchange rate of {1:d}</value>
     <value>_Quit</value>
   </data>
   <data name="MainWindow.ReExaminingAnInheritedCloseState" xml:space="preserve">
-    <value>Re-examining an inherited close state…</value>
+    <value>Release inherited reconciliation…</value>
   </data>
   <data name="MainWindow.ReactivateAccount" xml:space="preserve">
     <value>Reactivate Account…</value>
@@ -3762,7 +3762,7 @@ Exchange rate of {1:d}</value>
     <value>Redo</value>
   </data>
   <data name="MainWindow.RedoATransaction" xml:space="preserve">
-    <value>Redo a transaction</value>
+    <value>Redo operation</value>
   </data>
   <data name="MainWindow.RefreshOfficialExchangeRates" xml:space="preserve">
     <value>Refresh official exchange rates</value>
@@ -3774,12 +3774,12 @@ Exchange rate of {1:d}</value>
     <value>Register of transactions</value>
   </data>
   <data name="MainWindow.Registered" xml:space="preserve">
-    <value> · registered</value>
+    <value> · saved</value>
   </data>
   <data name="MainWindow.Remove0From12TheDeletionWill" xml:space="preserve">
-    <value>Remove "{0}" from {1}?
+    <value>Remove “{0}” from {1}?
 
-{2} The deletion will be saved with Ctrl+S. A trace will be kept in the document; no recovery command is still available.</value>
+{2}The deletion will be saved with Ctrl+S. A trace is kept in the document; no recovery command is available yet.</value>
   </data>
   <data name="MainWindow.ReportSnapshots" xml:space="preserve">
     <value>Report snapshots…</value>
@@ -3833,7 +3833,7 @@ Exchange rate of {1:d}</value>
     <value>Select a payee…</value>
   </data>
   <data name="MainWindow.SelectedAccountRegistry" xml:space="preserve">
-    <value>Selected account registry</value>
+    <value>Selected account register</value>
   </data>
   <data name="MainWindow.SelectedTransaction" xml:space="preserve">
     <value>Selected transaction</value>
@@ -3860,10 +3860,10 @@ Exchange rate of {1:d}</value>
     <value>The new copy has been reopened and verified. The currently displayed document has not been modified. Use File → Open to view the restored document.</value>
   </data>
   <data name="MainWindow.TheTransactionDidNotSucceedMemoryChangesAre" xml:space="preserve">
-    <value>The transaction did not succeed. Memory changes are kept. Check the file, its location and access rights.</value>
+    <value>The operation failed. In-memory changes are preserved. Check the file, its location, and access permissions.</value>
   </data>
   <data name="MainWindow.ThisDocumentContainsUnrecordedChangesDoYouWant" xml:space="preserve">
-    <value>This document contains unrecorded changes. Do you want to save them before continuing?</value>
+    <value>This document has unsaved changes. Save them before continuing?</value>
   </data>
   <data name="MainWindow.ToolsAccessKey" xml:space="preserve">
     <value>_Tools</value>
@@ -3893,10 +3893,10 @@ Exchange rate of {1:d}</value>
     <value>Uncleared</value>
   </data>
   <data name="MainWindow.UndoATransaction" xml:space="preserve">
-    <value>Undo a transaction</value>
+    <value>Undo operation</value>
   </data>
   <data name="MainWindow.ValorizeTheRecordedTransaction" xml:space="preserve">
-    <value>Valorize the recorded transaction…</value>
+    <value>Value recorded transaction…</value>
   </data>
   <data name="MainWindow.ViewAccessKey" xml:space="preserve">
     <value>_View</value>
@@ -3911,7 +3911,7 @@ Exchange rate of {1:d}</value>
     <value>Width of account panel</value>
   </data>
   <data name="MainWindow.WithoutLinkedStatementExplicitReleaseWithMotiveAnd" xml:space="preserve">
-    <value>Without linked statement: explicit release with motive and history, not a certified bank reconciliation.</value>
+    <value>No linked statement: explicit release with reason and audit trail, not a certified bank reconciliation.</value>
   </data>
   <data name="MainWindow.Xml" xml:space="preserve">
     <value>XML…</value>
@@ -3920,10 +3920,10 @@ Exchange rate of {1:d}</value>
     <value>_clearing date (mm/dd/yyyy)</value>
   </data>
   <data name="MarkingDateWindow.DateOfScoreInFormatDayMonthYear" xml:space="preserve">
-    <value>Date of score in format day month year</value>
+    <value>Clearing date</value>
   </data>
   <data name="MarkingDateWindow.EnterAValidDateInMmDdYyyy" xml:space="preserve">
-    <value>Enter a valid date in mm/dd/yyyy format, no later than today.</value>
+    <value>Enter a valid date in the active regional format, no later than today.</value>
   </data>
   <data name="MarkingDateWindow.TheDateHasNotBeenChangedYourEntry" xml:space="preserve">
     <value>The date has not been changed. Your entry is kept.
@@ -3960,7 +3960,7 @@ Exchange rate of {1:d}</value>
     <value>Migration has added financial data.</value>
   </data>
   <data name="MonetaBackup.RegistrationUnderAnImpossibleNewName" xml:space="preserve">
-    <value>Registration under an impossible new name.</value>
+    <value>Could not save under the new name.</value>
   </data>
   <data name="MonetaBackup.RestoringTheImpossibleBackup" xml:space="preserve">
     <value>Restoring the impossible backup.</value>
@@ -4044,10 +4044,10 @@ Exchange rate of {1:d}</value>
     <value>A new leg must be a new transaction.</value>
   </data>
   <data name="MonetaFile.ANewScoreDateMustBeKnownNot" xml:space="preserve">
-    <value>A new score date must be known, not future, and cannot point a future transaction.</value>
+    <value>A new clearing date must be known, not in the future, and cannot clear a future transaction.</value>
   </data>
   <data name="MonetaFile.ARecordedEntryHasAnInvalidCurrencyAmount" xml:space="preserve">
-    <value>A recorded entry has an invalid currency, amount or meaning.</value>
+    <value>A saved entry has an invalid currency, amount, or direction.</value>
   </data>
   <data name="MonetaFile.ARegisteredCurrencyCannotBeDeletedOrChanged" xml:space="preserve">
     <value>A registered currency cannot be deleted or changed from a scale.</value>
@@ -4059,7 +4059,7 @@ Exchange rate of {1:d}</value>
     <value>A selected transaction no longer exists.</value>
   </data>
   <data name="MonetaFile.ATransactionInTheReportContainsAnInvalid" xml:space="preserve">
-    <value>A transaction in the report contains an invalid amount, currency or meaning.</value>
+    <value>A report transaction has an invalid amount, currency, or direction.</value>
   </data>
   <data name="MonetaFile.AV3OrV4RegisterIsRequired" xml:space="preserve">
     <value>A v3 or v4 register is required.</value>
@@ -4095,7 +4095,7 @@ Exchange rate of {1:d}</value>
     <value>An archived account cannot receive a transaction change.</value>
   </data>
   <data name="MonetaFile.AnTransactionOnThePageCouldNotBe" xml:space="preserve">
-    <value>An transaction on the page could not be found.</value>
+    <value>A transaction on this page could not be found.</value>
   </data>
   <data name="MonetaFile.ArchivedAccount" xml:space="preserve">
     <value>Archived account.</value>
@@ -4188,7 +4188,7 @@ Exchange rate of {1:d}</value>
     <value>History of incomplete reconciliation.</value>
   </data>
   <data name="MonetaFile.HistoryOfIncompleteRegistryMigration" xml:space="preserve">
-    <value>History of incomplete registry migration.</value>
+    <value>Incomplete register migration history.</value>
   </data>
   <data name="MonetaFile.HistoryOfIncompleteTransfers" xml:space="preserve">
     <value>History of incomplete transfers.</value>
@@ -4236,7 +4236,7 @@ Exchange rate of {1:d}</value>
     <value>Incoherent release audit.</value>
   </data>
   <data name="MonetaFile.IncoherentScoreState" xml:space="preserve">
-    <value>Incoherent score state.</value>
+    <value>Inconsistent clearing status.</value>
   </data>
   <data name="MonetaFile.IncoherentSurveyAudit" xml:space="preserve">
     <value>Incoherent statement audit.</value>
@@ -4347,7 +4347,7 @@ Exchange rate of {1:d}</value>
     <value>Migration has changed the historical register.</value>
   </data>
   <data name="MonetaFile.MigrationHasChangedTheRegistryOrItsReconciliation" xml:space="preserve">
-    <value>Migration has changed the registry or its reconciliation history.</value>
+    <value>Migration altered the register or its reconciliation history.</value>
   </data>
   <data name="MonetaFile.MultipleMetadata" xml:space="preserve">
     <value>Multiple metadata.</value>
@@ -4389,7 +4389,7 @@ Exchange rate of {1:d}</value>
     <value>Occurrence requires a new or full transfer in the same transaction.</value>
   </data>
   <data name="MonetaFile.OnlyAV2DocumentCanReceiveTheV3" xml:space="preserve">
-    <value>Only a v2 document can receive the v3 registry.</value>
+    <value>Only a v2 document can migrate to register v3.</value>
   </data>
   <data name="MonetaFile.OnlyAV3DocumentCanReceiveTheV4" xml:space="preserve">
     <value>Only a v3 document can receive the v4 reconciliation.</value>
@@ -4473,7 +4473,7 @@ Exchange rate of {1:d}</value>
     <value>The account to be deleted has changed.</value>
   </data>
   <data name="MonetaFile.TheActiveContentDoesNotCorrespondToIts" xml:space="preserve">
-    <value>The active content does not correspond to its rapprochement snapshot.</value>
+    <value>Active content does not match its reconciliation snapshot.</value>
   </data>
   <data name="MonetaFile.TheDateOfAmendmentCannotBeChanged" xml:space="preserve">
     <value>The date of amendment cannot be changed.</value>
@@ -4506,7 +4506,7 @@ Exchange rate of {1:d}</value>
     <value>The initial balance and the currency are immutable after a first reading.</value>
   </data>
   <data name="MonetaFile.TheInitialBalanceIsSetAtCreationEnter" xml:space="preserve">
-    <value>The initial balance is set at creation. Enter the correction as an transaction in the registry.</value>
+    <value>The opening balance is set at creation. Enter the adjustment as a transaction in the register.</value>
   </data>
   <data name="MonetaFile.ThePerimeterRequiresAnAccountThatIsMissing" xml:space="preserve">
     <value>The scope requires an account that is missing or archived without authorization.</value>
@@ -4533,7 +4533,7 @@ Exchange rate of {1:d}</value>
     <value>The requested file does not exist.</value>
   </data>
   <data name="MonetaFile.TheRevisionAndBelongingToTheRapprochementOf" xml:space="preserve">
-    <value>The revision and belonging to the rapprochement of each leg must be maintained.</value>
+    <value>Each leg's revision and reconciliation link must be preserved.</value>
   </data>
   <data name="MonetaFile.TheSavedDocumentNoLongerCorrespondsToThe" xml:space="preserve">
     <value>The saved document no longer corresponds to the opened document.</value>
@@ -4542,7 +4542,7 @@ Exchange rate of {1:d}</value>
     <value>The search document is no longer the open document.</value>
   </data>
   <data name="MonetaFile.TheSelectionContainsAnUnknownDeletedFutureAlready" xml:space="preserve">
-    <value>The selection contains an unknown, deleted, future, already close-up transaction or another account.</value>
+    <value>The selection contains an unknown, deleted, future, already reconciled transaction, or one from another account.</value>
   </data>
   <data name="MonetaFile.TheSourceDocumentMustBeInVersion5" xml:space="preserve">
     <value>The source document must be in version 5.</value>
@@ -4635,13 +4635,13 @@ Exchange rate of {1:d}</value>
     <value>Enter a valid amount using a decimal point or comma, for example 1234.56 or 1,234.56.</value>
   </data>
   <data name="MoneyInput.OffLimitAmountFor0TheNumberOf" xml:space="preserve">
-    <value>Off-limit amount for {0}: the number of minor units must be between {1} and {2} .</value>
+    <value>Amount out of range for {0}: minor units must be between {1} and {2}.</value>
   </data>
   <data name="MoneyInput.ThisAmountExceedsTheAccuracyOf0Decimals" xml:space="preserve">
-    <value>This amount exceeds the accuracy of {0} decimals of {1} . No rounding is made.</value>
+    <value>This amount exceeds the precision of {0} decimal place(s) for {1}. No rounding is performed.</value>
   </data>
   <data name="NewDocumentWindow.ABlankDocumentWithoutDemonstrationTransactionsItsLocation" xml:space="preserve">
-    <value>A blank document, without demonstration transactions. Its location will be chosen at the first recording.</value>
+    <value>A blank document without sample data. You will choose its location on first save.</value>
   </data>
   <data name="NewDocumentWindow.Create" xml:space="preserve">
     <value>Create</value>
@@ -4689,7 +4689,7 @@ Exchange rate of {1:d}</value>
     <value>The official service is inaccessible.</value>
   </data>
   <data name="OfficialRateClient.TheOfficialServiceRepliedHttp0" xml:space="preserve">
-    <value>The official service replied HTTP {0} .</value>
+    <value>The official service replied with HTTP {0}.</value>
   </data>
   <data name="OfficialRateClient.TheRateResponseExceedsTheAuthorizedSize" xml:space="preserve">
     <value>The rate response exceeds the authorized size.</value>
@@ -4794,7 +4794,7 @@ Exchange rate of {1:d}</value>
     <value>Moneta — prior to review</value>
   </data>
   <data name="Pointing.ReExaminationDiscontinued" xml:space="preserve">
-    <value>Re-examination discontinued</value>
+    <value>release canceled</value>
   </data>
   <data name="Pointing.ReconsiderAnInheritedReconciliation" xml:space="preserve">
     <value>Reconsider an inherited reconciliation</value>
@@ -4932,7 +4932,7 @@ Exchange rate of {1:d}</value>
     <value>The publication precedes the current reference currency {0} </value>
   </data>
   <data name="RateRules.TheSourceOfTheLessonsIsUnknown" xml:space="preserve">
-    <value>The source of the lessons is unknown.</value>
+    <value>Unknown exchange rate provider.</value>
   </data>
   <data name="RateRules.ThereIsNoPublicationOfRates" xml:space="preserve">
     <value>There is no publication of rates.</value>
@@ -5346,7 +5346,7 @@ Exchange rate of {1:d}</value>
     <value>Valuation unavailable.</value>
   </data>
   <data name="RatesWindow.AmountToBeConvertedFrenchFormat" xml:space="preserve">
-    <value>Amount to be converted, French format</value>
+    <value>Amount to convert</value>
   </data>
   <data name="RatesWindow.COnvertAccessKey" xml:space="preserve">
     <value>C_onvert</value>
@@ -5361,7 +5361,7 @@ Exchange rate of {1:d}</value>
     <value>_Check cache</value>
   </data>
   <data name="RatesWindow.ChooseTwoCurrenciesOfPresentation" xml:space="preserve">
-    <value>Choose two currencies of presentation.</value>
+    <value>Choose two display currencies.</value>
   </data>
   <data name="RatesWindow.Code" xml:space="preserve">
     <value>Code</value>
@@ -5409,7 +5409,7 @@ Exchange rate of {1:d}</value>
     <value> · identity, unchanged.</value>
   </data>
   <data name="RatesWindow.InvalidDateUseMmDdYyyy" xml:space="preserve">
-    <value>Invalid date: use mm/dd/yyyy.</value>
+    <value>Invalid date: enter a valid date in the active regional format.</value>
   </data>
   <data name="RatesWindow.LocalHistoryAccessKey" xml:space="preserve">
     <value>_Local history</value>
@@ -5424,7 +5424,7 @@ Exchange rate of {1:d}</value>
     <value>NBRB — BYN reference</value>
   </data>
   <data name="RatesWindow.NoEstimatedAmountWithoutValidOfficialPublicationIndependent" xml:space="preserve">
-    <value>No estimated amount without valid official publication. Independent cache of .moneta files.</value>
+    <value>No estimated amount without a valid official publication. Cache is independent of .moneta files.</value>
   </data>
   <data name="RatesWindow.Nominal" xml:space="preserve">
     <value>Nominal</value>
@@ -5433,7 +5433,7 @@ Exchange rate of {1:d}</value>
     <value>Official rates and indicative conversions</value>
   </data>
   <data name="RatesWindow.OfficialSourceSelected" xml:space="preserve">
-    <value>Official source selected</value>
+    <value>Selected official provider</value>
   </data>
   <data name="RatesWindow.OfficialValue" xml:space="preserve">
     <value>Official value</value>
@@ -5442,10 +5442,10 @@ Exchange rate of {1:d}</value>
     <value>_Provider</value>
   </data>
   <data name="RatesWindow.RatingsAccessKey" xml:space="preserve">
-    <value>_Ratings</value>
+    <value>_Quotes</value>
   </data>
   <data name="RatesWindow.Recovered" xml:space="preserve">
-    <value>Recovered</value>
+    <value>Retrieved</value>
   </data>
   <data name="RatesWindow.ReferenceCurrency" xml:space="preserve">
     <value>Reference currency</value>
@@ -5461,7 +5461,7 @@ Exchange rate of {1:d}</value>
 Retrieved: {3:G} · </value>
   </data>
   <data name="RatesWindow.RequestedDateOfQuotationsDayMonthYear" xml:space="preserve">
-    <value>Requested date of quotations, day month year</value>
+    <value>Requested quotation date</value>
   </data>
   <data name="RatesWindow.Sha256Content" xml:space="preserve">
     <value>SHA-256 content</value>
@@ -5483,13 +5483,13 @@ Retrieved: {3:G} · </value>
 </value>
   </data>
   <data name="ReconciliationRules.ACloseUpOrDeletedTransactionCannotBe" xml:space="preserve">
-    <value>A close-up or deleted transaction cannot be cleared or de-cleared. First reopen its reconciliation.</value>
+    <value>A reconciled or deleted transaction cannot be cleared or uncleared. Reopen its reconciliation first.</value>
   </data>
   <data name="ReconciliationRules.AFutureTransactionCannotBeClearedTo" xml:space="preserve">
     <value>A future transaction cannot be cleared to.</value>
   </data>
   <data name="ReconciliationRules.ANonEmptyPatternLimitedTo1000" xml:space="preserve">
-    <value>A non-empty pattern, limited to 1,000 characters, is mandatory.</value>
+    <value>A non-empty reason (up to 1,000 characters) is required.</value>
   </data>
   <data name="ReconciliationRules.ASurveyTransactionIsInvalidDuplicatedOrIneligible" xml:space="preserve">
     <value>A statement transaction is invalid, duplicated or ineligible.</value>
@@ -5507,7 +5507,7 @@ Retrieved: {3:G} · </value>
     <value>The chain of active statements is inconsistent.</value>
   </data>
   <data name="ReconciliationRules.TheDateOfTheScoreMustBeGiven" xml:space="preserve">
-    <value>The date of the score must be given and cannot be future.</value>
+    <value>A clearing date is required and cannot be in the future.</value>
   </data>
   <data name="ReconciliationRules.TheDeviationOfTheReadingShallBeExactly" xml:space="preserve">
     <value>The deviation of the reading shall be exactly zero.</value>
@@ -5520,13 +5520,13 @@ Retrieved: {3:G} · </value>
 </value>
   </data>
   <data name="ReconciliationWindow.AmountSigned" xml:space="preserve">
-    <value>Amount signed</value>
+    <value>Signed amount</value>
   </data>
   <data name="ReconciliationWindow.ArchivedAccountReactivateItAndSaveToResume" xml:space="preserve">
     <value>Archived account. Reactivate it and save to resume reconciliations.</value>
   </data>
   <data name="ReconciliationWindow.BackgroundAndReopening" xml:space="preserve">
-    <value>Background and reopening</value>
+    <value>History and reopening</value>
   </data>
   <data name="ReconciliationWindow.BankReconciliation0" xml:space="preserve">
     <value>Bank reconciliation · {0}</value>
@@ -5541,7 +5541,7 @@ Retrieved: {3:G} · </value>
     <value>Choice</value>
   </data>
   <data name="ReconciliationWindow.ClearedOn" xml:space="preserve">
-    <value>cleared on</value>
+    <value>Cleared on</value>
   </data>
   <data name="ReconciliationWindow.Closure" xml:space="preserve">
     <value>Closure</value>
@@ -5557,7 +5557,7 @@ Retrieved: {3:G} · </value>
     <value>Ctrl+S records validated or reopened reconciliations after closing this window.</value>
   </data>
   <data name="ReconciliationWindow.DateNoted" xml:space="preserve">
-    <value>Date noted</value>
+    <value>Statement date</value>
   </data>
   <data name="ReconciliationWindow.DateOfSurveyMmDdYyyyAccessKey" xml:space="preserve">
     <value>_Date of statement (mm/dd/yyyy)</value>
@@ -5566,10 +5566,10 @@ Retrieved: {3:G} · </value>
     <value>Date/time</value>
   </data>
   <data name="ReconciliationWindow.EmptySelection" xml:space="preserve">
-    <value>Empty Selection</value>
+    <value>Clear selection</value>
   </data>
   <data name="ReconciliationWindow.EnterAValidStatementDateInMmDd" xml:space="preserve">
-    <value>Enter a valid statement date, in mm/dd/yyyy format, no later than today.</value>
+    <value>Enter a valid statement date in the active regional format, no later than today.</value>
   </data>
   <data name="ReconciliationWindow.Event" xml:space="preserve">
     <value>Event</value>
@@ -5587,7 +5587,7 @@ Retrieved: {3:G} · </value>
     <value>Final signed balance indicated by the bank, in the native currency</value>
   </data>
   <data name="ReconciliationWindow.FirstReleaseTheReconciliationsInheritedFromTheRegister" xml:space="preserve">
-    <value>First release the reconciliations inherited from the register, with a pattern, and then register.</value>
+    <value>First release the inherited reconciliations from the register with a reason, then save.</value>
   </data>
   <data name="ReconciliationWindow.FirstSaveTheDocumentAndSelectAnActive" xml:space="preserve">
     <value>First save the document and select an active account to open the reconciliation.</value>
@@ -5596,7 +5596,7 @@ Retrieved: {3:G} · </value>
     <value>Fixed transactions</value>
   </data>
   <data name="ReconciliationWindow.FullInstantTransactionBeforeValidation" xml:space="preserve">
-    <value>Full instant transaction before validation</value>
+    <value>Full transaction snapshot before validation</value>
   </data>
   <data name="ReconciliationWindow.History" xml:space="preserve">
     <value>History</value>
@@ -5606,7 +5606,7 @@ Retrieved: {3:G} · </value>
 </value>
   </data>
   <data name="ReconciliationWindow.HistoryRetainedSnapshotsBeforeValidationAndImmutableEvents" xml:space="preserve">
-    <value>History retained: snapshots before validation and immutable events. Only the last active statement can be reopened, with pattern and confirmation.</value>
+    <value>History is preserved: pre-validation snapshots and immutable events. Only the latest active statement can be reopened, with a reason and confirmation.</value>
   </data>
   <data name="ReconciliationWindow.Identifier" xml:space="preserve">
     <value>Identifier</value>
@@ -5621,10 +5621,10 @@ Retrieved: {3:G} · </value>
     <value>Last validated final balance still active, if not initial balance of the account. Select the transactions actually carried to the statement (NP or P), even old. Double-click or Space in the table: select / deselect.</value>
   </data>
   <data name="ReconciliationWindow.LockedValidation0TransactionSRInheritedWithout" xml:space="preserve">
-    <value>Locked validation: {0} transaction(s) R inherited, without attested record(s). Close this window and explicitly release each match inherited from the register, with a pattern, then save (Ctrl+S). No record or date will be invented.</value>
+    <value>Validation blocked: {0} inherited reconciled (R) transaction(s) without an attested statement. Close this window, explicitly release each one from the register with a reason, then save (Ctrl+S). No statement or date will be fabricated.</value>
   </data>
   <data name="ReconciliationWindow.NetSelectedNotUpdated" xml:space="preserve">
-    <value>Net selected: not updated</value>
+    <value>Selected net: not updated</value>
   </data>
   <data name="ReconciliationWindow.NewSurvey" xml:space="preserve">
     <value>New statement</value>
@@ -5645,13 +5645,13 @@ Retrieved: {3:G} · </value>
     <value>Opening</value>
   </data>
   <data name="ReconciliationWindow.OpeningBalanceOfReconciliationNotSubjectToChange" xml:space="preserve">
-    <value>Opening balance of reconciliation, not subject to change</value>
+    <value>Reconciliation opening balance, read-only</value>
   </data>
   <data name="ReconciliationWindow.OpeningBalanceUnchangeable" xml:space="preserve">
-    <value>Opening balance (unchangeable)</value>
+    <value>Opening balance (read-only)</value>
   </data>
   <data name="ReconciliationWindow.OriginalWording" xml:space="preserve">
-    <value>Original wording</value>
+    <value>Original description</value>
   </data>
   <data name="ReconciliationWindow.Payee01Category2345" xml:space="preserve">
     <value>Payee: {0} ({1}) · category: {2} / {3} ({4} / {5})
@@ -5665,14 +5665,14 @@ Retrieved: {3:G} · </value>
     <value>Prev</value>
   </data>
   <data name="ReconciliationWindow.ReadingImpossibleYourFieldsAndSelectionAreKept" xml:space="preserve">
-    <value>Reading impossible. Your fields and selection are kept. If the date excludes a selected transaction, restore it or use "Vide Selection".
+    <value>Unable to load. Your fields and selection are kept. If the date excludes a selected transaction, restore it or click “Clear selection”.
 </value>
   </data>
   <data name="ReconciliationWindow.Readings" xml:space="preserve">
-    <value>readings</value>
+    <value>statements</value>
   </data>
   <data name="ReconciliationWindow.RecordNumberOptional" xml:space="preserve">
-    <value>Record number, optional</value>
+    <value>Statement number, optional</value>
   </data>
   <data name="ReconciliationWindow.RefreshTheTransactionsForThisDateBeforeValidating" xml:space="preserve">
     <value>Refresh the transactions for this date before validating.</value>
@@ -5684,11 +5684,11 @@ Retrieved: {3:G} · </value>
     <value>Reopen the last active statement…</value>
   </data>
   <data name="ReconciliationWindow.ReopenTheStatementOf01Reason2" xml:space="preserve">
-    <value>Reopen the statement of {0} ({1})?
+    <value>Reopen the statement from {0} ({1})?
 
- Reason: {2}
+Reason: {2}
 
-The history is preserved. The reopening will be in draft until Ctrl+S.</value>
+History is preserved. The reopening remains a draft until Ctrl+S.</value>
   </data>
   <data name="ReconciliationWindow.Reopened" xml:space="preserve">
     <value>Reopened</value>
@@ -5700,7 +5700,7 @@ The history is preserved. The reopening will be in draft until Ctrl+S.</value>
     <value>Select an active account.</value>
   </data>
   <data name="ReconciliationWindow.SelectedNet" xml:space="preserve">
-    <value>Selected Net: </value>
+    <value>Selected net: </value>
   </data>
   <data name="ReconciliationWindow.Selection0TransactionS" xml:space="preserve">
     <value>Selection: {0} transaction(s)</value>
@@ -5712,23 +5712,23 @@ The history is preserved. The reopening will be in draft until Ctrl+S.</value>
     <value>The date must be after the last active statement ({0}).</value>
   </data>
   <data name="ReconciliationWindow.TheDateOfTheSurveyMustBeValid" xml:space="preserve">
-    <value>The date of the statement must be valid, in mm/dd/yyyy format, and not later than today.</value>
+    <value>The statement date must be valid, in the active regional format, and no later than today.</value>
   </data>
   <data name="ReconciliationWindow.TheDetailsOfTheSurveyCouldNotBe" xml:space="preserve">
-    <value>The details of the statement could not be read.
+    <value>The statement details could not be read.
 </value>
   </data>
   <data name="ReconciliationWindow.TheDeviationShallBeExactlyZeroToValidate" xml:space="preserve">
-    <value>The deviation shall be exactly zero to validate the reading.</value>
+    <value>The difference must be exactly zero to validate the statement.</value>
   </data>
   <data name="ReconciliationWindow.TheLastActiveRecordIsNotFoundIn" xml:space="preserve">
-    <value>The last active record is not found in the history. Refresh the record before starting again.</value>
+    <value>The latest active statement could not be found in history. Reload the document before trying again.</value>
   </data>
   <data name="ReconciliationWindow.TheReadingNumberShallNotExceed120Characters" xml:space="preserve">
-    <value>The reading number shall not exceed 120 characters.</value>
+    <value>The statement number must not exceed 120 characters.</value>
   </data>
   <data name="ReconciliationWindow.TheRecordMustBeRecordedAndWithoutFurther" xml:space="preserve">
-    <value>The record must be recorded and without further drafts before reconciliation.</value>
+    <value>The document must be saved with no other pending drafts before reconciling.</value>
   </data>
   <data name="ReconciliationWindow.TheSelectedAccountHasChangedCloseThisWindow" xml:space="preserve">
     <value>The selected account has changed. Close this window and start again on the desired account.</value>
@@ -5737,11 +5737,11 @@ The history is preserved. The reopening will be in draft until Ctrl+S.</value>
     <value>The statement and its snapshots will stay in history. Its entries will return to their previous clearing status, with their financial data unchanged. Your reason will be kept. Continue?</value>
   </data>
   <data name="ReconciliationWindow.TheSurveyHasNotBeenReopenedYourFields" xml:space="preserve">
-    <value>The statement has not been reopened. Your fields are preserved.
+    <value>The statement was not reopened. Your fields are kept.
 </value>
   </data>
   <data name="ReconciliationWindow.TheSurveyHasNotBeenValidatedYourFields" xml:space="preserve">
-    <value>The statement has not been validated. Your fields and selection are retained.
+    <value>The statement was not validated. Your fields and selection are kept.
 </value>
   </data>
   <data name="ReconciliationWindow.ThisFileDoesNotAllowTheReadingOf" xml:space="preserve">
@@ -5761,7 +5761,7 @@ The history is preserved. The reopening will be in draft until Ctrl+S.</value>
     <value>Update</value>
   </data>
   <data name="ReconciliationWindow.ValidateInDraftCtrlSToRecord" xml:space="preserve">
-    <value>Validate in draft, Ctrl S to record</value>
+    <value>Validate draft (Ctrl+S to save)</value>
   </data>
   <data name="ReconciliationWindow.Validated" xml:space="preserve">
     <value>Validated</value>
@@ -5989,10 +5989,10 @@ Active schedules: {4}</value>
     <value>Confirm Reason</value>
   </data>
   <data name="ReopenReasonWindow.EnterAnUnemptyPatternOfUpTo1" xml:space="preserve">
-    <value>Enter an unempty pattern of up to 1,000 characters.</value>
+    <value>Enter a non-empty reason (up to 1,000 characters).</value>
   </data>
   <data name="ReopenReasonWindow.MandatoryPatternMaximum1000CharactersAccessKey" xml:space="preserve">
-    <value>_Mandatory pattern (maximum 1,000 characters)</value>
+    <value>_Required reason (maximum 1,000 characters)</value>
   </data>
   <data name="ReopenReasonWindow.MandatoryReason" xml:space="preserve">
     <value>Mandatory reason</value>
@@ -6229,7 +6229,7 @@ Active schedules: {4}</value>
     <value>Estimate the report amounts in the selected currency using today's applicable exchange rate</value>
   </data>
   <data name="ReportsWindow.EstimatedExpenditure" xml:space="preserve">
-    <value>Estimated expenditure</value>
+    <value>Planned expenses</value>
   </data>
   <data name="ReportsWindow.EstimatedIncome" xml:space="preserve">
     <value>Estimated income</value>
@@ -6244,7 +6244,7 @@ Active schedules: {4}</value>
     <value>Executive summary</value>
   </data>
   <data name="ReportsWindow.ExpenditurePerMonth" xml:space="preserve">
-    <value>Expenditure per month</value>
+    <value>Expenses per month</value>
   </data>
   <data name="ReportsWindow.Fees" xml:space="preserve">
     <value>Fees</value>
@@ -6313,7 +6313,7 @@ Active schedules: {4}</value>
     <value>Include archived accounts</value>
   </data>
   <data name="ReportsWindow.IncomeAndExpenditurePerMonth" xml:space="preserve">
-    <value>Income and expenditure per month</value>
+    <value>Income and expenses per month</value>
   </data>
   <data name="ReportsWindow.Incomplete0WithoutValue" xml:space="preserve">
     <value>Incomplete · {0} without value</value>
@@ -6331,7 +6331,7 @@ Active schedules: {4}</value>
     <value>Known Actual Spending</value>
   </data>
   <data name="ReportsWindow.KnownExpenditure" xml:space="preserve">
-    <value>Known expenditure</value>
+    <value>Known expenses</value>
   </data>
   <data name="ReportsWindow.KnownRevenue" xml:space="preserve">
     <value>Known revenue</value>
@@ -6535,7 +6535,7 @@ Active schedules: {4}</value>
     <value>Stay</value>
   </data>
   <data name="ReportsWindow.TargetVisitAccessKey" xml:space="preserve">
-    <value>Target _Visit</value>
+    <value>Target _currency</value>
   </data>
   <data name="ReportsWindow.TheCategoryFilterCoversOnlyFlows" xml:space="preserve">
     <value> The category filter covers only flows.</value>
@@ -6631,7 +6631,7 @@ Active schedules: {4}</value>
     <value>Edit upcoming transactions</value>
   </data>
   <data name="ScheduleEditorWindow.EnterADateInMmDdYyyyFormat" xml:space="preserve">
-    <value>Enter a date in mm/dd/yyyy format.</value>
+    <value>Enter a valid date in the active regional format.</value>
   </data>
   <data name="ScheduleEditorWindow.EnterAnEntireIntervalBetween1And366" xml:space="preserve">
     <value>Enter an entire interval between 1 and 366.</value>
@@ -6697,7 +6697,7 @@ Active schedules: {4}</value>
     <value>Repeat interval</value>
   </data>
   <data name="ScheduleEditorWindow.ScheduledTransactionMoneta" xml:space="preserve">
-    <value>scheduled transaction — Moneta</value>
+    <value>Scheduled transaction — Moneta</value>
   </data>
   <data name="ScheduleEditorWindow.SourceAccountAmount" xml:space="preserve">
     <value>Source account amount</value>
@@ -6943,7 +6943,7 @@ Active schedules: {4}</value>
     <value>A due date account is not available.</value>
   </data>
   <data name="Scheduling.ARecipeOrExpenseUsesASingleAccount" xml:space="preserve">
-    <value>A recipe or expense uses a single account.</value>
+    <value>An income or expense uses a single account.</value>
   </data>
   <data name="Scheduling.AScheduledTransactionFieldIsEmptyOrLonger" xml:space="preserve">
     <value>A scheduled transaction field is empty or longer than its authorized length.</value>
@@ -6961,7 +6961,7 @@ Active schedules: {4}</value>
     <value>Identity, period or invalid schedule position.</value>
   </data>
   <data name="Scheduling.InformTwoSeparateAccountsAndPositiveTransferAmounts" xml:space="preserve">
-    <value>Inform two separate accounts and positive transfer amounts.</value>
+    <value>Provide two distinct accounts and positive transfer amounts.</value>
   </data>
   <data name="Scheduling.InvalidFrequencyOrInterval" xml:space="preserve">
     <value>Invalid frequency or interval.</value>
@@ -7049,10 +7049,10 @@ File: {1}</value>
     <value>A display preference is unreadable or invalid.</value>
   </data>
   <data name="SettingsWindow.AfterSuccessfulRecordingAccessKey" xml:space="preserve">
-    <value>After successful _recording</value>
+    <value>After a successful _save</value>
   </data>
   <data name="SettingsWindow.AnotherDiscAlsoProtectsAgainstABreakdownOf" xml:space="preserve">
-    <value>Another disc also protects against a breakdown of the original disk. Copies contain your financial data in plain language.</value>
+    <value>Using another drive also protects against failure of the original drive. Backups of unprotected documents remain unencrypted.</value>
   </data>
   <data name="SettingsWindow.AppearanceAccessKey" xml:space="preserve">
     <value>_Appearance</value>
@@ -7103,7 +7103,7 @@ File: {1}</value>
     <value>_General</value>
   </data>
   <data name="SettingsWindow.ImplementationTheme" xml:space="preserve">
-    <value>Implementation theme</value>
+    <value>Application theme</value>
   </data>
   <data name="SettingsWindow.LastRateLoaded0EffectOf1Mm" xml:space="preserve">
     <value>Last rate loaded: {0}, effective {1:d}, retrieved {2:g}.</value>
@@ -7112,7 +7112,7 @@ File: {1}</value>
     <value>Light</value>
   </data>
   <data name="SettingsWindow.LocalDestinationEmptyForDefaultDocumentAccessKey" xml:space="preserve">
-    <value>_Local destination (empty for default document)</value>
+    <value>_Local destination (leave blank for default folder)</value>
   </data>
   <data name="SettingsWindow.LocalDirectoryOfBackups" xml:space="preserve">
     <value>Local directory of backups</value>
@@ -7130,13 +7130,13 @@ File: {1}</value>
     <value>No applicable exchange rate loaded.</value>
   </data>
   <data name="SettingsWindow.NonFinancialLocalPreferencesChangesAreOnlyApplied" xml:space="preserve">
-    <value>Non-financial local preferences. Changes are only applied after registration.</value>
+    <value>Non-financial local preferences. Changes take effect after saving.</value>
   </data>
   <data name="SettingsWindow.NumberOfBackupVersionsToKeep" xml:space="preserve">
     <value>Number of backup versions to keep</value>
   </data>
   <data name="SettingsWindow.OfficialSupplierSelected" xml:space="preserve">
-    <value>Official supplier selected</value>
+    <value>Selected official provider</value>
   </data>
   <data name="SettingsWindow.OptionsMoneta" xml:space="preserve">
     <value>Options — Moneta</value>
@@ -7151,13 +7151,13 @@ File: {1}</value>
     <value>Preferences on this computer</value>
   </data>
   <data name="SettingsWindow.TheCheckConsultsTheMonetaCatalogueYouConfirm" xml:space="preserve">
-    <value>The check consults the Moneta catalogue. You confirm each installation. The order remains available in the Help menu.</value>
+    <value>The check queries the signed Moneta update catalog. You confirm every installation. This command remains available in the Help menu.</value>
   </data>
   <data name="SettingsWindow.TheHighContrastOfWindowsRemainsAPriority" xml:space="preserve">
-    <value>The high contrast of Windows remains a priority. The chosen theme is retained and returns when the high contrast is disabled.</value>
+    <value>Windows High Contrast always takes priority. Your chosen theme is preserved and restored when High Contrast is turned off.</value>
   </data>
   <data name="SettingsWindow.TheOptionAppliesToTheNextStartWithout" xml:space="preserve">
-    <value>The option applies to the next start, without blocking the opening of accounts. Disabled: local cache only, no automatic request. No switching or mixing between suppliers.</value>
+    <value>This option takes effect at the next startup without blocking access to your accounts. When disabled: local cache only, no automatic requests. Providers are never silently mixed.</value>
   </data>
   <data name="SettingsWindow.TheThemeRateProviderAndStartOptionsAre" xml:space="preserve">
     <value>The theme, rate provider and start options are saved in the current Windows profile. No account, transaction, balance or exchange rate is saved in this file.</value>
@@ -7235,7 +7235,7 @@ File: {1}</value>
     <value>Previous period</value>
   </data>
   <data name="TransactionWindow.Accuracy0DecimalsWithoutRoundingZeroIsAllowed" xml:space="preserve">
-    <value>Accuracy: {0} decimals, without rounding. Zero is allowed.</value>
+    <value>Precision: {0} decimal place(s), no rounding. Zero is allowed.</value>
   </data>
   <data name="TransactionWindow.AmountIn0WithoutSignTheMeaningIndicates" xml:space="preserve">
     <value>Enter an unsigned amount in {0}. Select Income or Expense to set the direction. </value>
@@ -7250,7 +7250,7 @@ File: {1}</value>
     <value>_Category</value>
   </data>
   <data name="TransactionWindow.ChangeTheTransaction" xml:space="preserve">
-    <value>Change the transaction</value>
+    <value>Edit transaction</value>
   </data>
   <data name="TransactionWindow.ChooseExpenditureOrRecipeToIndicateTheMeaning" xml:space="preserve">
     <value>Choose Income or Expense to set the transaction direction.</value>
@@ -7259,34 +7259,34 @@ File: {1}</value>
     <value>_Date (mm/dd/yyyy)</value>
   </data>
   <data name="TransactionWindow.DateOfTransactionInFormatDayMonthYear" xml:space="preserve">
-    <value>Date of transaction in format day month year</value>
+    <value>Transaction date</value>
   </data>
   <data name="TransactionWindow.DescriptionOfTheTransactionMandatory" xml:space="preserve">
-    <value>Description of the transaction, mandatory</value>
+    <value>Transaction description, required</value>
   </data>
   <data name="TransactionWindow.DraftSaveCtrlSForSqliteWritingAfter" xml:space="preserve">
     <value>Draft – Save (Ctrl+S) for SQLite writing after validation.</value>
   </data>
   <data name="TransactionWindow.EnterARootCategoryForThisSubcategoryOr" xml:space="preserve">
-    <value>Enter a root category for this subcategory, or delete the subcategory.</value>
+    <value>Enter a root category for this subcategory, or clear the subcategory.</value>
   </data>
   <data name="TransactionWindow.FixedAccount" xml:space="preserve">
     <value>Fixed account</value>
   </data>
   <data name="TransactionWindow.InvalidDateEnterADateInMmDd" xml:space="preserve">
-    <value>Invalid date: Enter a date in mm/dd/yyyy format, e.g. 31/10/2026.</value>
+    <value>Invalid date: enter a valid date in the active regional format.</value>
   </data>
   <data name="TransactionWindow.MethodOfPaymentSuggestionOrFreeEntry" xml:space="preserve">
-    <value>Method of payment, suggestion or free entry</value>
+    <value>Payment method, suggestion or free entry</value>
   </data>
   <data name="TransactionWindow.MonetaCorrectAClearedTransaction" xml:space="preserve">
     <value>Moneta — correct a cleared transaction</value>
   </data>
   <data name="TransactionWindow.NationalCurrencyFixed" xml:space="preserve">
-    <value>National currency (fixed)</value>
+    <value>Native currency (fixed)</value>
   </data>
   <data name="TransactionWindow.NativeCurrencyNonModifiable" xml:space="preserve">
-    <value>Native currency, non-modifiable</value>
+    <value>Native currency, read-only</value>
   </data>
   <data name="TransactionWindow.NotesMustContainAMaximumOf2000" xml:space="preserve">
     <value>Notes must contain a maximum of 2,000 characters.</value>
@@ -7295,19 +7295,19 @@ File: {1}</value>
     <value>Optional fields: Choose a suggestion or enter a name. The subcategory belongs to the chosen category.</value>
   </data>
   <data name="TransactionWindow.PayeeSuggestionOrFreeEntry" xml:space="preserve">
-    <value>payee, suggestion or free entry</value>
+    <value>Payee, suggestion or free entry</value>
   </data>
   <data name="TransactionWindow.PaymentMethodAccessKey" xml:space="preserve">
     <value>_Payment Method</value>
   </data>
   <data name="TransactionWindow.PositiveOrNilAmountInTheNativeCurrency" xml:space="preserve">
-    <value>Positive or nil amount in the native currency</value>
+    <value>Zero or positive amount in the native currency</value>
   </data>
   <data name="TransactionWindow.RootCategorySuggestionOrFreeEntry" xml:space="preserve">
     <value>Root category, suggestion or free entry</value>
   </data>
   <data name="TransactionWindow.SOurCategoryAccessKey" xml:space="preserve">
-    <value>S_our-category</value>
+    <value>S_ubcategory</value>
   </data>
   <data name="TransactionWindow.SeizureOfTransactionsIsNotAvailableInThe" xml:space="preserve">
     <value>Transaction entry is unavailable in the demo.</value>
@@ -7316,10 +7316,10 @@ File: {1}</value>
     <value>Select an account to enter a transaction.</value>
   </data>
   <data name="TransactionWindow.SenseAccessKey" xml:space="preserve">
-    <value>_Sense</value>
+    <value>_Direction</value>
   </data>
   <data name="TransactionWindow.SenseOfTheTransaction" xml:space="preserve">
-    <value>Sense of the transaction</value>
+    <value>Transaction direction</value>
   </data>
   <data name="TransactionWindow.SubcategoryOfChosenCategorySuggestionOrFreeEntry" xml:space="preserve">
     <value>Subcategory of chosen category, suggestion or free entry</value>
@@ -7343,22 +7343,22 @@ File: {1}</value>
     <value>The transaction to be modified must belong to the selected account and not be deleted.</value>
   </data>
   <data name="TransactionWindow.TheWordingIsMandatoryAndMustContainNo" xml:space="preserve">
-    <value>The wording is mandatory and must contain no more than 240 characters.</value>
+    <value>Description is required and must contain at most 240 characters.</value>
   </data>
   <data name="TransactionWindow.ThisTransactionIsMarkedItsDateAmountOr" xml:space="preserve">
     <value>This transaction is cleared. Its date, amount, or direction is changing. The transaction will remain cleared, and the cleared balance will be recalculated. Confirm the change?</value>
   </data>
   <data name="TransactionWindow.TransactionAccountNonModifiable" xml:space="preserve">
-    <value>Transaction account, non-modifiable</value>
+    <value>Transaction account, read-only</value>
   </data>
   <data name="TransactionWindow.TransactionNotesOptional" xml:space="preserve">
     <value>Transaction notes, optional</value>
   </data>
   <data name="TransactionWindow.ValidateDraftWithoutRecordingToDisc" xml:space="preserve">
-    <value>Validate draft, without recording to disc</value>
+    <value>Validate draft without saving to disk</value>
   </data>
   <data name="TransactionWindow.WordingMandatoryAccessKey" xml:space="preserve">
-    <value>_Wording (mandatory)</value>
+    <value>_Description (required)</value>
   </data>
   <data name="TransferRules.ATransferOfTheSameCurrencyRetainsExactly" xml:space="preserve">
     <value>A transfer of the same currency retains exactly the amount, without foreign exchange metadata.</value>
@@ -7397,37 +7397,37 @@ File: {1}</value>
     <value>A cancelled transfer cannot be changed.</value>
   </data>
   <data name="TransferWindow.APClearedLegWillChangeDateOr" xml:space="preserve">
-    <value>A P cleared leg will change date or amount. Its status and date will be kept; the cleared balances will be recalculated. The other legs will not be cleared automatically. Confirm the correction of the transfer?</value>
+    <value>A cleared leg (P) will change date or amount. Its clearing status and date will be preserved; cleared balances will be recalculated. Other legs will not be cleared automatically. Confirm editing this transfer?</value>
   </data>
   <data name="TransferWindow.AccountToBeTransferred" xml:space="preserve">
-    <value>Account to be transferred</value>
+    <value>Destination account for transfer</value>
   </data>
   <data name="TransferWindow.Accuracy0123DecimalsWithoutRounding" xml:space="preserve">
-    <value> Accuracy: {0} {1}, {2} {3} decimals, without rounding.</value>
+    <value> Precision: {0} ({1}), {2} ({3}) decimal place(s), no rounding.</value>
   </data>
   <data name="TransferWindow.Accuracy0DecimalPlaceSWithoutRoundingExpenses" xml:space="preserve">
-    <value> Accuracy: {0} decimal place(s), without rounding. Expenses excluded from the exchange rate report.</value>
+    <value> Precision: {0} decimal place(s), no rounding. Fees excluded from the exchange rate.</value>
   </data>
   <data name="TransferWindow.ActiveAccountOfTheExpenseFileNativeCurrency" xml:space="preserve">
-    <value>Active account of the expense file, native currency</value>
+    <value>Active account charged for fees, native currency</value>
   </data>
   <data name="TransferWindow.BothAmountsMustBeStrictlyPositiveToDisplay" xml:space="preserve">
-    <value>Both amounts must be strictly positive to display the exact report.</value>
+    <value>Both amounts must be strictly positive to show the exact rate.</value>
   </data>
   <data name="TransferWindow.ChangeTheTransfer" xml:space="preserve">
-    <value>Change the transfer</value>
+    <value>Edit transfer</value>
   </data>
   <data name="TransferWindow.ChooseAnActiveRecipientAccount" xml:space="preserve">
-    <value>Choose an active recipient account.</value>
+    <value>Choose an active destination account.</value>
   </data>
   <data name="TransferWindow.ChooseAnActiveSourceAccount" xml:space="preserve">
     <value>Choose an active source account.</value>
   </data>
   <data name="TransferWindow.ChooseBothAccountsToViewTheExchangeReport" xml:space="preserve">
-    <value>Choose both accounts to view the exchange report.</value>
+    <value>Choose both accounts to show the exchange rate.</value>
   </data>
   <data name="TransferWindow.ChooseExplicitlyTheActiveAccountChargedForFees" xml:space="preserve">
-    <value>Choose explicitly the active account charged for fees.</value>
+    <value>Choose the active account charged for fees.</value>
   </data>
   <data name="TransferWindow.CommonDateOfTransferDayMonthYear" xml:space="preserve">
     <value>Common date of transfer, day month year</value>
@@ -7436,38 +7436,38 @@ File: {1}</value>
     <value>Common transfer notes, optional</value>
   </data>
   <data name="TransferWindow.ConsultationAloneSaveTheReconciliationOrItsReopening" xml:space="preserve">
-    <value>Consultation alone: save the reconciliation or its reopening (Ctrl+S) before changing this transfer.</value>
+    <value>Read-only: save the reconciliation or its reopening (Ctrl+S) before editing this transfer.</value>
   </data>
   <data name="TransferWindow.ConsultationAloneTheChangeInTheTransferIs" xml:space="preserve">
-    <value>Consultation alone: the change in the transfer is unavailable in this context.</value>
+    <value>Read-only: editing this transfer is unavailable in this context.</value>
   </data>
   <data name="TransferWindow.ConsultationNoMovementIsChangedFromThisWindow" xml:space="preserve">
-    <value>Consultation — no movement is changed from this window.</value>
+    <value>Read-only — no entry is modified from this window.</value>
   </data>
   <data name="TransferWindow.ConsultationRequiresAnExistingTransfer" xml:space="preserve">
     <value>Consultation requires an existing transfer.</value>
   </data>
   <data name="TransferWindow.CostAccountAccessKey" xml:space="preserve">
-    <value>_Cost Account</value>
+    <value>_Fee account</value>
   </data>
   <data name="TransferWindow.CreateAtLeastTwoActiveAccountsInThe" xml:space="preserve">
     <value>Create at least two active accounts in the document to make a transfer.</value>
   </data>
   <data name="TransferWindow.CreditedAmountAccessKey" xml:space="preserve">
-    <value>_Credited Amount</value>
+    <value>_Credited amount</value>
   </data>
   <data name="TransferWindow.DateOfCHangMmDdYyyyAccessKey" xml:space="preserve">
-    <value>Date of c_hang</value>
+    <value>Ex_change date</value>
   </data>
   <data name="TransferWindow.DateOfExchange0SourceDeclaredNotVerified" xml:space="preserve">
     <value>
-Date of exchange: {0} . Source declared / not verified: {1} . Excluded fees. No network rates.</value>
+Exchange date: {0}. Declared / unverified source: {1}. Fees excluded. No network rates.</value>
   </data>
   <data name="TransferWindow.DateOfTransferMmDdYyyyAccessKey" xml:space="preserve">
     <value>_Date of transfer</value>
   </data>
   <data name="TransferWindow.DeBityAccessKey" xml:space="preserve">
-    <value>De_bity</value>
+    <value>_Debited amount</value>
   </data>
   <data name="TransferWindow.DefaultRateSource" xml:space="preserve">
     <value>User-entered amounts</value>
@@ -7479,37 +7479,37 @@ Date of exchange: {0} . Source declared / not verified: {1} . Excluded fees. No 
     <value>Different currencies: freely enter both native amounts, without automatic conversion. No network rates.</value>
   </data>
   <data name="TransferWindow.DraftCtrlSToRecordBothMovementsAnd" xml:space="preserve">
-    <value>Draft — Ctrl+S to record both movements and expenses</value>
+    <value>Draft — Ctrl+S to save both entries and fees</value>
   </data>
   <data name="TransferWindow.EnterAStrictlyPositiveAmountZeroIsAllowed" xml:space="preserve">
     <value>Enter a strictly positive amount. Zero is allowed only to cancel existing fees.</value>
   </data>
   <data name="TransferWindow.EnterAValidCurrencyExchangeDateMmDd" xml:space="preserve">
-    <value>Enter a valid currency exchange date (mm/dd/yyyy).</value>
+    <value>Enter a valid exchange date in the active regional format.</value>
   </data>
   <data name="TransferWindow.EnterAValidTransferDateMmDdYyyy" xml:space="preserve">
-    <value>Enter a valid transfer date (mm/dd/yyyy).</value>
+    <value>Enter a valid transfer date in the active regional format.</value>
   </data>
   <data name="TransferWindow.ExistingFeesFixedAccountAndRetainedTransactionPlease" xml:space="preserve">
     <value>Existing fees: fixed account and retained transaction. Please enter 0 explicitly to cancel these fees.</value>
   </data>
   <data name="TransferWindow.FairAmountAccessKey" xml:space="preserve">
-    <value>_Fair amount</value>
+    <value>_Fee amount</value>
   </data>
   <data name="TransferWindow.FeeAccountCurrency" xml:space="preserve">
     <value>Fee account currency</value>
   </data>
   <data name="TransferWindow.InTheSameCurrencyTheCreditMustBe" xml:space="preserve">
-    <value>In the same currency, the credit must be exactly equal to the debit, excluding charges.</value>
+    <value>In the same currency, the credit must equal the debit exactly, excluding fees.</value>
   </data>
   <data name="TransferWindow.IncludeASeparateFeeMovement" xml:space="preserve">
     <value>Include a separate fee movement</value>
   </data>
   <data name="TransferWindow.InvalidDateEnterADateInMmDd" xml:space="preserve">
-    <value>Invalid date: Enter a date in mm/dd/yyyy format.</value>
+    <value>Invalid date: enter a valid date in the active regional format.</value>
   </data>
   <data name="TransferWindow.InvalidExchangeDateUseMmDdYyyy" xml:space="preserve">
-    <value>Invalid exchange date: use mm/dd/yyyy.</value>
+    <value>Invalid exchange date: enter a valid date in the active regional format.</value>
   </data>
   <data name="TransferWindow.MonetaCorrectAClearedTransfer" xml:space="preserve">
     <value>Moneta — correct a cleared transfer</value>
@@ -7524,13 +7524,13 @@ Date of exchange: {0} . Source declared / not verified: {1} . Excluded fees. No 
     <value>Fees are optional and must be positive if you add them. Select the account to charge. Its currency applies.</value>
   </data>
   <data name="TransferWindow.PendingReview" xml:space="preserve">
-    <value>Pending Review: </value>
+    <value>Rate preview: </value>
   </data>
   <data name="TransferWindow.ReactivateTheTransferAccountsIncludingFeesToFind" xml:space="preserve">
-    <value>Reactivate the transfer accounts, including fees, to find its modification orders.</value>
+    <value>Reactivate the transfer accounts (including fees) to re-enable editing.</value>
   </data>
   <data name="TransferWindow.ReceivableAccountCreditAccessKey" xml:space="preserve">
-    <value>_Receivable Account (credit)</value>
+    <value>_Destination account (credit)</value>
   </data>
   <data name="TransferWindow.ReconciledTransfer" xml:space="preserve">
     <value>A transfer entry (debit, credit, or fee) is reconciled (R). Reopen the reconciliation or clear the inherited reconciled status, then press Ctrl+S before editing the transfer.</value>
@@ -7545,26 +7545,26 @@ Date of exchange: {0} . Source declared / not verified: {1} . Excluded fees. No 
     <value>Reported currency exchange date, day month year</value>
   </data>
   <data name="TransferWindow.SeeTheTransfer" xml:space="preserve">
-    <value>See the transfer</value>
+    <value>View transfer</value>
   </data>
   <data name="TransferWindow.SeparateCostsExcludedFromTheReport" xml:space="preserve">
     <value>
-Separate costs excluded from the report.</value>
+Separate fees, excluded from the exchange rate.</value>
   </data>
   <data name="TransferWindow.SeparateFeeZeroAllowedOnlyToCancelExisting" xml:space="preserve">
     <value>Separate fee, zero allowed only to cancel existing fee</value>
   </data>
   <data name="TransferWindow.SeparateFeesOnAFileAccountAccessKey" xml:space="preserve">
-    <value>_Separate fees on a file account</value>
+    <value>_Separate fees on a document account</value>
   </data>
   <data name="TransferWindow.SourceAccountDebitAccessKey" xml:space="preserve">
-    <value>_Source Account (debit)</value>
+    <value>_Source account (debit)</value>
   </data>
   <data name="TransferWindow.SourceAccountForTransfer" xml:space="preserve">
     <value>Source account for transfer</value>
   </data>
   <data name="TransferWindow.SourceAccountsRecipientAndExistingFixedFeesTo" xml:space="preserve">
-    <value>Source accounts, recipient and existing fixed fees. To correct an account, cancel the entire transfer and then recreate it. NP/P/R statements remain independent.</value>
+    <value>Source, destination, and existing fee accounts are fixed. To change an account, delete the entire transfer and recreate it. Statuses remain independent.</value>
   </data>
   <data name="TransferWindow.SourceOfRateDeclaredNotVerifiedAccessKey" xml:space="preserve">
     <value>Source of rate — declared / not _verified</value>
@@ -7573,13 +7573,13 @@ Separate costs excluded from the report.</value>
     <value>Source of reported and unverified foreign exchange</value>
   </data>
   <data name="TransferWindow.StrictlyPositiveCreditWithoutCharge" xml:space="preserve">
-    <value>Strictly positive credit, without charge</value>
+    <value>Strictly positive credited amount, excluding fees</value>
   </data>
   <data name="TransferWindow.StrictlyPositiveDebitedAmountWithoutCharge" xml:space="preserve">
-    <value>Strictly positive debited amount, without charge</value>
+    <value>Strictly positive debited amount, excluding fees</value>
   </data>
   <data name="TransferWindow.TheReferenceShallNotExceed120Characters" xml:space="preserve">
-    <value>The reference shall not exceed 120 characters.</value>
+    <value>The reference must not exceed 120 characters.</value>
   </data>
   <data name="TransferWindow.TheSameCurrencyTheCreditCopyExactlyThe" xml:space="preserve">
     <value>For a same-currency transfer, the credit equals the debit and cannot be edited. Fees are separate.</value>
@@ -7591,10 +7591,10 @@ Separate costs excluded from the report.</value>
     <value>Transfer reference, optional</value>
   </data>
   <data name="TransferWindow.TransfersAreNotAvailableInTheDemonstration" xml:space="preserve">
-    <value>Transfers are not available in the demonstration.</value>
+    <value>Transfers are unavailable in demo mode.</value>
   </data>
   <data name="TransferWindow.TwoSeparateTransactionsDebitAndCreditTheirNp" xml:space="preserve">
-    <value>Two separate transactions: debit and credit. Their NP/P/R status remains independent.</value>
+    <value>Two separate entries: debit and credit. Their clearing statuses remain independent.</value>
   </data>
   <data name="TransferWindow.ValidateTheTransferDraftWithoutSavingToDisk" xml:space="preserve">
     <value>Validate the transfer draft, without saving to disk</value>
@@ -7609,10 +7609,10 @@ Cost: - {0} on {1}</value>
   <data name="Transfers.DeleteTheEntireTransfer0123" xml:space="preserve">
     <value>Delete the entire transfer?
 
-{0} : −{1}
-{2} : +{3}{4}
+{0}: −{1}
+{2}: +{3}{4}
 
- Both movements and related costs will be removed together. Traces already recorded will be retained. Ctrl+S remains necessary.</value>
+Both entries and related fees will be removed together. Previously saved history is kept. Ctrl+S is still required.</value>
   </data>
   <data name="Transfers.MonetaDeleteTheEntireTransfer" xml:space="preserve">
     <value>Moneta — delete the entire transfer</value>
@@ -7897,19 +7897,19 @@ Cost: - {0} on {1}</value>
     <value>Archive account</value>
   </data>
   <data name="WindowCommands.CancelWriting" xml:space="preserve">
-    <value>Cancel Writing</value>
+    <value>Undo change</value>
   </data>
   <data name="WindowCommands.DeleteAnTransaction" xml:space="preserve">
-    <value>Delete an transaction</value>
+    <value>Delete a transaction</value>
   </data>
   <data name="WindowCommands.DeleteTheEntireTransfer" xml:space="preserve">
     <value>Delete the entire transfer</value>
   </data>
   <data name="WindowCommands.Depoint" xml:space="preserve">
-    <value>Depoint</value>
+    <value>Mark uncleared</value>
   </data>
   <data name="WindowCommands.EditAnTransaction" xml:space="preserve">
-    <value>Edit an transaction</value>
+    <value>Edit a transaction</value>
   </data>
   <data name="WindowCommands.ExchangeRates" xml:space="preserve">
     <value>Exchange rates</value>
@@ -7930,7 +7930,7 @@ Cost: - {0} on {1}</value>
     <value>Open the demo</value>
   </data>
   <data name="WindowCommands.ReExaminingAnInheritedCloseState" xml:space="preserve">
-    <value>Re-examining an inherited close state</value>
+    <value>Release inherited reconciliation</value>
   </data>
   <data name="WindowCommands.ReactivateAccount" xml:space="preserve">
     <value>Reactivate account</value>
@@ -7945,22 +7945,22 @@ Cost: - {0} on {1}</value>
     <value>Restore backup</value>
   </data>
   <data name="WindowCommands.Rewrite" xml:space="preserve">
-    <value>Rewrite</value>
+    <value>Redo change</value>
   </data>
   <data name="WindowCommands.SearchForUpdates" xml:space="preserve">
     <value>Search for updates</value>
   </data>
   <data name="WindowCommands.ShowScoreDates" xml:space="preserve">
-    <value>Show score dates</value>
+    <value>Show clearing dates</value>
   </data>
   <data name="WindowCommands.Theme" xml:space="preserve">
     <value>Theme</value>
   </data>
   <data name="WindowCommands.ToggleTheScore" xml:space="preserve">
-    <value>Toggle the score</value>
+    <value>Toggle cleared status</value>
   </data>
   <data name="WindowCommands.UpdatingRates" xml:space="preserve">
-    <value>Updating rates</value>
+    <value>Refresh exchange rates</value>
   </data>
   <data name="WindowCommands.ValueOfTheRecordedTransaction" xml:space="preserve">
     <value>Value of the recorded transaction</value>
@@ -8816,7 +8816,7 @@ Cost: - {0} on {1}</value>
     <value>Rename attachment</value>
   </data>
   <data name="Attachments.RenamePrompt" xml:space="preserve">
-    <value>New name (.pdf, .png, .jpg, .jpeg or .webp extension required):</value>
+    <value>New name (.pdf, .png, .jpg, .jpeg, or .webp extension required):</value>
   </data>
   <data name="Attachments.ExportWarning" xml:space="preserve">
     <value>The attachment will be saved unencrypted at the chosen location.</value>
@@ -9056,7 +9056,7 @@ Cost: - {0} on {1}</value>
     <value>{0} min</value>
   </data>
   <data name="Security.AutoLockDisabled" xml:space="preserve">
-    <value>Disabled</value>
+    <value>Disabled (max 24 h; Windows lock active)</value>
   </data>
   <data name="Security.AutoLockExplanation" xml:space="preserve">
     <value>Windows session lock and sleep always lock the document, regardless of this timeout.</value>
@@ -9561,5 +9561,23 @@ Cost: - {0} on {1}</value>
   </data>
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>The update process did not respond within the expected time.</value>
+  </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>No transactions in this account yet. Click New to get started.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>No sample transactions in this account.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Add an account first from the Accounts menu.</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>This feature is not available in this version.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>This feature is not available in this version. The listed shortcut is inactive.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>File → New document or Open to get started</value>
   </data>
 </root>

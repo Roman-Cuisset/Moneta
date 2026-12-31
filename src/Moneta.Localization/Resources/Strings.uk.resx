@@ -9562,4 +9562,22 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>Процес оновлення не відповів у встановлений термін.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>На цьому рахунку ще немає операцій. Натисніть «Нова», щоб почати.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>На цьому рахунку немає демонстраційних операцій.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Спочатку додайте рахунок через меню «Рахунки».</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Ця функція недоступна в цій версії.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Ця функція недоступна в цій версії. Вказане сполучення клавіш неактивне.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Файл → Новий файл або Відкрити, щоб почати</value>
+  </data>
 </root>

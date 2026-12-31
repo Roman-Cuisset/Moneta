@@ -9562,4 +9562,22 @@ Her iki hareket ve ilgili ücretler birlikte kaldırılacaktır. Önceden kayded
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>Güncelleme işlemi beklenen süre içinde yanıt vermedi.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>Bu hesapta henüz işlem yok. Başlamak için Yeni'ye tıklayın.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>Bu hesapta örnek işlem yok.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Önce Hesaplar menüsünden bir hesap ekleyin.</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Bu özellik bu sürümde kullanılamaz.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Bu özellik bu sürümde kullanılamaz. Belirtilen kısayol etkin değildir.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Başlamak için Dosya → Yeni veya Aç</value>
+  </data>
 </root>

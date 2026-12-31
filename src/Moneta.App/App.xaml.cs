@@ -126,6 +126,7 @@ public partial class App : Application
         L.SetLocale(language, regionalFormat);
         CultureInfo.DefaultThreadCurrentCulture = L.FormatCulture;
         CultureInfo.DefaultThreadCurrentUICulture = L.Culture;
+        WindowCommands.RefreshLanguage();
     }
 
     protected override async void OnStartup(StartupEventArgs e)

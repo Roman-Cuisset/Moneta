@@ -9562,4 +9562,22 @@ Obie operacje i powiązane opłaty zostaną usunięte razem. Zapisane już ślad
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>Proces aktualizacji nie odpowiedział w oczekiwanym czasie.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>Brak transakcji na tym koncie. Kliknij Nowa, aby rozpocząć.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>Brak przykładowych transakcji na tym koncie.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Najpierw dodaj konto z menu Konta.</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Ta funkcja nie jest dostępna w tej wersji.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Ta funkcja nie jest dostępna w tej wersji. Podany skrót jest nieaktywny.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Plik → Nowy dokument lub Otwórz, aby rozpocząć</value>
+  </data>
 </root>

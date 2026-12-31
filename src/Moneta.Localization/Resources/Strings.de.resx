@@ -9562,4 +9562,22 @@ Beide Buchungen und die zugehörigen Gebühren werden zusammen entfernt. Bereits
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>Der Aktualisierungsprozess hat nicht innerhalb der erwarteten Zeit geantwortet.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>Keine Buchungen auf diesem Konto. Klicken Sie auf Neu, um zu beginnen.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>Keine Beispielbuchungen auf diesem Konto.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Fügen Sie zuerst ein Konto über das Menü Konten hinzu.</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Diese Funktion ist in dieser Version nicht verfügbar.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Diese Funktion ist in dieser Version nicht verfügbar. Die angegebene Tastenkombination ist inaktiv.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Datei → Neu oder Öffnen, um zu beginnen</value>
+  </data>
 </root>

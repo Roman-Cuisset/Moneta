@@ -9562,4 +9562,22 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>更新プロセスが所定の時間内に応答しませんでした。</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>この口座にはまだ取引がありません。「新規」をクリックして開始してください。</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>この口座にはサンプル取引がありません。</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>最初に「口座」メニューから口座を追加してください。</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>この機能はこのバージョンでは利用できません。</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>この機能はこのバージョンでは利用できません。表示されているショートカットは無効です。</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>ファイル → 新規または開くから開始してください</value>
+  </data>
 </root>

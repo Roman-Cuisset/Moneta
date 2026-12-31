@@ -468,7 +468,7 @@
     <Style x:Key="UnavailableButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
         <Setter Property="IsEnabled" Value="False" />
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
-        <Setter Property="ToolTip" Value="Fonction non disponible dans cette version Alpha." />
+        <Setter Property="ToolTip" Value="{loc:LocalizedText Controls.UnavailableButton}" />
     </Style>
     <Style x:Key="{x:Static ToolBar.ButtonStyleKey}" TargetType="Button" BasedOn="{StaticResource ToolbarButton}" />
     <Style TargetType="TextBox">
@@ -739,7 +739,7 @@
     <Style x:Key="UnavailableMenuItem" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
         <Setter Property="IsEnabled" Value="False" />
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
-        <Setter Property="ToolTip" Value="Fonction non disponible dans cette version Alpha. Le raccourci indiqué n’est pas actif." />
+        <Setter Property="ToolTip" Value="{loc:LocalizedText Controls.UnavailableMenuItem}" />
     </Style>
     <Style TargetType="ContextMenu">
         <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />

@@ -9056,7 +9056,7 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
     <value>{0} min</value>
   </data>
   <data name="Security.AutoLockDisabled" xml:space="preserve">
-    <value>Désactivé</value>
+    <value>Désactivé (max 24 h ; verrouillage Windows actif)</value>
   </data>
   <data name="Security.AutoLockExplanation" xml:space="preserve">
     <value>Le verrouillage de session Windows et la mise en veille verrouillent toujours le dossier, indépendamment de ce délai.</value>
@@ -9561,5 +9561,23 @@ Les deux mouvements et les frais liés seront retirés ensemble. Les traces déj
   </data>
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>Le processus de mise à jour n’a pas répondu dans le délai imparti.</value>
+  </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>Aucune opération sur ce compte. Utilisez Nouvelle pour commencer.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>Aucune opération fictive sur ce compte.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Ajoutez d’abord un compte depuis le menu Comptes.</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Fonction non disponible dans cette version.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Fonction non disponible dans cette version. Le raccourci indiqué n’est pas actif.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Fichier → Nouveau dossier ou Ouvrir pour commencer</value>
   </data>
 </root>
