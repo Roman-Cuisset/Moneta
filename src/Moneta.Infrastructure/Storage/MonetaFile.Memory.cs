@@ -37,7 +37,14 @@ public sealed partial class MonetaFile
         try
         {
             ObjectDisposedException.ThrowIf(closed, this);
-            return new DocumentReadLease(Connection, () => Monitor.Exit(protectedWriter));
+            var connection = Connection;
+            Execute(connection, "PRAGMA query_only=ON;");
+            return new DocumentReadLease(connection, () =>
+            {
+                try { if (!closed) Execute(connection, "PRAGMA query_only=OFF;"); }
+                catch (ObjectDisposedException) { }
+                finally { Monitor.Exit(protectedWriter); }
+            });
         }
         catch
         {

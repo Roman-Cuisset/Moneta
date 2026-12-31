@@ -89,6 +89,10 @@ internal readonly record struct EnvelopeHeader(
 
 internal sealed class ProtectedEnvelope
 {
+    // Ensure SQLitePCL native provider is initialized even if OpenNative/sqlite3_malloc
+    // runs in a fresh process before the first Microsoft.Data.Sqlite.SqliteConnection is opened.
+    static ProtectedEnvelope() => Batteries_V2.Init();
+
     internal const int Maximum = 256 * 1024 * 1024;
     internal const int HeaderSize = 120;
     internal const int Offset = HeaderSize + 16;

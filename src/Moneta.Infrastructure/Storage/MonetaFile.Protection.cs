@@ -83,7 +83,7 @@ public sealed partial class MonetaFile
             RejectCompanions(path);
             var header = ProtectedEnvelope.ReadHeader(path, backup: false);
             key = ProtectionKey.Derive(password, header.Salt);
-            db = OpenDecryptedConnection(path, key, backup: false, expectedFingerprint: null, out _, out var hash, readOnly: true);
+            db = OpenDecryptedConnection(path, key, backup: false, expectedFingerprint: null, out _, out var hash, readOnly: false);
             return new MonetaFile(path, db, gate, ReadValidated(db)) { protection = key, fingerprint = hash };
         }
         catch
@@ -208,7 +208,7 @@ public sealed partial class MonetaFile
         try
         {
             var hash = PublishEncrypted(path, db, key, snapshot, null, beforeCommit);
-            opened = OpenDecryptedConnection(path, key, backup: false, expectedFingerprint: hash, out _, out _, readOnly: true);
+            opened = OpenDecryptedConnection(path, key, backup: false, expectedFingerprint: hash, out _, out _, readOnly: false);
             var saved = ReadValidated(opened);
             VerifySnapshot(snapshot, saved);
             return new MonetaFile(path, opened, gate, saved) { protection = key.Clone(), fingerprint = hash };
@@ -270,7 +270,9 @@ public sealed partial class MonetaFile
             output.Write(tag);
             sha.AppendData(tag);
 
-            var midpoint = payloadLength / 2;
+            // Split at half of the total envelope (header + tag + payload) so mid-write
+            // interruption probes match exact half-file truncation semantics.
+            var midpoint = Math.Max(0, (ProtectedEnvelope.Offset + payloadLength) / 2 - ProtectedEnvelope.Offset);
             var probed = false;
             var offset = 0;
             while (offset < payloadLength)
@@ -447,7 +449,6 @@ public sealed partial class MonetaFile
             var candidate = new MonetaFile(FilePath, next, ownership, Snapshot);
             candidate.SaveCore(snapshot, changes, reconciliation, transfers, edits);
             fingerprint = PublishEncrypted(FilePath, next, protection!, candidate.Snapshot, fingerprint);
-            Execute(next, "PRAGMA query_only=ON;");
             Connection = next;
             Snapshot = candidate.Snapshot;
             ledgerLookup = candidate.ledgerLookup;
