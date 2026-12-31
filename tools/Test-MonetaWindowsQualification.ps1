@@ -192,14 +192,14 @@ switch ($Mode) {
         Invoke-Step 'emit-bundled-vm-plan' 'plan-only' {
             $plan = @(
                 '1. Snapshot existing checkpoints list (must remain intact)',
-                '2. Create temporary checkpoint M56-Temp-Qualification',
+                '2. Create temporary checkpoint <Mission>-Temp-Qualification',
                 '3. Verify installer SHA-256 and Authenticode status inside guest',
-                '4. Clean install candidate -> check FileVersion/ProductVersion, registry GUID, LICENSE & 21 notices, standalone Moneta.UpdateHost.exe',
-                '5. Upgrade from previous version without uninstall -> verify obsolete 0.7.1 UpdateHost files deleted, valid schema 8 settings.json and synthetic .moneta fixture preserved',
+                '4. Clean install candidate -> check FileVersion/ProductVersion, registry GUID, LICENSE & ThirdPartyNotices BEFORE uninstall, standalone Moneta.UpdateHost.exe',
+                '5. Upgrade from previous version without uninstall -> verify obsolete 0.7.1 UpdateHost files deleted, valid schema 8 settings.json and BOTH plain and attachment-bearing protected .moneta fixtures preserved',
                 '6. Interactive Session 1 update with ZoneId=3 -> verify relaunch, installed version, stage cleanup, and ConfirmReplacement (Save/Discard/Cancel)',
-                '7. Negative cases (DirectUpdateHost): tampered installer, tampered catalog, missing ready marker, broken helper, retry after failure -> verify exit codes and diagnostics',
-                '8. Uninstall cleanly and verify removal (keeping Moneta Lab distinct)',
-                '9. Restore temporary checkpoint, verify VM Off and all pre-existing checkpoints intact, remove only M56-Temp-Qualification'
+                '7. Negative cases (DirectUpdateHost) executed AGAINST AN OLDER INSTALLED VERSION (so target > installed passes manifest-version): tampered installer (integrity), truncated installer (integrity), tampered catalog (integrity), missing ready marker (exit 3), and retry after failure -> verify exit codes and diagnostics',
+                '8. Close Moneta.App.exe cleanly, run uninstaller with /LOG=... and wait for detached Inno worker before verifying Moneta.App.exe removal (keeping Moneta Lab distinct)',
+                '9. Restore temporary checkpoint, verify VM Off and all pre-existing checkpoints intact, remove only <Mission>-Temp-Qualification'
             ) -join ' | '
             "VM=$VmName (NOT TOUCHED) | $plan"
         }
