@@ -1,19 +1,20 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Globalization;
 using System.Runtime.InteropServices;
 using Moneta.Localization;
+using Moneta.UpdateHost;
 using Moneta.Updates;
 
-if (args.Length != 3 || !Guid.TryParseExact(args[0], "N", out var id) ||
-    !int.TryParse(args[1], CultureInfo.InvariantCulture, out var pid) || pid < 1 ||
-    !long.TryParse(args[2], CultureInfo.InvariantCulture, out var startTime))
+if (!UpdateHostSupport.TryParseArgs(args, out var request))
     return 2;
 
-var stage = new UpdateStage(id);
+var stage = new UpdateStage(request.Id);
 if (!string.Equals(Environment.ProcessPath, stage.Helper, StringComparison.OrdinalIgnoreCase) ||
     !OperatingSystem.IsWindows() || RuntimeInformation.OSArchitecture != Architecture.X64)
     return 2;
+
+if (UpdateStage.IsReparsePoint(stage.StagingRoot) || UpdateStage.IsReparsePoint(stage.Directory))
+    return 6;
 
 try
 {
@@ -25,27 +26,17 @@ catch (Exception error) when (error is IOException or UnauthorizedAccessExceptio
     return 6;
 }
 
-try
-{
-    using var parent = FindParent(pid);
-    if (parent is not null && !parent.HasExited && parent.StartTime.ToUniversalTime().Ticks == startTime &&
-        !parent.WaitForExit(120_000))
-        return 3;
-}
-catch (Exception error) when (error is InvalidOperationException or Win32Exception)
-{
-    // Without a valid parent and a recorded close decision, there is no installation.
-    if (!File.Exists(stage.Ready)) return 3;
-}
+if (!WaitForParentExit(request, stage, UpdateHostSupport.DefaultParentWaitTimeout))
+    return 3;
 
 if (!File.Exists(stage.Ready)) return 3;
-var (result, detail) = Install(stage);
+var (result, detail) = Install(stage, request.ParentPid);
 try
 {
-    File.WriteAllText(stage.Result, result);
+    UpdateHostSupport.WriteMarker(stage.Result, result);
     if (!string.IsNullOrWhiteSpace(detail))
     {
-        try { File.WriteAllText(stage.Detail, detail.Length > 256 ? detail[..256] : detail); }
+        try { UpdateHostSupport.WriteMarker(stage.Detail, detail); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
     }
     var app = new ProcessStartInfo(UpdateChannel.InstalledExecutable)
@@ -66,14 +57,33 @@ catch (Exception error) when (error is IOException or UnauthorizedAccessExceptio
     return 5;
 }
 
+static bool WaitForParentExit(UpdateHostRequest request, UpdateStage stage, TimeSpan timeout)
+{
+    try
+    {
+        using var parent = FindParent(request.ParentPid);
+        if (parent is null) return true;
+        if (parent.HasExited) return true;
+        if (parent.StartTime.ToUniversalTime().Ticks != request.ParentStartTicks) return true;
+        return parent.WaitForExit((int)Math.Clamp(timeout.TotalMilliseconds, 1, int.MaxValue));
+    }
+    catch (Exception error) when (error is InvalidOperationException or Win32Exception)
+    {
+        // If parent access failed transiently, still require the explicit close authorization marker.
+        return File.Exists(stage.Ready);
+    }
+}
+
 static Process? FindParent(int pid)
 {
     try { return Process.GetProcessById(pid); }
     catch (ArgumentException) { return null; }
 }
 
-static (string Result, string? Detail) Install(UpdateStage stage)
+static (string Result, string? Detail) Install(UpdateStage stage, int parentPid)
 {
+    var watch = Stopwatch.StartNew();
+    int? zoneId = null;
     try
     {
         using var manifestFile = new FileStream(stage.Envelope, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -89,21 +99,25 @@ static (string Result, string? Detail) Install(UpdateStage stage)
 
         // Open without write or delete sharing, keeping the authenticated bytes stable through launch.
         using var verified = UpdateClient.OpenVerifiedInstaller(stage.Installer, manifest);
+        zoneId = UpdateHostSupport.ReadZoneId(stage.Installer);
         var installer = new ProcessStartInfo(stage.Installer)
         {
             UseShellExecute = true,
             WorkingDirectory = stage.Directory
         };
-        foreach (var option in new[] { "/SP-", "/SILENT", "/NORESTART", "/RESTARTEXITCODE=3010" })
+        foreach (var option in UpdateHostSupport.BuildInstallerArguments(stage))
             installer.ArgumentList.Add(option);
         using var process = Process.Start(installer);
-        if (process is null) return ("failed", "installer-null");
-        process.WaitForExit();
+        if (process is null)
+            return ("failed", UpdateHostSupport.BuildDiagnostics("installer-null", stage, parentPid, watch.ElapsedMilliseconds, zoneId: zoneId));
+        if (!process.WaitForExit((int)UpdateHostSupport.DefaultInstallerTimeout.TotalMilliseconds))
+            return ("failed", UpdateHostSupport.BuildDiagnostics("installer-timeout", stage, parentPid, watch.ElapsedMilliseconds, process, zoneId));
         if (process.ExitCode == 3010) return ("restart", null);
-        if (process.ExitCode != 0) return ("failed", $"installer-exit={process.ExitCode}");
+        if (process.ExitCode != 0)
+            return ("failed", UpdateHostSupport.BuildDiagnostics($"installer-exit={process.ExitCode}", stage, parentPid, watch.ElapsedMilliseconds, process, zoneId));
         return UpdateClient.MatchesVersion(UpdateChannel.InstalledExecutable, expected)
             ? ("installed", null)
-            : ("failed", "version-mismatch");
+            : ("failed", UpdateHostSupport.BuildDiagnostics("version-mismatch", stage, parentPid, watch.ElapsedMilliseconds, process, zoneId));
     }
     catch (Win32Exception error) when (error.NativeErrorCode == 1223)
     {
@@ -111,12 +125,12 @@ static (string Result, string? Detail) Install(UpdateStage stage)
     }
     catch (Win32Exception error)
     {
-        return ("failed", $"win32={error.NativeErrorCode}");
+        return ("failed", UpdateHostSupport.BuildDiagnostics($"win32={error.NativeErrorCode}", stage, parentPid, watch.ElapsedMilliseconds, zoneId: zoneId));
     }
     catch (InvalidDataException) { return ("invalid", "integrity"); }
     catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
     {
-        return ("failed", error.GetType().Name);
+        return ("failed", UpdateHostSupport.BuildDiagnostics(error.GetType().Name, stage, parentPid, watch.ElapsedMilliseconds, zoneId: zoneId));
     }
 }
 

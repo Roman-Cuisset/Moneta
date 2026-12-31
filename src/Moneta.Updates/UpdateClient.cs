@@ -10,8 +10,12 @@ public sealed record UpdateOffer(UpdateManifest Manifest, byte[] SignedEnvelope)
 public sealed class UpdateClient : IDisposable
 {
     private const int MaximumReleaseIndexBytes = 4 * 1024 * 1024;
+    internal const long DiskSpaceMarginBytes = 32L * 1024 * 1024;
     private readonly UpdateChannel _channel;
     private readonly HttpClient _http;
+    internal TimeSpan RetryDelay { get; init; } = TimeSpan.FromMilliseconds(250);
+    internal Func<string, long?>? FreeSpaceProbe { get; init; }
+    internal string? StagingRootOverride { get; init; }
 
     public UpdateClient(UpdateChannel channel) : this(channel, new HttpClientHandler
     {
@@ -27,14 +31,18 @@ public sealed class UpdateClient : IDisposable
         _http.DefaultRequestHeaders.UserAgent.ParseAdd("Moneta-Updater/1");
     }
 
-    public async Task<UpdateOffer?> CheckAsync(Version installed, CancellationToken cancellationToken)
+    public Task<UpdateOffer?> CheckAsync(Version installed, CancellationToken cancellationToken) =>
+        CheckAsync(installed, cancellationToken, track: null);
+
+    public async Task<UpdateOffer?> CheckAsync(Version installed, CancellationToken cancellationToken, UpdateTrack? track)
     {
+        var effectiveTrack = track ?? UpdateChannel.DefaultTrackFor(installed);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(15));
         var token = timeout.Token;
-        var version = _channel.Lab ? installed : await FindAlphaVersionAsync(installed, token).ConfigureAwait(false);
+        var version = _channel.Lab ? installed : await FindEligibleVersionAsync(installed, effectiveTrack, token).ConfigureAwait(false);
         if (version is null) return null;
-        using var response = await GetAsync(_channel.Catalog(version), token).ConfigureAwait(false);
+        using var response = await GetWithRetryAsync(_channel.Catalog(version), token).ConfigureAwait(false);
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
         var envelope = await ReadMetadataAsync(response, UpdateManifest.MaximumEnvelopeBytes, token).ConfigureAwait(false);
@@ -44,11 +52,14 @@ public sealed class UpdateClient : IDisposable
         return manifest.IsNewerThan(installed) ? new UpdateOffer(manifest, envelope) : null;
     }
 
-    private async Task<Version?> FindAlphaVersionAsync(Version installed, CancellationToken token)
+    private async Task<Version?> FindEligibleVersionAsync(Version installed, UpdateTrack track, CancellationToken token)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, UpdateChannel.AlphaReleaseIndex);
-        request.Headers.Accept.ParseAdd("application/vnd.github+json");
-        using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+        using var response = await SendWithRetryAsync(() =>
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, UpdateChannel.AlphaReleaseIndex);
+            request.Headers.Accept.ParseAdd("application/vnd.github+json");
+            return request;
+        }, token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         var bytes = await ReadMetadataAsync(response, MaximumReleaseIndexBytes, token).ConfigureAwait(false);
         try
@@ -60,10 +71,18 @@ public sealed class UpdateClient : IDisposable
             foreach (var release in releases)
             {
                 // The public index is only a hint. It cannot supply a download URL or authorize installation.
-                if (release is not { Draft: false, Prerelease: true, TagName: { Length: > 1 } tag, Assets: { } assets } ||
-                    tag[0] != 'v' || !UpdateManifest.TryVersion(tag[1..], out var version) || version <= current ||
-                    (newest is not null && version <= newest) ||
-                    !assets.Any(asset => asset is { Name: UpdateManifest.EnvelopeName, State: "uploaded" }))
+                var hasCatalog = release?.Assets?.Any(asset =>
+                    asset is { Name: UpdateManifest.EnvelopeName, State: "uploaded" }) == true;
+                if (release is null ||
+                    !UpdateChannel.IsEligibleRelease(
+                        release.Draft == true,
+                        release.Prerelease == true,
+                        release.TagName,
+                        hasCatalog,
+                        current,
+                        track,
+                        out var version) ||
+                    (newest is not null && version <= newest))
                     continue;
                 newest = version;
             }
@@ -94,12 +113,17 @@ public sealed class UpdateClient : IDisposable
         if (manifest != offer.Manifest || !manifest.IsNewerThan(installed))
             throw new InvalidDataException(L.Get("UpdateClient.TheUpdateOfferHasChangedOrWouldCause"));
 
-        using var response = await GetAsync(_channel.Installer(manifest), token).ConfigureAwait(false);
+        var stagingRoot = StagingRootOverride ?? UpdateChannel.StagingRoot;
+        if (UpdateStage.IsReparsePoint(stagingRoot))
+            throw new UnauthorizedAccessException("Update staging root must not be a reparse point.");
+        EnsureAvailableDiskSpace(stagingRoot, manifest.Size);
+
+        using var response = await GetWithRetryAsync(_channel.Installer(manifest), token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         if (response.Content.Headers.ContentLength is long length && length != manifest.Size)
             throw new InvalidDataException(L.Get("UpdateClient.TheAnnouncedSizeOfTheInstallerHasChanged"));
 
-        var stage = new UpdateStage(Guid.NewGuid());
+        var stage = new UpdateStage(Guid.NewGuid(), stagingRoot);
         Directory.CreateDirectory(stage.Directory);
         try
         {
@@ -118,6 +142,30 @@ public sealed class UpdateClient : IDisposable
             stage.Clean();
             throw;
         }
+    }
+
+    private void EnsureAvailableDiskSpace(string directory, long installerSize)
+    {
+        var required = installerSize + DiskSpaceMarginBytes;
+        long? available;
+        if (FreeSpaceProbe is not null)
+        {
+            available = FreeSpaceProbe(directory);
+        }
+        else
+        {
+            try
+            {
+                var root = Path.GetPathRoot(Path.GetFullPath(directory));
+                available = string.IsNullOrEmpty(root) ? null : new DriveInfo(root).AvailableFreeSpace;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                available = null;
+            }
+        }
+        if (available is long free && free < required)
+            throw new IOException($"Insufficient disk space for update ({free} bytes available, {required} bytes required).");
     }
 
     public static FileStream OpenVerifiedInstaller(string path, UpdateManifest manifest)
@@ -172,6 +220,58 @@ public sealed class UpdateClient : IDisposable
         return (!requireInstaller || info.ProductName?.TrimEnd() == "Moneta") &&
             info.FileMajorPart == expected.Major && info.FileMinorPart == expected.Minor &&
             info.FileBuildPart == expected.Build && info.FilePrivatePart == 0;
+    }
+
+    private static bool IsTransientStatus(HttpStatusCode status) =>
+        status is HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout;
+
+    private async Task<HttpResponseMessage> SendWithRetryAsync(Func<HttpRequestMessage> factory, CancellationToken token)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                using var request = factory();
+                var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+                if (attempt == 0 && IsTransientStatus(response.StatusCode))
+                {
+                    response.Dispose();
+                    if (RetryDelay > TimeSpan.Zero)
+                        await Task.Delay(RetryDelay, token).ConfigureAwait(false);
+                    continue;
+                }
+                return response;
+            }
+            catch (HttpRequestException) when (attempt == 0 && !token.IsCancellationRequested)
+            {
+                if (RetryDelay > TimeSpan.Zero)
+                    await Task.Delay(RetryDelay, token).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private async Task<HttpResponseMessage> GetWithRetryAsync(Uri uri, CancellationToken token)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                var response = await GetAsync(uri, token).ConfigureAwait(false);
+                if (attempt == 0 && IsTransientStatus(response.StatusCode))
+                {
+                    response.Dispose();
+                    if (RetryDelay > TimeSpan.Zero)
+                        await Task.Delay(RetryDelay, token).ConfigureAwait(false);
+                    continue;
+                }
+                return response;
+            }
+            catch (HttpRequestException) when (attempt == 0 && !token.IsCancellationRequested)
+            {
+                if (RetryDelay > TimeSpan.Zero)
+                    await Task.Delay(RetryDelay, token).ConfigureAwait(false);
+            }
+        }
     }
 
     private async Task<HttpResponseMessage> GetAsync(Uri uri, CancellationToken token)

@@ -103,14 +103,16 @@ public sealed class UpdateTests
     {
         using var signer = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var channel = new UpdateChannel(false, signer.ExportSubjectPublicKeyInfo());
-        var manifest = Manifest() with { Version = "0.2.10", Installer = "Moneta-0.2.10-win-x64.exe" };
+        // AUD-018: on the default pre-1.0 Prerelease track, a published Stable v1.0.0 release IS eligible
+        // and outranks v0.2.10, while drafts, missing catalogs, non-canonical tags, and un-uploaded assets are skipped.
+        var manifest = Manifest() with { Version = "1.0.0", Installer = "Moneta-1.0.0-win-x64.exe" };
         var handler = new Handler(request =>
         {
             if (IsIndex(request))
                 return Index(Release("v0.2.9"), Release("v0.2.10"), Release("v1.0.0", prerelease: false),
                     Release("v0.3.0", draft: true), Release("v0.4.0", withCatalog: false),
                     Release("v0.02.11"), Release("v0.2.11-beta"), Release("v0.2.11", state: "new"));
-            Assert.AreEqual("https://github.com/Roman-Cuisset/Moneta/releases/download/v0.2.10/moneta-update.json",
+            Assert.AreEqual("https://github.com/Roman-Cuisset/Moneta/releases/download/v1.0.0/moneta-update.json",
                 request.RequestUri!.AbsoluteUri);
             return Reply(Pack(manifest, signer));
         });

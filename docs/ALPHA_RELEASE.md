@@ -8,7 +8,7 @@
 - **Résolution dans Moneta :** `UpdateManifest.ResolveReleaseNotes` privilégie les notes correspondant à la langue active de l’interface lorsqu’elles existent (`localizedReleaseNotes` en priorité s’il est renseigné, puis extraction automatique de la section Markdown `## <Langue>` correspondante dans `releaseNotes`).
 - **Langue de repli :** pour toute langue d’interface absente des notes de publication, Moneta sélectionne l’**anglais** comme langue de repli et affiche la notice explicite `UpdateWindow.ReleaseNotesFallbackNotice`.
 - **15 langues préservées :** les 15 langues de l’interface Moneta restent intégralement prises en charge dans l’application et reconnues par le résolveur de sections de `UpdateManifest`.
-- **Évolution du protocole reportée à la M56 :** l’extraction côté client fonctionne sans modifier le format de catalogue signé `format = 1` ni les releases publiées. Toute évolution ultérieure du protocole de mise à jour, du schéma de catalogue signé ou de l’outillage de publication multilingue relève explicitement de la **Mission 56**.
+- **Évolution du protocole reportée à la M56 :** l’extraction côté client fonctionne sans modifier le format de catalogue signé `format = 1` ni les releases publiées. En Mission 56, `format = 1` a été conservé strictement inchangé pour préserver la compatibilité des clients `0.8.0`–`0.8.2` ; la matrice de transitions (`UpdateTrack`), la provenance et la procédure durable pour M57+ sont documentées dans [RELEASE_PROCEDURE.md](RELEASE_PROCEDURE.md).
 
 ### Observations opérationnelles préservées pour les missions M55 et M56
 

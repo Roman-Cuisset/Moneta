@@ -7,6 +7,7 @@
     <ProjectReference Include="../Moneta.Localization/Moneta.Localization.csproj" />
     <Using Include="Moneta.Localization" />
     <InternalsVisibleTo Include="Moneta.Tests" />
+    <InternalsVisibleTo Include="Moneta.WpfTests" />
     <EmbeddedResource Include="release-key.spki" LogicalName="Moneta.UpdateKey" Condition="'$(MonetaLab)' != 'true'" />
     <EmbeddedResource Include="$(MonetaLabPublicKey)" LogicalName="Moneta.UpdateKey" Condition="'$(MonetaLab)' == 'true'" />
   </ItemGroup>
