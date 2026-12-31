@@ -295,7 +295,8 @@ public sealed class Mission54WpfTests
             finally
             {
                 typeof(MainWindow).GetField("_stopBackupRequests", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(main, true);
-                main.Close();
+                typeof(MainWindow).GetField("_allowClose", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(main, true);
+                if (main.IsLoaded) main.Close();
                 WpfTestHarness.PumpDispatcher();
 
                 var descAfter = typeof(MainWindow).GetField("_columnWidthDescriptor", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(main);
