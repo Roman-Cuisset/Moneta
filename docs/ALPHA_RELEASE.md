@@ -1,5 +1,20 @@
 # Préparer une release Moneta Alpha
 
+## Règle linguistique des notes de publication (à partir de la 0.9.0 Beta)
+
+À partir du cycle **0.9.0 Beta** (consigné en Mission 54, sans modification rétroactive des releases déjà publiées) :
+
+- **Ordre des sections bilingues :** les notes de publication bilingues (`docs/releases/<version>.md`, page GitHub Release et champ `releaseNotes` du catalogue signé) placent l’**anglais en premier** (`## English`) et le **français en deuxième** (`## Français`), séparés par une règle horizontale Markdown (`---`).
+- **Résolution dans Moneta :** `UpdateManifest.ResolveReleaseNotes` privilégie les notes correspondant à la langue active de l’interface lorsqu’elles existent (`localizedReleaseNotes` en priorité s’il est renseigné, puis extraction automatique de la section Markdown `## <Langue>` correspondante dans `releaseNotes`).
+- **Langue de repli :** pour toute langue d’interface absente des notes de publication, Moneta sélectionne l’**anglais** comme langue de repli et affiche la notice explicite `UpdateWindow.ReleaseNotesFallbackNotice`.
+- **15 langues préservées :** les 15 langues de l’interface Moneta restent intégralement prises en charge dans l’application et reconnues par le résolveur de sections de `UpdateManifest`.
+- **Évolution du protocole reportée à la M56 :** l’extraction côté client fonctionne sans modifier le format de catalogue signé `format = 1` ni les releases publiées. Toute évolution ultérieure du protocole de mise à jour, du schéma de catalogue signé ou de l’outillage de publication multilingue relève explicitement de la **Mission 56**.
+
+### Observations opérationnelles préservées pour les missions M55 et M56
+
+- **Pour la M55 (site officiel et finitions UI/i18n) :** ajouter sur la page de téléchargement du site officiel l’avertissement relatif à la mise à niveau manuelle depuis la **0.7.1 Alpha**, en complément des corrections graphiques et linguistiques planifiées.
+- **Pour la M56 (installateur, canal de mise à jour et qualification Windows) :** lors de l’installation réelle de la `0.8.2 Alpha`, le mainteneur a personnellement observé la boîte de dialogue Windows *« Fichier ouvert — Avertissement de sécurité »* signalant un **éditeur inconnu**. Cette observation **renforce l’hypothèse** selon laquelle ce dialogue Windows contribue au blocage de `Moneta.UpdateHost` en session non interactive en présence de la marque Internet (`ZoneId=3`), **sans toutefois la démontrer définitivement**. Les protections Windows (SmartScreen, avertissements de sécurité, `ZoneId=3`) ne doivent **jamais** être contournées, et la distinction reste absolue entre le **catalogue signé ECDSA P-256** (`moneta-update.json`) et l’absence de **signature Authenticode** de l’installateur (`NotSigned`).
+
 ## Distribution de la 0.5.0 Alpha
 
 L’installateur autonome Windows 11 x64 embarque .NET et WPF 10.0.16 et SQLite 3.55.0. Le catalogue signé est distribué dans moneta-update.json. L’installateur a le statut Authenticode NotSigned. Le dossier 0.4.0 au schéma 9 reste disponible après migration vers une copie au schéma 10. [Release v0.5.0](https://github.com/Roman-Cuisset/Moneta/releases/tag/v0.5.0) · [Notes de version](releases/0.5.0.md)
