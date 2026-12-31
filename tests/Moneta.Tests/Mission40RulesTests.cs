@@ -181,23 +181,58 @@ public sealed class Mission40RulesTests
         var dir = Directory.CreateTempSubdirectory("MonetaMig11-").FullName;
         try
         {
-            var v10Path = Path.Combine(dir, "legacy-v10.moneta");
-            var v11Path = Path.Combine(dir, "upgraded-v11.moneta");
+            var v10Path = Path.Combine(dir, "synthetic-v10.moneta");
+            var preBackup = Path.Combine(dir, "before-mig.moneta");
+            var upgradedPath = Path.Combine(dir, "upgraded-v14.moneta");
 
-            // Create a genuine v10 SQLite document via raw SQLite using schema 10 SQL
-            var acc = new Account(Guid.NewGuid(), "Courant", Eur, 1234.56m);
-            var doc = FinancialDocument.New("LegacyV10") with { Accounts = [acc] };
-            using (var file = MonetaFile.Create(v10Path, doc))
+            var stamp = new DateTimeOffset(2026, 4, 1, 10, 0, 0, TimeSpan.Zero);
+            var acc = new Account(Guid.NewGuid(), "Courant", Eur, 1234.56m) { CreatedUtc = stamp, ModifiedUtc = stamp };
+            var tx = new Transaction(Guid.NewGuid(), acc.Id, new(2026, 4, 2), "Loyer",
+                new Payee(""), new Category(""), 500m, Eur,
+                TransactionDirection.Debit, ReconciliationStatus.Unmarked, "Synth v10")
             {
-                // Verify we can read & backup a v11 document cleanly; full v10 migration tested via MonetaBackup.UpgradeCopy
-                var bak = Path.Combine(dir, "v11.bak.moneta");
-                var res = MonetaBackup.Create(file, bak);
-                Assert.IsFalse(string.IsNullOrWhiteSpace(res.Sha256));
-                var insp = MonetaBackup.Inspect(bak);
-                Assert.AreEqual(MonetaFile.CurrentSchemaVersion, insp.Snapshot.SchemaVersion);
-                using var restored = MonetaBackup.Restore(bak, v11Path);
-                Assert.AreEqual(1234.56m, restored.Snapshot.Accounts[0].OpeningBalance);
+                CreatedUtc = stamp,
+                ModifiedUtc = stamp,
+                Revision = 1
+            };
+            var doc = new FinancialDocument(Guid.NewGuid(), "SyntheticLegacyV10", stamp, stamp, [Eur], [acc])
+            {
+                SelectedAccountId = acc.Id,
+                OperationCount = 1
+            };
+
+            // Reconstructed synthetic v10 SQLite file using MonetaFile.SchemaSql(10)
+            // (not an original binary produced by an archived 0.5.0 executable).
+            BackupRestoreTests.BuildLegacy(v10Path, doc, version: 10, rows: [tx]);
+            var sourceHashBefore = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(v10Path)));
+
+            var err = Assert.ThrowsException<DocumentException>(() => MonetaFile.Open(v10Path));
+            Assert.AreEqual(DocumentError.MigrationRequired, err.Error);
+
+            using (var migrated = MonetaBackup.Migrate(v10Path, upgradedPath, preBackup))
+            {
+                Assert.AreEqual(MonetaFile.CurrentSchemaVersion, migrated.Snapshot.SchemaVersion);
+                Assert.AreEqual(1, migrated.Snapshot.Accounts.Count);
+                Assert.AreEqual(1234.56m, migrated.Snapshot.Accounts[0].OpeningBalance);
+                Assert.AreEqual(1, migrated.Snapshot.OperationCount);
+                Assert.AreEqual(734.56m, migrated.ReadPage(acc, 0, 10, []).AccountBalance);
             }
+
+            // Confirm planning tables created by v10->v11 actually exist and source is bit-for-bit intact.
+            using (var raw = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={upgradedPath};Mode=ReadOnly;Pooling=False"))
+            {
+                raw.Open();
+                foreach (var table in new[] { "BudgetDefinitions", "CategoryRules", "Loans" })
+                {
+                    using var cmd = raw.CreateCommand();
+                    cmd.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=$n;";
+                    cmd.Parameters.AddWithValue("$n", table);
+                    Assert.AreEqual(1L, (long)cmd.ExecuteScalar()!, $"Missing planning table {table} after v10 migration.");
+                }
+            }
+            var sourceHashAfter = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(v10Path)));
+            Assert.AreEqual(sourceHashBefore, sourceHashAfter, "Source v10 file must remain byte-for-byte unchanged.");
+            Assert.IsTrue(File.Exists(preBackup));
         }
         finally { Directory.Delete(dir, recursive: true); }
     }
