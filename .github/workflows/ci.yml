@@ -64,15 +64,17 @@ jobs:
               throw 'Vulnerable NuGet package detected.'
           }
 
-      - name: Run full test suites (Moneta.Tests + Moneta.WpfTests)
+      - name: Run full test suites (Moneta.Tests then Moneta.WpfTests)
         run: |
-          dotnet test Moneta.slnx -c Release --no-build --no-restore --logger "trx;LogFilePrefix=ci-release" --results-directory TestResults
+          dotnet test tests/Moneta.Tests/Moneta.Tests.csproj -c Release --no-build --no-restore --logger "trx;LogFilePrefix=ci-release-unit" --results-directory TestResults
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet test tests/Moneta.WpfTests/Moneta.WpfTests.csproj -c Release --no-build --no-restore --logger "trx;LogFilePrefix=ci-release-wpf" --results-directory TestResults
 
       - name: Verify standalone Moneta.UpdateHost
         shell: pwsh
         run: |
           $hostOut = Join-Path $env:RUNNER_TEMP 'moneta-updatehost-ci'
-          dotnet publish src/Moneta.UpdateHost/Moneta.UpdateHost.csproj -c Release -r win-x64 --self-contained true --no-restore `
+          dotnet publish src/Moneta.UpdateHost/Moneta.UpdateHost.csproj -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true -p:PublishTrimmed=true -p:EnableCompressionInSingleFile=true `
             -p:DebugType=None -p:DebugSymbols=false -o $hostOut
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
