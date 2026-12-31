@@ -1,9 +1,10 @@
-#requires -Version 7.2
+﻿#requires -Version 7.2
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$ArtifactDirectory,
     [string]$LabPublicKey,
-    [string]$LabKeyName
+    [string]$LabKeyName,
+    [switch]$AllowDirty
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
@@ -30,6 +31,19 @@ $setup = Get-Item -LiteralPath (Join-Path $artifactDirectory $manifest.installer
 if ($setup.Length -ne $manifest.size -or (Get-FileHash -Algorithm SHA256 -LiteralPath $setup.FullName).Hash -ne $manifest.sha256) {
     throw "Les métadonnées ne correspondent plus à l’installateur."
 }
+$provenancePath = Join-Path $artifactDirectory 'PROVENANCE.json'
+if (Test-Path -LiteralPath $provenancePath -PathType Leaf) {
+    $provenance = Get-Content -Raw -LiteralPath $provenancePath | ConvertFrom-Json
+    if ($provenance.version -cne $manifest.version -or
+        $provenance.installer.file -cne $manifest.installer -or
+        $provenance.installer.size -ne $manifest.size -or
+        $provenance.installer.sha256 -cne $manifest.sha256.ToLowerInvariant()) {
+        throw 'PROVENANCE.json ne correspond pas au candidat à signer.'
+    }
+    if ($expectedChannel -eq 'candidate' -and $provenance.gitDirty -eq $true -and !$AllowDirty) {
+        throw 'Refus de signer un candidat de production compilé depuis un arbre Git sale.'
+    }
+}
 $authenticode = Get-AuthenticodeSignature -LiteralPath $setup.FullName
 if ($authenticode.Status -notin @('Valid', 'NotSigned')) { throw "Authenticode invalide ($($authenticode.Status))." }
 $container = [Security.Cryptography.CngKey]::Open($keyName)
@@ -40,6 +54,10 @@ try {
         if ($actual -cne [IO.File]::ReadAllText($keyFile).Trim()) { throw 'La clé ne correspond pas au canal compilé.' }
         $signature = $signer.SignData($bytes, [Security.Cryptography.HashAlgorithmName]::SHA256)
         if (!$signer.VerifyData($bytes, $signature, [Security.Cryptography.HashAlgorithmName]::SHA256)) { throw 'Autocontrôle de signature en échec.' }
+        # Ensure tampered payload is strictly rejected.
+        $tampered = [byte[]]$bytes.Clone()
+        $tampered[0] = $tampered[0] -bxor 1
+        if ($signer.VerifyData($tampered, $signature, [Security.Cryptography.HashAlgorithmName]::SHA256)) { throw "Autocontrôle de rejet d'altération en échec." }
     } finally { $signer.Dispose() }
 } finally { $container.Dispose() }
 $envelope = [ordered]@{ payload = [Convert]::ToBase64String($bytes); signature = [Convert]::ToBase64String($signature) }

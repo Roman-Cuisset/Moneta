@@ -5,11 +5,15 @@ on:
       version:
         description: Version avec une note de publication dans docs/releases/
         required: true
-        default: '0.1.0'
+        default: '0.9.0'
         type: string
 
 permissions:
   contents: read
+
+concurrency:
+  group: candidate-${{ github.workflow }}-${{ inputs.version }}
+  cancel-in-progress: false
 
 jobs:
   candidate:
@@ -19,23 +23,40 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
-          dotnet-version: '10.0.405'
-      - name: Compiler et tester
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Build.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Compiler et tester (Release)
         run: |
-          dotnet build Moneta.slnx -c Release -m:1 -nr:false
+          dotnet restore Moneta.slnx
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build Moneta.slnx -c Release --no-restore -m:1 -nr:false
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet test Moneta.slnx -c Release --no-build --no-restore
-      - name: Préparer le paquet et le catalogue à signer
+
+      - name: Préparer et vérifier le candidat (sans clé privée)
         id: package
+        shell: pwsh
         env:
           CANDIDATE_VERSION: ${{ inputs.version }}
         run: |
+          if (git status --porcelain) { throw 'Arbre Git non propre.' }
           $compiler = & ./tools/Get-MonetaBuildTools.ps1
           $directory = & ./tools/Build-MonetaCandidate.ps1 -Version $env:CANDIDATE_VERSION -InnoCompiler $compiler | Select-Object -Last 1
           if (!(Test-Path -LiteralPath (Join-Path $directory 'SHA256SUMS.txt'))) { throw 'Candidat incomplet.' }
+          if (!(Test-Path -LiteralPath (Join-Path $directory 'PROVENANCE.json'))) { throw 'PROVENANCE.json manquant.' }
+          & ./tools/Verify-MonetaCandidate.ps1 -ArtifactDirectory $directory -JsonOut (Join-Path $directory 'VERIFY.json')
           "directory=$directory" >> $env:GITHUB_OUTPUT
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Moneta-${{ inputs.version }}-win-x64-candidat
