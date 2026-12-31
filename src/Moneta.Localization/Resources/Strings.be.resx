@@ -9562,4 +9562,22 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>Працэс абнаўлення не адказаў ва ўстаноўлены тэрмін.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>На гэтым рахунку пакуль няма аперацый. Націсніце «Новая», каб пачаць.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>На гэтым рахунку няма дэманстрацыйных аперацый.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Спачатку дадайце рахунак праз меню «Рахункі».</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Гэта функцыя недаступная ў гэтай версіі.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Гэта функцыя недаступная ў гэтай версіі. Пазначанае спалучэнне клавіш неактыўнае.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Файл → Новы файл або Адкрыць, каб пачаць</value>
+  </data>
 </root>

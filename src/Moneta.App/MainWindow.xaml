@@ -337,7 +337,6 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.PaymentMethods}" Command="{x:Static local:WindowCommands.References}" CommandParameter="PaymentMethod" AutomationProperties.AutomationId="ManagePaymentMethodsCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ScheduledTransactionsAccessKey}" Command="{x:Static local:WindowCommands.Schedule}" /><Separator />
                         <MenuItem Header="{loc:LocalizedText MainWindow.TotalAccounts}" Command="{x:Static local:WindowCommands.AccountTotal}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.MultiAccountStatement}" Command="{x:Static local:WindowCommands.SearchFilters}" CommandParameter="All" AutomationProperties.AutomationId="MultiAccountStatementCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.Backups}" Command="{x:Static local:WindowCommands.BackupHistory}" />
                     </MenuItem>
                     <MenuItem Header="{loc:LocalizedText MainWindow.TransactionsAccessKey}">
@@ -401,7 +400,7 @@
                         <MenuItem Header="{loc:LocalizedText MainWindow.TotalsByCategories}" Command="{x:Static local:WindowCommands.CategoryReports}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.TotalsByPayee}" Command="{x:Static local:WindowCommands.PayeeReports}" InputGestureText="Ctrl+Alt+T" AutomationProperties.AutomationId="PayeeReportsCommand" /><Separator />
                         <MenuItem Header="{loc:LocalizedText Rules.Menu}" Command="{x:Static local:WindowCommands.CategorizationRules}" AutomationProperties.AutomationId="CategorizationRulesCommand" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.AutomaticFieldCalculation}" Style="{StaticResource UnavailableMenuItem}" ToolTip="{loc:LocalizedText MainWindow.FormerCtrlFBankperfectConflictDocumentedWithSearch}" />
+                        <MenuItem Header="{loc:LocalizedText MainWindow.AutomaticFieldCalculation}" Command="{x:Static local:WindowCommands.Advanced}" CommandParameter="ExtraDefinitions" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.Notes}" Command="{x:Static local:WindowCommands.Notes}" InputGestureText="{loc:LocalizedText Gestures.CtrlMajN}" AutomationProperties.AutomationId="NotesCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.CurrencyConversionsAccessKey}" InputGestureText="Ctrl+D" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.ReversingCurrencies}" Style="{StaticResource UnavailableMenuItem}" /><Separator />
@@ -410,12 +409,6 @@
                         <MenuItem Header="{loc:LocalizedText CheckNumbering.Menu}" Command="{x:Static local:WindowCommands.CheckNumbering}" AutomationProperties.AutomationId="CheckNumberingCommand" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.DigitalConversions}" Style="{StaticResource UnavailableMenuItem}" />
                         <MenuItem Header="{loc:LocalizedText MainWindow.CheckACreditCard}" Style="{StaticResource UnavailableMenuItem}" />
-                    </MenuItem>
-                    <MenuItem Header="{loc:LocalizedText MainWindow.PluginsAccessKey}"><MenuItem Header="{loc:LocalizedText MainWindow.ManageExtensions}" Style="{StaticResource UnavailableMenuItem}" /></MenuItem>
-                    <MenuItem Header="{loc:LocalizedText MainWindow.InternetAccessKey}">
-                        <MenuItem Header="{loc:LocalizedText MainWindow.BackUpByEmail}" InputGestureText="F9" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.BackUpOnline}" InputGestureText="{loc:LocalizedText Gestures.MajF9}" Style="{StaticResource UnavailableMenuItem}" />
-                        <MenuItem Header="{loc:LocalizedText MainWindow.DownloadTheRateTitles}" Style="{StaticResource UnavailableMenuItem}" />
                     </MenuItem>
                     <MenuItem Header="{loc:LocalizedText MainWindow.HelpAccessKey}">
                         <MenuItem Header="{loc:LocalizedText MainWindow.CheckForUpdatesAccessKey}" Command="{x:Static local:WindowCommands.CheckUpdates}" />
@@ -428,8 +421,8 @@
         <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
                 <ToolBar SizeChanged="Toolbar_SizeChanged" Background="{DynamicResource SurfaceBrush}" BorderThickness="0" Padding="0" Margin="8,1" AutomationProperties.Name="{loc:LocalizedText MainWindow.QuickAccess}">
                     <StackPanel x:Name="ToolbarDocumentSelector" Margin="4,2,10,3" Visibility="Collapsed" ToolBar.OverflowMode="Never">
-                        <TextBlock x:Name="DocumentCaption" Text="{loc:LocalizedText MainWindow.NoDocumentOpen}" Style="{StaticResource MutedText}" Margin="2,0,0,2" MaxWidth="218" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="DocumentCaption" />
-                        <ComboBox x:Name="AccountsSelector" Visibility="{Binding HasItems, RelativeSource={RelativeSource Self}, Converter={StaticResource AccountsVisibility}}" Width="208" ItemsSource="{Binding VisibleAccounts}" DisplayMemberPath="DisplayName"
+                        <TextBlock x:Name="DocumentCaption" Text="{loc:LocalizedText MainWindow.NoDocumentOpen}" Style="{StaticResource MutedText}" Margin="2,0,0,2" MaxWidth="236" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="DocumentCaption" />
+                        <ComboBox x:Name="AccountsSelector" Visibility="{Binding HasItems, RelativeSource={RelativeSource Self}, Converter={StaticResource AccountsVisibility}}" Width="228" ItemsSource="{Binding VisibleAccounts}" DisplayMemberPath="DisplayName"
                                   SelectedItem="{Binding SelectedAccount, Mode=OneWay}" SelectionChanged="AccountSelectionChanged" IsSynchronizedWithCurrentItem="False"
                                   AutomationProperties.AutomationId="AccountsSelector" AutomationProperties.Name="{loc:LocalizedText MainWindow.CurrentAccount}"
                                   ToolTip="{loc:LocalizedText MainWindow.ChooseAnAccountOfTheDocumentDisplayed}">
@@ -801,7 +794,7 @@
                         <DataGridTextColumn x:Name="RegisterCreditColumn" Header="{loc:LocalizedText MainWindow.Credit}" Binding="{Binding CreditText}" Width="112" MinWidth="100" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
                         <DataGridTextColumn x:Name="RegisterBalanceColumn" Header="{loc:LocalizedText ReportsWindow.NativeBalance}" Binding="{Binding BalanceText}"
                                             Width="118" MinWidth="100" Visibility="Collapsed" ElementStyle="{StaticResource AmountText}" CanUserSort="False" />
-                        <DataGridTemplateColumn x:Name="RegisterStatusColumn" Header="{loc:LocalizedText Common.ClearedStatus}" Width="130" MinWidth="115" CanUserSort="False">
+                        <DataGridTemplateColumn x:Name="RegisterStatusColumn" Header="{loc:LocalizedText Common.ClearedStatus}" Width="152" MinWidth="128" CanUserSort="False">
                             <DataGridTemplateColumn.CellTemplate><DataTemplate>
                                 <Button Command="{x:Static local:WindowCommands.TogglePointing}" CommandParameter="{Binding}"
                                         CommandTarget="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}}"
@@ -833,7 +826,7 @@
                 <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" Padding="12,8" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                     <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Rows.Count}" Value="0" /><Condition Binding="{Binding LedgerErrorText}" Value="" /></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible" /></MultiDataTrigger></Style.Triggers></Style></Border.Style>
                     <TextBlock Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap">
-                        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="Aucune opération sur ce compte. Utilisez Nouvelle pour commencer." /><Style.Triggers><DataTrigger Binding="{Binding IsDemo}" Value="True"><Setter Property="Text" Value="Aucune opération fictive sur ce compte." /></DataTrigger><DataTrigger Binding="{Binding SelectedAccount}" Value="{x:Null}"><Setter Property="Text" Value="Ajoutez d’abord un compte depuis le menu Comptes." /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="{loc:LocalizedText MainWindow.EmptyAccount}" /><Style.Triggers><DataTrigger Binding="{Binding IsDemo}" Value="True"><Setter Property="Text" Value="{loc:LocalizedText MainWindow.EmptyDemoAccount}" /></DataTrigger><DataTrigger Binding="{Binding SelectedAccount}" Value="{x:Null}"><Setter Property="Text" Value="{loc:LocalizedText MainWindow.EmptyNoAccount}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                     </TextBlock>
                 </Border>
                 <Border x:Name="RegisterQuickPanel" Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="8">
@@ -917,7 +910,18 @@
                     <TextBlock x:Name="DocumentActivityLabel" Style="{StaticResource MutedText}" Visibility="Collapsed"
                                TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                AutomationProperties.LiveSetting="Polite" />
-                    <TextBlock x:Name="StatusText" Text="{Binding StatusText, FallbackValue='Fichier → Nouveau dossier ou Ouvrir pour commencer'}" Style="{StaticResource MutedText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" AutomationProperties.AutomationId="StatusText" />
+                    <TextBlock x:Name="StatusText" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" AutomationProperties.AutomationId="StatusText">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                <Setter Property="Text" Value="{Binding StatusText}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                        <Setter Property="Text" Value="{loc:LocalizedText MainWindow.StatusStartHint}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </DockPanel>
                 <StackPanel x:Name="SecondaryActivityPanel" Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
                     <TextBlock x:Name="UpdateActivity" Text="{loc:LocalizedText Dialog.Update.Checking}" Style="{StaticResource MutedText}"

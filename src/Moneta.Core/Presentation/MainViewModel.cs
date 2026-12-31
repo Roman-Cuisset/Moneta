@@ -528,7 +528,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged, ITransferSou
         if (rows is null && _newestFirst)
             _rows = Array.AsReadOnly(_rows.Reverse().ToArray());
         if (rows is null && _showMarkingDates)
-            _rows = Array.AsReadOnly(_rows.Select(row => new LedgerRow(row.Transaction, row.Balance, true, row.TransferId)).ToArray());
+            _rows = Array.AsReadOnly(_rows.Select(row => new LedgerRow(row.Transaction, row.Balance, true, row.TransferId) { IsSplit = row.IsSplit }).ToArray());
         _pageOffset = page?.Offset ?? 0;
         _totalCount = page?.TotalCount ?? 0;
         if (page is not null) value!.UpdateBalance(page.AccountBalance);

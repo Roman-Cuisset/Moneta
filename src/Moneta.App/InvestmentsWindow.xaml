@@ -78,7 +78,7 @@
                                                       SelectionChanged="Grouping_Changed" AutomationProperties.Name="{local:LocalizedText Investments.Allocation}" />
                                             <TextBlock Text="{local:LocalizedText Investments.Allocation}" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
                                         </DockPanel>
-                                        <local:ReportPlots x:Name="AllocationPlot" IsCompact="True" />
+                                        <local:ReportPlots x:Name="AllocationPlot" IsCompact="True" EmptyDonutMessageKey="ReportPlots.NoAmountToBeRepresented" />
                                         <TextBlock x:Name="AllocationNote" Style="{StaticResource BodyMuted}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Border>

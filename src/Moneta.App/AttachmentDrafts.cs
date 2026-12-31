@@ -110,9 +110,9 @@ public static class AttachmentCapacity
 
     public static string FormatBytes(long bytes) => bytes switch
     {
-        < 1024 => $"{bytes} B",
-        < 1024 * 1024 => $"{bytes / 1024d:0.0} KiB",
-        _ => $"{bytes / (1024d * 1024d):0.0} MiB"
+        < 1024 => string.Format(L.FormatCulture, "{0} B", bytes),
+        < 1024 * 1024 => string.Format(L.FormatCulture, "{0:0.0} KiB", bytes / 1024d),
+        _ => string.Format(L.FormatCulture, "{0:0.0} MiB", bytes / (1024d * 1024d))
     };
 
     public static string SafeFileName(string raw)

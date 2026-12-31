@@ -9562,4 +9562,22 @@ EUR ↔ BYN · Национальный банк Республики Белар
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>Процесс обновления не ответил в установленный срок.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>На этом счёте пока нет операций. Нажмите «Новая», чтобы начать.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>На этом счёте нет демонстрационных операций.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Сначала добавьте счёт через меню «Счета».</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Эта функция недоступна в данной версии.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Эта функция недоступна в данной версии. Указанное сочетание клавиш неактивно.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Файл → Новый файл или Открыть, чтобы начать</value>
+  </data>
 </root>

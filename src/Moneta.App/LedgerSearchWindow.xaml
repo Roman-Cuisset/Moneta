@@ -7,7 +7,7 @@
     <Window.Resources>
         <Style x:Key="FilterField" TargetType="StackPanel">
             <Setter Property="Margin" Value="0,0,10,5"/>
-            <Setter Property="Width" Value="148"/>
+            <Setter Property="Width" Value="176"/>
         </Style>
     </Window.Resources>
     <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="16">

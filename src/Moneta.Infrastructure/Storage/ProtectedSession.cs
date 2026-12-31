@@ -53,7 +53,7 @@ public sealed class ProtectedSession : IDisposable
     private readonly Action<LockReason>? beforeInactivityLock;
     private readonly string path;
     private readonly TimeProvider clock;
-    private readonly TimeSpan timeout;
+    private long timeoutTicks;
     private readonly ITimer timer;
     private long activity;
     private long commitEpoch;
@@ -76,7 +76,7 @@ public sealed class ProtectedSession : IDisposable
         opened.ValidateDraftHistoryReference();
         revision = opened.Revision;
         path = opened.FilePath;
-        this.timeout = timeout;
+        Volatile.Write(ref timeoutTicks, timeout.Ticks);
         this.invalidate = invalidate;
         this.beforeInactivityLock = beforeInactivityLock;
         this.clock = clock ?? TimeProvider.System;
@@ -85,12 +85,14 @@ public sealed class ProtectedSession : IDisposable
         timer = this.clock.CreateTimer(_ => CheckInactivity(), null, timeout, Timeout.InfiniteTimeSpan);
     }
 
+    private TimeSpan CurrentTimeout => TimeSpan.FromTicks(Volatile.Read(ref timeoutTicks));
+
     // Lock-free state queries preserve strict lock hierarchy (ProtectedSession.sync -> DocumentWorkspace._stateSync)
     // so callers holding _stateSync never acquire sync.
     public bool Locked =>
         Volatile.Read(ref file) is null ||
         Volatile.Read(ref locking) != 0 ||
-        clock.GetElapsedTime(Interlocked.Read(ref activity)) >= timeout;
+        clock.GetElapsedTime(Interlocked.Read(ref activity)) >= CurrentTimeout;
     public bool IsLockRequested => Volatile.Read(ref locking) != 0;
     public long CommitEpoch => Volatile.Read(ref commitEpoch);
     public bool HasDraft => Volatile.Read(ref draft) is not null;
@@ -101,9 +103,24 @@ public sealed class ProtectedSession : IDisposable
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed), this);
         var current = Volatile.Read(ref file);
-        if (closingSession || current is null || Volatile.Read(ref locking) != 0 || clock.GetElapsedTime(Interlocked.Read(ref activity)) >= timeout)
+        if (closingSession || current is null || Volatile.Read(ref locking) != 0 || clock.GetElapsedTime(Interlocked.Read(ref activity)) >= CurrentTimeout)
             throw new DocumentException(DocumentError.Locked, L.Get("Security.Authentication"));
         return current;
+    }
+
+    public void UpdateTimeout(TimeSpan newTimeout)
+    {
+        if (newTimeout <= TimeSpan.Zero || newTimeout > TimeSpan.FromDays(1))
+            throw new ArgumentOutOfRangeException(nameof(newTimeout));
+        lock (sync)
+        {
+            if (Volatile.Read(ref disposed) || closingSession || Volatile.Read(ref file) is null)
+                return;
+            Volatile.Write(ref timeoutTicks, newTimeout.Ticks);
+            var remaining = newTimeout - clock.GetElapsedTime(Interlocked.Read(ref activity));
+            if (remaining <= TimeSpan.Zero) remaining = TimeSpan.FromMilliseconds(50);
+            timer.Change(remaining, Timeout.InfiniteTimeSpan);
+        }
     }
 
     public void Activity()
@@ -112,7 +129,7 @@ public sealed class ProtectedSession : IDisposable
         {
             RequireOpen();
             Interlocked.Exchange(ref activity, clock.GetTimestamp());
-            timer.Change(timeout, Timeout.InfiniteTimeSpan);
+            timer.Change(CurrentTimeout, Timeout.InfiniteTimeSpan);
         }
     }
 
@@ -179,7 +196,7 @@ public sealed class ProtectedSession : IDisposable
                 return false;
             var current = Volatile.Read(ref file);
             if (closingSession || current is null || Volatile.Read(ref locking) != 0 ||
-                (!Volatile.Read(ref allowInactivityDraftStage) && clock.GetElapsedTime(Interlocked.Read(ref activity)) >= timeout))
+                (!Volatile.Read(ref allowInactivityDraftStage) && clock.GetElapsedTime(Interlocked.Read(ref activity)) >= CurrentTimeout))
                 throw new DocumentException(DocumentError.Locked, L.Get("Security.Authentication"));
             var pending = current.ProtectDraft(serialized);
             var previous = Interlocked.Exchange(ref draft, pending);
@@ -211,7 +228,7 @@ public sealed class ProtectedSession : IDisposable
         {
             if (Volatile.Read(ref disposed) || closingSession || Volatile.Read(ref file) is null || Volatile.Read(ref locking) != 0)
                 return;
-            var remaining = timeout - clock.GetElapsedTime(Interlocked.Read(ref activity));
+            var remaining = CurrentTimeout - clock.GetElapsedTime(Interlocked.Read(ref activity));
             if (remaining > TimeSpan.Zero)
             {
                 timer.Change(remaining, Timeout.InfiniteTimeSpan);
@@ -238,7 +255,7 @@ public sealed class ProtectedSession : IDisposable
         if (Monitor.IsEntered(sync) && busy) throw new InvalidOperationException();
         if (requireInactiveGeneration is { } preGen &&
             (Volatile.Read(ref sessionOpenGeneration) != preGen ||
-             clock.GetElapsedTime(Interlocked.Read(ref activity)) < timeout))
+             clock.GetElapsedTime(Interlocked.Read(ref activity)) < CurrentTimeout))
             return;
 
         Interlocked.Increment(ref locking);
@@ -247,7 +264,7 @@ public sealed class ProtectedSession : IDisposable
         {
             if (requireInactiveGeneration is { } midGen &&
                 (Volatile.Read(ref sessionOpenGeneration) != midGen ||
-                 clock.GetElapsedTime(Interlocked.Read(ref activity)) < timeout))
+                 clock.GetElapsedTime(Interlocked.Read(ref activity)) < CurrentTimeout))
                 return;
 
             try { work.Cancel(); }
@@ -260,7 +277,7 @@ public sealed class ProtectedSession : IDisposable
                 if (current is null) return;
                 if (requireInactiveGeneration is { } syncGen)
                 {
-                    var remaining = timeout - clock.GetElapsedTime(Interlocked.Read(ref activity));
+                    var remaining = CurrentTimeout - clock.GetElapsedTime(Interlocked.Read(ref activity));
                     if (Volatile.Read(ref sessionOpenGeneration) != syncGen || remaining > TimeSpan.Zero)
                     {
                         if (!Volatile.Read(ref disposed))
@@ -305,7 +322,7 @@ public sealed class ProtectedSession : IDisposable
             Interlocked.Exchange(ref activity, clock.GetTimestamp());
             Interlocked.Increment(ref sessionOpenGeneration);
             Volatile.Write(ref file, candidate);
-            timer.Change(timeout, Timeout.InfiniteTimeSpan);
+            timer.Change(CurrentTimeout, Timeout.InfiniteTimeSpan);
         }
     }
 

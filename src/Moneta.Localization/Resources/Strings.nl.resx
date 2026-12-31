@@ -9562,4 +9562,22 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>Het updateproces heeft niet binnen de verwachte tijd gereageerd.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>Nog geen transacties op deze rekening. Klik op Nieuw om te beginnen.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>Geen voorbeeldtransacties op deze rekening.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Voeg eerst een rekening toe via het menu Rekeningen.</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Deze functie is niet beschikbaar in deze versie.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Deze functie is niet beschikbaar in deze versie. De vermelde sneltoets is inactief.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Bestand → Nieuw document of Openen om te beginnen</value>
+  </data>
 </root>

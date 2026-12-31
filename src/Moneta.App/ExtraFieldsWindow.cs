@@ -12,15 +12,20 @@ internal sealed class ExtraFieldsWindow : Window
     private readonly MainViewModel _model;
     private readonly ListBox _fields = new();
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly Button _editButton;
+    private readonly Button _formulaButton;
+    private readonly Button _deleteButton;
+    private readonly Button _upButton;
+    private readonly Button _downButton;
 
     internal ExtraFieldsWindow(MainViewModel model)
     {
         _model = model;
         Title = L.Get("ExtraFields.Definitions");
         Language = System.Windows.Markup.XmlLanguage.GetLanguage(L.Culture.Name);
-        Width = 560;
-        Height = 410;
-        MinWidth = 400;
+        Width = 680;
+        Height = 420;
+        MinWidth = 440;
         MinHeight = 300;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -34,16 +39,17 @@ internal sealed class ExtraFieldsWindow : Window
         DockPanel.SetDock(buttons, Dock.Bottom);
         content.Children.Add(buttons);
         AddButton(buttons, "ReferencesWindow.New", () => Edit(null));
-        AddButton(buttons, "MainWindow.Modify", () => Edit(Selected));
-        AddButton(buttons, "ExtraFields.Formula", EditFormula);
-        AddButton(buttons, "LedgerDeletion.Delete", Remove);
-        AddButton(buttons, "Rules.MoveUp", () => Move(-1));
-        AddButton(buttons, "Rules.MoveDown", () => Move(1));
+        _editButton = AddButton(buttons, "MainWindow.Modify", () => { if (Selected is { } item) Edit(item); });
+        _formulaButton = AddButton(buttons, "ExtraFields.Formula", EditFormula);
+        _deleteButton = AddButton(buttons, "LedgerDeletion.Delete", Remove);
+        _upButton = AddButton(buttons, "Rules.MoveUp", () => Move(-1));
+        _downButton = AddButton(buttons, "Rules.MoveDown", () => Move(1));
         _error.SetResourceReference(TextBlock.ForegroundProperty, "NegativeBrush");
         AutomationProperties.SetLiveSetting(_error, AutomationLiveSetting.Polite);
         DockPanel.SetDock(_error, Dock.Bottom);
         content.Children.Add(_error);
         _fields.SetResourceReference(StyleProperty, "FinancialScopeList");
+        _fields.SelectionChanged += (_, _) => UpdateButtonStates();
         AutomationProperties.SetName(_fields, Title);
         content.Children.Add(_fields);
         Content = content;
@@ -53,9 +59,9 @@ internal sealed class ExtraFieldsWindow : Window
 
     private ExtraFieldDefinition? Selected => _model.ExtraFieldDefinitions.ElementAtOrDefault(_fields.SelectedIndex);
 
-    private void AddButton(Panel panel, string key, Action action)
+    private Button AddButton(Panel panel, string key, Action action)
     {
-        var button = new Button { Content = L.Get(key), Margin = new Thickness(4, 4, 0, 0) };
+        var button = new Button { Content = L.Get(key), Margin = new Thickness(0, 4, 5, 0) };
         button.Click += (_, _) =>
         {
             _error.Text = "";
@@ -64,6 +70,19 @@ internal sealed class ExtraFieldsWindow : Window
             { _error.Text = error.Message; }
         };
         panel.Children.Add(button);
+        return button;
+    }
+
+    private void UpdateButtonStates()
+    {
+        var index = _fields.SelectedIndex;
+        var count = _model.ExtraFieldDefinitions.Count;
+        var selected = Selected;
+        _editButton.IsEnabled = selected is not null;
+        _formulaButton.IsEnabled = selected is { Kind: ExtraFieldKind.Number };
+        _deleteButton.IsEnabled = selected is not null;
+        _upButton.IsEnabled = index > 0 && index < count;
+        _downButton.IsEnabled = index >= 0 && index < count - 1;
     }
 
     private void Edit(ExtraFieldDefinition? prior)
@@ -117,6 +136,7 @@ internal sealed class ExtraFieldsWindow : Window
         var fields = _model.ExtraFieldDefinitions;
         _fields.ItemsSource = fields.Select(item => item.Name + " · " + TypeLabel(item.Kind)).ToArray();
         _fields.SelectedIndex = Math.Max(0, fields.ToList().FindIndex(item => item.Id == select));
+        UpdateButtonStates();
     }
 
     private static string TypeLabel(ExtraFieldKind kind) => L.Get(kind switch

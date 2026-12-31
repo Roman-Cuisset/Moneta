@@ -97,11 +97,11 @@
             <Expander x:Name="ScopePanel" IsExpanded="True" Margin="0,0,0,6">
                 <Expander.Header><TextBlock Text="{loc:LocalizedText ReportsWindow.PerimeterAndRate}" Foreground="{DynamicResource TextBrush}" /></Expander.Header>
                 <Grid Margin="0,2,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="205" /></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="250" /></Grid.ColumnDefinitions>
                     <StackPanel>
                         <WrapPanel>
                             <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText ReportsWindow.TargetVisitAccessKey}" Target="{Binding ElementName=Target}" /><ComboBox x:Name="Target" Width="80" DisplayMemberPath="Code" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.CurrencyOfReport}" /></StackPanel>
-                            <StackPanel Margin="0,0,7,4"><Label Content="{loc:LocalizedText Fx.Pair}" Target="{Binding ElementName=Provider}" /><ComboBox x:Name="Provider" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="{loc:LocalizedText Fx.Rule}" Width="87" AutomationProperties.Name="{loc:LocalizedText Fx.Pair}"><ComboBoxItem Content="NBRB"/><ComboBoxItem Content="CBR"/></ComboBox></StackPanel>
+                            <StackPanel x:Name="ProviderPanel" Margin="0,0,7,4"><Label Content="{loc:LocalizedText Fx.Pair}" Target="{Binding ElementName=Provider}" /><ComboBox x:Name="Provider" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="{loc:LocalizedText Fx.Rule}" Width="87" AutomationProperties.Name="{loc:LocalizedText Fx.Pair}"><ComboBoxItem Content="NBRB"/><ComboBoxItem Content="CBR"/></ComboBox></StackPanel>
                         </WrapPanel>
                         <WrapPanel Margin="0,2,0,3">
                             <StackPanel Margin="0,0,8,0"><Label Content="{loc:LocalizedText ReportsWindow.FlowCategoriesAccessKey}" Target="{Binding ElementName=CategoryFilter}" /><local:CheckListPicker x:Name="CategoryFilter" Width="230" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.FlowCategoriesAccessKey}" /></StackPanel>
@@ -110,7 +110,15 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="10,0,0,0">
                         <Label Content="{loc:LocalizedText ReportsWindow.AccountsIncludedAccessKey}" Target="{Binding ElementName=Accounts}" />
-                        <ListBox x:Name="Accounts" Height="76" SelectionMode="Multiple" DisplayMemberPath="Label" Style="{StaticResource FinancialScopeList}" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.ReportAccounts}" />
+                        <ListBox x:Name="Accounts" Height="86" SelectionMode="Multiple" Style="{StaticResource FinancialScopeList}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 AutomationProperties.Name="{loc:LocalizedText ReportsWindow.ReportAccounts}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                         <WrapPanel Margin="0,4,0,0">
                             <Button Content="{loc:LocalizedText ReportsWindow.All}" Click="AllAccounts_Click" AutomationProperties.Name="{loc:LocalizedText ReportsWindow.IncludeAllVisibleAccounts}" Margin="0,0,5,0" />
                             <CheckBox x:Name="Archived" Content="{loc:LocalizedText ReportsWindow.IncludeArchivedRecords}" Checked="Archived_Changed" Unchecked="Archived_Changed" VerticalAlignment="Center" />

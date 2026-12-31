@@ -9562,4 +9562,22 @@ Ambos movimientos y las comisiones asociadas se eliminarán juntos. Se conservar
   <data name="Updates.UpdatingProcessTimedOut" xml:space="preserve">
     <value>El proceso de actualización no respondió en el plazo esperado.</value>
   </data>
+  <data name="MainWindow.EmptyAccount" xml:space="preserve">
+    <value>Aún no hay movimientos en esta cuenta. Haga clic en Nueva para comenzar.</value>
+  </data>
+  <data name="MainWindow.EmptyDemoAccount" xml:space="preserve">
+    <value>No hay movimientos de ejemplo en esta cuenta.</value>
+  </data>
+  <data name="MainWindow.EmptyNoAccount" xml:space="preserve">
+    <value>Agregue primero una cuenta desde el menú Cuentas.</value>
+  </data>
+  <data name="Controls.UnavailableButton" xml:space="preserve">
+    <value>Esta función no está disponible en esta versión.</value>
+  </data>
+  <data name="Controls.UnavailableMenuItem" xml:space="preserve">
+    <value>Esta función no está disponible en esta versión. El atajo indicado está inactivo.</value>
+  </data>
+  <data name="MainWindow.StatusStartHint" xml:space="preserve">
+    <value>Archivo → Nuevo documento o Abrir para comenzar</value>
+  </data>
 </root>

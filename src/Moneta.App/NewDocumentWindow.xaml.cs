@@ -71,11 +71,13 @@ public partial class NewDocumentWindow : Window
 
     private static void Toggle(PasswordBox hidden, TextBox visible, bool show)
     {
+        var hadFocus = hidden.IsKeyboardFocused || visible.IsKeyboardFocused;
         if (show)
         {
             visible.Text = hidden.Password;
             hidden.Visibility = Visibility.Collapsed;
             visible.Visibility = Visibility.Visible;
+            if (hadFocus) { visible.Focus(); visible.CaretIndex = visible.Text.Length; }
         }
         else
         {
@@ -83,6 +85,7 @@ public partial class NewDocumentWindow : Window
             visible.Text = string.Empty;
             visible.Visibility = Visibility.Collapsed;
             hidden.Visibility = Visibility.Visible;
+            if (hadFocus) hidden.Focus();
         }
     }
 

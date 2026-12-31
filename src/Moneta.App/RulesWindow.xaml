@@ -6,7 +6,7 @@
         AutomationProperties.AutomationId="CategorizationRulesWindow" Language="{loc:LocalizedLanguage}">
     <Grid Style="{StaticResource DialogLayout}" loc:WindowWorkArea.RegularMargin="14">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="270" />
+            <ColumnDefinition Width="300" />
             <ColumnDefinition Width="10" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
@@ -47,14 +47,14 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="145" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                         <Label Content="{loc:LocalizedText Common.Payee}" VerticalAlignment="Center" />
-                        <ComboBox x:Name="PayeeOp" Grid.Column="1" Margin="0,2,6,2" />
-                        <TextBox x:Name="PayeeValue" Grid.Column="2" Margin="0,2,0,2" />
+                        <ComboBox x:Name="PayeeOp" Grid.Column="1" Margin="0,2,6,2" AutomationProperties.Name="{loc:LocalizedText Common.Payee}" />
+                        <TextBox x:Name="PayeeValue" Grid.Column="2" Margin="0,2,0,2" AutomationProperties.Name="{loc:LocalizedText Common.Payee}" />
                         <Label Grid.Row="1" Content="{loc:LocalizedText Common.Description}" VerticalAlignment="Center" />
-                        <ComboBox x:Name="LabelOp" Grid.Row="1" Grid.Column="1" Margin="0,2,6,2" />
-                        <TextBox x:Name="LabelValue" Grid.Row="1" Grid.Column="2" Margin="0,2,0,2" />
+                        <ComboBox x:Name="LabelOp" Grid.Row="1" Grid.Column="1" Margin="0,2,6,2" AutomationProperties.Name="{loc:LocalizedText Common.Description}" />
+                        <TextBox x:Name="LabelValue" Grid.Row="1" Grid.Column="2" Margin="0,2,0,2" AutomationProperties.Name="{loc:LocalizedText Common.Description}" />
                         <Label Grid.Row="2" Content="{loc:LocalizedText Common.PaymentMethod}" VerticalAlignment="Center" />
-                        <ComboBox x:Name="MethodOp" Grid.Row="2" Grid.Column="1" Margin="0,2,6,2" />
-                        <TextBox x:Name="MethodValue" Grid.Row="2" Grid.Column="2" Margin="0,2,0,2" />
+                        <ComboBox x:Name="MethodOp" Grid.Row="2" Grid.Column="1" Margin="0,2,6,2" AutomationProperties.Name="{loc:LocalizedText Common.PaymentMethod}" />
+                        <TextBox x:Name="MethodValue" Grid.Row="2" Grid.Column="2" Margin="0,2,0,2" AutomationProperties.Name="{loc:LocalizedText Common.PaymentMethod}" />
                     </Grid>
                     <WrapPanel Margin="0,4,0,8">
                         <StackPanel Width="145" Margin="0,0,10,4">

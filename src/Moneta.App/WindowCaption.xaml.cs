@@ -123,8 +123,11 @@ public partial class WindowCaption : UserControl
 
     private void SystemMenu_Click(object sender, RoutedEventArgs e)
     {
-        if (Window.GetWindow(this) is { } owner)
-            SystemCommands.ShowSystemMenu(owner, CaptionSystemMenu.PointToScreen(new Point(0, CaptionSystemMenu.ActualHeight)));
+        if (Window.GetWindow(this) is not { } owner) return;
+        var screenPoint = CaptionSystemMenu.PointToScreen(new Point(0, CaptionSystemMenu.ActualHeight));
+        if (PresentationSource.FromVisual(owner)?.CompositionTarget is { } target)
+            screenPoint = target.TransformFromDevice.Transform(screenPoint);
+        SystemCommands.ShowSystemMenu(owner, screenPoint);
     }
 
     private static void ToggleMaximize(Window owner)

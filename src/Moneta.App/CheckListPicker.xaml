@@ -7,7 +7,7 @@
         <Style x:Key="PickerToggle" TargetType="ToggleButton">
             <Setter Property="Focusable" Value="True" />
             <Setter Property="MinHeight" Value="30" />
-            <Setter Property="Padding" Value="10,5,28,5" />
+            <Setter Property="Padding" Value="10,5,10,5" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
@@ -20,7 +20,7 @@
                                 BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
                             <Grid>
                                 <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                  VerticalAlignment="Center" Margin="0,0,10,0" />
+                                                  VerticalAlignment="Center" Margin="0,0,18,0" />
                                 <Path Data="{StaticResource ChevronDown}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                       HorizontalAlignment="Right" VerticalAlignment="Center" />

@@ -14,6 +14,7 @@ public partial class RatesWindow : Window
     private readonly RateProviderInfo[] _allProviders;
     private readonly HashSet<string> _activeCodes;
     private bool _updating;
+    private bool _closed;
     private long _historyGeneration;
 
     public RatesWindow(ExchangeRateSession session, IEnumerable<Currency>? currencies = null)
@@ -34,6 +35,7 @@ public partial class RatesWindow : Window
         _session.Changed += Session_Changed;
         Closed += (_, _) =>
         {
+            _closed = true;
             _session.Changed -= Session_Changed;
             _lifetime.Cancel();
             _lifetime.Dispose();
@@ -59,8 +61,8 @@ public partial class RatesWindow : Window
 
     private void Session_Changed(object? sender, EventArgs e)
     {
-        if (!_lifetime.IsCancellationRequested && !Dispatcher.HasShutdownStarted)
-            Dispatcher.BeginInvoke(() => { if (!_lifetime.IsCancellationRequested) RefreshView(); });
+        if (!_closed && !Dispatcher.HasShutdownStarted)
+            Dispatcher.BeginInvoke(() => { if (!_closed) RefreshView(); });
     }
 
     private void RefreshView()
@@ -110,15 +112,16 @@ public partial class RatesWindow : Window
         try
         {
             var rows = await _session.HistoryAsync(_lifetime.Token);
-            if (_lifetime.IsCancellationRequested || generation != _historyGeneration || _session.State.Provider != provider) return;
+            if (_closed || generation != _historyGeneration || _session.State.Provider != provider) return;
             HistoryGrid.ItemsSource = rows.Select(row => new HistoryRow(
                 row.EffectiveDate.ToString(L.DatePattern, DisplayCulture), row.RequestedDate.ToString(L.DatePattern, DisplayCulture),
                 row.RetrievedUtc.ToLocalTime().ToString(L.DatePattern + " HH:mm:ss", DisplayCulture), row.PayloadSha256)).ToArray();
         }
         catch (OperationCanceledException) { }
+        catch (ObjectDisposedException) when (_closed) { }
         catch (RateException error)
         {
-            if (!_lifetime.IsCancellationRequested && generation == _historyGeneration) ErrorText.Text = error.Message;
+            if (!_closed && generation == _historyGeneration) ErrorText.Text = error.Message;
         }
     }
 
@@ -167,7 +170,7 @@ public partial class RatesWindow : Window
             if (!TryDate(out var date)) return;
             var result = await App.HistoricalFx.ValueAsync(new(HistoricalUse.Conversion, date, amount, source.Code),
                 target, App.SelectedRateProvider, HistoricalRateAccess.CacheOnly, _lifetime.Token);
-            if (_lifetime.IsCancellationRequested || !Equals(source, ConvertSource.SelectedItem) ||
+            if (_closed || !Equals(source, ConvertSource.SelectedItem) ||
                 !Equals(target, ConvertTarget.SelectedItem)) return;
             if (result.Proof is not { Quotation: { } quote } proof)
                 throw new RateException(RateFailure.Unavailable, result.Detail ?? L.Get("RatesWindow.ExchangeRateNotAvailable"));
@@ -177,7 +180,8 @@ public partial class RatesWindow : Window
                     RateRules.ProviderName(quote.Provider)) : "");
 
         }
-        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (_closed) { }
+        catch (ObjectDisposedException) when (_closed) { }
         catch (Exception error) when (error is ArgumentException or OverflowException or RateException)
         {
             ErrorText.Text = error.Message;

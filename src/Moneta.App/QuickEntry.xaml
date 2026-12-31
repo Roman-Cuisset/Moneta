@@ -21,12 +21,12 @@
         <Grid Width="{Binding ActualWidth, ElementName=EntryViewport}" MinWidth="706" KeyboardNavigation.TabNavigation="Continue">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1.15*" MinWidth="128" />
-                <ColumnDefinition Width="0.85*" MinWidth="57" />
-                <ColumnDefinition Width="1.4*" MinWidth="79" />
-                <ColumnDefinition Width="1.2*" MinWidth="71" />
+                <ColumnDefinition Width="0.95*" MinWidth="74" />
+                <ColumnDefinition Width="1.4*" MinWidth="92" />
+                <ColumnDefinition Width="1.2*" MinWidth="78" />
                 <ColumnDefinition Width="1.2*" MinWidth="91" />
-                <ColumnDefinition Width="0.85*" MinWidth="78" />
-                <ColumnDefinition Width="1.1*" MinWidth="88" />
+                <ColumnDefinition Width="0.95*" MinWidth="92" />
+                <ColumnDefinition Width="1.1*" MinWidth="92" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>

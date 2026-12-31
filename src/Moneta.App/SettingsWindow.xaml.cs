@@ -15,6 +15,7 @@ public partial class SettingsWindow : Window
     private readonly Func<string>? _backupInformation;
     private readonly RateProvider[] _relevantProviders;
     private bool _updatingLocale;
+    private bool _previewedLocale;
 
     public SettingsWindow(Func<string>? backupInformation = null, Action? history = null)
     {
@@ -36,7 +37,8 @@ public partial class SettingsWindow : Window
         Closed += (_, _) =>
         {
             App.Rates.Changed -= RatesChanged;
-            App.ApplyLocale(App.Settings.Current.Language, App.Settings.Current.RegionalFormat);
+            if (_previewedLocale)
+                App.ApplyLocale(App.Settings.Current.Language, App.Settings.Current.RegionalFormat);
         };
         ThemeChoice.SelectedIndex = settings.Theme == "Dark" ? 1 : 0;
         CheckUpdates.IsChecked = settings.CheckUpdatesAtStartup;
@@ -131,6 +133,7 @@ public partial class SettingsWindow : Window
         };
         if (App.SaveSettings(settings, this))
         {
+            _previewedLocale = false;
             DialogResult = true;
         }
     }
@@ -139,6 +142,7 @@ public partial class SettingsWindow : Window
     {
         if (!IsLoaded || _updatingLocale || LanguageChoice.SelectedValue is not string language) return;
         var currentFormat = RegionalFormatChoice.SelectedValue as string ?? L.RegionalFormat;
+        _previewedLocale = true;
         _updatingLocale = true;
         try
         {
@@ -153,6 +157,7 @@ public partial class SettingsWindow : Window
     {
         if (!IsLoaded || _updatingLocale || RegionalFormatChoice.SelectedValue is not string format) return;
         var currentLang = LanguageChoice.SelectedValue as string ?? L.Culture.Name;
+        _previewedLocale = true;
         App.ApplyLocale(currentLang, format);
         RefreshLanguageLabels();
     }

@@ -85,6 +85,9 @@ public sealed class L : INotifyPropertyChanged
 
     private static readonly ConcurrentDictionary<string, CultureInfo> ConfiguredFormatCultures = new(StringComparer.OrdinalIgnoreCase);
 
+    private static readonly CultureInfo OriginalCurrentCulture = CultureInfo.CurrentCulture;
+    private static readonly CultureInfo OriginalCurrentUICulture = CultureInfo.CurrentUICulture;
+
     private static readonly ResourceManager Strings = new("Moneta.Localization.Resources.Strings", typeof(L).Assembly);
     private static readonly CultureInfo ReferenceCulture = CultureInfo.GetCultureInfo(French);
     private static readonly CultureInfo EnglishCulture = CultureInfo.GetCultureInfo(English);
@@ -149,7 +152,7 @@ public sealed class L : INotifyPropertyChanged
 
     public static string DetectSystemLanguage(CultureInfo? uiCulture = null)
     {
-        var candidate = uiCulture ?? CultureInfo.InstalledUICulture;
+        var candidate = uiCulture ?? OriginalCurrentUICulture;
         if (TryMapLanguage(candidate.Name, out var mapped)) return mapped;
         if (candidate.Parent is { Name.Length: > 0 } parent && TryMapLanguage(parent.Name, out var parentMapped))
             return parentMapped;
@@ -242,7 +245,7 @@ public sealed class L : INotifyPropertyChanged
     private static CultureInfo ResolveFormatCulture(string languageCode, string regionalFormat)
     {
         if (regionalFormat == SystemRegionalFormat)
-            return BuildFormatCulture(CultureInfo.InstalledUICulture.Name is { Length: > 0 } sys ? sys : French);
+            return BuildFormatCulture(OriginalCurrentCulture.Name is { Length: > 0 } sys ? sys : French);
         if (regionalFormat != AutoRegionalFormat)
             return BuildFormatCulture(regionalFormat);
         var option = LanguageByCode.GetValueOrDefault(languageCode);
@@ -429,6 +432,10 @@ public sealed class L : INotifyPropertyChanged
                             var refFmt = CompositeFormat.Parse(refText);
                             if (refFmt.MinimumArgumentCount != trFmt.MinimumArgumentCount)
                                 issues.Add($"{lang.Code}: placeholder count mismatch ({trFmt.MinimumArgumentCount} vs {refFmt.MinimumArgumentCount}) for {key}");
+                            var refIndices = ExtractPlaceholderIndices(refText);
+                            var trIndices = ExtractPlaceholderIndices(translated);
+                            if (!refIndices.SetEquals(trIndices))
+                                issues.Add($"{lang.Code}: placeholder index set mismatch ({{{string.Join(",", trIndices.Order())}}} vs {{{string.Join(",", refIndices.Order())}}}) for {key}");
                         }
                     }
                     catch (FormatException ex)
@@ -512,5 +519,31 @@ public sealed class L : INotifyPropertyChanged
             }
         }
         return false;
+    }
+
+    private static HashSet<int> ExtractPlaceholderIndices(string text)
+    {
+        var indices = new HashSet<int>();
+        for (var i = 0; i < text.Length - 1; i++)
+        {
+            if (text[i] == '{')
+            {
+                if (text[i + 1] == '{') { i++; continue; }
+                var start = i + 1;
+                var end = start;
+                while (end < text.Length && text[end] is >= '0' and <= '9') end++;
+                if (end > start && end < text.Length && text[end] is '}' or ',' or ':')
+                {
+                    if (int.TryParse(text.AsSpan(start, end - start), NumberStyles.None, CultureInfo.InvariantCulture, out var index))
+                        indices.Add(index);
+                }
+                i = end;
+            }
+            else if (text[i] == '}' && text[i + 1] == '}')
+            {
+                i++;
+            }
+        }
+        return indices;
     }
 }

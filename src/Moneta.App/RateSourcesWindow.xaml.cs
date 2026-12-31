@@ -20,6 +20,7 @@ public partial class RateSourcesWindow : Window
     private readonly Func<RateProvider, CancellationToken, OfficialRateSet?> _lastRetrieved;
     private readonly CancellationTokenSource _lifetime = new();
     private bool _ready;
+    private bool _closed;
     private bool _updatingCheck;
     private OfficialRateSet? _latest;
     private RateProviderInfo[] _compatible = [];
@@ -40,6 +41,7 @@ public partial class RateSourcesWindow : Window
         _session.Changed += SessionChanged;
         Closed += (_, _) =>
         {
+            _closed = true;
             _lifetime.Cancel();
             _session.Changed -= SessionChanged;
             _session.Dispose();
@@ -246,13 +248,14 @@ public partial class RateSourcesWindow : Window
                 SessionChanged(this, EventArgs.Empty);
             });
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (_closed) { }
+        catch (ObjectDisposedException) when (_closed) { }
         catch (RateException) { }
     }
 
     private void SessionChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() =>
     {
-        if (_lifetime.IsCancellationRequested || Provider.SelectedItem is not ProviderEntry entry) return;
+        if (_closed || Provider.SelectedItem is not ProviderEntry entry) return;
         var bank = entry.Info;
         var state = _session.State;
         if (state.Provider != bank.Provider) return;
