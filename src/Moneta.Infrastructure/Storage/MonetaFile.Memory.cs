@@ -92,7 +92,7 @@ public sealed partial class MonetaFile
         catch { db.Dispose(); throw; }
     }
 
-    private static SqliteConnection OpenDecryptedConnection(
+    internal static SqliteConnection OpenDecryptedConnection(
         string path,
         ProtectionKey key,
         bool backup,
@@ -106,7 +106,7 @@ public sealed partial class MonetaFile
         return OpenMemoryDatabaseCore(buffer, length, transferOwnershipToSqlite: true, readOnly: readOnly);
     }
 
-    private static T WithDecryptedReadOnly<T>(
+    internal static T WithDecryptedReadOnly<T>(
         string path,
         ProtectionKey key,
         bool backup,
@@ -133,7 +133,7 @@ public sealed partial class MonetaFile
         finally { CryptographicOperations.ZeroMemory(image); }
     }
 
-    private static SqliteConnection CloneDatabase(SqliteConnection source)
+    internal static SqliteConnection CloneDatabase(SqliteConnection source)
     {
         CheckSize(source);
         var copy = MemoryDatabase();

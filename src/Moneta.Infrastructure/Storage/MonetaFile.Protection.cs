@@ -28,14 +28,14 @@ public sealed partial class MonetaFile
         return ProtectedEnvelope.Inspect(header[..count], stream.Length);
     }
 
-    private static void RejectCompanions(string path)
+    internal static void RejectCompanions(string path)
     {
         if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0 ||
             new[] { "-wal", "-shm", "-journal", ".manifest.json" }.Any(s => File.Exists(path + s)))
             throw ProtectedEnvelope.Failure();
     }
 
-    private static string HashFile(string path)
+    internal static string HashFile(string path)
     {
         using var file = File.OpenRead(path);
         return Convert.ToHexString(SHA256.HashData(file));
@@ -177,7 +177,7 @@ public sealed partial class MonetaFile
         return PublishNew(destination, key, copy, isolated, () => CheckOriginal(source, hash));
     }
 
-    private static void CheckOriginal(string source, string hash)
+    internal static void CheckOriginal(string source, string hash)
     {
         if (HashFile(source) != hash) throw ProtectedEnvelope.Failure();
     }
@@ -241,7 +241,7 @@ public sealed partial class MonetaFile
         _ = PublishEncrypted(file.FilePath, file.Connection, key, file.Snapshot, file.fingerprint);
     }
 
-    private static MonetaFile PublishNew(string path, ProtectionKey key, SqliteConnection db, FinancialDocument snapshot,
+    internal static MonetaFile PublishNew(string path, ProtectionKey key, SqliteConnection db, FinancialDocument snapshot,
         Action? beforeCommit = null)
     {
         var gate = AcquireOwnership(path);
@@ -262,7 +262,7 @@ public sealed partial class MonetaFile
         DateTimeOffset? now = null, Func<Guid, string>? generationPath = null) =>
         PublishEncryptedWithMeta(path, db, key, snapshot, previous, beforeCommit, kind, now, generationPath).Hash;
 
-    private static (string Hash, Guid Generation, DateTimeOffset Created) PublishEncryptedWithMeta(
+    internal static (string Hash, Guid Generation, DateTimeOffset Created) PublishEncryptedWithMeta(
         string path, SqliteConnection db, ProtectionKey key,
         FinancialDocument snapshot, string? previous, Action? beforeCommit = null, BackupKind? kind = null,
         DateTimeOffset? now = null, Func<Guid, string>? generationPath = null)
@@ -294,7 +294,7 @@ public sealed partial class MonetaFile
         finally { CryptographicOperations.ZeroMemory(headerBytes); }
     }
 
-    private static unsafe string WriteEncryptedNativeWithProbe(SqliteConnection db, ProtectionKey key, byte[] headerBytes, FileStream output)
+    internal static unsafe string WriteEncryptedNativeWithProbe(SqliteConnection db, ProtectionKey key, byte[] headerBytes, FileStream output)
     {
         var (nativePtr, payloadLength) = SerializeNative(db);
         var chunk = ArrayPool<byte>.Shared.Rent(65536);
@@ -394,7 +394,7 @@ public sealed partial class MonetaFile
         }
     }
 
-    private static void CopyFileWithProbe(string sourcePath, FileStream output)
+    internal static void CopyFileWithProbe(string sourcePath, FileStream output)
     {
         using var input = File.OpenRead(sourcePath);
         var total = input.Length;

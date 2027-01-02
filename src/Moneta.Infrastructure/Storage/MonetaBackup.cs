@@ -40,6 +40,11 @@ public static class MonetaBackup
         return CreateCore(source, expected, destination, cancellation, phase);
     }, L.Get("MonetaBackup.CreatingTheImpossibleBackup"));
 
+    internal static BackupResult CreatePreMigrationArchive(SqliteConnection source, FinancialDocument snapshot, string destination,
+        CancellationToken cancellation = default) => Execute(() =>
+        CreateCore(source, snapshot, destination, cancellation, null, allowLegacy: true),
+        L.Get("MonetaBackup.CreatingTheImpossibleBackup"));
+
     private static BackupResult CreateCore(SqliteConnection source, FinancialDocument snapshot, string destination,
         CancellationToken cancellation, Action<BackupPhase>? phase, bool allowLegacy = false)
     {
@@ -253,7 +258,7 @@ public static class MonetaBackup
         finally { DeleteTemporary(temporary); }
     }, L.Get("MonetaBackup.RegistrationUnderAnImpossibleNewName"));
 
-    private static FinancialDocument UpgradeCopy(string path, FinancialDocument original)
+    internal static FinancialDocument UpgradeCopy(string path, FinancialDocument original)
     {
         if (original.SchemaVersion == MonetaFile.CurrentSchemaVersion) return original;
         using var connection = MonetaFile.OpenConnection(path, readOnly: false);
@@ -296,7 +301,7 @@ public static class MonetaBackup
         return upgraded;
     }
 
-    private static FinancialDocument CopyDatabase(SqliteConnection source, string temporary, bool allowLegacy = false,
+    internal static FinancialDocument CopyDatabase(SqliteConnection source, string temporary, bool allowLegacy = false,
         Action? beforeVerification = null)
     {
         using var copy = MonetaFile.OpenConnection(temporary, readOnly: false);

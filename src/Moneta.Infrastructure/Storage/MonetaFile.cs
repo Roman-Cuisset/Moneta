@@ -498,7 +498,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception, DocumentError.InvalidData); }
     }
 
-    private static void RejectReparsePoints(string fullPath)
+    internal static void RejectReparsePoints(string fullPath)
     {
         for (var dir = new DirectoryInfo(Path.GetDirectoryName(fullPath)!); dir is not null; dir = dir.Parent)
             CheckNotReparsePoint(dir.FullName);
@@ -507,7 +507,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             CheckNotReparsePoint(fullPath + suffix);
     }
 
-    private static void CheckNotReparsePoint(string path)
+    internal static void CheckNotReparsePoint(string path)
     {
         try
         {
@@ -518,14 +518,14 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         catch (DirectoryNotFoundException) { }
     }
 
-    private static FileStream AcquireOwnership(string path)
+    internal static FileStream AcquireOwnership(string path)
     {
         try { return StorageCompanions.OpenLease(path + ".lock"); }
         catch (IOException exception) { throw new DocumentException(DocumentError.InUse, L.Get("MonetaFile.ThisDocumentIsAlreadyOpenOrItsLock"), exception); }
         catch (UnauthorizedAccessException exception) { throw new DocumentException(DocumentError.AccessDenied, L.Get("MonetaFile.AccessToTheLockedDocumentRefused"), exception); }
     }
 
-    private static void ValidateSignature(string path)
+    internal static void ValidateSignature(string path)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         Span<byte> header = stackalloc byte[16];
