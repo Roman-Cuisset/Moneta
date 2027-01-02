@@ -253,7 +253,8 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
 
     public void NewProtected(string name, string path, ReadOnlySpan<char> password)
     {
-        var document = FinancialDocument.New(name);
+        // Protected documents always start with an independent BackupFamilyId != DocumentId.
+        var document = FinancialDocument.New(name) with { BackupFamilyId = Guid.NewGuid() };
         var opened = MonetaFile.CreateProtected(path, document, password);
         AttachProtected(opened);
     }

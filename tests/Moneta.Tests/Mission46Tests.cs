@@ -116,6 +116,7 @@ public sealed partial class FinancialReportsTests
             using var downgrade = db.CreateCommand();
             downgrade.CommandText = """
                 ALTER TABLE Transactions DROP COLUMN extra_values;
+                DROP INDEX IF EXISTS Attachments_Transaction; ALTER TABLE Transfers DROP COLUMN declared_rate; ALTER TABLE Document DROP COLUMN backup_family_id;
                 DROP TABLE InvestmentTrades; DROP TABLE InvestmentQuotes; DROP TABLE InvestmentAssets; DROP TABLE InvestmentPortfolios;
                 DROP TABLE ExtraFieldDefinitions;
                 UPDATE Document SET schema_version=12,min_reader=12,min_writer=12,creator_version='Moneta-12';

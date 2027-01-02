@@ -131,7 +131,7 @@ public sealed class Mission55LocalizationAndUiTests
             var pwd = "M55!TestPassword#2026".ToCharArray();
             using (var created = MonetaFile.CreateProtected(path, doc, pwd))
             {
-                Assert.AreEqual(14, MonetaFile.CurrentSchemaVersion);
+                Assert.AreEqual(MonetaFile.CurrentSchemaVersion, created.Snapshot.SchemaVersion);
             }
 
             var header = File.ReadAllBytes(path);

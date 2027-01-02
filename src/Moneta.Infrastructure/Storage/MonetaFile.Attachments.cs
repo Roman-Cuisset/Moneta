@@ -30,6 +30,7 @@ public sealed partial class MonetaFile
             content BLOB NOT NULL CHECK(length(content) BETWEEN 1 AND 16777216)
         ) STRICT
         """;
+    private const string AttachmentTransactionIndexSql = "CREATE INDEX Attachments_Transaction ON Attachments(transaction_id)";
 
     internal static void UpgradeV11(SqliteConnection connection)
     {

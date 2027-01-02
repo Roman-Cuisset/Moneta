@@ -161,11 +161,7 @@ public sealed class Mission48CompanionTests
         {
             db.Open();
             using var command = db.CreateCommand();
-            command.CommandText = """
-                DROP TABLE InvestmentTrades;
-                DROP TABLE InvestmentQuotes;
-                DROP TABLE InvestmentAssets;
-                DROP TABLE InvestmentPortfolios;
+            command.CommandText = Mission47Tests.DropInvestmentTables + """
                 UPDATE Document SET schema_version=13,min_reader=13,min_writer=13,creator_version='Moneta-13';
                 UPDATE MigrationHistory SET version=13,migration_id='create-v13',definition='native-accounts-v13';
                 PRAGMA user_version=13;
@@ -196,7 +192,7 @@ public sealed class Mission48CompanionTests
         var walBytes = File.ReadAllBytes(source + "-wal");
         using (var upgraded = MonetaBackup.Migrate(source, migrated, backup))
         {
-            Assert.AreEqual(14, upgraded.Snapshot.SchemaVersion);
+            Assert.AreEqual(MonetaFile.CurrentSchemaVersion, upgraded.Snapshot.SchemaVersion);
             Assert.AreEqual("Recovered from WAL", upgraded.Snapshot.Name);
             CheckIntegrity(upgraded.Connection);
         }

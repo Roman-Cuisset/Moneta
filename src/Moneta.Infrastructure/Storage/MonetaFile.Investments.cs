@@ -42,7 +42,7 @@ public sealed partial class MonetaFile
         Execute(connection, InvestmentSchemaSql +
             "UPDATE Document SET schema_version=14,min_reader=14,min_writer=14; PRAGMA user_version=14;", transaction);
         InsertHistory(connection, transaction, 14, 13, "v13-to-v14", "investments-v14");
-        VerifySnapshot(original with { SchemaVersion = 14 }, ReadWithinTransaction(connection, false, transaction));
+        VerifySnapshot(original with { SchemaVersion = 14 }, ReadWithinTransaction(connection, true, transaction));
         transaction.Commit();
     }
 
@@ -68,7 +68,7 @@ public sealed partial class MonetaFile
                 var item = JsonSerializer.Deserialize<T>(reader.GetString(1), InvestmentJson);
                 if (item is null || id(item) != ReadGuid(reader.GetString(0)) ||
                     item is InvestmentTrade trade && (trade.LedgerId != NullableId(reader, 2) ||
-                        InvestmentRules.IsCapitalTrade(trade.Kind) != (reader.GetInt64(3) == 1)))
+                        InvestmentRules.IsCapitalSettlement(trade) != (reader.GetInt64(3) == 1)))
                     throw new JsonException();
                 result.Add(item);
             }
@@ -122,7 +122,7 @@ public sealed partial class MonetaFile
                 if (item is InvestmentTrade trade)
                 {
                     ledger!.Value = trade.LedgerId is { } linked ? SqlId(linked) : DBNull.Value;
-                    capital!.Value = InvestmentRules.IsCapitalTrade(trade.Kind) ? 1 : 0;
+                    capital!.Value = InvestmentRules.IsCapitalSettlement(trade) ? 1 : 0;
                 }
                 insert.ExecuteNonQuery();
             }

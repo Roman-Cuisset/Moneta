@@ -46,7 +46,8 @@ public sealed partial class FinancialReportsTests
         var protectedExports = MonetaFile.ReadExport(safe.Reader, safe.Snapshot, new(new()));
         CollectionAssert.AreEqual(exports.Operations.Select(o => (o.Entry.Id, o.SignedMinor, o.Entry.Currency.Code)).ToArray(),
             protectedExports.Operations.Select(o => (o.Entry.Id, o.SignedMinor, o.Entry.Currency.Code)).ToArray());
-        Assert.AreEqual(MonetaBackup.Digest(plain.Snapshot), MonetaBackup.Digest(safe.Snapshot));
+        Assert.AreNotEqual(plain.Snapshot.BackupFamilyId, safe.Snapshot.BackupFamilyId);
+        Assert.AreEqual(MonetaBackup.Digest(plain.Snapshot with { BackupFamilyId = safe.Snapshot.BackupFamilyId }), MonetaBackup.Digest(safe.Snapshot));
     }
 }
 

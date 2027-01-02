@@ -191,6 +191,7 @@ public sealed class Mission34Tests
             sql.Open();
             using var command = sql.CreateCommand();
             command.CommandText = """
+                DROP INDEX IF EXISTS Attachments_Transaction; ALTER TABLE Transfers DROP COLUMN declared_rate; ALTER TABLE Document DROP COLUMN backup_family_id;
                 DROP TABLE InvestmentTrades; DROP TABLE InvestmentQuotes; DROP TABLE InvestmentAssets; DROP TABLE InvestmentPortfolios;
                 DROP TABLE ExtraFieldDefinitions; ALTER TABLE Transactions DROP COLUMN extra_values;
                 DROP TABLE Attachments; DROP TABLE Loans; DROP TABLE CategoryRules; DROP TABLE BudgetDefinitions; DROP TABLE Allocations;
@@ -262,7 +263,8 @@ public sealed class Mission34Tests
             CollectionAssert.AreEquivalent(after.AccountBalances!.ToArray(), restored.AccountBalances!.ToArray());
             using var secure = MonetaFile.ProtectCopy(restoredPath, Path.Combine(_folder, "secured.moneta"),
                 Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)));
-            Assert.AreEqual(MonetaBackup.Digest(restored), MonetaBackup.Digest(secure.Snapshot));
+            Assert.AreNotEqual(restored.BackupFamilyId, secure.Snapshot.BackupFamilyId);
+            Assert.AreEqual(MonetaBackup.Digest(restored with { BackupFamilyId = secure.Snapshot.BackupFamilyId }), MonetaBackup.Digest(secure.Snapshot));
             Assert.AreEqual(savedTransfer, secure.ReadTransfer(savedTransfer.Value.Id));
             Assert.AreEqual(1L, secure.Snapshot.ReconciliationCount);
             CollectionAssert.AreEquivalent(after.AccountPointedBalances!.ToArray(), secure.Snapshot.AccountPointedBalances!.ToArray());

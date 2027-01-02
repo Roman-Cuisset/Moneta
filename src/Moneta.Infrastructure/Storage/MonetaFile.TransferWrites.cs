@@ -80,7 +80,7 @@ public sealed partial class MonetaFile
             using (var command = connection.CreateCommand())
             {
                 command.Transaction = transaction;
-                command.CommandText = "INSERT INTO Transfers(" + TransferColumns + ") VALUES($id,$date,$reference,$notes,$exchange,$source,$created,$modified,$revision,$deleted) ON CONFLICT(transfer_id) DO UPDATE SET date=excluded.date,reference=excluded.reference,notes=excluded.notes,exchange_date=excluded.exchange_date,rate_source=excluded.rate_source,modified_utc=excluded.modified_utc,revision=excluded.revision,is_deleted=excluded.is_deleted;";
+                command.CommandText = "INSERT INTO Transfers(" + TransferColumns15 + ") VALUES($id,$date,$reference,$notes,$exchange,$source,$created,$modified,$revision,$deleted,$declared) ON CONFLICT(transfer_id) DO UPDATE SET date=excluded.date,reference=excluded.reference,notes=excluded.notes,exchange_date=excluded.exchange_date,rate_source=excluded.rate_source,modified_utc=excluded.modified_utc,revision=excluded.revision,is_deleted=excluded.is_deleted,declared_rate=excluded.declared_rate;";
                 command.Parameters.AddWithValue("$id", value.Id.ToString("D"));
                 command.Parameters.AddWithValue("$date", value.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
                 command.Parameters.AddWithValue("$reference", value.Reference); command.Parameters.AddWithValue("$notes", value.Notes);
@@ -89,6 +89,7 @@ public sealed partial class MonetaFile
                 command.Parameters.AddWithValue("$created", value.CreatedUtc.ToString("O", CultureInfo.InvariantCulture));
                 command.Parameters.AddWithValue("$modified", value.ModifiedUtc.ToString("O", CultureInfo.InvariantCulture));
                 command.Parameters.AddWithValue("$revision", value.Revision); command.Parameters.AddWithValue("$deleted", value.IsDeleted ? 1 : 0);
+                command.Parameters.AddWithValue("$declared", value.DeclaredRate is { } dr ? TransferRules.FormatCanonicalRate(dr) : DBNull.Value);
                 command.ExecuteNonQuery();
             }
             void Link(int role, Guid id)

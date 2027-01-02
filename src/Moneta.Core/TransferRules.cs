@@ -33,9 +33,67 @@ public static class TransferRules
         {
             if (value.ExchangeDate is null || string.IsNullOrWhiteSpace(value.RateSource))
                 throw new ArgumentException(L.Get("TransferRules.TheDateOfTheExchangeAndItsDeclared"), nameof(details));
+            if (value.DeclaredRate is { } declaredRate)
+                _ = FormatCanonicalRate(declaredRate);
         }
-        else if (details.Debit.Amount != details.Credit.Amount || value.ExchangeDate is not null || value.RateSource is not null)
+        else if (details.Debit.Amount != details.Credit.Amount || value.ExchangeDate is not null || value.RateSource is not null || value.DeclaredRate is not null)
             throw new ArgumentException(L.Get("TransferRules.ATransferOfTheSameCurrencyRetainsExactly"), nameof(details));
+    }
+
+    public static decimal NormalizeRate(decimal rate)
+    {
+        if (rate <= 0)
+            throw new ArgumentException(L.Get("ManualFx.PositiveRate"), nameof(rate));
+        return decimal.Parse(rate.ToString("0.############################", CultureInfo.InvariantCulture),
+            NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
+    }
+
+    public static string FormatCanonicalRate(decimal rate)
+    {
+        if (rate <= 0)
+            throw new ArgumentException(L.Get("ManualFx.PositiveRate"), nameof(rate));
+        var text = NormalizeRate(rate).ToString("0.############################", CultureInfo.InvariantCulture);
+        if (text.Length is < 1 or > 40)
+            throw new ArgumentException(L.Get("ManualFx.PositiveRate"), nameof(rate));
+        return text;
+    }
+
+    public static decimal ParseCanonicalRate(string text)
+    {
+        if (string.IsNullOrEmpty(text) || text.Length > 40)
+            throw new ArgumentException(L.Get("ManualFx.PositiveRate"), nameof(text));
+        var dotSeen = false;
+        foreach (var ch in text)
+        {
+            if (ch == '.')
+            {
+                if (dotSeen) throw new ArgumentException(L.Get("ManualFx.PositiveRate"), nameof(text));
+                dotSeen = true;
+            }
+            else if (ch is < '0' or > '9')
+            {
+                throw new ArgumentException(L.Get("ManualFx.PositiveRate"), nameof(text));
+            }
+        }
+        if (!decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var parsed) || parsed <= 0)
+            throw new ArgumentException(L.Get("ManualFx.PositiveRate"), nameof(text));
+        if (!string.Equals(text, FormatCanonicalRate(parsed), StringComparison.Ordinal))
+            throw new ArgumentException(L.Get("ManualFx.PositiveRate"), nameof(text));
+        return parsed;
+    }
+
+    public static decimal? ComputeRoundingDifference(decimal debited, decimal credited, decimal declaredRate)
+    {
+        if (debited <= 0 || credited <= 0 || declaredRate <= 0) return null;
+        return RateConverter.ExactRoundingDifference(credited, debited, declaredRate);
+    }
+
+    public static string FormatDeclaredRateLine(Currency source, Currency destination, decimal declaredRate)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(destination);
+        var normalized = NormalizeRate(declaredRate);
+        return $"1 {source.Code} = {normalized.ToString("0.############################", L.FormatCulture)} {destination.Code}";
     }
 
     private static void ValidateLeg(Transaction leg, TransactionDirection direction, Transfer value, FinancialDocument document)

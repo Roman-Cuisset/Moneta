@@ -9,7 +9,7 @@ namespace Moneta.Infrastructure.Storage;
 /// <summary>A local, exclusively opened Moneta document. Financial changes are committed only by Save.</summary>
 public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline
 {
-    public const int CurrentSchemaVersion = 14;
+    public const int CurrentSchemaVersion = 15;
     public const int ApplicationId = 0x4D4E5441;
     private const int TimeoutSeconds = 3;
     private readonly FileStream ownership;
@@ -239,7 +239,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             throw Error(DocumentError.InvalidData, L.Get("Advanced.Incompatible"));
         if (transfers.Count != 0 && (reconciliation.Sessions.Count != 0 || reconciliation.Events.Count != 0))
             throw Error(DocumentError.InvalidData, L.Get("MonetaFile.FirstSaveReconciliationChangesBeforeChangingATransfer"));
-        if (snapshot.Id != Snapshot.Id || snapshot.CreatedUtc != Snapshot.CreatedUtc)
+        if (snapshot.Id != Snapshot.Id || snapshot.BackupFamilyId != Snapshot.BackupFamilyId || snapshot.CreatedUtc != Snapshot.CreatedUtc)
             throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheIdentityAndDateOfCreationOfThe"));
         if (snapshot.ModifiedUtc < Snapshot.ModifiedUtc)
             throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheDateOfAmendmentCannotBeChanged"));
@@ -377,7 +377,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
     }
 
     private static bool SameEditableState(FinancialDocument expected, FinancialDocument actual) =>
-        expected.Id == actual.Id && expected.Name == actual.Name &&
+        expected.Id == actual.Id && expected.BackupFamilyId == actual.BackupFamilyId && expected.Name == actual.Name &&
         expected.CreatedUtc == actual.CreatedUtc && expected.ModifiedUtc == actual.ModifiedUtc &&
         expected.SchemaVersion == actual.SchemaVersion && expected.SelectedAccountId == actual.SelectedAccountId &&
         expected.Currencies.SequenceEqual(actual.Currencies) && expected.Accounts.SequenceEqual(actual.Accounts) &&
@@ -398,7 +398,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         expected.Allocations.OrderBy(x => x.TransactionId).SequenceEqual(actual.Allocations.OrderBy(x => x.TransactionId));
 
     private static bool SameSnapshot(FinancialDocument expected, FinancialDocument actual) =>
-        expected.Id == actual.Id && expected.Name == actual.Name &&
+        expected.Id == actual.Id && expected.BackupFamilyId == actual.BackupFamilyId && expected.Name == actual.Name &&
         expected.CreatedUtc == actual.CreatedUtc && expected.ModifiedUtc == actual.ModifiedUtc &&
         expected.SchemaVersion == actual.SchemaVersion && expected.SelectedAccountId == actual.SelectedAccountId &&
         expected.Currencies.SequenceEqual(actual.Currencies) && expected.Accounts.SequenceEqual(actual.Accounts) &&

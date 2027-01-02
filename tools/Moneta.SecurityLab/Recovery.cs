@@ -36,10 +36,15 @@ internal static class Recovery
                 var version = encrypted.BackupProtected(P("backup"));
                 using var replay = MonetaFile.RestoreProtected(version.Path, P("replay"), key, version);
                 var digest = MonetaBackup.Digest(plain.Snapshot);
+                Require(encrypted.Snapshot.BackupFamilyId != plain.Snapshot.BackupFamilyId);
+                Require(replay.Snapshot.BackupFamilyId == encrypted.Snapshot.BackupFamilyId);
                 foreach (var current in new[] { plain, restored, encrypted, replay })
                 {
                     var snapshot = current.Snapshot;
-                    Require(MonetaBackup.Digest(snapshot) == digest);
+                    var normalized = current == encrypted || current == replay
+                        ? snapshot with { BackupFamilyId = plain.Snapshot.BackupFamilyId }
+                        : snapshot;
+                    Require(MonetaBackup.Digest(normalized) == digest);
                     var frozen = snapshot.FrozenReports.Single();
                     _ = MonetaFile.ReadFrozenReport(current.Reader, snapshot.Id, frozen.Id);
                     var rows = MonetaFile.ReadExport(current.Reader, snapshot, new(new()));
