@@ -378,12 +378,12 @@ public sealed class Mission58DurableFormatAndRecoveryTests
                 Assert.AreEqual(expectedHash, Sha(origPath), $"Original 0.7.0 fixture was modified: {origPath}");
         }
 
-        // B. Frozen authentic 0.9.0 Beta (schema 14) fixtures & real 0.9.0 Beta binary refusing v15.
-        var scratchDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".gemini", "antigravity", "brain", "eee4707a-ee47-4cb5-aafe-7357ad43ab38", "scratch");
-        var dir090 = Path.Combine(scratchDir, "fixtures-090-beta");
-        var exe090 = Path.Combine(scratchDir, "bin-090-beta", "Gen090Fixtures.exe");
+        // B. Optional local frozen authentic 0.9.0 Beta (schema 14) fixtures & 0.9.0 Beta binary refusing v15
+        // (configured via MONETA_M58_090_FIXTURES_DIR / MONETA_M58_090_BIN_EXE or repo-local gitignored private/m58-qual/).
+        var dir090 = Environment.GetEnvironmentVariable("MONETA_M58_090_FIXTURES_DIR")
+            ?? Path.Combine(repoRoot, "private", "m58-qual", "fixtures-090-beta");
+        var exe090 = Environment.GetEnvironmentVariable("MONETA_M58_090_BIN_EXE")
+            ?? Path.Combine(repoRoot, "private", "m58-qual", "bin-090-beta", "Gen090Fixtures.exe");
         if (Directory.Exists(dir090) && File.Exists(exe090))
         {
             const string pw090One = "Moneta-090-Beta-Fixture-Pass-One-01!";
