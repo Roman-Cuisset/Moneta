@@ -226,12 +226,15 @@ internal sealed class InvestmentEditor : DockPanel
             .Select(item => new Choice(IdText(item.Id), item.Name)), IdText(old?.TargetPortfolioId), true);
         Text("numerator", K("SplitNumerator"), old?.SplitNumerator.ToString(Format), 10);
         Text("denominator", K("SplitDenominator"), old?.SplitDenominator.ToString(Format), 10);
+        Flag("splitCash", K("SplitCashInLieu"), old?.Kind == InvestmentKind.Split && old.Gross > 0);
         var already = old?.LedgerId is { } ledger ? new[] { CashChoice(ledger) } : [];
         _cash = Select("ledger", K("BankEntry"), already, IdText(old?.LedgerId), true);
         Select("newAccount", K("CreateBank"), Accounts(), "", true);
         Text("notes", K("Notes"), old?.Notes, 4000, true);
         foreach (var key in new[] { "kind", "asset", "currency", "ledger" })
             ((ComboBox)_fields[key]).SelectionChanged += (_, _) => { if (!_restoring) UpdateTradeFields(); };
+        ((CheckBox)_fields["splitCash"]).Checked += (_, _) => { if (!_restoring) UpdateTradeFields(); };
+        ((CheckBox)_fields["splitCash"]).Unchecked += (_, _) => { if (!_restoring) UpdateTradeFields(); };
         _findCash = Button(K("MatchBank"), () =>
         {
             var trade = ReadTrade(old);
@@ -314,7 +317,8 @@ internal sealed class InvestmentEditor : DockPanel
         var portfolio = Book.Portfolios.Single(item => item.Id == Id("owner"));
         var asset = Book.Assets.SingleOrDefault(item => item.Id == Id("asset"));
         var priced = InvestmentRules.IsCapitalTrade(kind) || kind == InvestmentKind.Opening;
-        var monetary = priced || kind is InvestmentKind.Dividend or InvestmentKind.Coupon or InvestmentKind.Income or InvestmentKind.Fee
+        var splitCash = kind == InvestmentKind.Split && Checked("splitCash");
+        var monetary = priced || splitCash || kind is InvestmentKind.Dividend or InvestmentKind.Coupon or InvestmentKind.Income or InvestmentKind.Fee
             or InvestmentKind.Deposit or InvestmentKind.Withdrawal;
         var cashTransfer = kind is InvestmentKind.Deposit or InvestmentKind.Withdrawal;
         var ledger = monetary && kind != InvestmentKind.Opening;
@@ -333,6 +337,7 @@ internal sealed class InvestmentEditor : DockPanel
         Show("target", kind == InvestmentKind.Transfer);
         Show("numerator", kind == InvestmentKind.Split);
         Show("denominator", kind == InvestmentKind.Split);
+        Show("splitCash", kind == InvestmentKind.Split);
         Show("ledger", ledger);
         Show("newAccount", ledger && !cashTransfer && TargetId is null && Id("ledger") is null);
         if (_findCash is not null) _findCash.Visibility = ledger ? Visibility.Visible : Visibility.Collapsed;

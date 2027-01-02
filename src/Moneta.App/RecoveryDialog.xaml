@@ -1,0 +1,100 @@
+<Window x:Class="Moneta.App.RecoveryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Moneta.App"
+        Style="{StaticResource MonetaDialogWindow}"
+        Title="{loc:LocalizedText Recovery.Title}"
+        Width="740" MinWidth="540" MaxHeight="720" SizeToContent="Height" ResizeMode="CanResizeWithGrip"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Language="{loc:LocalizedLanguage}"
+        PreviewKeyDown="Window_PreviewKeyDown" AutomationProperties.AutomationId="RecoveryDialog">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer Style="{StaticResource DialogFormScroll}" Padding="18,16,18,14">
+            <StackPanel>
+                <DockPanel LastChildFill="True">
+                    <Border x:Name="HeaderBadge" DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="8"
+                            Margin="0,0,12,0" VerticalAlignment="Top" Background="{DynamicResource WarningSurfaceBrush}">
+                        <Path x:Name="HeaderIcon" Width="18" Height="18" Stretch="Uniform" StrokeThickness="1.7"
+                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Stroke="{DynamicResource WarningBrush}" Data="M7,1 L13,13 H1 Z M7,5 V8 M7,10 V10.3" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock x:Name="HeadlineText" Style="{StaticResource SectionHeading}"
+                                   AutomationProperties.HeadingLevel="Level1" />
+                        <TextBlock x:Name="ExplanationText" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock Text="{loc:LocalizedText Recovery.PreservedFilesHeading}" FontWeight="SemiBold" Margin="0,14,0,6" />
+                <DataGrid x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                          CanUserAddRows="False" CanUserDeleteRows="False" MaxHeight="168"
+                          AutomationProperties.Name="{loc:LocalizedText Recovery.PreservedFilesHeading}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColRole}" Binding="{Binding Role}" Width="140" />
+                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColStatus}" Binding="{Binding Summary}" Width="190" />
+                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColSize}" Binding="{Binding SizeText}" Width="88" />
+                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColPath}" Binding="{Binding FilePath}" Width="*" MinWidth="160">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+                                    <Setter Property="ToolTip" Value="{Binding FilePath}" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Border Style="{StaticResource SurfaceCard}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{loc:LocalizedText Recovery.ActionHeading}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <StackPanel x:Name="ActionsHost" />
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="RisksCard" Margin="0,12,0,0" Padding="12,10" CornerRadius="8"
+                        Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBrush}"
+                        BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="{loc:LocalizedText Recovery.RisksHeading}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource WarningBrush}" />
+                        <TextBlock x:Name="RisksText" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="ErrorBanner" Margin="0,12,0,0" Padding="12,10" CornerRadius="8"
+                        Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource NegativeBrush}"
+                        BorderThickness="1" Visibility="Collapsed">
+                    <TextBlock x:Name="ErrorText" Foreground="{DynamicResource NegativeBrush}" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Assertive" />
+                </Border>
+
+                <Expander x:Name="DetailsExpander" Margin="0,12,0,0"
+                          Header="{loc:LocalizedText Dialog.Details}" AutomationProperties.Name="{loc:LocalizedText Dialog.Details}">
+                    <StackPanel Margin="0,6,0,0">
+                        <TextBox x:Name="TechnicalDetailsText" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="160"
+                                 VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{loc:LocalizedText Dialog.Details}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button Content="{loc:LocalizedText Dialog.Copy}" Click="CopyDetails_Click" />
+                            <TextBlock x:Name="CopyStatusText" Style="{StaticResource BodyMuted}" VerticalAlignment="Center"
+                                       Margin="8,0,0,0" AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,1,0,0" Padding="14,10" CornerRadius="0,0,8,8">
+            <WrapPanel HorizontalAlignment="Right" KeyboardNavigation.TabNavigation="Continue">
+                <Button x:Name="ExecuteButton" Content="{loc:LocalizedText Recovery.ExecuteButton}"
+                        Click="Execute_Click" Margin="0,0,8,0" MinWidth="130"
+                        AutomationProperties.AutomationId="RecoveryExecuteButton" />
+                <Button x:Name="CloseButton" Content="{loc:LocalizedText Common.CloseAccessKey}"
+                        IsCancel="True" Click="Close_Click" MinWidth="82"
+                        AutomationProperties.AutomationId="RecoveryCloseButton" />
+            </WrapPanel>
+        </Border>
+    </Grid>
+</Window>

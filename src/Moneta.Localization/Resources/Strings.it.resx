@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -9579,5 +9579,327 @@ Entrambi i movimenti e le commissioni collegate saranno rimossi insieme. Le trac
   </data>
   <data name="MainWindow.StatusStartHint" xml:space="preserve">
     <value>File → Nuovo file o Apri per iniziare</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedLegacyFolder" xml:space="preserve">
+    <value>Cartella protetta precedente (sola lettura)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedPriorPassword" xml:space="preserve">
+    <value>Password precedente (conservata, verificabile con la password precedente)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedUnverified" xml:space="preserve">
+    <value>Non verificata o danneggiata (conservata per precauzione)</value>
+  </data>
+  <data name="Investments.SplitCashInLieu" xml:space="preserve">
+    <value>Liquidazione in contanti delle frazioni</value>
+  </data>
+  <data name="Migration.BackupLocationLabel" xml:space="preserve">
+    <value>Posizione del backup prima della migrazione</value>
+  </data>
+  <data name="Migration.BlockedAccessDenied" xml:space="preserve">
+    <value>Accesso in scrittura negato per il file originale.</value>
+  </data>
+  <data name="Migration.BlockedBackupDirNotWritable" xml:space="preserve">
+    <value>La cartella dei backup non è scrivibile.</value>
+  </data>
+  <data name="Migration.BlockedDirectoryNotWritable" xml:space="preserve">
+    <value>La cartella di destinazione non consente di creare o sostituire file.</value>
+  </data>
+  <data name="Migration.BlockedDiskSpace" xml:space="preserve">
+    <value>Spazio su disco insufficiente per una migrazione sul posto sicura (richiesto: {0}, disponibile: {1}).</value>
+  </data>
+  <data name="Migration.BlockedLocked" xml:space="preserve">
+    <value>Il file è bloccato o in uso da un altro programma.</value>
+  </data>
+  <data name="Migration.BlockedNotice" xml:space="preserve">
+    <value>La migrazione sul posto non è possibile nelle condizioni attuali</value>
+  </data>
+  <data name="Migration.BlockedReadOnly" xml:space="preserve">
+    <value>Il file è di sola lettura.</value>
+  </data>
+  <data name="Migration.CleanupDelayed" xml:space="preserve">
+    <value>La migrazione è riuscita ed è verificata, ma un file temporaneo non è stato ancora rimosso ({0}).</value>
+  </data>
+  <data name="Migration.CompletedNotice" xml:space="preserve">
+    <value>Documento migrato sul posto e verificato. Backup precedente conservato in: {0}</value>
+  </data>
+  <data name="Migration.CopyButton" xml:space="preserve">
+    <value>Migra su una _nuova copia…</value>
+  </data>
+  <data name="Migration.GuaranteesBody" xml:space="preserve">
+    <value>Prima di qualsiasi modifica, Moneta crea e verifica un backup completo, conservato per almeno 30 giorni e fino all’esistenza di un backup indipendente verificato nel nuovo formato. Il file migrato viene verificato in un file temporaneo prima di sostituire l’originale.</value>
+  </data>
+  <data name="Migration.Heading" xml:space="preserve">
+    <value>Aggiornamento del formato del documento</value>
+  </data>
+  <data name="Migration.InPlaceButton" xml:space="preserve">
+    <value>_Migra sul posto</value>
+  </data>
+  <data name="Migration.PathLabel" xml:space="preserve">
+    <value>Documento finanziario</value>
+  </data>
+  <data name="Migration.Step.CheckDiskSpace" xml:space="preserve">
+    <value>Verifica dello spazio disponibile su disco…</value>
+  </data>
+  <data name="Migration.Step.CheckPermissionsAndLocks" xml:space="preserve">
+    <value>Verifica di permessi e blocchi del file…</value>
+  </data>
+  <data name="Migration.Step.CleanTemporaryFiles" xml:space="preserve">
+    <value>Pulizia dei file temporanei di migrazione…</value>
+  </data>
+  <data name="Migration.Step.Complete" xml:space="preserve">
+    <value>Migrazione completata e verificata.</value>
+  </data>
+  <data name="Migration.Step.CreateAndVerifyPreMigrationBackup" xml:space="preserve">
+    <value>Creazione e verifica del backup prima della migrazione…</value>
+  </data>
+  <data name="Migration.Step.IdentifySource" xml:space="preserve">
+    <value>Identificazione del formato e dello schema sorgente…</value>
+  </data>
+  <data name="Migration.Step.PrepareTemporaryWorkspace" xml:space="preserve">
+    <value>Preparazione del file temporaneo di migrazione…</value>
+  </data>
+  <data name="Migration.Step.ReplaceOriginalFile" xml:space="preserve">
+    <value>Sostituzione sicura del file originale…</value>
+  </data>
+  <data name="Migration.Step.RunTransactionalMigration" xml:space="preserve">
+    <value>Esecuzione della migrazione transazionale dello schema…</value>
+  </data>
+  <data name="Migration.Step.ValidateStructureAndData" xml:space="preserve">
+    <value>Verifica strutturale e conservazione completa dei dati…</value>
+  </data>
+  <data name="Migration.Step.VerifyFinalFile" xml:space="preserve">
+    <value>Verifica finale del file pubblicato…</value>
+  </data>
+  <data name="Migration.Summary" xml:space="preserve">
+    <value>Questo documento utilizza lo schema {0} e deve essere aggiornato allo schema {1}.</value>
+  </data>
+  <data name="Migration.Title" xml:space="preserve">
+    <value>Moneta — Migrazione del documento</value>
+  </data>
+  <data name="PreMigration.CannotDeleteUnverified" xml:space="preserve">
+    <value>Impossibile eliminare un backup precedente non verificato o danneggiato.</value>
+  </data>
+  <data name="PreMigration.DeleteButton" xml:space="preserve">
+    <value>_Elimina backup prima della migrazione…</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmBody" xml:space="preserve">
+    <value>Eliminare definitivamente questo backup prima della migrazione ({0}, creato il {1})?
+
+File: {2}
+
+Entrambe le condizioni di conservazione (almeno 30 giorni e un backup indipendente verificato nel nuovo formato) sono soddisfatte. Questa azione è irreversibile.</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmTitle" xml:space="preserve">
+    <value>Eliminazione esplicita del backup prima della migrazione</value>
+  </data>
+  <data name="PreMigration.DeletedNotice" xml:space="preserve">
+    <value>Backup prima della migrazione eliminato su richiesta esplicita.</value>
+  </data>
+  <data name="PreMigration.ExplicitConfirmationRequired" xml:space="preserve">
+    <value>È necessaria la conferma esplicita dell’utente per eliminare un backup prima della migrazione.</value>
+  </data>
+  <data name="PreMigration.InvalidMetadata" xml:space="preserve">
+    <value>Metadati del backup precedenti assenti o non validi (conservato per precauzione)</value>
+  </data>
+  <data name="PreMigration.NewFormatBackupRequired" xml:space="preserve">
+    <value>Eliminazione bloccata: nessun backup indipendente verificato nel nuovo formato trovato.</value>
+  </data>
+  <data name="PreMigration.NotEligibleForDeletion" xml:space="preserve">
+    <value>Questo backup prima della migrazione non è ancora idoneo all’eliminazione esplicita.</value>
+  </data>
+  <data name="PreMigration.RetentionAgeNotMet" xml:space="preserve">
+    <value>Eliminazione bloccata: il periodo minimo di conservazione di 30 giorni non è ancora trascorso ({0} giorno/i rimanente/i).</value>
+  </data>
+  <data name="PreMigration.RoleLabel" xml:space="preserve">
+    <value>Backup prima della migrazione</value>
+  </data>
+  <data name="PreMigration.SectionTitle" xml:space="preserve">
+    <value>Backup prima della migrazione</value>
+  </data>
+  <data name="PreMigration.StatusCorrupt" xml:space="preserve">
+    <value>Danneggiata o modificata (conservata per precauzione)</value>
+  </data>
+  <data name="PreMigration.StatusEligible" xml:space="preserve">
+    <value>Verificata · Idonea all’eliminazione esplicita (≥ 30 giorni e backup verificato nel nuovo formato)</value>
+  </data>
+  <data name="PreMigration.StatusInaccessible" xml:space="preserve">
+    <value>Inaccessibile (errore di lettura o collegamento reindirizzato)</value>
+  </data>
+  <data name="PreMigration.StatusMissing" xml:space="preserve">
+    <value>File di backup mancante o spostato</value>
+  </data>
+  <data name="PreMigration.StatusWaitingAge" xml:space="preserve">
+    <value>Verificata · Protetta ancora per {0} giorno/i (backup verificato nel nuovo formato presente)</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBackup" xml:space="preserve">
+    <value>Verificata · 30 giorni trascorsi, in attesa di un backup indipendente verificato nel nuovo formato</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBoth" xml:space="preserve">
+    <value>Verificata · Protetta ({0} giorno/i rimanente/i e richiesto backup verificato nel nuovo formato)</value>
+  </data>
+  <data name="PreMigration.UnknownFilesPresent" xml:space="preserve">
+    <value>La cartella del backup contiene file sconosciuti; eliminazione rifiutata per sicurezza.</value>
+  </data>
+  <data name="PreMigration.VerificationMismatch" xml:space="preserve">
+    <value>Il backup prima della migrazione non corrisponde più alla sua impronta verificata.</value>
+  </data>
+  <data name="Recovery.Action.CopyArtifactToNewFile" xml:space="preserve">
+    <value>Copia il file selezionato sopra in un nuovo file (lascia intatti tutti i file esistenti)</value>
+  </data>
+  <data name="Recovery.Action.FinalizeMigratedFile" xml:space="preserve">
+    <value>Verifica il file migrato e completa la pulizia temporanea (il backup precedente resta conservato)</value>
+  </data>
+  <data name="Recovery.Action.KeepOriginalAndCleanTemp" xml:space="preserve">
+    <value>Mantieni intatto il file originale e rimuovi solo i file temporanei di migrazione (consigliato)</value>
+  </data>
+  <data name="Recovery.Action.PreserveAllForManualInspection" xml:space="preserve">
+    <value>Conserva tutti i file così come sono senza modificare né eliminare nulla</value>
+  </data>
+  <data name="Recovery.Action.RestoreOriginalFromSwapBackup" xml:space="preserve">
+    <value>Ripristina il file originale dalla copia verificata prima della sostituzione</value>
+  </data>
+  <data name="Recovery.Action.RollbackToOriginal" xml:space="preserve">
+    <value>Torna al file originale (scarta il file sostituito nel nuovo schema)</value>
+  </data>
+  <data name="Recovery.ActionHeading" xml:space="preserve">
+    <value>Scegli un’azione di ripristino</value>
+  </data>
+  <data name="Recovery.ActionNotAllowed" xml:space="preserve">
+    <value>Questa azione di ripristino non è valida per lo stato verificato dei file.</value>
+  </data>
+  <data name="Recovery.AfterSwapExplanation" xml:space="preserve">
+    <value>Il file migrato è già al suo posto, ma la verifica finale o la pulizia è stata interrotta. La copia prima della sostituzione è ancora presente.</value>
+  </data>
+  <data name="Recovery.AfterSwapHeadline" xml:space="preserve">
+    <value>Migrazione interrotta subito dopo la sostituzione</value>
+  </data>
+  <data name="Recovery.AfterSwapRisk" xml:space="preserve">
+    <value>La finalizzazione verifica completamente il file migrato prima di rimuovere la copia temporanea. Il backup precedente resta conservato per almeno 30 giorni.</value>
+  </data>
+  <data name="Recovery.AmbiguousExplanation" xml:space="preserve">
+    <value>Sono stati rilevati più file o impronte non coerenti. Moneta non sceglie mai un file automaticamente in base alla data e non elimina alcun file potenzialmente recuperabile.</value>
+  </data>
+  <data name="Recovery.AmbiguousHeadline" xml:space="preserve">
+    <value>Stato ambiguo: è richiesta una decisione esplicita</value>
+  </data>
+  <data name="Recovery.AmbiguousRisk" xml:space="preserve">
+    <value>Tutti i file esistenti restano conservati su disco. È possibile copiare ciascun file elencato in una nuova posizione per esaminarlo in sicurezza.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableExplanation" xml:space="preserve">
+    <value>Una migrazione precedente è stata interrotta prima di modificare il file originale. La sua impronta SHA-256 corrisponde allo stato iniziale.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableHeadline" xml:space="preserve">
+    <value>Migrazione interrotta prima della sostituzione (originale intatto)</value>
+  </data>
+  <data name="Recovery.BeforeSwapRisk" xml:space="preserve">
+    <value>La pulizia rimuove solo il file temporaneo e il registro di migrazione. Il documento originale e qualsiasi backup precedente verificato restano intatti.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedExplanation" xml:space="preserve">
+    <value>Il file temporaneo migrato e il backup precedente sono stati verificati, ma la sostituzione del file originale non è ancora iniziata. L’originale è intatto.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedHeadline" xml:space="preserve">
+    <value>Migrazione interrotta appena prima della sostituzione (originale intatto)</value>
+  </data>
+  <data name="Recovery.CleanupExplanation" xml:space="preserve">
+    <value>La migrazione e la verifica finale sono già riuscite, ma i file temporanei di sostituzione non sono stati ancora rimossi.</value>
+  </data>
+  <data name="Recovery.CleanupHeadline" xml:space="preserve">
+    <value>Pulizia finale della migrazione in sospeso</value>
+  </data>
+  <data name="Recovery.CleanupRisk" xml:space="preserve">
+    <value>Verranno rimossi solo i file temporanei di sostituzione e il registro dopo una nuova verifica. Il backup precedente resta conservato.</value>
+  </data>
+  <data name="Recovery.ColPath" xml:space="preserve">
+    <value>Percorso completo</value>
+  </data>
+  <data name="Recovery.ColRole" xml:space="preserve">
+    <value>Ruolo</value>
+  </data>
+  <data name="Recovery.ColSize" xml:space="preserve">
+    <value>Dimensione</value>
+  </data>
+  <data name="Recovery.ColStatus" xml:space="preserve">
+    <value>Stato verificato</value>
+  </data>
+  <data name="Recovery.CopiedSummary" xml:space="preserve">
+    <value>Copia creata e verificata senza modificare gli originali: {0}</value>
+  </data>
+  <data name="Recovery.CopyDialogTitle" xml:space="preserve">
+    <value>Copia file di ripristino</value>
+  </data>
+  <data name="Recovery.CorruptJournalExplanation" xml:space="preserve">
+    <value>È presente un registro di migrazione accanto al documento, ma è illeggibile o non valido. Tutti i file su disco sono stati conservati intatti.</value>
+  </data>
+  <data name="Recovery.CorruptJournalHeadline" xml:space="preserve">
+    <value>Registro di migrazione non valido o danneggiato</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingExplanation" xml:space="preserve">
+    <value>La migrazione è stata interrotta durante la sostituzione del file. Il file di destinazione è assente, ma la copia verificata dell’originale è intatta.</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingHeadline" xml:space="preserve">
+    <value>Migrazione interrotta durante la sostituzione del file</value>
+  </data>
+  <data name="Recovery.DuringSwapRisk" xml:space="preserve">
+    <value>L’azione consigliata ripristina il file originale verificato nella sua posizione senza perdite. Anche il backup precedente resta conservato.</value>
+  </data>
+  <data name="Recovery.ExecuteButton" xml:space="preserve">
+    <value>_Applica azione selezionata</value>
+  </data>
+  <data name="Recovery.FinalizedSummary" xml:space="preserve">
+    <value>Il file migrato è stato verificato e i file temporanei di sostituzione sono stati rimossi.</value>
+  </data>
+  <data name="Recovery.KeepOriginalSummary" xml:space="preserve">
+    <value>Il file originale è stato mantenuto intatto e i file temporanei di migrazione sono stati rimossi.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackExplanation" xml:space="preserve">
+    <value>Il file di destinazione non corrisponde più al risultato verificato della migrazione, ma la copia originale verificata è intatta.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackHeadline" xml:space="preserve">
+    <value>File di destinazione incoerente dopo la sostituzione</value>
+  </data>
+  <data name="Recovery.NeedsRollbackRisk" xml:space="preserve">
+    <value>Durante il ripristino dell’originale, eventuali file di destinazione imprevisti vengono prima spostati a parte senza sovrascriverli.</value>
+  </data>
+  <data name="Recovery.NoneExplanation" xml:space="preserve">
+    <value>Nessuna migrazione interrotta o file residuo rilevato per questo documento.</value>
+  </data>
+  <data name="Recovery.NoneHeadline" xml:space="preserve">
+    <value>Nessun ripristino necessario</value>
+  </data>
+  <data name="Recovery.OrphanedExplanation" xml:space="preserve">
+    <value>Sono stati trovati file temporanei o di sostituzione associati a questo documento senza un registro di migrazione. Nessun file è stato eliminato automaticamente.</value>
+  </data>
+  <data name="Recovery.OrphanedHeadline" xml:space="preserve">
+    <value>Rilevati file di ripristino orfani</value>
+  </data>
+  <data name="Recovery.PreservedFilesHeading" xml:space="preserve">
+    <value>File conservati e verificati su disco</value>
+  </data>
+  <data name="Recovery.PreservedSummary" xml:space="preserve">
+    <value>Tutti i file sono stati conservati intatti per l’ispezione manuale.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayExplanation" xml:space="preserve">
+    <value>Un file protetto MONETASE non deve mai essere accompagnato da file journal SQLite (-wal, -shm o -journal). Nessun file è stato eliminato automaticamente.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayHeadline" xml:space="preserve">
+    <value>File SQLite imprevisti accanto a un documento protetto</value>
+  </data>
+  <data name="Recovery.RestoredOriginalSummary" xml:space="preserve">
+    <value>Il file originale verificato è stato ripristinato nella sua posizione iniziale.</value>
+  </data>
+  <data name="Recovery.RisksHeading" xml:space="preserve">
+    <value>Garanzie e avvertenze</value>
+  </data>
+  <data name="Recovery.RolledBackSummary" xml:space="preserve">
+    <value>Ripristino al file originale verificato completato.</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>Moneta — Ripristino documento</value>
+  </data>
+  <data name="TransferWindow.DeclaredRateLine" xml:space="preserve">
+    <value>Tasso dichiarato: 1 {0} = {1} {2}</value>
+  </data>
+  <data name="TransferWindow.RoundingDifference" xml:space="preserve">
+    <value>Differenza di arrotondamento valutario: {0} (gli importi registrati restano definitivi)</value>
   </data>
 </root>

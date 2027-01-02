@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -9579,5 +9579,327 @@ Beide boekingen en bijbehorende kosten worden samen verwijderd. Reeds opgeslagen
   </data>
   <data name="MainWindow.StatusStartHint" xml:space="preserve">
     <value>Bestand → Nieuw document of Openen om te beginnen</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedLegacyFolder" xml:space="preserve">
+    <value>Verouderde beveiligde map (alleen-lezen)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedPriorPassword" xml:space="preserve">
+    <value>Vorig wachtwoord (bewaard, controleerbaar met het vorige wachtwoord)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedUnverified" xml:space="preserve">
+    <value>Niet geverifieerd of beschadigd (uit voorzorg bewaard)</value>
+  </data>
+  <data name="Investments.SplitCashInLieu" xml:space="preserve">
+    <value>Contante vergoeding voor fracties</value>
+  </data>
+  <data name="Migration.BackupLocationLabel" xml:space="preserve">
+    <value>Locatie van de back-up vóór migratie</value>
+  </data>
+  <data name="Migration.BlockedAccessDenied" xml:space="preserve">
+    <value>Schrijftoegang tot het oorspronkelijke bestand geweigerd.</value>
+  </data>
+  <data name="Migration.BlockedBackupDirNotWritable" xml:space="preserve">
+    <value>De back-upmap is niet schrijfbaar.</value>
+  </data>
+  <data name="Migration.BlockedDirectoryNotWritable" xml:space="preserve">
+    <value>De doelmap staat het maken of vervangen van bestanden niet toe.</value>
+  </data>
+  <data name="Migration.BlockedDiskSpace" xml:space="preserve">
+    <value>Onvoldoende schijfruimte voor een veilige migratie ter plaatse (vereist: {0}, beschikbaar: {1}).</value>
+  </data>
+  <data name="Migration.BlockedLocked" xml:space="preserve">
+    <value>Het bestand is vergrendeld of in gebruik door een ander programma.</value>
+  </data>
+  <data name="Migration.BlockedNotice" xml:space="preserve">
+    <value>Migratie ter plaatse is onder de huidige omstandigheden niet mogelijk</value>
+  </data>
+  <data name="Migration.BlockedReadOnly" xml:space="preserve">
+    <value>Het bestand heeft het kenmerk Alleen-lezen.</value>
+  </data>
+  <data name="Migration.CleanupDelayed" xml:space="preserve">
+    <value>De migratie is geslaagd en geverifieerd, maar een tijdelijk bestand kon nog niet worden verwijderd ({0}).</value>
+  </data>
+  <data name="Migration.CompletedNotice" xml:space="preserve">
+    <value>Document ter plaatse gemigreerd en geverifieerd. Voorafgaande back-up bewaard in: {0}</value>
+  </data>
+  <data name="Migration.CopyButton" xml:space="preserve">
+    <value>Migreren naar een _nieuwe kopie…</value>
+  </data>
+  <data name="Migration.GuaranteesBody" xml:space="preserve">
+    <value>Vóór elke wijziging maakt en verifieert Moneta een volledige voorafgaande back-up, die ten minste 30 dagen wordt bewaard en totdat er een onafhankelijke geverifieerde back-up in het nieuwe formaat bestaat. Het gemigreerde bestand wordt tijdelijk gevalideerd voordat het origineel wordt vervangen.</value>
+  </data>
+  <data name="Migration.Heading" xml:space="preserve">
+    <value>Documentformaat bijwerken</value>
+  </data>
+  <data name="Migration.InPlaceButton" xml:space="preserve">
+    <value>Ter plaatse _migreren</value>
+  </data>
+  <data name="Migration.PathLabel" xml:space="preserve">
+    <value>Financieel document</value>
+  </data>
+  <data name="Migration.Step.CheckDiskSpace" xml:space="preserve">
+    <value>Beschikbare schijfruimte controleren…</value>
+  </data>
+  <data name="Migration.Step.CheckPermissionsAndLocks" xml:space="preserve">
+    <value>Machtigingen en bestandsvergrendelingen controleren…</value>
+  </data>
+  <data name="Migration.Step.CleanTemporaryFiles" xml:space="preserve">
+    <value>Tijdelijke migratiebestanden opruimen…</value>
+  </data>
+  <data name="Migration.Step.Complete" xml:space="preserve">
+    <value>Migratie voltooid en geverifieerd.</value>
+  </data>
+  <data name="Migration.Step.CreateAndVerifyPreMigrationBackup" xml:space="preserve">
+    <value>Voorafgaande back-up maken en verifiëren…</value>
+  </data>
+  <data name="Migration.Step.IdentifySource" xml:space="preserve">
+    <value>Bronformaat en schema identificeren…</value>
+  </data>
+  <data name="Migration.Step.PrepareTemporaryWorkspace" xml:space="preserve">
+    <value>Tijdelijk migratiebestand voorbereiden…</value>
+  </data>
+  <data name="Migration.Step.ReplaceOriginalFile" xml:space="preserve">
+    <value>Oorspronkelijk bestand veilig vervangen…</value>
+  </data>
+  <data name="Migration.Step.RunTransactionalMigration" xml:space="preserve">
+    <value>Transactionele schemamigratie uitvoeren…</value>
+  </data>
+  <data name="Migration.Step.ValidateStructureAndData" xml:space="preserve">
+    <value>Databasestructuur en gegevensbehoud valideren…</value>
+  </data>
+  <data name="Migration.Step.VerifyFinalFile" xml:space="preserve">
+    <value>Definitieve bestand controleren…</value>
+  </data>
+  <data name="Migration.Summary" xml:space="preserve">
+    <value>Dit document gebruikt schema {0} en moet worden bijgewerkt naar schema {1}.</value>
+  </data>
+  <data name="Migration.Title" xml:space="preserve">
+    <value>Moneta — Documentmigratie</value>
+  </data>
+  <data name="PreMigration.CannotDeleteUnverified" xml:space="preserve">
+    <value>Kan een niet-geverifieerde of beschadigde back-up vóór migratie niet verwijderen.</value>
+  </data>
+  <data name="PreMigration.DeleteButton" xml:space="preserve">
+    <value>Back-up vóór migratie _verwijderen…</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmBody" xml:space="preserve">
+    <value>Deze back-up vóór migratie ({0}, gemaakt op {1}) definitief verwijderen?
+
+Bestand: {2}
+
+Aan beide bewaarvoorwaarden (minimaal 30 dagen en een onafhankelijke geverifieerde back-up in het nieuwe formaat) is voldaan. Deze actie kan niet ongedaan worden gemaakt.</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmTitle" xml:space="preserve">
+    <value>Back-up vóór migratie expliciet verwijderen</value>
+  </data>
+  <data name="PreMigration.DeletedNotice" xml:space="preserve">
+    <value>Back-up vóór migratie op verzoek verwijderd.</value>
+  </data>
+  <data name="PreMigration.ExplicitConfirmationRequired" xml:space="preserve">
+    <value>Uitdrukkelijke bevestiging van de gebruiker is vereist om een back-up vóór migratie te verwijderen.</value>
+  </data>
+  <data name="PreMigration.InvalidMetadata" xml:space="preserve">
+    <value>Metagegevens van back-up vóór migratie ontbreken of zijn ongeldig (uit voorzorg bewaard)</value>
+  </data>
+  <data name="PreMigration.NewFormatBackupRequired" xml:space="preserve">
+    <value>Verwijderen geblokkeerd: geen onafhankelijke geverifieerde back-up in het nieuwe formaat gevonden.</value>
+  </data>
+  <data name="PreMigration.NotEligibleForDeletion" xml:space="preserve">
+    <value>Deze back-up vóór migratie komt nog niet in aanmerking voor verwijdering.</value>
+  </data>
+  <data name="PreMigration.RetentionAgeNotMet" xml:space="preserve">
+    <value>Verwijderen geblokkeerd: de minimale bewaartermijn van 30 dagen is nog niet verstreken (nog {0} dag(en)).</value>
+  </data>
+  <data name="PreMigration.RoleLabel" xml:space="preserve">
+    <value>Back-up vóór migratie</value>
+  </data>
+  <data name="PreMigration.SectionTitle" xml:space="preserve">
+    <value>Back-ups vóór migratie</value>
+  </data>
+  <data name="PreMigration.StatusCorrupt" xml:space="preserve">
+    <value>Beschadigd of gewijzigd (uit voorzorg bewaard)</value>
+  </data>
+  <data name="PreMigration.StatusEligible" xml:space="preserve">
+    <value>Geverifieerd · Komt in aanmerking voor verwijdering (≥ 30 dagen en geverifieerde back-up in nieuw formaat)</value>
+  </data>
+  <data name="PreMigration.StatusInaccessible" xml:space="preserve">
+    <value>Niet toegankelijk (leesfout of omgeleide koppeling)</value>
+  </data>
+  <data name="PreMigration.StatusMissing" xml:space="preserve">
+    <value>Back-upbestand ontbreekt of is verplaatst</value>
+  </data>
+  <data name="PreMigration.StatusWaitingAge" xml:space="preserve">
+    <value>Geverifieerd · Nog {0} dag(en) bewaard (geverifieerde back-up in nieuw formaat aanwezig)</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBackup" xml:space="preserve">
+    <value>Geverifieerd · 30 dagen verstreken, wacht op onafhankelijke geverifieerde back-up in nieuw formaat</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBoth" xml:space="preserve">
+    <value>Geverifieerd · Bewaard (nog {0} dag(en) en geverifieerde back-up in nieuw formaat vereist)</value>
+  </data>
+  <data name="PreMigration.UnknownFilesPresent" xml:space="preserve">
+    <value>De back-upmap bevat onbekende bestanden; verwijderen is uit veiligheid geweigerd.</value>
+  </data>
+  <data name="PreMigration.VerificationMismatch" xml:space="preserve">
+    <value>De back-up vóór migratie komt niet meer overeen met de geverifieerde vingerafdruk.</value>
+  </data>
+  <data name="Recovery.Action.CopyArtifactToNewFile" xml:space="preserve">
+    <value>Het hierboven geselecteerde bestand naar een nieuwe locatie kopiëren (alle bestaande bestanden blijven ongewijzigd)</value>
+  </data>
+  <data name="Recovery.Action.FinalizeMigratedFile" xml:space="preserve">
+    <value>Gemigreerd bestand verifiëren en tijdelijke opruiming voltooien (voorafgaande back-up blijft bewaard)</value>
+  </data>
+  <data name="Recovery.Action.KeepOriginalAndCleanTemp" xml:space="preserve">
+    <value>Oorspronkelijk bestand ongewijzigd behouden en alleen tijdelijke migratiebestanden verwijderen (aanbevolen)</value>
+  </data>
+  <data name="Recovery.Action.PreserveAllForManualInspection" xml:space="preserve">
+    <value>Alle bestanden behouden zoals ze zijn zonder iets te wijzigen of te verwijderen</value>
+  </data>
+  <data name="Recovery.Action.RestoreOriginalFromSwapBackup" xml:space="preserve">
+    <value>Oorspronkelijk bestand herstellen vanuit de geverifieerde back-up vóór vervanging</value>
+  </data>
+  <data name="Recovery.Action.RollbackToOriginal" xml:space="preserve">
+    <value>Terugdraaien naar het oorspronkelijke bestand (verwijdert het nieuwe schemabestand)</value>
+  </data>
+  <data name="Recovery.ActionHeading" xml:space="preserve">
+    <value>Kies een herstelactie</value>
+  </data>
+  <data name="Recovery.ActionNotAllowed" xml:space="preserve">
+    <value>Deze herstelactie is niet geldig voor de geverifieerde bestandsstatus op schijf.</value>
+  </data>
+  <data name="Recovery.AfterSwapExplanation" xml:space="preserve">
+    <value>Het gemigreerde bestand staat al op zijn plaats, maar de laatste controle of opruiming werd onderbroken. De back-up vóór vervanging is nog aanwezig.</value>
+  </data>
+  <data name="Recovery.AfterSwapHeadline" xml:space="preserve">
+    <value>Migratie direct na vervanging onderbroken</value>
+  </data>
+  <data name="Recovery.AfterSwapRisk" xml:space="preserve">
+    <value>Voltooien verifieert het gemigreerde bestand volledig voordat de tijdelijke kopie wordt verwijderd. De back-up vóór migratie blijft minimaal 30 dagen bewaard.</value>
+  </data>
+  <data name="Recovery.AmbiguousExplanation" xml:space="preserve">
+    <value>Er zijn meerdere bestanden of afwijkende vingerafdrukken gevonden. Moneta kiest nooit automatisch op datum en verwijdert geen mogelijk herstelbare bestanden.</value>
+  </data>
+  <data name="Recovery.AmbiguousHeadline" xml:space="preserve">
+    <value>Onduidelijke herstelstatus: expliciete keuze vereist</value>
+  </data>
+  <data name="Recovery.AmbiguousRisk" xml:space="preserve">
+    <value>Alle bestaande bestanden blijven op schijf bewaard. U kunt elk bestand naar een nieuwe locatie kopiëren om het veilig te inspecteren.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableExplanation" xml:space="preserve">
+    <value>Een eerdere migratie werd onderbroken voordat het oorspronkelijke bestand werd gewijzigd. De SHA-256-vingerafdruk komt overeen met de oorspronkelijke staat.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableHeadline" xml:space="preserve">
+    <value>Migratie vóór vervanging onderbroken (origineel intact)</value>
+  </data>
+  <data name="Recovery.BeforeSwapRisk" xml:space="preserve">
+    <value>Opruimen verwijdert alleen het tijdelijke bestand en het migratielogboek. Het oorspronkelijke document en eventuele voorafgaande back-ups blijven onaangeroerd.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedExplanation" xml:space="preserve">
+    <value>Het tijdelijke gemigreerde bestand en de voorafgaande back-up zijn geverifieerd, maar de vervanging van het origineel is nog niet gestart. Het origineel is intact.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedHeadline" xml:space="preserve">
+    <value>Migratie vlak voor vervanging onderbroken (origineel intact)</value>
+  </data>
+  <data name="Recovery.CleanupExplanation" xml:space="preserve">
+    <value>De migratie en eindcontrole zijn al geslaagd, maar de tijdelijke vervangingsbestanden zijn nog niet opgeruimd.</value>
+  </data>
+  <data name="Recovery.CleanupHeadline" xml:space="preserve">
+    <value>Laatste migratie-opruiming in behandeling</value>
+  </data>
+  <data name="Recovery.CleanupRisk" xml:space="preserve">
+    <value>Alleen de tijdelijke vervangingsbestanden en het logboek worden verwijderd na hercontrole. De voorafgaande back-up blijft bewaard.</value>
+  </data>
+  <data name="Recovery.ColPath" xml:space="preserve">
+    <value>Volledig pad</value>
+  </data>
+  <data name="Recovery.ColRole" xml:space="preserve">
+    <value>Rol</value>
+  </data>
+  <data name="Recovery.ColSize" xml:space="preserve">
+    <value>Grootte</value>
+  </data>
+  <data name="Recovery.ColStatus" xml:space="preserve">
+    <value>Geverifieerde status</value>
+  </data>
+  <data name="Recovery.CopiedSummary" xml:space="preserve">
+    <value>Kopie gemaakt en geverifieerd zonder originelen te wijzigen: {0}</value>
+  </data>
+  <data name="Recovery.CopyDialogTitle" xml:space="preserve">
+    <value>Herstelbestand kopiëren</value>
+  </data>
+  <data name="Recovery.CorruptJournalExplanation" xml:space="preserve">
+    <value>Er staat een migratielogboek naast het document, maar dit is onleesbaar of ongeldig. Alle bestanden op schijf zijn onaangeroerd gebleven.</value>
+  </data>
+  <data name="Recovery.CorruptJournalHeadline" xml:space="preserve">
+    <value>Ongeldig of beschadigd migratielogboek</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingExplanation" xml:space="preserve">
+    <value>De migratie werd onderbroken tijdens het vervangen van het bestand. Het doelbestand ontbreekt, maar de geverifieerde back-up van het origineel is intact.</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingHeadline" xml:space="preserve">
+    <value>Migratie onderbroken tijdens bestandsvervanging</value>
+  </data>
+  <data name="Recovery.DuringSwapRisk" xml:space="preserve">
+    <value>De aanbevolen actie herstelt uw geverifieerde oorspronkelijke bestand zonder gegevensverlies. De voorafgaande back-up blijft ook bewaard.</value>
+  </data>
+  <data name="Recovery.ExecuteButton" xml:space="preserve">
+    <value>Geselecteerde actie _uitvoeren</value>
+  </data>
+  <data name="Recovery.FinalizedSummary" xml:space="preserve">
+    <value>Het gemigreerde bestand is geverifieerd en tijdelijke bestanden zijn opgeruimd.</value>
+  </data>
+  <data name="Recovery.KeepOriginalSummary" xml:space="preserve">
+    <value>Het oorspronkelijke bestand is behouden en tijdelijke migratiebestanden zijn verwijderd.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackExplanation" xml:space="preserve">
+    <value>Het doelbestand komt niet meer overeen met het geverifieerde migratieresultaat, maar de geverifieerde back-up vóór vervanging is intact.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackHeadline" xml:space="preserve">
+    <value>Doelbestand inconsistent na vervanging</value>
+  </data>
+  <data name="Recovery.NeedsRollbackRisk" xml:space="preserve">
+    <value>Bij het herstellen van het origineel wordt een onverwacht doelbestand eerst apart gezet in plaats van overschreven.</value>
+  </data>
+  <data name="Recovery.NoneExplanation" xml:space="preserve">
+    <value>Er zijn geen onderbroken migraties of achtergebleven herstelbestanden gevonden voor dit document.</value>
+  </data>
+  <data name="Recovery.NoneHeadline" xml:space="preserve">
+    <value>Geen herstel nodig</value>
+  </data>
+  <data name="Recovery.OrphanedExplanation" xml:space="preserve">
+    <value>Er zijn tijdelijke of vervangingsbestanden bij dit document gevonden zonder migratielogboek. Er zijn geen bestanden automatisch verwijderd.</value>
+  </data>
+  <data name="Recovery.OrphanedHeadline" xml:space="preserve">
+    <value>Verweesde herstelbestanden gedetecteerd</value>
+  </data>
+  <data name="Recovery.PreservedFilesHeading" xml:space="preserve">
+    <value>Bewaard gebleven en gecontroleerde bestanden op schijf</value>
+  </data>
+  <data name="Recovery.PreservedSummary" xml:space="preserve">
+    <value>Alle bestanden zijn onaangeroerd bewaard voor handmatige inspectie.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayExplanation" xml:space="preserve">
+    <value>Een beveiligd MONETASE-bestand mag nooit bijbehorende SQLite-logbestanden (-wal, -shm of -journal) hebben. Er zijn geen bestanden automatisch verwijderd.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayHeadline" xml:space="preserve">
+    <value>Onverwachte SQLite-bestanden naast een beveiligd document</value>
+  </data>
+  <data name="Recovery.RestoredOriginalSummary" xml:space="preserve">
+    <value>Het geverifieerde oorspronkelijke bestand is op zijn oorspronkelijke locatie hersteld.</value>
+  </data>
+  <data name="Recovery.RisksHeading" xml:space="preserve">
+    <value>Waarborgen en aandachtspunten</value>
+  </data>
+  <data name="Recovery.RolledBackSummary" xml:space="preserve">
+    <value>Teruggedraaid naar het geverifieerde oorspronkelijke bestand.</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>Moneta — Documentherstel</value>
+  </data>
+  <data name="TransferWindow.DeclaredRateLine" xml:space="preserve">
+    <value>Opgegeven koers: 1 {0} = {1} {2}</value>
+  </data>
+  <data name="TransferWindow.RoundingDifference" xml:space="preserve">
+    <value>Afrondingsverschil valuta: {0} (vastgelegde bedragen blijven leidend)</value>
   </data>
 </root>

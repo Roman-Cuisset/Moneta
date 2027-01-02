@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -9579,5 +9579,327 @@ Her iki hareket ve ilgili ücretler birlikte kaldırılacaktır. Önceden kayded
   </data>
   <data name="MainWindow.StatusStartHint" xml:space="preserve">
     <value>Başlamak için Dosya → Yeni veya Aç</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedLegacyFolder" xml:space="preserve">
+    <value>Eski korumalı klasör (salt okunur)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedPriorPassword" xml:space="preserve">
+    <value>Önceki parola (korundu, önceki parolayla doğrulanabilir)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedUnverified" xml:space="preserve">
+    <value>Doğrulanmadı veya hasarlı (tedbiren korundu)</value>
+  </data>
+  <data name="Investments.SplitCashInLieu" xml:space="preserve">
+    <value>Kesirli paylar için nakit uzlaşma</value>
+  </data>
+  <data name="Migration.BackupLocationLabel" xml:space="preserve">
+    <value>Geçiş öncesi yedekleme konumu</value>
+  </data>
+  <data name="Migration.BlockedAccessDenied" xml:space="preserve">
+    <value>Özgün dosya için yazma erişimi reddedildi.</value>
+  </data>
+  <data name="Migration.BlockedBackupDirNotWritable" xml:space="preserve">
+    <value>Yedekleme dizini yazılabilir değil.</value>
+  </data>
+  <data name="Migration.BlockedDirectoryNotWritable" xml:space="preserve">
+    <value>Hedef dizin dosya oluşturmaya veya değiştirmeye izin vermiyor.</value>
+  </data>
+  <data name="Migration.BlockedDiskSpace" xml:space="preserve">
+    <value>Güvenli yerinde geçiş için yeterli disk alanı yok (gerekli: {0}, kullanılabilir: {1}).</value>
+  </data>
+  <data name="Migration.BlockedLocked" xml:space="preserve">
+    <value>Dosya kilitli veya başka bir uygulama tarafından kullanılıyor.</value>
+  </data>
+  <data name="Migration.BlockedNotice" xml:space="preserve">
+    <value>Mevcut koşullarda yerinde geçiş güvenli biçimde yapılamıyor</value>
+  </data>
+  <data name="Migration.BlockedReadOnly" xml:space="preserve">
+    <value>Dosya salt okunur olarak işaretlenmiş.</value>
+  </data>
+  <data name="Migration.CleanupDelayed" xml:space="preserve">
+    <value>Geçiş başarıyla tamamlandı ve doğrulandı, ancak geçici bir dosya henüz silinemedi ({0}).</value>
+  </data>
+  <data name="Migration.CompletedNotice" xml:space="preserve">
+    <value>Belge yerinde geçirildi ve doğrulandı. Geçiş öncesi yedek korundu: {0}</value>
+  </data>
+  <data name="Migration.CopyButton" xml:space="preserve">
+    <value>_Yeni bir kopyaya geçir…</value>
+  </data>
+  <data name="Migration.GuaranteesBody" xml:space="preserve">
+    <value>Herhangi bir değişiklik yapmadan önce Moneta, en az 30 gün boyunca ve yeni biçimde bağımsız olarak doğrulanmış bir yedek oluşana kadar saklanan tam bir geçiş öncesi yedek oluşturur ve doğrular. Geçirilen dosya, özgün dosyanın yerini almadan önce geçici konumda doğrulanır.</value>
+  </data>
+  <data name="Migration.Heading" xml:space="preserve">
+    <value>Belge biçimini güncelle</value>
+  </data>
+  <data name="Migration.InPlaceButton" xml:space="preserve">
+    <value>_Yerinde geçir</value>
+  </data>
+  <data name="Migration.PathLabel" xml:space="preserve">
+    <value>Finansal belge</value>
+  </data>
+  <data name="Migration.Step.CheckDiskSpace" xml:space="preserve">
+    <value>Kullanılabilir disk alanı denetleniyor…</value>
+  </data>
+  <data name="Migration.Step.CheckPermissionsAndLocks" xml:space="preserve">
+    <value>İzinler ve dosya kilitleri denetleniyor…</value>
+  </data>
+  <data name="Migration.Step.CleanTemporaryFiles" xml:space="preserve">
+    <value>Geçici geçiş dosyaları temizleniyor…</value>
+  </data>
+  <data name="Migration.Step.Complete" xml:space="preserve">
+    <value>Geçiş tamamlandı ve doğrulandı.</value>
+  </data>
+  <data name="Migration.Step.CreateAndVerifyPreMigrationBackup" xml:space="preserve">
+    <value>Geçiş öncesi yedek oluşturuluyor ve doğrulanıyor…</value>
+  </data>
+  <data name="Migration.Step.IdentifySource" xml:space="preserve">
+    <value>Kaynak biçim ve şema tanımlanıyor…</value>
+  </data>
+  <data name="Migration.Step.PrepareTemporaryWorkspace" xml:space="preserve">
+    <value>Geçici geçiş dosyası hazırlanıyor…</value>
+  </data>
+  <data name="Migration.Step.ReplaceOriginalFile" xml:space="preserve">
+    <value>Özgün dosya güvenli biçimde değiştiriliyor…</value>
+  </data>
+  <data name="Migration.Step.RunTransactionalMigration" xml:space="preserve">
+    <value>İşlemsel şema geçişi yürütülüyor…</value>
+  </data>
+  <data name="Migration.Step.ValidateStructureAndData" xml:space="preserve">
+    <value>Veritabanı yapısı ve veri bütünlüğü doğrulanıyor…</value>
+  </data>
+  <data name="Migration.Step.VerifyFinalFile" xml:space="preserve">
+    <value>Yayımlanan son dosya doğrulanıyor…</value>
+  </data>
+  <data name="Migration.Summary" xml:space="preserve">
+    <value>Bu belge şema {0} kullanıyor ve şema {1} sürümüne yükseltilmesi gerekiyor.</value>
+  </data>
+  <data name="Migration.Title" xml:space="preserve">
+    <value>Moneta — Belge geçişi</value>
+  </data>
+  <data name="PreMigration.CannotDeleteUnverified" xml:space="preserve">
+    <value>Doğrulanmamış veya hasarlı geçiş öncesi yedek silinemez.</value>
+  </data>
+  <data name="PreMigration.DeleteButton" xml:space="preserve">
+    <value>Geçiş öncesi yedeği _sil…</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmBody" xml:space="preserve">
+    <value>Bu geçiş öncesi yedek kalıcı olarak silinsin mi ({0}, oluşturma: {1})?
+
+Dosya: {2}
+
+Her iki saklama koşulu da (en az 30 gün geçmesi ve yeni biçimde bağımsız doğrulanmış yedek bulunması) sağlanmıştır. Bu işlem geri alınamaz.</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmTitle" xml:space="preserve">
+    <value>Geçiş öncesi yedeği açıkça sil</value>
+  </data>
+  <data name="PreMigration.DeletedNotice" xml:space="preserve">
+    <value>Geçiş öncesi yedek talebiniz üzerine silindi.</value>
+  </data>
+  <data name="PreMigration.ExplicitConfirmationRequired" xml:space="preserve">
+    <value>Geçiş öncesi yedeği silmek için açık kullanıcı onayı gereklidir.</value>
+  </data>
+  <data name="PreMigration.InvalidMetadata" xml:space="preserve">
+    <value>Geçiş öncesi yedek meta verileri eksik veya geçersiz (tedbiren korundu)</value>
+  </data>
+  <data name="PreMigration.NewFormatBackupRequired" xml:space="preserve">
+    <value>Silme engellendi: yeni biçimde bağımsız olarak doğrulanmış bir yedek bulunamadı.</value>
+  </data>
+  <data name="PreMigration.NotEligibleForDeletion" xml:space="preserve">
+    <value>Bu geçiş öncesi yedek henüz açık silme için uygun değil.</value>
+  </data>
+  <data name="PreMigration.RetentionAgeNotMet" xml:space="preserve">
+    <value>Silme engellendi: 30 günlük asgari saklama süresi henüz dolmadı ({0} gün kaldı).</value>
+  </data>
+  <data name="PreMigration.RoleLabel" xml:space="preserve">
+    <value>Geçiş öncesi yedek</value>
+  </data>
+  <data name="PreMigration.SectionTitle" xml:space="preserve">
+    <value>Geçiş öncesi yedekler</value>
+  </data>
+  <data name="PreMigration.StatusCorrupt" xml:space="preserve">
+    <value>Bozuk veya değiştirilmiş (tedbiren korundu)</value>
+  </data>
+  <data name="PreMigration.StatusEligible" xml:space="preserve">
+    <value>Doğrulandı · Açık silme için uygun (≥ 30 gün ve yeni biçimde doğrulanmış yedek)</value>
+  </data>
+  <data name="PreMigration.StatusInaccessible" xml:space="preserve">
+    <value>Erişilemiyor (okuma hatası veya yönlendirilmiş bağlantı)</value>
+  </data>
+  <data name="PreMigration.StatusMissing" xml:space="preserve">
+    <value>Yedek arşiv dosyası eksik veya taşınmış</value>
+  </data>
+  <data name="PreMigration.StatusWaitingAge" xml:space="preserve">
+    <value>Doğrulandı · {0} gün daha korunuyor (yeni biçimde doğrulanmış yedek mevcut)</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBackup" xml:space="preserve">
+    <value>Doğrulandı · 30 gün doldu, yeni biçimde bağımsız doğrulanmış yedek bekleniyor</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBoth" xml:space="preserve">
+    <value>Doğrulandı · Korunuyor ({0} gün kaldı ve yeni biçimde doğrulanmış yedek gerekli)</value>
+  </data>
+  <data name="PreMigration.UnknownFilesPresent" xml:space="preserve">
+    <value>Yedek klasöründe tanınmayan dosyalar var; veri kaybını önlemek için silme reddedildi.</value>
+  </data>
+  <data name="PreMigration.VerificationMismatch" xml:space="preserve">
+    <value>Geçiş öncesi yedek artık doğrulanmış parmak iziyle eşleşmiyor.</value>
+  </data>
+  <data name="Recovery.Action.CopyArtifactToNewFile" xml:space="preserve">
+    <value>Yukarıda seçilen dosyayı yeni bir konuma kopyala (mevcut dosyalara dokunulmaz)</value>
+  </data>
+  <data name="Recovery.Action.FinalizeMigratedFile" xml:space="preserve">
+    <value>Geçirilen dosyayı doğrula ve geçici temizliği tamamla (geçiş öncesi yedek korunur)</value>
+  </data>
+  <data name="Recovery.Action.KeepOriginalAndCleanTemp" xml:space="preserve">
+    <value>Özgün dosyayı koru ve yalnızca geçici geçiş dosyalarını kaldır (önerilen)</value>
+  </data>
+  <data name="Recovery.Action.PreserveAllForManualInspection" xml:space="preserve">
+    <value>Hiçbir şeyi değiştirmeden veya silmeden tüm dosyaları olduğu gibi koru</value>
+  </data>
+  <data name="Recovery.Action.RestoreOriginalFromSwapBackup" xml:space="preserve">
+    <value>Özgün dosyayı doğrulanmış değişim öncesi yedekten geri yükle</value>
+  </data>
+  <data name="Recovery.Action.RollbackToOriginal" xml:space="preserve">
+    <value>Özgün dosyaya geri dön (değiştirilen yeni şema dosyasını iptal eder)</value>
+  </data>
+  <data name="Recovery.ActionHeading" xml:space="preserve">
+    <value>Bir kurtarma işlemi seçin</value>
+  </data>
+  <data name="Recovery.ActionNotAllowed" xml:space="preserve">
+    <value>Bu kurtarma işlemi diskteki doğrulanmış dosya durumu için geçerli değil.</value>
+  </data>
+  <data name="Recovery.AfterSwapExplanation" xml:space="preserve">
+    <value>Geçirilen dosya zaten yerinde, ancak son doğrulama veya temizlik kesintiye uğradı. Değişim öncesi özgün yedek hâlâ korunuyor.</value>
+  </data>
+  <data name="Recovery.AfterSwapHeadline" xml:space="preserve">
+    <value>Geçiş, değiştirme işleminden hemen sonra kesildi</value>
+  </data>
+  <data name="Recovery.AfterSwapRisk" xml:space="preserve">
+    <value>Tamamlama işlemi geçici kopyayı silmeden önce geçirilen dosyayı tamamen doğrular. Geçiş öncesi yedek en az 30 gün saklanır.</value>
+  </data>
+  <data name="Recovery.AmbiguousExplanation" xml:space="preserve">
+    <value>Birden fazla dosya veya uyumsuz parmak izleri bulundu. Moneta hiçbir zaman tarihe göre otomatik seçim yapmaz ve kurtarılabilir dosyaları silmez.</value>
+  </data>
+  <data name="Recovery.AmbiguousHeadline" xml:space="preserve">
+    <value>Belirsiz kurtarma durumu: açık karar gerekiyor</value>
+  </data>
+  <data name="Recovery.AmbiguousRisk" xml:space="preserve">
+    <value>Mevcut tüm dosyalar diskte korunmaktadır. Özgün dosyalara dokunmadan incelemek için listelenen herhangi bir dosyayı yeni bir konuma kopyalayabilirsiniz.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableExplanation" xml:space="preserve">
+    <value>Önceki geçiş, özgün dosya değiştirilmeden önce kesildi. SHA-256 parmak izi ilk durumla tam olarak eşleşiyor.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableHeadline" xml:space="preserve">
+    <value>Geçiş değiştirme öncesinde kesildi (özgün dosya sağlam)</value>
+  </data>
+  <data name="Recovery.BeforeSwapRisk" xml:space="preserve">
+    <value>Temizlik yalnızca geçici geçiş dosyasını ve günlüğü kaldırır. Özgün belge ve doğrulanmış geçiş öncesi yedek dokunulmadan kalır.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedExplanation" xml:space="preserve">
+    <value>Geçici geçirilen dosya ve geçiş öncesi yedek doğrulandı, ancak özgün dosyanın değiştirilmesi henüz başlamadı. Özgün dosya sağlam.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedHeadline" xml:space="preserve">
+    <value>Geçiş değiştirmeden hemen önce kesildi (özgün dosya sağlam)</value>
+  </data>
+  <data name="Recovery.CleanupExplanation" xml:space="preserve">
+    <value>Geçiş ve son doğrulama zaten başarıyla tamamlandı, ancak geçici değişim dosyaları henüz temizlenmedi.</value>
+  </data>
+  <data name="Recovery.CleanupHeadline" xml:space="preserve">
+    <value>Son geçiş temizliği bekleniyor</value>
+  </data>
+  <data name="Recovery.CleanupRisk" xml:space="preserve">
+    <value>Belge yeniden doğrulandıktan sonra yalnızca geçici değişim dosyaları ve günlük silinir. Geçiş öncesi yedek korunur.</value>
+  </data>
+  <data name="Recovery.ColPath" xml:space="preserve">
+    <value>Tam yol</value>
+  </data>
+  <data name="Recovery.ColRole" xml:space="preserve">
+    <value>Rol</value>
+  </data>
+  <data name="Recovery.ColSize" xml:space="preserve">
+    <value>Boyut</value>
+  </data>
+  <data name="Recovery.ColStatus" xml:space="preserve">
+    <value>Doğrulanmış durum</value>
+  </data>
+  <data name="Recovery.CopiedSummary" xml:space="preserve">
+    <value>Özgün dosyalara dokunmadan kopya oluşturuldu ve doğrulandı: {0}</value>
+  </data>
+  <data name="Recovery.CopyDialogTitle" xml:space="preserve">
+    <value>Kurtarma dosyasını kopyala</value>
+  </data>
+  <data name="Recovery.CorruptJournalExplanation" xml:space="preserve">
+    <value>Belgenin yanında bir geçiş günlüğü var ancak okunamıyor veya geçersiz. Diskteki tüm dosyalar dokunulmadan korundu.</value>
+  </data>
+  <data name="Recovery.CorruptJournalHeadline" xml:space="preserve">
+    <value>Geçersiz veya bozuk geçiş günlüğü</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingExplanation" xml:space="preserve">
+    <value>Geçiş, dosya değiştirilirken kesildi. Hedef dosya şu anda eksik ancak özgün dosyanın doğrulanmış yedeği sağlam.</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingHeadline" xml:space="preserve">
+    <value>Dosya değiştirme sırasında geçiş kesildi</value>
+  </data>
+  <data name="Recovery.DuringSwapRisk" xml:space="preserve">
+    <value>Önerilen işlem doğrulanmış özgün dosyanızı veri kaybı olmadan yerine geri yükler. Geçiş öncesi yedek de korunur.</value>
+  </data>
+  <data name="Recovery.ExecuteButton" xml:space="preserve">
+    <value>Seçilen işlemi _uygula</value>
+  </data>
+  <data name="Recovery.FinalizedSummary" xml:space="preserve">
+    <value>Geçirilen dosya doğrulandı ve geçici değişim dosyaları temizlendi.</value>
+  </data>
+  <data name="Recovery.KeepOriginalSummary" xml:space="preserve">
+    <value>Özgün dosya dokunulmadan korundu ve geçici geçiş dosyaları kaldırıldı.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackExplanation" xml:space="preserve">
+    <value>Hedef dosya artık doğrulanmış geçiş sonucuyla eşleşmiyor, ancak doğrulanmış değişim öncesi özgün yedek sağlam.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackHeadline" xml:space="preserve">
+    <value>Değiştirme sonrasında hedef dosya uyumsuzluğu</value>
+  </data>
+  <data name="Recovery.NeedsRollbackRisk" xml:space="preserve">
+    <value>Özgün dosya geri yüklenirken beklenmeyen hedef dosya üzerine yazılmadan önce ayrı bir yere alınır.</value>
+  </data>
+  <data name="Recovery.NoneExplanation" xml:space="preserve">
+    <value>Bu belge için kesintiye uğramış geçiş veya artık kurtarma dosyası algılanmadı.</value>
+  </data>
+  <data name="Recovery.NoneHeadline" xml:space="preserve">
+    <value>Kurtarma gerekmiyor</value>
+  </data>
+  <data name="Recovery.OrphanedExplanation" xml:space="preserve">
+    <value>Bu belgeyle ilişkili geçici veya değişim öncesi dosyalar geçiş günlüğü olmadan bulundu. Hiçbir dosya otomatik olarak silinmedi.</value>
+  </data>
+  <data name="Recovery.OrphanedHeadline" xml:space="preserve">
+    <value>Sahipsiz kurtarma dosyaları algılandı</value>
+  </data>
+  <data name="Recovery.PreservedFilesHeading" xml:space="preserve">
+    <value>Diskte korunan ve incelenen dosyalar</value>
+  </data>
+  <data name="Recovery.PreservedSummary" xml:space="preserve">
+    <value>Tüm dosyalar elle inceleme için dokunulmadan korundu.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayExplanation" xml:space="preserve">
+    <value>Korumalı bir MONETASE dosyasının yanında asla SQLite günlükleri (-wal, -shm veya -journal) bulunmamalıdır. Hiçbir dosya otomatik olarak silinmedi.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayHeadline" xml:space="preserve">
+    <value>Korumalı belgenin yanında beklenmeyen SQLite dosyaları</value>
+  </data>
+  <data name="Recovery.RestoredOriginalSummary" xml:space="preserve">
+    <value>Doğrulanmış özgün dosya ilk konumuna geri yüklendi.</value>
+  </data>
+  <data name="Recovery.RisksHeading" xml:space="preserve">
+    <value>Güvenceler ve notlar</value>
+  </data>
+  <data name="Recovery.RolledBackSummary" xml:space="preserve">
+    <value>Doğrulanmış özgün dosyaya geri dönüldü.</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>Moneta — Belge kurtarma</value>
+  </data>
+  <data name="TransferWindow.DeclaredRateLine" xml:space="preserve">
+    <value>Beyan edilen kur: 1 {0} = {1} {2}</value>
+  </data>
+  <data name="TransferWindow.RoundingDifference" xml:space="preserve">
+    <value>Para birimi yuvarlama farkı: {0} (kaydedilen tutarlar esas alınır)</value>
   </data>
 </root>
