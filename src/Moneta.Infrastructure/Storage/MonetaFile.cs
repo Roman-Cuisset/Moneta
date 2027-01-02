@@ -170,7 +170,10 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         finally { connection?.Dispose(); gate?.Dispose(); }
     }
 
-    private static bool HasPendingWalOrJournal(string path)
+    internal static MonetaFile AdoptOpenedPlain(string path, SqliteConnection connection, FileStream ownership, FinancialDocument snapshot) =>
+        new(path, connection, ownership, snapshot);
+
+    internal static bool HasPendingWalOrJournal(string path)
     {
         if (File.Exists(path + "-journal")) return true;
         var wal = path + "-wal";
@@ -369,7 +372,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
 
     public void Dispose() => Close(requireCheckpoint: false);
 
-    private static void EnsureNewDestination(string path)
+    internal static void EnsureNewDestination(string path)
     {
         foreach (var suffix in new[] { "", "-wal", "-shm", "-journal" })
             if (File.Exists(path + suffix) || Directory.Exists(path + suffix))

@@ -334,7 +334,7 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
         return folder;
     }
 
-    private static string Root(BackupPolicy policy)
+    internal static string Root(BackupPolicy policy)
     {
         policy.Validate();
         var destination = Path.GetFullPath(policy.Destination);
@@ -347,7 +347,7 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
         return root;
     }
 
-    private static void GuardOutsideLibrary(BackupPolicy policy, string path)
+    internal static void GuardOutsideLibrary(BackupPolicy policy, string path)
     {
         var relative = Path.GetRelativePath(Root(policy), Path.GetFullPath(path));
         if (!Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))

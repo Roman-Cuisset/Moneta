@@ -241,6 +241,10 @@ public sealed partial class MonetaFile
         _ = PublishEncrypted(file.FilePath, file.Connection, key, file.Snapshot, file.fingerprint);
     }
 
+    internal static MonetaFile AdoptOpenedProtected(string path, SqliteConnection opened, FileStream ownership,
+        FinancialDocument snapshot, ProtectionKey key, string hash) =>
+        new(path, opened, ownership, snapshot) { protection = key.Clone(), fingerprint = hash };
+
     internal static MonetaFile PublishNew(string path, ProtectionKey key, SqliteConnection db, FinancialDocument snapshot,
         Action? beforeCommit = null)
     {
