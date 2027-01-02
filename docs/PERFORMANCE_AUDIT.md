@@ -1,5 +1,20 @@
 # Audit de performances et qualification WPF — mission 9
 
+## Contrôles ciblés de la mission 58 (schéma SQLite 15 et migration sur place)
+
+Les chemins critiques modifiés en **Mission 58** (ouverture et enregistrement protégés au schéma 15, migration atomique sur place `v14 → v15` ordinaire et protégée, et index `Attachments_Transaction`) ont été mesurés en **Release** dans des processus enfants isolés (Windows 11 x64, Core i5-1235U, 32 Gio RAM, .NET 10, données synthétiques) et comparés aux références M54 et M57 ([Rapport M58](MISSION_58_REPORT.md)) :
+
+| Chemin critique (Release, processus isolé) | Corpus synthétique | Temps mesuré | Delta mémoire privée (pic) | Référence M54 / M57 |
+|---|---|---:|---:|---|
+| `OpenProtected` (schéma 15) | `48,68 Mio` (`500` ops + `3×16 Mio` PJ) | **`1 204,7 ms`** | **`+55,5 Mio` (`1,14×`)** | M54 `1,08×` · M57 `1,11×` |
+| `SaveProtected` 1 op (schéma 15) | `48,68 Mio` (`500` ops + `3×16 Mio` PJ) | **`1 075,2 ms`** | **`+110,1 Mio` (`2,26×`)** | M54 `2,31×` · M57 `2,30×` *(objectif `≤ 3,00×`)* |
+| `InPlaceMigration` ordinaire `v14 → v15` | `21,96 Mio` (`10 000` ops + `16 Mio` PJ) | **`10 564,8 ms`** | **`+27,8 Mio` (`1,27×`)** | Nouveau chemin *(sauvegarde + copie + 2× validation)* |
+| `InPlaceMigration` protégée `v14 → v15` | `48,68 Mio` (`500` ops + `3×16 Mio` PJ) | **`10 746,7 ms`** | **`+162,8 Mio` (`3,34×` à froid ; pic total `169,9 Mio`)** | Comparable au pic total `SaveProtected` (`172,9 Mio`) |
+| `InPlaceMigration` protégée `v14 → v15` | `21,96 Mio` (`10 000` ops + `16 Mio` PJ) | **`7 318,9 ms`** | **`+89,7 Mio` (`4,09×` à froid ; pic total `96,8 Mio`)** | Inclut `~24 Mio` d’amorçage runtime/SQLite/10k ops |
+| Index `Attachments_Transaction` | `10 000` ops + `16 Mio` PJ (`1 000` requêtes) | **`4,36 ms`** (`4,36 µs`/req.) | — | `SEARCH Attachments USING COVERING INDEX Attachments_Transaction (transaction_id=?)` |
+
+Aucune régression mémoire n’est observée sur le chemin critique protégé (`2,26×` vs `2,31×` en M54 / `2,30×` en M57). Le pic total de la migration protégée `48,68 Mio` (`169,9 Mio`) reste inférieur à celui d’un `SaveProtected` (`172,9 Mio`) grâce à la libération de la connexion SQLite en mémoire immédiatement après l’écriture chiffrée en flux (`WriteEncryptedNativeWithProbe`) et avant la passe de validation indépendante. *Comme pour M54/M57, ces observations locales dépendent du matériel, du disque et de l’antivirus.*
+
 ## Campagne de la mission 54 (cycle 0.9.0 Beta)
 
 Le [rapport consolidé de la mission 54](MISSION_54_REPORT.md) documente les mesures Release avant/après (`03ca1e0` → `be9068a`) sur jeux de données synthétiques isolés (1 000, 10 000 et 50 000 opérations avec pièces jointes jusqu’à 3×16 Mio, dossiers ordinaires et protégés, portefeuille 365 dates, cache de taux SQLite et défilement `UpdateWindow`), sans changement du schéma SQLite 14 ni affaiblissement cryptographique :

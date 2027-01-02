@@ -1,5 +1,12 @@
 # Formats de fichiers Moneta
 
+**Mission 58, préparation 1.0.0 Stable.** Le schéma SQLite **15** (`v14-to-v15`, `durable-format-v15`) consolide trois évolutions ciblées sans modifier `MONETASE v1`, `MONETADR v2` ni le catalogue de mise à jour `format = 1` :
+1. `Document.backup_family_id TEXT NOT NULL` : UUID canonique identifiant durablement la lignée de sauvegarde (initialisé à `Document.id` lors d’une migration depuis `v1..v14`), jamais exposé dans l’en-tête `MONETASE v1`.
+2. `Transfers.declared_rate TEXT NULL` : taux de change déclaré par l’utilisateur en représentation décimale canonique invariante (`> 0`, strictement `NULL` en même devise), conservé séparément des montants natifs exacts et du taux effectif sans recalcul rétroactif.
+3. Index `Attachments_Transaction ON Attachments(transaction_id)` : élimine le balayage linéaire lors des recherches de pièces jointes par opération.
+
+La migration atomique sur place en 12 étapes (`InPlaceMigration`), le journal d’intention `.migration.journal.json` et la récupération déterministe (`MigrationRecovery`), ainsi que la politique de conservation des sauvegardes avant migration (≥ 30 jours **ET** sauvegarde indépendante vérifiée au nouveau format) sont spécifiés dans [Pérennité du format et récupération](FORMAT_DURABILITY_AND_RECOVERY.md). Les digests de sauvegarde v15 incluent `backup_family_id` et `declared_rate` ; les anciens digests `v1..v14` conservent leur algorithme d’origine.
+
 **Mission 47, développement 0.8.0 Alpha.** Le schéma SQLite **14** ajoute `InvestmentPortfolios`, `InvestmentAssets`, `InvestmentTrades` et `InvestmentQuotes`, toutes `STRICT`. Les lignes ont un UUID et un enregistrement JSON typé, où les nombres décimaux conservent leur représentation exacte. Les opérations comportent un UUID bancaire nullable, unique et référencé à `Transactions`, ainsi qu’un indicateur indexable de conversion de capital. Le lecteur compare les projections SQL et le contenu typé, puis vérifie les relations, devises, lots et liens à l’ouverture.
 
 `v13-to-v14` ajoute les tables vides sur copie. Les dossiers protégés passent par la migration en mémoire et conservent la sauvegarde préalable chiffrée. Les certificats v14 incluent les quatre collections ordonnées. Les certificats des anciens schémas restent établis sur leur représentation historique. [Conventions d’investissement](INVESTMENTS.md)
