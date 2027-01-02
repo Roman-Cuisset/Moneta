@@ -16,7 +16,20 @@ public sealed class Mission58WpfTests
     private static void ApplyTheme(string theme)
     {
         var dicts = Application.Current.Resources.MergedDictionaries;
-        while (dicts.Count > 1) dicts.RemoveAt(dicts.Count - 1);
+        for (var i = dicts.Count - 1; i >= 0; i--)
+        {
+            var src = dicts[i].Source?.OriginalString ?? string.Empty;
+            if (src.EndsWith("/Themes/Light.xaml", StringComparison.OrdinalIgnoreCase) ||
+                src.EndsWith("/Themes/Dark.xaml", StringComparison.OrdinalIgnoreCase))
+                dicts.RemoveAt(i);
+        }
+        if (!dicts.Any(d => (d.Source?.OriginalString ?? string.Empty).EndsWith("/Themes/Controls.xaml", StringComparison.OrdinalIgnoreCase)))
+        {
+            dicts.Insert(0, new ResourceDictionary
+            {
+                Source = new Uri("/Moneta.App;component/Themes/Controls.xaml", UriKind.Relative)
+            });
+        }
         dicts.Add(new ResourceDictionary
         {
             Source = new Uri($"/Moneta.App;component/Themes/{theme}.xaml", UriKind.Relative)
