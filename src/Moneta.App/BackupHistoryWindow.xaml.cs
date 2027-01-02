@@ -47,8 +47,17 @@ public partial class BackupHistoryWindow : Window, ILockClosable
         public string SchemaTransition => Entry.Metadata is { } m ? $"v{m.SourceSchemaVersion} → v{m.TargetSchemaVersion}" : "—";
         public string Size => Entry.Metadata is { Length: > 0 } m ? AttachmentCapacity.FormatBytes(m.Length) : "—";
         public string Status { get; private set; } = entry.StatusMessage;
+        public string DisplayPath => FormatArchiveDisplayPath(Entry.ArchivePath);
         public bool IsEligibleForDeletion => Entry.Integrity == PreMigrationIntegrityStatus.Verified && Entry.Retention?.IsEligibleForExplicitDeletion == true;
         public event PropertyChangedEventHandler? PropertyChanged;
+
+        private static string FormatArchiveDisplayPath(string fullPath)
+        {
+            if (string.IsNullOrEmpty(fullPath) || fullPath.Length <= 42) return fullPath;
+            var fileName = Path.GetFileName(fullPath);
+            var parent = Path.GetFileName(Path.GetDirectoryName(fullPath)?.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) ?? string.Empty);
+            return string.IsNullOrEmpty(parent) ? $"…\\{fileName}" : $"…\\{parent}\\{fileName}";
+        }
 
         public void Report(string status)
         {
@@ -72,6 +81,8 @@ public partial class BackupHistoryWindow : Window, ILockClosable
     private readonly CancellationTokenSource _windowCts = new();
     private bool _busy;
     private bool _forceClosing;
+    private string _ordinarySummaryText = string.Empty;
+    private string _preMigrationSummaryText = string.Empty;
 
     public BackupHistoryWindow(BackupLibrary library, BackupPolicy policy, Guid backupFamilyId, string notice,
         Func<Task?> saveNow, Action cancelBackup, Func<string> describeBackup,
@@ -144,7 +155,7 @@ public partial class BackupHistoryWindow : Window, ILockClosable
             }).ToArray();
             Versions.ItemsSource = rows;
             var unverified = detailed.Count(e => e.Status == ProtectedBackupStatus.UnverifiedOrDamaged);
-            HistoryState.Text = rows.Length == 0
+            _ordinarySummaryText = rows.Length == 0
                 ? L.Get("Common.NoVersionPublishedInThisLocation")
                 : unverified > 0
                     ? L.Format("Security.BackupUnverifiedNotice", unverified)
@@ -163,7 +174,7 @@ public partial class BackupHistoryWindow : Window, ILockClosable
                 return new VersionRow(new BackupHistoryEntry(v.Generation, info, v.Path, L.Get("Security.BackupProtectedVerified")));
             }).ToArray();
             Versions.ItemsSource = rows;
-            HistoryState.Text = rows.Length == 0
+            _ordinarySummaryText = rows.Length == 0
                 ? L.Get("Common.NoVersionPublishedInThisLocation")
                 : unverified > 0
                     ? L.Format("Security.BackupUnverifiedNotice", unverified)
@@ -174,7 +185,7 @@ public partial class BackupHistoryWindow : Window, ILockClosable
         {
             var entries = await Task.Run(() => _library.History(_policy, _backupFamilyId), token);
             Versions.ItemsSource = entries.Select(entry => new VersionRow(entry)).ToArray();
-            HistoryState.Text = entries.Count == 0 ? L.Get("Common.NoVersionPublishedInThisLocation")
+            _ordinarySummaryText = entries.Count == 0 ? L.Get("Common.NoVersionPublishedInThisLocation")
                 : L.Format("BackupHistoryWindow.0VersionSCheckAVersionBeforeUsing", (entries.Count));
             if (entries.Count > 0) Versions.SelectedIndex = 0;
         }
@@ -187,12 +198,17 @@ public partial class BackupHistoryWindow : Window, ILockClosable
             PreMigrationTab.Header = pmRows.Length > 0
                 ? $"{L.Get("PreMigration.SectionTitle")} ({pmRows.Length})"
                 : L.Get("PreMigration.SectionTitle");
+            _preMigrationSummaryText = pmRows.Length == 0
+                ? L.Get("Common.NoVersionPublishedInThisLocation")
+                : L.Format("PreMigration.CountSummary", pmRows.Length);
             if (pmRows.Length > 0) PreMigrationVersions.SelectedIndex = 0;
         }
         else
         {
             PreMigrationVersions.ItemsSource = Array.Empty<PreMigrationRow>();
+            _preMigrationSummaryText = L.Get("Common.NoVersionPublishedInThisLocation");
         }
+        HistoryState.Text = IsPreMigrationTabSelected ? _preMigrationSummaryText : _ordinarySummaryText;
     }
 
     private async Task RunAsync(Func<Task> work, string message)
@@ -253,7 +269,12 @@ public partial class BackupHistoryWindow : Window, ILockClosable
         }
     }
 
-    private void HistoryTabs_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateActions();
+    private void HistoryTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_busy && ReferenceEquals(e.Source, HistoryTabs))
+            HistoryState.Text = IsPreMigrationTabSelected ? _preMigrationSummaryText : _ordinarySummaryText;
+        UpdateActions();
+    }
     private void Versions_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateActions();
     private void PreMigrationVersions_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateActions();
     private async void Reload_Click(object sender, RoutedEventArgs e) => await RunAsync(LoadVersionsAsync, L.Get("BackupHistoryWindow.ReadingHistory"));

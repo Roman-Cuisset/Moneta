@@ -9902,4 +9902,37 @@ Obě podmínky uchování (nejméně 30 dní a nezávislá ověřená záloha v 
   <data name="TransferWindow.RoundingDifference" xml:space="preserve">
     <value>Rozdíl zaokrouhlení měny: {0} (zaznamenané částky zůstávají rozhodující)</value>
   </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>Uchováno záloh před migrací: {0} (minimální uchování: 30 dnů a ověřená záloha v novém formátu).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Hlavní soubor</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Dočasný migrovaný soubor</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Kopie před nahrazením</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Záloha před migrací</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Nečitelný žurnál migrace</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Zbytkový pomocný soubor</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Osiřelý soubor migrace</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Neúplný dočasný soubor</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Artefakt migrace</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Neočekávaný soubor</value>
+  </data>
 </root>

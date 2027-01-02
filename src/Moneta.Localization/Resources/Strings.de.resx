@@ -9902,4 +9902,37 @@ Beide Aufbewahrungsbedingungen (mindestens 30 Tage und unabhängige geprüfte Si
   <data name="TransferWindow.RoundingDifference" xml:space="preserve">
     <value>Währungsrundungsdifferenz: {0} (erfasste Beträge bleiben maßgeblich)</value>
   </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>{0} Sicherung(en) vor der Migration aufbewahrt (mindestens 30 Tage und geprüfte Sicherung im neuen Format).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Hauptdatei</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Temporäre migrierte Datei</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Sicherung vor Ersetzung</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Sicherung vor Migration</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Unlesbares Migrationsprotokoll</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Verbliebene Begleitdatei</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Verwaiste Migrationsdatei</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Unvollständige temporäre Datei</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Migrationsartefakt</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Unerwartete Datei</value>
+  </data>
 </root>

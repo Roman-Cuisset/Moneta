@@ -9902,4 +9902,37 @@ Aan beide bewaarvoorwaarden (minimaal 30 dagen en een onafhankelijke geverifieer
   <data name="TransferWindow.RoundingDifference" xml:space="preserve">
     <value>Afrondingsverschil valuta: {0} (vastgelegde bedragen blijven leidend)</value>
   </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>{0} back-up(s) vóór migratie bewaard (minimale bewaartermijn: 30 dagen en geverifieerde back-up in nieuw formaat).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Hoofdbestand</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Tijdelijk gemigreerd bestand</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Kopie vóór vervanging</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Back-up vóór migratie</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Onleesbaar migratielogboek</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Achtergebleven hulpbestand</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Verweesd migratiebestand</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Onvolledig tijdelijk bestand</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Migratiebestand</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Onverwacht bestand</value>
+  </data>
 </root>

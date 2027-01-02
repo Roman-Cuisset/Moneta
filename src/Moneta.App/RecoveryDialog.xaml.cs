@@ -15,10 +15,22 @@ public partial class RecoveryDialog : Window
     private sealed class ArtifactRow(RecoveryFileArtifact artifact)
     {
         public RecoveryFileArtifact Artifact { get; } = artifact;
-        public string Role => Artifact.Role;
+        public string Role => L.Get($"Recovery.Role.{Artifact.Role}");
         public string Summary => Artifact.Summary;
         public string SizeText => Artifact.Length is { } len ? AttachmentCapacity.FormatBytes(len) : "—";
         public string FilePath => Artifact.FilePath;
+        public string DisplayPath => FormatReadablePath(Artifact.FilePath);
+
+        private static string FormatReadablePath(string fullPath)
+        {
+            if (string.IsNullOrEmpty(fullPath) || fullPath.Length <= 56) return fullPath;
+            var fileName = Path.GetFileName(fullPath);
+            var root = Path.GetPathRoot(fullPath) ?? string.Empty;
+            var parentDir = Path.GetFileName(Path.GetDirectoryName(fullPath)?.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) ?? string.Empty);
+            if (!string.IsNullOrEmpty(parentDir) && !string.IsNullOrEmpty(fileName))
+                return $"{root}…\\{parentDir}\\{fileName}";
+            return $"{fullPath[..20]}…{fileName}";
+        }
     }
 
     private readonly RecoveryReport _report;

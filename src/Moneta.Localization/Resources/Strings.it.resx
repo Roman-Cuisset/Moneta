@@ -9902,4 +9902,37 @@ Entrambe le condizioni di conservazione (almeno 30 giorni e un backup indipenden
   <data name="TransferWindow.RoundingDifference" xml:space="preserve">
     <value>Differenza di arrotondamento valutario: {0} (gli importi registrati restano definitivi)</value>
   </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>{0} backup prima della migrazione conservati (conservazione minima: 30 giorni e backup verificato nel nuovo formato).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>File principale</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>File migrato temporaneo</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Copia prima della sostituzione</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Backup prima della migrazione</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Registro di migrazione illeggibile</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>File ausiliario residuo</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>File di migrazione orfano</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>File temporaneo incompleto</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Artefatto di migrazione</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>File imprevisto</value>
+  </data>
 </root>

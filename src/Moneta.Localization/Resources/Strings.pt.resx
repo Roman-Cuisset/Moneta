@@ -9902,4 +9902,37 @@ Ambas as condições de retenção (30 dias decorridos e cópia independente ver
   <data name="TransferWindow.RoundingDifference" xml:space="preserve">
     <value>Diferença de arredondamento monetário: {0} (os montantes registados prevalecem)</value>
   </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>{0} cópia(s) de segurança antes da migração preservada(s) (retenção mínima: 30 dias e cópia verificada no novo formato).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Ficheiro principal</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Ficheiro migrado temporário</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Cópia antes da substituição</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Cópia antes da migração</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Registo de migração ilegível</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Ficheiro auxiliar residual</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Ficheiro de migração órfão</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Ficheiro temporário incompleto</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Artefacto de migração</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Ficheiro inesperado</value>
+  </data>
 </root>

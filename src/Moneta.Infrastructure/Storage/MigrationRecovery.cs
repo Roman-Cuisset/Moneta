@@ -145,7 +145,7 @@ public static class MigrationRecovery
                 JsonSerializer.Serialize(stream, journal, JournalJson);
                 stream.Flush(flushToDisk: true);
             }
-            File.Move(tmp, journalPath, overwrite: true);
+            MoveWithTransientRetry(tmp, journalPath);
             tmp = null;
         }
         finally
@@ -153,6 +153,50 @@ public static class MigrationRecovery
             if (tmp is not null)
                 try { File.Delete(tmp); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
+    }
+
+    /// <summary>
+    /// Retries bounded transient Windows minifilter/antivirus locks (ERROR_ACCESS_DENIED / ERROR_SHARING_VIOLATION)
+    /// during rapid consecutive atomic journal replacements onto the same destination path.
+    /// Does not mask read-only destinations or disk-full errors.
+    /// </summary>
+    private static void MoveWithTransientRetry(string source, string destination)
+    {
+        ReadOnlySpan<int> delaysMs = [15, 30, 50, 80, 120, 180, 250];
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                File.Move(source, destination, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (attempt < delaysMs.Length && IsTransientWindowsMoveLock(ex, destination))
+            {
+                Thread.Sleep(delaysMs[attempt]);
+            }
+        }
+    }
+
+    private static bool IsTransientWindowsMoveLock(Exception ex, string destination)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        if (File.Exists(destination))
+        {
+            try
+            {
+                if ((File.GetAttributes(destination) & FileAttributes.ReadOnly) != 0)
+                    return false;
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+        if (ex is UnauthorizedAccessException) return true;
+        if (ex is IOException io)
+        {
+            var code = io.HResult & 0xFFFF;
+            return code is 5 or 32 or 33; // ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION
+        }
+        return false;
     }
 
     public static RecoveryReport Inspect(string targetPath)
@@ -381,7 +425,11 @@ public static class MigrationRecovery
         }
 
         // Case D: FinalVerified already recorded — only cleanup remains.
-        if (journal.Phase == MigrationJournalPhase.FinalVerified && targetMatchesMigrated)
+        // For plain SQLite files, opening/closing WAL mode after a deferred cleanup warning updates SQLite's
+        // header/change-counter bytes legitimately while preserving a valid TargetSchemaVersion database.
+        bool plainValidAfterFinalVerified = !journal.IsProtected && targetArt.Exists &&
+            targetArt.PlainSchemaVersion == journal.TargetSchemaVersion;
+        if (journal.Phase == MigrationJournalPhase.FinalVerified && (targetMatchesMigrated || plainValidAfterFinalVerified))
         {
             return new RecoveryReport(
                 fullTarget, journalPath, RecoveryStatus.FinalizableCleanup, journal, preserved,
@@ -395,6 +443,12 @@ public static class MigrationRecovery
                 L.Get("Recovery.CleanupRisk"),
                 details);
         }
+
+        // If a protected file was already FinalVerified and later modified (e.g. user saved after a cleanup warning),
+        // treat as Ambiguous rather than recommending a destructive rollback over newer data.
+        if (journal.Phase == MigrationJournalPhase.FinalVerified && journal.IsProtected &&
+            targetArt.Exists && targetArt.Format == MonetaFormat.Protected && !targetMatchesMigrated)
+            return BuildAmbiguous(fullTarget, journalPath, journal, preserved, details);
 
         // Case E: Target missing or damaged after swap, while swap backup is intact.
         if (journal.Phase is MigrationJournalPhase.SwapCompleted or MigrationJournalPhase.FinalVerified
@@ -577,7 +631,10 @@ public static class MigrationRecovery
                 }
 
                 // Verify target file thoroughly BEFORE removing swap backup and journal!
-                VerifyHashExact(fullTarget, journal.TempMigratedSha256);
+                // When FinalVerified was already recorded on a plain SQLite file, subsequent WAL open/close may
+                // legitimately advance SQLite header bytes, so validate full SQLite integrity + TargetSchemaVersion.
+                if (report.Status != RecoveryStatus.FinalizableCleanup || journal.IsProtected)
+                    VerifyHashExact(fullTarget, journal.TempMigratedSha256);
                 VerifyMigratedFileIntegrity(fullTarget, journal, password);
 
                 var verifiedJournal = journal with { Phase = MigrationJournalPhase.FinalVerified };

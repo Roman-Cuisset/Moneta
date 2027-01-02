@@ -176,7 +176,7 @@ public sealed partial class MainViewModel
             reference, notes, crossCurrency ? draft.ExchangeDate ?? draft.Date : null,
             crossCurrency ? string.IsNullOrWhiteSpace(draft.RateSource) ? L.Get("MainViewModel.AmountsSeizedByTheUser") : draft.RateSource.Trim() : null,
             previous?.Value.CreatedUtc ?? now, now, previous?.Value.Revision ?? 1,
-            DeclaredRate: crossCurrency && draft.DeclaredRate is { } dr ? TransferRules.NormalizeRate(dr) : null);
+            DeclaredRate: draft.DeclaredRate is { } dr ? TransferRules.NormalizeRate(dr) : null);
         var details = new TransferDetails(value, debit, credit, fee);
         TransferRules.Validate(details, metadata);
         return details;

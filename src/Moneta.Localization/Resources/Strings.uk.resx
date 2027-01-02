@@ -9902,4 +9902,37 @@ EUR ↔ BYN · Національний банк Білорусі (NBRB)
   <data name="TransferWindow.RoundingDifference" xml:space="preserve">
     <value>Різниця округлення валюти: {0} (записані суми залишаються остаточними)</value>
   </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>Збережено резервних копій до міграції: {0} (мінімум 30 днів і перевірена копія у новому форматі).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Основний файл</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Тимчасовий мігрований файл</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Копія перед заміною</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Резервна копія до міграції</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Пошкоджений журнал міграції</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Сторонній допоміжний файл</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Осиротілий файл міграції</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Неповний тимчасовий файл</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Артефакт міграції</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Неочікуваний файл</value>
+  </data>
 </root>

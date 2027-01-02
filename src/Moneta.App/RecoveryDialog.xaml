@@ -4,7 +4,7 @@
         xmlns:loc="clr-namespace:Moneta.App"
         Style="{StaticResource MonetaDialogWindow}"
         Title="{loc:LocalizedText Recovery.Title}"
-        Width="740" MinWidth="540" MaxHeight="720" SizeToContent="Height" ResizeMode="CanResizeWithGrip"
+        Width="780" MinWidth="560" MaxHeight="720" SizeToContent="Height" ResizeMode="CanResizeWithGrip"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Language="{loc:LocalizedLanguage}"
         PreviewKeyDown="Window_PreviewKeyDown" AutomationProperties.AutomationId="RecoveryDialog">
     <Grid>
@@ -30,15 +30,30 @@
 
                 <TextBlock Text="{loc:LocalizedText Recovery.PreservedFilesHeading}" FontWeight="SemiBold" Margin="0,14,0,6" />
                 <DataGrid x:Name="FilesGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
-                          CanUserAddRows="False" CanUserDeleteRows="False" MaxHeight="168"
+                          CanUserAddRows="False" CanUserDeleteRows="False" MaxHeight="200"
                           AutomationProperties.Name="{loc:LocalizedText Recovery.PreservedFilesHeading}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColRole}" Binding="{Binding Role}" Width="140" />
-                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColStatus}" Binding="{Binding Summary}" Width="190" />
-                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColSize}" Binding="{Binding SizeText}" Width="88" />
-                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColPath}" Binding="{Binding FilePath}" Width="*" MinWidth="160">
+                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColRole}" Binding="{Binding Role}" Width="196">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="ToolTip" Value="{Binding Role}" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColStatus}" Binding="{Binding Summary}" Width="178">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="ToolTip" Value="{Binding Summary}" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColSize}" Binding="{Binding SizeText}" Width="84" />
+                        <DataGridTextColumn Header="{loc:LocalizedText Recovery.ColPath}" Binding="{Binding DisplayPath}" Width="*" MinWidth="220">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
                                     <Setter Property="ToolTip" Value="{Binding FilePath}" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>

@@ -9902,4 +9902,37 @@ Her iki saklama koşulu da (en az 30 gün geçmesi ve yeni biçimde bağımsız 
   <data name="TransferWindow.RoundingDifference" xml:space="preserve">
     <value>Para birimi yuvarlama farkı: {0} (kaydedilen tutarlar esas alınır)</value>
   </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>{0} geçiş öncesi yedek korunuyor (en az 30 gün ve yeni biçimde doğrulanmış yedek).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Ana dosya</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Geçici taşınmış dosya</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Değiştirme öncesi kopya</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Geçiş öncesi yedek</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Okunamayan geçiş günlüğü</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Artık yardımcı dosya</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Sahipsiz geçiş dosyası</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Tamamlanmamış geçici dosya</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Geçiş dosyası</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Beklenmeyen dosya</value>
+  </data>
 </root>

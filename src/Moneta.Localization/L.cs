@@ -463,7 +463,8 @@ public sealed class L : INotifyPropertyChanged
         "BankImport.",
         "Dialog.Kind.",
         "Migration.Step.",
-        "Recovery.Action."
+        "Recovery.Action.",
+        "Recovery.Role."
     ];
 
     private static readonly string[] PluralSuffixes = [".One", ".Few", ".Many", ".Other"];

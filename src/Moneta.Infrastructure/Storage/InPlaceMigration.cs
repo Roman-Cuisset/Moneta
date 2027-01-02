@@ -260,14 +260,17 @@ public static class InPlaceMigration
             FinancialDocument migratedSnapshot;
 
             // Keep source read-locked while creating the certified pre-migration backup and staging temp copy.
+            // Hash any pre-existing -wal file BEFORE SQLite opens it (SQLite's Windows VFS opens -wal with
+            // ReadWrite sharing which would otherwise conflict with File.OpenRead's FileShare.Read).
             using (var sourceBytes = new FileStream(fullTarget, FileMode.Open, FileAccess.Read, FileShare.Read))
-            using (var sourceConn = MonetaFile.OpenStableRead(sourceBytes))
             {
                 originalLength = sourceBytes.Length;
                 originalSha256 = HashStream(sourceBytes);
                 var walPath = fullTarget + "-wal";
                 if (File.Exists(walPath) && new FileInfo(walPath).Length > 0)
                     originalWalSha256 = MonetaFile.HashFile(walPath);
+
+                using var sourceConn = MonetaFile.OpenStableRead(sourceBytes);
 
                 originalSnapshot = MonetaFile.ReadValidated(sourceConn, allowVersion1: true);
                 if (originalSnapshot.SchemaVersion is < 1 or >= MonetaFile.CurrentSchemaVersion)
@@ -412,23 +415,34 @@ public static class InPlaceMigration
             MigrationRecovery.WriteJournalAtomic(journalPath, journal);
 
             // Step 10: Final verification of the live destination file + pre-migration backup.
+            // Verify read-only BEFORE opening a writable WAL connection so SQLite does not mutate
+            // header bytes 18-19/24-27 before FinalVerified & cleanup run.
             progress?.Invoke(MigrationStep.VerifyFinalFile);
             if (!string.Equals(MonetaFile.HashFile(fullTarget), tempSha256, StringComparison.OrdinalIgnoreCase))
                 throw new DocumentException(DocumentError.VerificationFailed, L.Get("MonetaBackup.ThePublishedFileDoesNotMatchTheVerified"));
+
+            FinancialDocument finalSnapshot;
+            using (var verifyConn = MonetaFile.OpenConnection(fullTarget, readOnly: true))
+            {
+                finalSnapshot = MonetaFile.ReadValidated(verifyConn);
+                if (finalSnapshot.SchemaVersion != MonetaFile.CurrentSchemaVersion ||
+                    !string.Equals(expectedMigratedDigest, MonetaBackup.Digest(finalSnapshot), StringComparison.OrdinalIgnoreCase))
+                    throw new DocumentException(DocumentError.VerificationFailed, L.Get("MonetaBackup.ThePublishedFileDoesNotMatchTheVerified"));
+            }
+            MonetaFile.CheckOriginal(preMigrationBackup.ArchivePath, preMigrationBackup.Metadata.Sha256);
+
+            journal = journal with { Phase = MigrationJournalPhase.FinalVerified };
+            MigrationRecovery.WriteJournalAtomic(journalPath, journal);
+
+            // Step 11: Controlled cleanup of swapBackup & journal (pre-migration backup stays protected!).
+            progress?.Invoke(MigrationStep.CleanTemporaryFiles);
+            var (cleanupOk, cleanupWarning) = CleanupAfterFinalVerification(swapBackupPath, tempMigratedPath, journalPath);
 
             var writable = MonetaFile.OpenConnection(fullTarget, readOnly: false);
             MonetaFile opened;
             try
             {
-                var finalSnapshot = MonetaFile.ReadValidated(writable);
-                if (finalSnapshot.SchemaVersion != MonetaFile.CurrentSchemaVersion ||
-                    !string.Equals(expectedMigratedDigest, MonetaBackup.Digest(finalSnapshot), StringComparison.OrdinalIgnoreCase))
-                    throw new DocumentException(DocumentError.VerificationFailed, L.Get("MonetaBackup.ThePublishedFileDoesNotMatchTheVerified"));
-                MonetaFile.CheckOriginal(preMigrationBackup.ArchivePath, preMigrationBackup.Metadata.Sha256);
-
-                journal = journal with { Phase = MigrationJournalPhase.FinalVerified };
-                MigrationRecovery.WriteJournalAtomic(journalPath, journal);
-
+                finalSnapshot = MonetaFile.ReadValidated(writable);
                 opened = MonetaFile.AdoptOpenedPlain(fullTarget, writable, ownership, finalSnapshot);
                 ownsLease = false;
             }
@@ -437,10 +451,6 @@ public static class InPlaceMigration
                 writable.Dispose();
                 throw;
             }
-
-            // Step 11: Controlled cleanup of swapBackup & journal (pre-migration backup stays protected!).
-            progress?.Invoke(MigrationStep.CleanTemporaryFiles);
-            var (cleanupOk, cleanupWarning) = CleanupAfterFinalVerification(swapBackupPath, tempMigratedPath, journalPath);
 
             progress?.Invoke(MigrationStep.Complete);
             return new InPlaceMigrationResult(

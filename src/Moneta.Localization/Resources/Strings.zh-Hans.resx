@@ -9902,4 +9902,37 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
   <data name="TransferWindow.RoundingDifference" xml:space="preserve">
     <value>货币舍入差额：{0}（以已记录金额为准）</value>
   </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>已保留 {0} 份迁移前备份（最低保留策略：30 天且存在新格式已验证备份）。</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>主文件</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>临时迁移文件</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>替换前副本</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>迁移前备份</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>无法读取的迁移日志</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>残留辅助文件</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>孤立的迁移文件</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>不完整的临时文件</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>迁移产物文件</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>意外文件</value>
+  </data>
 </root>

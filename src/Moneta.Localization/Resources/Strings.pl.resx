@@ -9902,4 +9902,37 @@ Oba warunki przechowywania (co najmniej 30 dni oraz niezależna zweryfikowana ko
   <data name="TransferWindow.RoundingDifference" xml:space="preserve">
     <value>Różnica zaokrąglenia waluty: {0} (zapisane kwoty pozostają wiążące)</value>
   </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>Zachowano kopie sprzed migracji: {0} (minimalne przechowywanie: 30 dni i zweryfikowana kopia w nowym formacie).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Plik główny</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Tymczasowy plik po migracji</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Kopia sprzed podmiany</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Kopia sprzed migracji</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Nieczytelny dziennik migracji</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Pozostały plik pomocniczy</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Osierocony plik migracji</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Niekompletny plik tymczasowy</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Artefakt migracji</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Nieoczekiwany plik</value>
+  </data>
 </root>
