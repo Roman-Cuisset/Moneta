@@ -9,7 +9,7 @@ namespace Moneta.Infrastructure.Storage;
 /// <summary>A local, exclusively opened Moneta document. Financial changes are committed only by Save.</summary>
 public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconciliationSource, ITransferSource, IAccountHistorySource, IDraftHistoryBaseline
 {
-    public const int CurrentSchemaVersion = 14;
+    public const int CurrentSchemaVersion = 15;
     public const int ApplicationId = 0x4D4E5441;
     private const int TimeoutSeconds = 3;
     private readonly FileStream ownership;
@@ -170,7 +170,10 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         finally { connection?.Dispose(); gate?.Dispose(); }
     }
 
-    private static bool HasPendingWalOrJournal(string path)
+    internal static MonetaFile AdoptOpenedPlain(string path, SqliteConnection connection, FileStream ownership, FinancialDocument snapshot) =>
+        new(path, connection, ownership, snapshot);
+
+    internal static bool HasPendingWalOrJournal(string path)
     {
         if (File.Exists(path + "-journal")) return true;
         var wal = path + "-wal";
@@ -239,7 +242,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             throw Error(DocumentError.InvalidData, L.Get("Advanced.Incompatible"));
         if (transfers.Count != 0 && (reconciliation.Sessions.Count != 0 || reconciliation.Events.Count != 0))
             throw Error(DocumentError.InvalidData, L.Get("MonetaFile.FirstSaveReconciliationChangesBeforeChangingATransfer"));
-        if (snapshot.Id != Snapshot.Id || snapshot.CreatedUtc != Snapshot.CreatedUtc)
+        if (snapshot.Id != Snapshot.Id || snapshot.BackupFamilyId != Snapshot.BackupFamilyId || snapshot.CreatedUtc != Snapshot.CreatedUtc)
             throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheIdentityAndDateOfCreationOfThe"));
         if (snapshot.ModifiedUtc < Snapshot.ModifiedUtc)
             throw Error(DocumentError.InvalidData, L.Get("MonetaFile.TheDateOfAmendmentCannotBeChanged"));
@@ -369,7 +372,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
 
     public void Dispose() => Close(requireCheckpoint: false);
 
-    private static void EnsureNewDestination(string path)
+    internal static void EnsureNewDestination(string path)
     {
         foreach (var suffix in new[] { "", "-wal", "-shm", "-journal" })
             if (File.Exists(path + suffix) || Directory.Exists(path + suffix))
@@ -377,7 +380,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
     }
 
     private static bool SameEditableState(FinancialDocument expected, FinancialDocument actual) =>
-        expected.Id == actual.Id && expected.Name == actual.Name &&
+        expected.Id == actual.Id && expected.BackupFamilyId == actual.BackupFamilyId && expected.Name == actual.Name &&
         expected.CreatedUtc == actual.CreatedUtc && expected.ModifiedUtc == actual.ModifiedUtc &&
         expected.SchemaVersion == actual.SchemaVersion && expected.SelectedAccountId == actual.SelectedAccountId &&
         expected.Currencies.SequenceEqual(actual.Currencies) && expected.Accounts.SequenceEqual(actual.Accounts) &&
@@ -398,7 +401,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         expected.Allocations.OrderBy(x => x.TransactionId).SequenceEqual(actual.Allocations.OrderBy(x => x.TransactionId));
 
     private static bool SameSnapshot(FinancialDocument expected, FinancialDocument actual) =>
-        expected.Id == actual.Id && expected.Name == actual.Name &&
+        expected.Id == actual.Id && expected.BackupFamilyId == actual.BackupFamilyId && expected.Name == actual.Name &&
         expected.CreatedUtc == actual.CreatedUtc && expected.ModifiedUtc == actual.ModifiedUtc &&
         expected.SchemaVersion == actual.SchemaVersion && expected.SelectedAccountId == actual.SelectedAccountId &&
         expected.Currencies.SequenceEqual(actual.Currencies) && expected.Accounts.SequenceEqual(actual.Accounts) &&
@@ -498,7 +501,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         catch (Exception exception) when (exception is not DocumentException) { throw Translate(exception, DocumentError.InvalidData); }
     }
 
-    private static void RejectReparsePoints(string fullPath)
+    internal static void RejectReparsePoints(string fullPath)
     {
         for (var dir = new DirectoryInfo(Path.GetDirectoryName(fullPath)!); dir is not null; dir = dir.Parent)
             CheckNotReparsePoint(dir.FullName);
@@ -507,7 +510,7 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
             CheckNotReparsePoint(fullPath + suffix);
     }
 
-    private static void CheckNotReparsePoint(string path)
+    internal static void CheckNotReparsePoint(string path)
     {
         try
         {
@@ -518,14 +521,14 @@ public sealed partial class MonetaFile : IDisposable, ILedgerSource, IReconcilia
         catch (DirectoryNotFoundException) { }
     }
 
-    private static FileStream AcquireOwnership(string path)
+    internal static FileStream AcquireOwnership(string path)
     {
         try { return StorageCompanions.OpenLease(path + ".lock"); }
         catch (IOException exception) { throw new DocumentException(DocumentError.InUse, L.Get("MonetaFile.ThisDocumentIsAlreadyOpenOrItsLock"), exception); }
         catch (UnauthorizedAccessException exception) { throw new DocumentException(DocumentError.AccessDenied, L.Get("MonetaFile.AccessToTheLockedDocumentRefused"), exception); }
     }
 
-    private static void ValidateSignature(string path)
+    internal static void ValidateSignature(string path)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         Span<byte> header = stackalloc byte[16];

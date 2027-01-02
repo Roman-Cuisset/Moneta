@@ -341,6 +341,7 @@ public sealed class Mission56UpdatesAndMigrationsTests
     [DataRow(11)]
     [DataRow(12)]
     [DataRow(13)]
+    [DataRow(14)]
     public void SyntheticLegacySchema_MigratesCleanlyToV14_PreservingSourceAndBalances(int sourceSchema)
     {
         var dir = TempDir($"MonetaM56MigV{sourceSchema}-");
@@ -380,7 +381,8 @@ public sealed class Mission56UpdatesAndMigrationsTests
             using (var migrated = MonetaBackup.Migrate(src, dst, preBak))
             {
                 Assert.AreEqual(MonetaFile.CurrentSchemaVersion, migrated.Snapshot.SchemaVersion);
-                Assert.AreEqual(14, migrated.Snapshot.SchemaVersion);
+                Assert.AreEqual(15, migrated.Snapshot.SchemaVersion);
+                Assert.AreEqual(migrated.Snapshot.Id, migrated.Snapshot.BackupFamilyId);
                 Assert.AreEqual(1, migrated.Snapshot.Accounts.Count);
                 Assert.AreEqual(1500.75m, migrated.Snapshot.Accounts[0].OpeningBalance);
                 Assert.AreEqual(rows.Length, migrated.Snapshot.OperationCount);
@@ -390,7 +392,7 @@ public sealed class Mission56UpdatesAndMigrationsTests
 
             // Reopen and verify integrity check passes
             using (var reopened = MonetaFile.Open(dst))
-                Assert.AreEqual(14, reopened.Snapshot.SchemaVersion);
+                Assert.AreEqual(MonetaFile.CurrentSchemaVersion, reopened.Snapshot.SchemaVersion);
 
             Assert.AreEqual(hashBefore, Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(src))),
                 $"Source schema v{sourceSchema} file must stay byte-for-byte untouched.");
@@ -400,7 +402,7 @@ public sealed class Mission56UpdatesAndMigrationsTests
     }
 
     [DataTestMethod]
-    [DataRow(15)]
+    [DataRow(16)]
     [DataRow(99)]
     public void FutureUnknownSchema_IsCleanlyRefused(int futureVersion)
     {
@@ -454,7 +456,7 @@ public sealed class Mission56UpdatesAndMigrationsTests
             var recoveryBak = Path.Combine(dir, "prot-v12-before-mig.moneta");
             using (var upgraded = MonetaFile.MigrateProtectedCopy(protV12, migrated, recoveryBak, SynthPassword))
             {
-                Assert.AreEqual(14, upgraded.Snapshot.SchemaVersion);
+                Assert.AreEqual(MonetaFile.CurrentSchemaVersion, upgraded.Snapshot.SchemaVersion);
                 Assert.AreEqual(760m, upgraded.ReadPage(upgraded.Snapshot.Accounts[0], 0, 10, []).AccountBalance);
             }
 

@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -9579,5 +9579,360 @@ EUR ↔ BYN · 白俄罗斯国家银行 (NBRB)
   </data>
   <data name="MainWindow.StatusStartHint" xml:space="preserve">
     <value>文件 → 新建文档或打开以开始</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedLegacyFolder" xml:space="preserve">
+    <value>旧版受保护文件夹（只读）</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedPriorPassword" xml:space="preserve">
+    <value>旧密码（已保留，可使用旧密码验证）</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedUnverified" xml:space="preserve">
+    <value>未验证或已损坏（已保守保留）</value>
+  </data>
+  <data name="Investments.SplitCashInLieu" xml:space="preserve">
+    <value>零碎股现金补偿结算</value>
+  </data>
+  <data name="Migration.BackupLocationLabel" xml:space="preserve">
+    <value>迁移前备份位置</value>
+  </data>
+  <data name="Migration.BlockedAccessDenied" xml:space="preserve">
+    <value>对原始文件的写入访问被拒绝。</value>
+  </data>
+  <data name="Migration.BlockedBackupDirNotWritable" xml:space="preserve">
+    <value>备份目录不可写。</value>
+  </data>
+  <data name="Migration.BlockedDirectoryNotWritable" xml:space="preserve">
+    <value>目标目录不允许创建或替换文件。</value>
+  </data>
+  <data name="Migration.BlockedDiskSpace" xml:space="preserve">
+    <value>磁盘空间不足，无法安全就地迁移（需要：{0}，可用：{1}）。</value>
+  </data>
+  <data name="Migration.BlockedLocked" xml:space="preserve">
+    <value>文件已被锁定或正由其他程序使用。</value>
+  </data>
+  <data name="Migration.BlockedNotice" xml:space="preserve">
+    <value>当前条件下无法安全执行就地迁移</value>
+  </data>
+  <data name="Migration.BlockedReadOnly" xml:space="preserve">
+    <value>文件为只读状态。</value>
+  </data>
+  <data name="Migration.CleanupDelayed" xml:space="preserve">
+    <value>迁移已完成并验证，但暂时无法删除临时文件（{0}）。</value>
+  </data>
+  <data name="Migration.CompletedNotice" xml:space="preserve">
+    <value>文档已就地迁移并验证。迁移前备份已保留在：{0}</value>
+  </data>
+  <data name="Migration.CopyButton" xml:space="preserve">
+    <value>迁移到新副本(_N)…</value>
+  </data>
+  <data name="Migration.GuaranteesBody" xml:space="preserve">
+    <value>在进行任何更改之前，Moneta 会创建并验证完整的迁移前备份，并至少保留 30 天且直到存在新格式的独立已验证备份为止。迁移后的文件会在临时位置通过完整性验证后再替换原文件。</value>
+  </data>
+  <data name="Migration.Heading" xml:space="preserve">
+    <value>更新文档格式</value>
+  </data>
+  <data name="Migration.InPlaceButton" xml:space="preserve">
+    <value>就地迁移(_M)</value>
+  </data>
+  <data name="Migration.PathLabel" xml:space="preserve">
+    <value>财务文档</value>
+  </data>
+  <data name="Migration.Step.CheckDiskSpace" xml:space="preserve">
+    <value>正在检查可用磁盘空间…</value>
+  </data>
+  <data name="Migration.Step.CheckPermissionsAndLocks" xml:space="preserve">
+    <value>正在检查权限与文件锁…</value>
+  </data>
+  <data name="Migration.Step.CleanTemporaryFiles" xml:space="preserve">
+    <value>正在清理临时迁移文件…</value>
+  </data>
+  <data name="Migration.Step.Complete" xml:space="preserve">
+    <value>迁移已完成并验证。</value>
+  </data>
+  <data name="Migration.Step.CreateAndVerifyPreMigrationBackup" xml:space="preserve">
+    <value>正在创建并验证迁移前备份…</value>
+  </data>
+  <data name="Migration.Step.IdentifySource" xml:space="preserve">
+    <value>正在识别源格式与架构…</value>
+  </data>
+  <data name="Migration.Step.PrepareTemporaryWorkspace" xml:space="preserve">
+    <value>正在准备临时迁移文件…</value>
+  </data>
+  <data name="Migration.Step.ReplaceOriginalFile" xml:space="preserve">
+    <value>正在安全替换原始文件…</value>
+  </data>
+  <data name="Migration.Step.RunTransactionalMigration" xml:space="preserve">
+    <value>正在执行事务性架构迁移…</value>
+  </data>
+  <data name="Migration.Step.ValidateStructureAndData" xml:space="preserve">
+    <value>正在验证数据库结构和数据完整性…</value>
+  </data>
+  <data name="Migration.Step.VerifyFinalFile" xml:space="preserve">
+    <value>正在对最终文件进行验证…</value>
+  </data>
+  <data name="Migration.Summary" xml:space="preserve">
+    <value>此文档使用架构 {0}，需要升级到架构 {1}。</value>
+  </data>
+  <data name="Migration.Title" xml:space="preserve">
+    <value>Moneta — 文档迁移</value>
+  </data>
+  <data name="PreMigration.CannotDeleteUnverified" xml:space="preserve">
+    <value>无法删除未验证或已损坏的迁移前备份。</value>
+  </data>
+  <data name="PreMigration.DeleteButton" xml:space="preserve">
+    <value>删除迁移前备份(_D)…</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmBody" xml:space="preserve">
+    <value>是否永久删除此迁移前备份（{0}，创建于 {1}）？
+
+文件：{2}
+
+两项保留条件（已满 30 天且存在新格式的独立已验证备份）均已满足。此操作不可撤销。</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmTitle" xml:space="preserve">
+    <value>确认删除迁移前备份</value>
+  </data>
+  <data name="PreMigration.DeletedNotice" xml:space="preserve">
+    <value>已按请求删除迁移前备份。</value>
+  </data>
+  <data name="PreMigration.ExplicitConfirmationRequired" xml:space="preserve">
+    <value>删除迁移前备份需要用户明确确认。</value>
+  </data>
+  <data name="PreMigration.InvalidMetadata" xml:space="preserve">
+    <value>迁移前备份元数据缺失或无效（已保守保留）</value>
+  </data>
+  <data name="PreMigration.NewFormatBackupRequired" xml:space="preserve">
+    <value>已阻止删除：未找到新格式的独立已验证备份。</value>
+  </data>
+  <data name="PreMigration.NotEligibleForDeletion" xml:space="preserve">
+    <value>此迁移前备份尚未满足可删除条件。</value>
+  </data>
+  <data name="PreMigration.RetentionAgeNotMet" xml:space="preserve">
+    <value>已阻止删除：尚未满 30 天最低保留期（剩余 {0} 天）。</value>
+  </data>
+  <data name="PreMigration.RoleLabel" xml:space="preserve">
+    <value>迁移前备份</value>
+  </data>
+  <data name="PreMigration.SectionTitle" xml:space="preserve">
+    <value>迁移前备份</value>
+  </data>
+  <data name="PreMigration.StatusCorrupt" xml:space="preserve">
+    <value>已损坏或被修改（已保守保留）</value>
+  </data>
+  <data name="PreMigration.StatusEligible" xml:space="preserve">
+    <value>已验证 · 可明确删除（已满 30 天且已有新格式已验证备份）</value>
+  </data>
+  <data name="PreMigration.StatusInaccessible" xml:space="preserve">
+    <value>无法访问（读取错误或重定向链接）</value>
+  </data>
+  <data name="PreMigration.StatusMissing" xml:space="preserve">
+    <value>备份归档文件丢失或已移动</value>
+  </data>
+  <data name="PreMigration.StatusWaitingAge" xml:space="preserve">
+    <value>已验证 · 还需保留 {0} 天（已有新格式已验证备份）</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBackup" xml:space="preserve">
+    <value>已验证 · 已满 30 天，等待新格式的独立已验证备份</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBoth" xml:space="preserve">
+    <value>已验证 · 保留中（剩余 {0} 天且需要新格式已验证备份）</value>
+  </data>
+  <data name="PreMigration.UnknownFilesPresent" xml:space="preserve">
+    <value>备份文件夹包含未知文件；为避免数据丢失，已拒绝删除。</value>
+  </data>
+  <data name="PreMigration.VerificationMismatch" xml:space="preserve">
+    <value>迁移前备份不再与其已验证指纹匹配。</value>
+  </data>
+  <data name="Recovery.Action.CopyArtifactToNewFile" xml:space="preserve">
+    <value>将上面选中的文件复制到新位置（不修改任何现有文件）</value>
+  </data>
+  <data name="Recovery.Action.FinalizeMigratedFile" xml:space="preserve">
+    <value>验证迁移后的文件并完成临时清理（迁移前备份将保留）</value>
+  </data>
+  <data name="Recovery.Action.KeepOriginalAndCleanTemp" xml:space="preserve">
+    <value>保持原始文件不变，仅移除临时迁移文件（推荐）</value>
+  </data>
+  <data name="Recovery.Action.PreserveAllForManualInspection" xml:space="preserve">
+    <value>原样保留所有文件，不进行任何修改或删除</value>
+  </data>
+  <data name="Recovery.Action.RestoreOriginalFromSwapBackup" xml:space="preserve">
+    <value>从已验证的替换前副本恢复原始文件</value>
+  </data>
+  <data name="Recovery.Action.RollbackToOriginal" xml:space="preserve">
+    <value>回滚到原始文件（放弃已替换的新架构文件）</value>
+  </data>
+  <data name="Recovery.ActionHeading" xml:space="preserve">
+    <value>选择恢复操作</value>
+  </data>
+  <data name="Recovery.ActionNotAllowed" xml:space="preserve">
+    <value>此恢复操作与磁盘上已验证的文件状态不符。</value>
+  </data>
+  <data name="Recovery.AfterSwapExplanation" xml:space="preserve">
+    <value>迁移后的文件已就位，但最终验证或清理被中断。替换前的原始备份仍然保留。</value>
+  </data>
+  <data name="Recovery.AfterSwapHeadline" xml:space="preserve">
+    <value>迁移在替换文件后立即中断</value>
+  </data>
+  <data name="Recovery.AfterSwapRisk" xml:space="preserve">
+    <value>完成操作会在移除临时副本前完整验证迁移后的文件。迁移前备份仍会至少保留 30 天。</value>
+  </data>
+  <data name="Recovery.AmbiguousExplanation" xml:space="preserve">
+    <value>检测到多个文件或指纹不匹配。Moneta 绝不会仅凭时间戳自动选择文件，也不会删除任何可能可恢复的文件。</value>
+  </data>
+  <data name="Recovery.AmbiguousHeadline" xml:space="preserve">
+    <value>状态不明确：需要您明确决定</value>
+  </data>
+  <data name="Recovery.AmbiguousRisk" xml:space="preserve">
+    <value>所有现有文件仍保留在磁盘上。您可以将列出的任一文件复制到新位置进行安全检查，而不会改动原文件。</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableExplanation" xml:space="preserve">
+    <value>先前的迁移在原始文件被修改前已中断。其 SHA-256 指纹与初始状态完全一致。</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableHeadline" xml:space="preserve">
+    <value>迁移在替换前中断（原文件完好）</value>
+  </data>
+  <data name="Recovery.BeforeSwapRisk" xml:space="preserve">
+    <value>清理仅删除临时迁移文件和日志。原始文档及任何已验证的迁移前备份都保持不变。</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedExplanation" xml:space="preserve">
+    <value>临时迁移文件和迁移前备份已验证，但尚未开始替换原文件。原始文件完好无损。</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedHeadline" xml:space="preserve">
+    <value>迁移在替换前即刻中断（原文件完好）</value>
+  </data>
+  <data name="Recovery.CleanupExplanation" xml:space="preserve">
+    <value>迁移和最终验证已成功完成，但尚未清理临时替换文件。</value>
+  </data>
+  <data name="Recovery.CleanupHeadline" xml:space="preserve">
+    <value>等待最终迁移清理</value>
+  </data>
+  <data name="Recovery.CleanupRisk" xml:space="preserve">
+    <value>重新验证文档后，仅删除临时替换文件和日志。迁移前备份将继续保留。</value>
+  </data>
+  <data name="Recovery.ColPath" xml:space="preserve">
+    <value>完整路径</value>
+  </data>
+  <data name="Recovery.ColRole" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="Recovery.ColSize" xml:space="preserve">
+    <value>大小</value>
+  </data>
+  <data name="Recovery.ColStatus" xml:space="preserve">
+    <value>已验证状态</value>
+  </data>
+  <data name="Recovery.CopiedSummary" xml:space="preserve">
+    <value>已创建并验证副本，未修改原始文件：{0}</value>
+  </data>
+  <data name="Recovery.CopyDialogTitle" xml:space="preserve">
+    <value>复制恢复文件</value>
+  </data>
+  <data name="Recovery.CorruptJournalExplanation" xml:space="preserve">
+    <value>文档旁存在迁移日志，但无法读取或内容无效。磁盘上的所有文件均已原样保留。</value>
+  </data>
+  <data name="Recovery.CorruptJournalHeadline" xml:space="preserve">
+    <value>迁移日志无效或已损坏</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingExplanation" xml:space="preserve">
+    <value>迁移在替换文件过程中中断。目标文件当前缺失，但已验证的替换前原始备份完好无损。</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingHeadline" xml:space="preserve">
+    <value>替换文件期间迁移中断</value>
+  </data>
+  <data name="Recovery.DuringSwapRisk" xml:space="preserve">
+    <value>推荐操作会将已验证的原始文件无损还原到原路径。迁移前备份也会继续保留。</value>
+  </data>
+  <data name="Recovery.ExecuteButton" xml:space="preserve">
+    <value>执行所选操作(_A)</value>
+  </data>
+  <data name="Recovery.FinalizedSummary" xml:space="preserve">
+    <value>已验证迁移后的文件并清理临时替换文件。</value>
+  </data>
+  <data name="Recovery.KeepOriginalSummary" xml:space="preserve">
+    <value>已保持原始文件不变并移除了临时迁移文件。</value>
+  </data>
+  <data name="Recovery.NeedsRollbackExplanation" xml:space="preserve">
+    <value>目标文件不再与已验证的迁移结果匹配，但已验证的替换前原始备份完好无损。</value>
+  </data>
+  <data name="Recovery.NeedsRollbackHeadline" xml:space="preserve">
+    <value>替换后目标文件不匹配</value>
+  </data>
+  <data name="Recovery.NeedsRollbackRisk" xml:space="preserve">
+    <value>还原原始文件时，任何异常的目标文件都会先另存保留而不会被静默覆盖。</value>
+  </data>
+  <data name="Recovery.NoneExplanation" xml:space="preserve">
+    <value>未检测到此文档存在中断的迁移或残留恢复文件。</value>
+  </data>
+  <data name="Recovery.NoneHeadline" xml:space="preserve">
+    <value>无需恢复</value>
+  </data>
+  <data name="Recovery.OrphanedExplanation" xml:space="preserve">
+    <value>发现与此文档关联的临时或替换前文件，但缺少迁移日志。未自动删除任何文件。</value>
+  </data>
+  <data name="Recovery.OrphanedHeadline" xml:space="preserve">
+    <value>检测到孤立的恢复文件</value>
+  </data>
+  <data name="Recovery.PreservedFilesHeading" xml:space="preserve">
+    <value>磁盘上已保留并检查的文件</value>
+  </data>
+  <data name="Recovery.PreservedSummary" xml:space="preserve">
+    <value>所有文件均已原样保留，供手动检查。</value>
+  </data>
+  <data name="Recovery.ProtectedStrayExplanation" xml:space="preserve">
+    <value>受保护的 MONETASE 文件不应伴随 SQLite 日志文件（-wal、-shm 或 -journal）。未自动删除任何文件。</value>
+  </data>
+  <data name="Recovery.ProtectedStrayHeadline" xml:space="preserve">
+    <value>受保护文档旁发现异常 SQLite 文件</value>
+  </data>
+  <data name="Recovery.RestoredOriginalSummary" xml:space="preserve">
+    <value>已将验证过的原始文件还原至原路径。</value>
+  </data>
+  <data name="Recovery.RisksHeading" xml:space="preserve">
+    <value>保障与注意事项</value>
+  </data>
+  <data name="Recovery.RolledBackSummary" xml:space="preserve">
+    <value>已回滚至已验证的原始文件。</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>Moneta — 文档恢复</value>
+  </data>
+  <data name="TransferWindow.DeclaredRateLine" xml:space="preserve">
+    <value>申报汇率：1 {0} = {1} {2}</value>
+  </data>
+  <data name="TransferWindow.RoundingDifference" xml:space="preserve">
+    <value>货币舍入差额：{0}（以已记录金额为准）</value>
+  </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>已保留 {0} 份迁移前备份（最低保留策略：30 天且存在新格式已验证备份）。</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>主文件</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>临时迁移文件</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>替换前副本</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>迁移前备份</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>无法读取的迁移日志</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>残留辅助文件</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>孤立的迁移文件</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>不完整的临时文件</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>迁移产物文件</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>意外文件</value>
   </data>
 </root>

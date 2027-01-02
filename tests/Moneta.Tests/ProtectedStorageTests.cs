@@ -102,13 +102,20 @@ public sealed partial class ProtectedStorageTests
         var model = Model();
         using (var file = MonetaFile.Create(path, model.CaptureDocument(), model.PendingChanges)) { }
         var hash = Hash(path);
-        var expected = MonetaBackup.Digest(MonetaFile.Inspect(path));
+        var original = MonetaFile.Inspect(path);
+        Guid protectedFamilyId;
         using (var file = MonetaFile.ProtectCopy(path, PathOf("protected"), password))
-            Assert.AreEqual(expected, MonetaBackup.Digest(file.Snapshot));
+        {
+            protectedFamilyId = file.Snapshot.BackupFamilyId;
+            Assert.AreNotEqual(original.BackupFamilyId, protectedFamilyId);
+            Assert.AreEqual(MonetaBackup.Digest(original with { BackupFamilyId = protectedFamilyId }), MonetaBackup.Digest(file.Snapshot));
+        }
         Assert.AreEqual(hash, Hash(path));
         var encrypted = Hash(PathOf("protected"));
         using var clear = MonetaFile.RemoveProtectionCopy(PathOf("protected"), PathOf("clear"), password);
-        Assert.AreEqual(expected, MonetaBackup.Digest(clear.Snapshot));
+        Assert.AreNotEqual(protectedFamilyId, clear.Snapshot.BackupFamilyId);
+        Assert.AreNotEqual(original.BackupFamilyId, clear.Snapshot.BackupFamilyId);
+        Assert.AreEqual(MonetaBackup.Digest(original with { BackupFamilyId = clear.Snapshot.BackupFamilyId }), MonetaBackup.Digest(clear.Snapshot));
         Assert.AreEqual(encrypted, Hash(PathOf("protected")));
     }
 }

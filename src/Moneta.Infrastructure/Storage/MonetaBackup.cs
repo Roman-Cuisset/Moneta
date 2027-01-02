@@ -40,6 +40,11 @@ public static class MonetaBackup
         return CreateCore(source, expected, destination, cancellation, phase);
     }, L.Get("MonetaBackup.CreatingTheImpossibleBackup"));
 
+    internal static BackupResult CreatePreMigrationArchive(SqliteConnection source, FinancialDocument snapshot, string destination,
+        CancellationToken cancellation = default) => Execute(() =>
+        CreateCore(source, snapshot, destination, cancellation, null, allowLegacy: true),
+        L.Get("MonetaBackup.CreatingTheImpossibleBackup"));
+
     private static BackupResult CreateCore(SqliteConnection source, FinancialDocument snapshot, string destination,
         CancellationToken cancellation, Action<BackupPhase>? phase, bool allowLegacy = false)
     {
@@ -110,7 +115,7 @@ public static class MonetaBackup
         return true;
     }, L.Get("MonetaBackup.CheckingTheLatestVersionImpossible"));
 
-    public static MonetaFile Restore(string backup, string destination) => Execute(() =>
+    public static MonetaFile Restore(string backup, string destination, bool detachBackupFamily = false) => Execute(() =>
     {
         var target = NewDestination(destination, requireManifest: false);
         var sourcePath = ExistingPath(backup);
@@ -130,7 +135,16 @@ public static class MonetaBackup
                 var copied = CopyDatabase(source, temporary, allowLegacy: true);
                 VerifySnapshot(copied, manifest);
                 VerifyFile(sourceBytes, manifest);
-                expected = Digest(UpgradeCopy(temporary, copied));
+                var upgraded = UpgradeCopy(temporary, copied);
+                if (detachBackupFamily)
+                {
+                    var detachedFamily = Guid.NewGuid();
+                    using var conn = MonetaFile.OpenConnection(temporary, readOnly: false);
+                    MonetaFile.AssignBackupFamilyId(conn, detachedFamily);
+                    upgraded = MonetaFile.ReadValidated(conn);
+                    MakeStandalone(conn);
+                }
+                expected = Digest(upgraded);
             }
             return PublishAndOpen(ref temporary, target, expected);
         }
@@ -167,7 +181,8 @@ public static class MonetaBackup
 
     public static MonetaFile SaveAs(MonetaFile source, string destination, FinancialDocument metadata,
         IReadOnlyCollection<TransactionChange> changes, ReconciliationBatch? reconciliation = null,
-        IReadOnlyCollection<TransferChange>? transfers = null, IReadOnlyCollection<AttachmentEdit>? attachments = null) => Execute(() =>
+        IReadOnlyCollection<TransferChange>? transfers = null, IReadOnlyCollection<AttachmentEdit>? attachments = null,
+        bool preserveBackupFamily = false) => Execute(() =>
     {
         ArgumentNullException.ThrowIfNull(source);
         source.RequirePlainStorage();
@@ -183,11 +198,22 @@ public static class MonetaBackup
             temporary = ReserveTemporary(target);
             var copied = CopyDatabase(source.Connection, temporary);
             RequireEqual(baseline, Digest(copied), L.Get("MonetaBackup.TheSqliteCopyDoesNotMatchTheActive"));
+            var effectiveMetadata = metadata;
+            if (!preserveBackupFamily)
+            {
+                var isolatedFamily = Guid.NewGuid();
+                using (var familyConn = MonetaFile.OpenConnection(temporary, readOnly: false))
+                {
+                    MonetaFile.AssignBackupFamilyId(familyConn, isolatedFamily);
+                    MakeStandalone(familyConn);
+                }
+                effectiveMetadata = metadata with { BackupFamilyId = isolatedFamily };
+            }
             string expected;
             // Only the owned work copy is writable; failure leaves the source and drafts untouched.
             using (var candidate = MonetaFile.Open(temporary))
             {
-                candidate.Save(metadata, changes, reconciliation, transfers, attachments);
+                candidate.Save(effectiveMetadata, changes, reconciliation, transfers, attachments);
                 expected = Digest(candidate.Snapshot);
             }
             if (!OperatingSystem.IsWindows()) File.Delete(temporary + ".lock");
@@ -198,7 +224,41 @@ public static class MonetaBackup
         finally { DeleteTemporary(temporary); }
     }, L.Get("MonetaBackup.RegistrationUnderAnImpossibleNewName"));
 
-    private static FinancialDocument UpgradeCopy(string path, FinancialDocument original)
+    /// <summary>
+    /// Creates a fully independent copy of a plain document with both a new DocumentId
+    /// and a new BackupFamilyId so the duplicate never shares backup history or local settings.
+    /// </summary>
+    public static MonetaFile DuplicateIndependent(MonetaFile source, string destination) => Execute(() =>
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        source.RequirePlainStorage();
+        var target = NewDestination(destination, requireManifest: false);
+        string? temporary = null;
+        try
+        {
+            var baseline = Digest(source.Snapshot);
+            RequireEqual(baseline, Digest(MonetaFile.ReadValidated(source.Connection)),
+                L.Get("MonetaBackup.TheActiveDocumentHasChangedSinceItsOpening"));
+            temporary = ReserveTemporary(target);
+            var copied = CopyDatabase(source.Connection, temporary);
+            RequireEqual(baseline, Digest(copied), L.Get("MonetaBackup.TheSqliteCopyDoesNotMatchTheActive"));
+            var newDocId = Guid.NewGuid();
+            var newFamilyId = Guid.NewGuid();
+            FinancialDocument duplicated;
+            using (var connection = MonetaFile.OpenConnection(temporary, readOnly: false))
+            {
+                MonetaFile.AssignNewIdentity(connection, newDocId, newFamilyId);
+                duplicated = MonetaFile.ReadValidated(connection);
+                MakeStandalone(connection);
+            }
+            RequireEqual(Digest(source.Snapshot with { Id = newDocId, BackupFamilyId = newFamilyId }), Digest(duplicated),
+                L.Get("MonetaBackup.TheSqliteCopyDoesNotMatchTheActive"));
+            return PublishAndOpen(ref temporary, target, Digest(duplicated));
+        }
+        finally { DeleteTemporary(temporary); }
+    }, L.Get("MonetaBackup.RegistrationUnderAnImpossibleNewName"));
+
+    internal static FinancialDocument UpgradeCopy(string path, FinancialDocument original)
     {
         if (original.SchemaVersion == MonetaFile.CurrentSchemaVersion) return original;
         using var connection = MonetaFile.OpenConnection(path, readOnly: false);
@@ -222,7 +282,8 @@ public static class MonetaBackup
         if (original.SchemaVersion <= 10) MonetaFile.UpgradeV10(connection);
         if (original.SchemaVersion <= 11) MonetaFile.UpgradeV11(connection);
         if (original.SchemaVersion <= 12) MonetaFile.UpgradeV12(connection);
-        MonetaFile.UpgradeV13(connection);
+        if (original.SchemaVersion <= 13) MonetaFile.UpgradeV13(connection);
+        MonetaFile.UpgradeV14(connection);
         var upgraded = MonetaFile.ReadValidated(connection);
         // Compare historical ledgers through their original canonical projection;
         // newer digests additionally certify reconciliation history and transfer links.
@@ -240,7 +301,7 @@ public static class MonetaBackup
         return upgraded;
     }
 
-    private static FinancialDocument CopyDatabase(SqliteConnection source, string temporary, bool allowLegacy = false,
+    internal static FinancialDocument CopyDatabase(SqliteConnection source, string temporary, bool allowLegacy = false,
         Action? beforeVerification = null)
     {
         using var copy = MonetaFile.OpenConnection(temporary, readOnly: false);
@@ -458,6 +519,10 @@ public static class MonetaBackup
             {
                 writer.WritePropertyName("investments");
                 JsonSerializer.Serialize(writer, snapshot.Investments);
+            }
+            if (snapshot.SchemaVersion >= 15)
+            {
+                writer.WriteString("backupFamilyId", snapshot.BackupFamilyId);
             }
             if (snapshot.SchemaVersion >= 11)
             {

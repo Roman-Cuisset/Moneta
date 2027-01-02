@@ -35,7 +35,12 @@ public sealed record BackupVersion(
     [property: JsonRequired] int FormatVersion, [property: JsonRequired] Guid SnapshotId,
     [property: JsonRequired] Guid DocumentId, [property: JsonRequired] DateTimeOffset CreatedUtc,
     [property: JsonRequired] BackupKind Kind, [property: JsonRequired] int SchemaVersion,
-    [property: JsonRequired] long Length, [property: JsonRequired] string Sha256);
+    [property: JsonRequired] long Length, [property: JsonRequired] string Sha256,
+    Guid? BackupFamilyId = null)
+{
+    [JsonIgnore]
+    public Guid EffectiveFamilyId => BackupFamilyId ?? DocumentId;
+}
 
 public sealed record BackupHistoryEntry(Guid SnapshotId, BackupVersion? Version, string DirectoryPath, string Status);
 public sealed record LibraryBackupResult(BackupVersion? Published, BackupVersion? Latest, string? RotationWarning);
@@ -43,7 +48,8 @@ public sealed record LibraryBackupResult(BackupVersion? Published, BackupVersion
 /// <summary>Local generations of the certified SQLite backup format.</summary>
 public sealed partial class BackupLibrary(TimeProvider? clock = null)
 {
-    private const int Format = 1;
+    private const int Format = 2;
+    private const int LegacyFormat = 1;
     private const string LibraryName = "versions-moneta";
     private const string ArchiveName = "dossier.moneta";
     private const string ManifestName = ArchiveName + ".manifest.json";
@@ -51,6 +57,7 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
     private static readonly JsonSerializerOptions Json = new()
     {
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         WriteIndented = true
     };
     private static readonly string[] BundleFiles = [ArchiveName, ManifestName, VersionName];
@@ -64,11 +71,12 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
         if (kind != BackupKind.Manual && (!policy.Enabled || (kind == BackupKind.AfterSave ? !policy.AfterSave : !policy.Daily)))
             return new(null, null, null);
         cancellation.ThrowIfCancellationRequested();
-        var folder = Folder(policy, committed.Id);
+        var familyId = committed.BackupFamilyId;
+        var folder = Folder(policy, familyId);
         GuardOutsideLibrary(policy, source);
         Directory.CreateDirectory(folder);
         using var gate = Enter(folder);
-        var history = Enumerate(folder, committed.Id);
+        var history = Enumerate(folder, familyId);
         var now = time.GetUtcNow();
         // Future timestamps are ignored for scheduling after a backward clock change.
         var latest = history.FirstOrDefault(entry => entry.Version?.CreatedUtc <= now);
@@ -102,7 +110,7 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
             var archive = Path.Combine(staging, ArchiveName);
             var result = MonetaBackup.CreateFromCommitted(source, committed, archive, cancellation, phase);
             var version = new BackupVersion(Format, id, committed.Id, time.GetUtcNow(), kind,
-                committed.SchemaVersion, new FileInfo(archive).Length, result.Sha256);
+                committed.SchemaVersion, new FileInfo(archive).Length, result.Sha256, familyId);
             using (var marker = new FileStream(Path.Combine(staging, VersionName), FileMode.Truncate, FileAccess.Write, FileShare.None))
             {
                 JsonSerializer.Serialize(marker, version, Json);
@@ -119,7 +127,7 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
                 try
                 {
                     phase?.Invoke(BackupPhase.Rotation);
-                    warning = Rotate(folder, committed.Id, published, version, history, policy.VersionsToKeep, now, cancellation);
+                    warning = Rotate(folder, familyId, published, version, history, policy.VersionsToKeep, now, cancellation);
                 }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
                 {
@@ -138,31 +146,34 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
         }
     }
 
-    public IReadOnlyList<BackupHistoryEntry> History(BackupPolicy policy, Guid documentId) =>
-        Enumerate(Folder(policy, documentId), documentId);
+    public IReadOnlyList<BackupHistoryEntry> History(BackupPolicy policy, Guid backupFamilyId) =>
+        Enumerate(Folder(policy, backupFamilyId), backupFamilyId);
 
-    public BackupInspection Verify(BackupPolicy policy, Guid documentId, Guid snapshotId)
+    public IReadOnlyList<BackupHistoryEntry> History(BackupPolicy policy, FinancialDocument document) =>
+        History(policy, document.BackupFamilyId);
+
+    public BackupInspection Verify(BackupPolicy policy, Guid backupFamilyId, Guid snapshotId)
     {
-        var folder = Folder(policy, documentId);
+        var folder = Folder(policy, backupFamilyId);
         using var gate = Enter(folder);
         var path = Path.Combine(folder, PublishedName(snapshotId));
-        return VerifyVersion(path, ReadVersion(path, documentId, snapshotId));
+        return VerifyVersion(path, ReadVersion(path, backupFamilyId, snapshotId));
     }
 
-    public void Restore(BackupPolicy policy, Guid documentId, Guid snapshotId, string destination)
+    public void Restore(BackupPolicy policy, Guid backupFamilyId, Guid snapshotId, string destination, bool detachBackupFamily = false)
     {
         GuardOutsideLibrary(policy, destination);
-        var folder = Folder(policy, documentId);
+        var folder = Folder(policy, backupFamilyId);
         using var gate = Enter(folder);
         var path = Path.Combine(folder, PublishedName(snapshotId));
-        var version = ReadVersion(path, documentId, snapshotId);
+        var version = ReadVersion(path, backupFamilyId, snapshotId);
         // Keep the archive locked between library verification and restoration.
         var archive = Path.Combine(path, ArchiveName);
         using var guard = File.Open(archive, FileMode.Open, FileAccess.Read, FileShare.Read);
         using var certificate = File.OpenRead(Path.Combine(path, ManifestName));
         MonetaBackup.VerifyCertifiedBytes(archive, version);
         // The common restore engine performs the complete SQLite and snapshot checks.
-        using var restored = MonetaBackup.Restore(archive, destination);
+        using var restored = MonetaBackup.Restore(archive, destination, detachBackupFamily);
     }
 
     private bool IsDue(BackupPolicy policy, BackupKind kind, DateTimeOffset now, BackupVersion? latest)
@@ -201,18 +212,28 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
         return history.OrderByDescending(entry => entry.Version?.CreatedUtc).ThenByDescending(entry => entry.SnapshotId).ToList();
     }
 
-    private static BackupVersion ReadVersion(string directory, Guid documentId, Guid snapshotId)
+    private static BackupVersion ReadVersion(string directory, Guid expectedFamilyId, Guid snapshotId)
     {
         CheckNotLinked(directory);
         foreach (var name in BundleFiles) CheckNotLinked(Path.Combine(directory, name));
         using var stream = File.OpenRead(Path.Combine(directory, VersionName));
         if (stream.Length is <= 0 or > 8192) throw InvalidVersion();
         var version = JsonSerializer.Deserialize<BackupVersion>(stream, Json);
-        if (version is null || version.FormatVersion != Format || version.SnapshotId != snapshotId ||
-            version.DocumentId != documentId || version.CreatedUtc == default || version.CreatedUtc.Offset != TimeSpan.Zero ||
+        if (version is null || version.FormatVersion is not (LegacyFormat or Format) ||
+            version.SnapshotId != snapshotId || version.DocumentId == Guid.Empty ||
+            version.CreatedUtc == default || version.CreatedUtc.Offset != TimeSpan.Zero ||
             !Enum.IsDefined(version.Kind) || version.SchemaVersion is < 1 or > MonetaFile.CurrentSchemaVersion ||
             version.Length <= 0 || version.Sha256 is not { Length: 64 } || !version.Sha256.All(Uri.IsHexDigit))
             throw InvalidVersion();
+        if (version.FormatVersion == LegacyFormat)
+        {
+            if (version.BackupFamilyId.HasValue && version.BackupFamilyId.Value != expectedFamilyId) throw InvalidVersion();
+            if (version.EffectiveFamilyId != expectedFamilyId) throw InvalidVersion();
+        }
+        else
+        {
+            if (!version.BackupFamilyId.HasValue || version.BackupFamilyId.Value != expectedFamilyId) throw InvalidVersion();
+        }
         if (!File.Exists(Path.Combine(directory, ArchiveName)) || !File.Exists(Path.Combine(directory, ManifestName)))
             throw InvalidVersion();
         return version;
@@ -221,7 +242,9 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
     private static BackupInspection VerifyVersion(string directory, BackupVersion version)
     {
         var details = MonetaBackup.Inspect(Path.Combine(directory, ArchiveName));
-        if (details.Backup.DocumentId != version.DocumentId || details.Snapshot.SchemaVersion != version.SchemaVersion ||
+        if (details.Backup.DocumentId != version.DocumentId ||
+            details.Snapshot.BackupFamilyId != version.EffectiveFamilyId ||
+            details.Snapshot.SchemaVersion != version.SchemaVersion ||
             details.Length != version.Length || !string.Equals(details.Backup.Sha256, version.Sha256, StringComparison.OrdinalIgnoreCase))
             throw InvalidVersion();
         return details;
@@ -311,7 +334,7 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
         return folder;
     }
 
-    private static string Root(BackupPolicy policy)
+    internal static string Root(BackupPolicy policy)
     {
         policy.Validate();
         var destination = Path.GetFullPath(policy.Destination);
@@ -324,7 +347,7 @@ public sealed partial class BackupLibrary(TimeProvider? clock = null)
         return root;
     }
 
-    private static void GuardOutsideLibrary(BackupPolicy policy, string path)
+    internal static void GuardOutsideLibrary(BackupPolicy policy, string path)
     {
         var relative = Path.GetRelativePath(Root(policy), Path.GetFullPath(path));
         if (!Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))

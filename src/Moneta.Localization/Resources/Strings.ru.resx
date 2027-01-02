@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -9579,5 +9579,360 @@ EUR ↔ BYN · Национальный банк Республики Белар
   </data>
   <data name="MainWindow.StatusStartHint" xml:space="preserve">
     <value>Файл → Новый файл или Открыть, чтобы начать</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedLegacyFolder" xml:space="preserve">
+    <value>Прежняя защищённая папка (только чтение)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedPriorPassword" xml:space="preserve">
+    <value>Предыдущий пароль (сохранена, проверяется прежним паролем)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedUnverified" xml:space="preserve">
+    <value>Не проверена или повреждена (сохранена для безопасности)</value>
+  </data>
+  <data name="Investments.SplitCashInLieu" xml:space="preserve">
+    <value>Денежная компенсация за дробные части</value>
+  </data>
+  <data name="Migration.BackupLocationLabel" xml:space="preserve">
+    <value>Расположение резервной копии до миграции</value>
+  </data>
+  <data name="Migration.BlockedAccessDenied" xml:space="preserve">
+    <value>Отказано в доступе на запись к исходному файлу.</value>
+  </data>
+  <data name="Migration.BlockedBackupDirNotWritable" xml:space="preserve">
+    <value>Каталог резервных копий недоступен для записи.</value>
+  </data>
+  <data name="Migration.BlockedDirectoryNotWritable" xml:space="preserve">
+    <value>Каталог файла не позволяет создавать или заменять файлы.</value>
+  </data>
+  <data name="Migration.BlockedDiskSpace" xml:space="preserve">
+    <value>Недостаточно места на диске для безопасной миграции на месте (требуется: {0}, доступно: {1}).</value>
+  </data>
+  <data name="Migration.BlockedLocked" xml:space="preserve">
+    <value>Файл заблокирован или используется другой программой.</value>
+  </data>
+  <data name="Migration.BlockedNotice" xml:space="preserve">
+    <value>Миграция на месте невозможна в текущих условиях</value>
+  </data>
+  <data name="Migration.BlockedReadOnly" xml:space="preserve">
+    <value>Файл имеет атрибут «Только чтение».</value>
+  </data>
+  <data name="Migration.CleanupDelayed" xml:space="preserve">
+    <value>Миграция успешно завершена и проверена, но временный файл пока не удалось удалить ({0}).</value>
+  </data>
+  <data name="Migration.CompletedNotice" xml:space="preserve">
+    <value>Документ мигрирован на месте и проверен. Предварительная копия сохранена в: {0}</value>
+  </data>
+  <data name="Migration.CopyButton" xml:space="preserve">
+    <value>Мигрировать в _новую копию…</value>
+  </data>
+  <data name="Migration.GuaranteesBody" xml:space="preserve">
+    <value>Перед любыми изменениями Moneta создаёт и проверяет полную предварительную резервную копию, которая хранится не менее 30 дней и до появления независимой проверенной копии в новом формате. Мигрированный файл проверяется во временном файле перед заменой оригинала.</value>
+  </data>
+  <data name="Migration.Heading" xml:space="preserve">
+    <value>Обновление формата документа</value>
+  </data>
+  <data name="Migration.InPlaceButton" xml:space="preserve">
+    <value>_Мигрировать на месте</value>
+  </data>
+  <data name="Migration.PathLabel" xml:space="preserve">
+    <value>Финансовый документ</value>
+  </data>
+  <data name="Migration.Step.CheckDiskSpace" xml:space="preserve">
+    <value>Проверка свободного места на диске…</value>
+  </data>
+  <data name="Migration.Step.CheckPermissionsAndLocks" xml:space="preserve">
+    <value>Проверка прав доступа и блокировок…</value>
+  </data>
+  <data name="Migration.Step.CleanTemporaryFiles" xml:space="preserve">
+    <value>Очистка временных файлов миграции…</value>
+  </data>
+  <data name="Migration.Step.Complete" xml:space="preserve">
+    <value>Миграция завершена и проверена.</value>
+  </data>
+  <data name="Migration.Step.CreateAndVerifyPreMigrationBackup" xml:space="preserve">
+    <value>Создание и проверка предварительной резервной копии…</value>
+  </data>
+  <data name="Migration.Step.IdentifySource" xml:space="preserve">
+    <value>Определение исходного формата и схемы…</value>
+  </data>
+  <data name="Migration.Step.PrepareTemporaryWorkspace" xml:space="preserve">
+    <value>Подготовка временного файла миграции…</value>
+  </data>
+  <data name="Migration.Step.ReplaceOriginalFile" xml:space="preserve">
+    <value>Безопасная замена исходного файла…</value>
+  </data>
+  <data name="Migration.Step.RunTransactionalMigration" xml:space="preserve">
+    <value>Выполнение транзакционной миграции схемы…</value>
+  </data>
+  <data name="Migration.Step.ValidateStructureAndData" xml:space="preserve">
+    <value>Проверка структуры базы и сохранности всех данных…</value>
+  </data>
+  <data name="Migration.Step.VerifyFinalFile" xml:space="preserve">
+    <value>Финальная проверка опубликованного файла…</value>
+  </data>
+  <data name="Migration.Summary" xml:space="preserve">
+    <value>Этот документ использует схему {0} и требует обновления до схемы {1}.</value>
+  </data>
+  <data name="Migration.Title" xml:space="preserve">
+    <value>Moneta — Миграция документа</value>
+  </data>
+  <data name="PreMigration.CannotDeleteUnverified" xml:space="preserve">
+    <value>Невозможно удалить непроверенную или повреждённую предварительную копию.</value>
+  </data>
+  <data name="PreMigration.DeleteButton" xml:space="preserve">
+    <value>_Удалить предварительную копию…</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmBody" xml:space="preserve">
+    <value>Удалить эту предварительную резервную копию навсегда ({0}, создана {1})?
+
+Файл: {2}
+
+Оба условия хранения (прошло не менее 30 дней и существует независимая проверенная копия в новом формате) выполнены. Это действие необратимо.</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmTitle" xml:space="preserve">
+    <value>Явное удаление предварительной резервной копии</value>
+  </data>
+  <data name="PreMigration.DeletedNotice" xml:space="preserve">
+    <value>Предварительная резервная копия удалена по вашему запросу.</value>
+  </data>
+  <data name="PreMigration.ExplicitConfirmationRequired" xml:space="preserve">
+    <value>Для удаления предварительной резервной копии требуется явное подтверждение пользователя.</value>
+  </data>
+  <data name="PreMigration.InvalidMetadata" xml:space="preserve">
+    <value>Метаданные предварительной копии отсутствуют или некорректны (сохранена для безопасности)</value>
+  </data>
+  <data name="PreMigration.NewFormatBackupRequired" xml:space="preserve">
+    <value>Удаление запрещено: не найдена независимая проверенная резервная копия в новом формате.</value>
+  </data>
+  <data name="PreMigration.NotEligibleForDeletion" xml:space="preserve">
+    <value>Эта предварительная резервная копия пока не подлежит удалению.</value>
+  </data>
+  <data name="PreMigration.RetentionAgeNotMet" xml:space="preserve">
+    <value>Удаление запрещено: минимальный срок хранения 30 дней ещё не истёк (осталось дн.: {0}).</value>
+  </data>
+  <data name="PreMigration.RoleLabel" xml:space="preserve">
+    <value>Копия до миграции</value>
+  </data>
+  <data name="PreMigration.SectionTitle" xml:space="preserve">
+    <value>Копии до миграции</value>
+  </data>
+  <data name="PreMigration.StatusCorrupt" xml:space="preserve">
+    <value>Повреждена или изменена (сохранена для безопасности)</value>
+  </data>
+  <data name="PreMigration.StatusEligible" xml:space="preserve">
+    <value>Проверена · Доступно явное удаление (≥ 30 дн. и проверенная копия в новом формате)</value>
+  </data>
+  <data name="PreMigration.StatusInaccessible" xml:space="preserve">
+    <value>Недоступна (ошибка чтения или перенаправлена)</value>
+  </data>
+  <data name="PreMigration.StatusMissing" xml:space="preserve">
+    <value>Файл архива отсутствует или перемещён</value>
+  </data>
+  <data name="PreMigration.StatusWaitingAge" xml:space="preserve">
+    <value>Проверена · Хранится ещё {0} дн. (проверенная копия в новом формате есть)</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBackup" xml:space="preserve">
+    <value>Проверена · 30 дней прошло, ожидается независимая проверенная копия в новом формате</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBoth" xml:space="preserve">
+    <value>Проверена · Хранится (осталось {0} дн. и нужна проверенная копия в новом формате)</value>
+  </data>
+  <data name="PreMigration.UnknownFilesPresent" xml:space="preserve">
+    <value>Папка резервной копии содержит посторонние файлы; удаление отменено для безопасности.</value>
+  </data>
+  <data name="PreMigration.VerificationMismatch" xml:space="preserve">
+    <value>Предварительная резервная копия больше не соответствует проверенному отпечатку.</value>
+  </data>
+  <data name="Recovery.Action.CopyArtifactToNewFile" xml:space="preserve">
+    <value>Скопировать выбранный выше файл в новое место (существующие файлы не изменяются)</value>
+  </data>
+  <data name="Recovery.Action.FinalizeMigratedFile" xml:space="preserve">
+    <value>Проверить мигрированный файл и завершить очистку временных файлов (предварительная копия сохраняется)</value>
+  </data>
+  <data name="Recovery.Action.KeepOriginalAndCleanTemp" xml:space="preserve">
+    <value>Сохранить исходный файл без изменений и удалить только временные файлы миграции (рекомендуется)</value>
+  </data>
+  <data name="Recovery.Action.PreserveAllForManualInspection" xml:space="preserve">
+    <value>Сохранить все файлы как есть, ничего не изменяя и не удаляя</value>
+  </data>
+  <data name="Recovery.Action.RestoreOriginalFromSwapBackup" xml:space="preserve">
+    <value>Восстановить исходный файл из проверенной копии до замены</value>
+  </data>
+  <data name="Recovery.Action.RollbackToOriginal" xml:space="preserve">
+    <value>Откатиться к исходному файлу (отменяет заменённый файл в новой схеме)</value>
+  </data>
+  <data name="Recovery.ActionHeading" xml:space="preserve">
+    <value>Выберите действие восстановления</value>
+  </data>
+  <data name="Recovery.ActionNotAllowed" xml:space="preserve">
+    <value>Это действие восстановления не соответствует проверенному состоянию файлов на диске.</value>
+  </data>
+  <data name="Recovery.AfterSwapExplanation" xml:space="preserve">
+    <value>Мигрированный файл уже находится на месте, но финальная проверка или очистка была прервана. Резервная копия до замены сохранена.</value>
+  </data>
+  <data name="Recovery.AfterSwapHeadline" xml:space="preserve">
+    <value>Миграция прервана сразу после замены файла</value>
+  </data>
+  <data name="Recovery.AfterSwapRisk" xml:space="preserve">
+    <value>Завершение полностью проверяет мигрированный файл перед удалением временной копии. Предварительная копия сохраняется не менее 30 дней.</value>
+  </data>
+  <data name="Recovery.AmbiguousExplanation" xml:space="preserve">
+    <value>Обнаружено несколько файлов или несовпадающие контрольные суммы. Moneta никогда не выбирает файл по дате и не удаляет потенциально восстановимые файлы.</value>
+  </data>
+  <data name="Recovery.AmbiguousHeadline" xml:space="preserve">
+    <value>Неоднозначное состояние: требуется ваше явное решение</value>
+  </data>
+  <data name="Recovery.AmbiguousRisk" xml:space="preserve">
+    <value>Все существующие файлы сохранены на диске. Вы можете скопировать любой из них в новое место для безопасной проверки.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableExplanation" xml:space="preserve">
+    <value>Предыдущая миграция была прервана до изменения исходного файла. Его отпечаток SHA-256 точно совпадает с исходным состоянием.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableHeadline" xml:space="preserve">
+    <value>Миграция прервана до замены (исходный файл не затронут)</value>
+  </data>
+  <data name="Recovery.BeforeSwapRisk" xml:space="preserve">
+    <value>Очистка удаляет только временный файл и журнал миграции. Исходный документ и проверенная предварительная копия остаются нетронутыми.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedExplanation" xml:space="preserve">
+    <value>Временный мигрированный файл и предварительная копия проверены, но замена исходного файла ещё не началась. Исходный файл не затронут.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedHeadline" xml:space="preserve">
+    <value>Миграция прервана перед заменой (исходный файл не затронут)</value>
+  </data>
+  <data name="Recovery.CleanupExplanation" xml:space="preserve">
+    <value>Миграция и финальная проверка уже успешно завершены, но временные файлы замены ещё не удалены.</value>
+  </data>
+  <data name="Recovery.CleanupHeadline" xml:space="preserve">
+    <value>Ожидается финальная очистка после миграции</value>
+  </data>
+  <data name="Recovery.CleanupRisk" xml:space="preserve">
+    <value>После повторной проверки документа будут удалены только временные файлы замены и журнал. Предварительная копия сохраняется.</value>
+  </data>
+  <data name="Recovery.ColPath" xml:space="preserve">
+    <value>Полный путь</value>
+  </data>
+  <data name="Recovery.ColRole" xml:space="preserve">
+    <value>Роль</value>
+  </data>
+  <data name="Recovery.ColSize" xml:space="preserve">
+    <value>Размер</value>
+  </data>
+  <data name="Recovery.ColStatus" xml:space="preserve">
+    <value>Проверенное состояние</value>
+  </data>
+  <data name="Recovery.CopiedSummary" xml:space="preserve">
+    <value>Копия создана и проверена без изменения оригиналов: {0}</value>
+  </data>
+  <data name="Recovery.CopyDialogTitle" xml:space="preserve">
+    <value>Копировать файл восстановления</value>
+  </data>
+  <data name="Recovery.CorruptJournalExplanation" xml:space="preserve">
+    <value>Рядом с документом найден журнал миграции, но он повреждён или нечитаем. Все файлы на диске сохранены без изменений.</value>
+  </data>
+  <data name="Recovery.CorruptJournalHeadline" xml:space="preserve">
+    <value>Повреждённый или некорректный журнал миграции</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingExplanation" xml:space="preserve">
+    <value>Миграция была прервана во время замены файла. Целевой файл отсутствует, но проверенная резервная копия оригинала полностью цела.</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingHeadline" xml:space="preserve">
+    <value>Миграция прервана во время замены файла</value>
+  </data>
+  <data name="Recovery.DuringSwapRisk" xml:space="preserve">
+    <value>Рекомендуемое действие без потерь возвращает проверенный исходный файл на прежнее место. Предварительная копия также сохраняется.</value>
+  </data>
+  <data name="Recovery.ExecuteButton" xml:space="preserve">
+    <value>_Выполнить выбранное действие</value>
+  </data>
+  <data name="Recovery.FinalizedSummary" xml:space="preserve">
+    <value>Мигрированный файл проверен, временные файлы замены очищены.</value>
+  </data>
+  <data name="Recovery.KeepOriginalSummary" xml:space="preserve">
+    <value>Исходный файл сохранён без изменений, временные файлы миграции удалены.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackExplanation" xml:space="preserve">
+    <value>Целевой файл больше не соответствует проверенному результату миграции, но проверенная копия оригинала до замены цела.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackHeadline" xml:space="preserve">
+    <value>Несоответствие целевого файла после замены</value>
+  </data>
+  <data name="Recovery.NeedsRollbackRisk" xml:space="preserve">
+    <value>При восстановлении оригинала неожиданный целевой файл предварительно откладывается отдельно и никогда не перезаписывается.</value>
+  </data>
+  <data name="Recovery.NoneExplanation" xml:space="preserve">
+    <value>Для этого документа не обнаружено прерванных миграций или остаточных файлов.</value>
+  </data>
+  <data name="Recovery.NoneHeadline" xml:space="preserve">
+    <value>Восстановление не требуется</value>
+  </data>
+  <data name="Recovery.OrphanedExplanation" xml:space="preserve">
+    <value>Найдены временные файлы, связанные с этим документом, без журнала миграции. Ни один файл не был удалён автоматически.</value>
+  </data>
+  <data name="Recovery.OrphanedHeadline" xml:space="preserve">
+    <value>Обнаружены несвязанные файлы восстановления</value>
+  </data>
+  <data name="Recovery.PreservedFilesHeading" xml:space="preserve">
+    <value>Сохранённые и проверенные файлы на диске</value>
+  </data>
+  <data name="Recovery.PreservedSummary" xml:space="preserve">
+    <value>Все файлы сохранены без изменений для ручной проверки.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayExplanation" xml:space="preserve">
+    <value>Защищённый файл MONETASE не должен сопровождаться журналами SQLite (-wal, -shm или -journal). Ни один файл не был удалён автоматически.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayHeadline" xml:space="preserve">
+    <value>Неожиданные файлы SQLite рядом с защищённым документом</value>
+  </data>
+  <data name="Recovery.RestoredOriginalSummary" xml:space="preserve">
+    <value>Проверенный исходный файл восстановлен на прежнее место.</value>
+  </data>
+  <data name="Recovery.RisksHeading" xml:space="preserve">
+    <value>Гарантии и примечания</value>
+  </data>
+  <data name="Recovery.RolledBackSummary" xml:space="preserve">
+    <value>Выполнен откат к проверенному исходному файлу.</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>Moneta — Восстановление документа</value>
+  </data>
+  <data name="TransferWindow.DeclaredRateLine" xml:space="preserve">
+    <value>Заявленный курс: 1 {0} = {1} {2}</value>
+  </data>
+  <data name="TransferWindow.RoundingDifference" xml:space="preserve">
+    <value>Разница округления валюты: {0} (записанные суммы остаются точными)</value>
+  </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>Сохранено резервных копий до миграции: {0} (минимум 30 дней и проверенная копия в новом формате).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Основной файл</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Временный мигрированный файл</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Копия перед заменой</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Резервная копия до миграции</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Повреждённый журнал миграции</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Посторонний вспомогательный файл</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Осиротевший файл миграции</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Незавершённый временный файл</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Артефакт миграции</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Неожиданный файл</value>
   </data>
 </root>

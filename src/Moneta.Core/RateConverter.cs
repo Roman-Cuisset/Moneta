@@ -81,6 +81,26 @@ public static class RateConverter
     internal static decimal RoundProportion(decimal amount, decimal numerator, decimal denominator, int places) =>
         (Fraction.FromDecimal(amount) * Fraction.FromDecimal(numerator) / Fraction.FromDecimal(denominator)).Round(places);
 
+    internal static decimal RoundProportion(decimal amount, BigInteger numerator, BigInteger denominator, int places) =>
+        (Fraction.FromDecimal(amount) * new Fraction(numerator, denominator)).Round(places);
+
+    internal static decimal? ExactRoundingDifference(decimal credited, decimal debited, decimal declaredRate)
+    {
+        try
+        {
+            var expected = Fraction.FromDecimal(debited) * Fraction.FromDecimal(declaredRate);
+            var delta = Fraction.FromDecimal(credited) + (-expected);
+            if (delta.IsZero) return 0m;
+            static int Scale(decimal value) => (decimal.GetBits(value)[3] >> 16) & 0xff;
+            var exactScale = Math.Min(28, Math.Max(Scale(credited), Scale(debited) + Scale(declaredRate)));
+            return delta.Round(exactScale);
+        }
+        catch (OverflowException)
+        {
+            return null;
+        }
+    }
+
     internal static decimal RoundAcquisition(decimal quantity, decimal price, decimal fee, decimal rate, int places) =>
         (Fraction.FromDecimal(quantity) * Fraction.FromDecimal(price) + Fraction.FromDecimal(fee) / Fraction.FromDecimal(rate)).Round(places);
 

@@ -28,14 +28,14 @@ public sealed partial class MonetaFile
         return ProtectedEnvelope.Inspect(header[..count], stream.Length);
     }
 
-    private static void RejectCompanions(string path)
+    internal static void RejectCompanions(string path)
     {
         if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0 ||
             new[] { "-wal", "-shm", "-journal", ".manifest.json" }.Any(s => File.Exists(path + s)))
             throw ProtectedEnvelope.Failure();
     }
 
-    private static string HashFile(string path)
+    internal static string HashFile(string path)
     {
         using var file = File.OpenRead(path);
         return Convert.ToHexString(SHA256.HashData(file));
@@ -166,11 +166,18 @@ public sealed partial class MonetaFile
         using var copy = CloneDatabase(original);
         VerifySnapshot(snapshot, ReadValidated(copy, true));
         var upgraded = MonetaBackup.Upgrade(copy, snapshot);
+        // Protecting a plain copy crosses the plaintext/encrypted confidentiality boundary:
+        // mint a fresh BackupFamilyId so the new protected family cannot be correlated with
+        // legacy plaintext backups of the untouched original.
+        var protectedFamilyId = Guid.NewGuid();
+        AssignBackupFamilyId(copy, protectedFamilyId);
+        var isolated = ReadValidated(copy);
+        VerifySnapshot(upgraded with { BackupFamilyId = protectedFamilyId }, isolated);
         using var key = ProtectionKey.Derive(password);
-        return PublishNew(destination, key, copy, upgraded, () => CheckOriginal(source, hash));
+        return PublishNew(destination, key, copy, isolated, () => CheckOriginal(source, hash));
     }
 
-    private static void CheckOriginal(string source, string hash)
+    internal static void CheckOriginal(string source, string hash)
     {
         if (HashFile(source) != hash) throw ProtectedEnvelope.Failure();
     }
@@ -179,16 +186,50 @@ public sealed partial class MonetaFile
     {
         destination = ValidatePath(destination, false);
         using var original = OpenProtected(source, password);
+        // Removing protection crosses the encrypted/plaintext boundary: mint a fresh BackupFamilyId
+        // so the plaintext SQLite copy never exposes the protected family's BackupFamilyId.
+        var plainFamilyId = Guid.NewGuid();
+        var expectedPlain = original.Snapshot with { BackupFamilyId = plainFamilyId };
         using var gate = AcquireOwnership(destination);
-        PublishStream(destination, output => WriteSerializedPlainWithProbe(original.Connection, output), null, temporary =>
+        var temporary = Path.Combine(Path.GetDirectoryName(destination)!, $".{Guid.NewGuid():N}.part");
+        var owned = false;
+        try
         {
-            using var db = OpenConnection(temporary, true);
-            VerifySnapshot(original.Snapshot, ReadValidated(db));
+            EnsureNewDestination(destination);
+            using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                owned = true;
+                WriteSerializedPlainWithProbe(original.Connection, output);
+            }
+            using (var writable = OpenConnection(temporary, false))
+            {
+                AssignBackupFamilyId(writable, plainFamilyId);
+                MonetaBackup.MakeStandalone(writable);
+            }
+            using (var flush = new FileStream(temporary, FileMode.Open, FileAccess.ReadWrite, FileShare.Read))
+                flush.Flush(flushToDisk: true);
+            using var pin = new FileStream(temporary, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            using (var db = OpenConnection(temporary, true))
+                VerifySnapshot(expectedPlain, ReadValidated(db));
             CheckOriginal(original.FilePath, original.fingerprint!);
-        });
+            PublicationProbe.Value?.Invoke("verified");
+            EnsureNewDestination(destination);
+            if (File.Exists(destination + ".manifest.json")) throw ProtectedEnvelope.Failure();
+            File.Move(temporary, destination, overwrite: false);
+            owned = false;
+        }
+        catch (UnauthorizedAccessException) { throw Error(DocumentError.AccessDenied, L.Get("MonetaFile.AccessToTheLockedDocumentRefused")); }
+        catch (IOException) { throw Error(DocumentError.WriteFailed, L.Get("MonetaFile.WriteFailed")); }
+        finally
+        {
+            if (owned)
+            {
+                try { File.Delete(temporary); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+        }
         gate.Dispose();
         var reopened = Open(destination);
-        try { VerifySnapshot(original.Snapshot, reopened.Snapshot); return reopened; }
+        try { VerifySnapshot(expectedPlain, reopened.Snapshot); return reopened; }
         catch { reopened.Dispose(); throw; }
     }
 
@@ -200,7 +241,11 @@ public sealed partial class MonetaFile
         _ = PublishEncrypted(file.FilePath, file.Connection, key, file.Snapshot, file.fingerprint);
     }
 
-    private static MonetaFile PublishNew(string path, ProtectionKey key, SqliteConnection db, FinancialDocument snapshot,
+    internal static MonetaFile AdoptOpenedProtected(string path, SqliteConnection opened, FileStream ownership,
+        FinancialDocument snapshot, ProtectionKey key, string hash) =>
+        new(path, opened, ownership, snapshot) { protection = key.Clone(), fingerprint = hash };
+
+    internal static MonetaFile PublishNew(string path, ProtectionKey key, SqliteConnection db, FinancialDocument snapshot,
         Action? beforeCommit = null)
     {
         var gate = AcquireOwnership(path);
@@ -221,7 +266,7 @@ public sealed partial class MonetaFile
         DateTimeOffset? now = null, Func<Guid, string>? generationPath = null) =>
         PublishEncryptedWithMeta(path, db, key, snapshot, previous, beforeCommit, kind, now, generationPath).Hash;
 
-    private static (string Hash, Guid Generation, DateTimeOffset Created) PublishEncryptedWithMeta(
+    internal static (string Hash, Guid Generation, DateTimeOffset Created) PublishEncryptedWithMeta(
         string path, SqliteConnection db, ProtectionKey key,
         FinancialDocument snapshot, string? previous, Action? beforeCommit = null, BackupKind? kind = null,
         DateTimeOffset? now = null, Func<Guid, string>? generationPath = null)
@@ -253,7 +298,7 @@ public sealed partial class MonetaFile
         finally { CryptographicOperations.ZeroMemory(headerBytes); }
     }
 
-    private static unsafe string WriteEncryptedNativeWithProbe(SqliteConnection db, ProtectionKey key, byte[] headerBytes, FileStream output)
+    internal static unsafe string WriteEncryptedNativeWithProbe(SqliteConnection db, ProtectionKey key, byte[] headerBytes, FileStream output)
     {
         var (nativePtr, payloadLength) = SerializeNative(db);
         var chunk = ArrayPool<byte>.Shared.Rent(65536);
@@ -353,7 +398,7 @@ public sealed partial class MonetaFile
         }
     }
 
-    private static void CopyFileWithProbe(string sourcePath, FileStream output)
+    internal static void CopyFileWithProbe(string sourcePath, FileStream output)
     {
         using var input = File.OpenRead(sourcePath);
         var total = input.Length;
@@ -460,14 +505,42 @@ public sealed partial class MonetaFile
 
     public MonetaFile SaveProtectedAs(string destination, ReadOnlySpan<char> password, FinancialDocument snapshot,
         IReadOnlyCollection<TransactionChange>? changes = null, ReconciliationBatch? reconciliation = null,
-        IReadOnlyCollection<TransferChange>? transfers = null, IReadOnlyCollection<AttachmentEdit>? edits = null)
+        IReadOnlyCollection<TransferChange>? transfers = null, IReadOnlyCollection<AttachmentEdit>? edits = null,
+        bool preserveBackupFamily = false)
     {
         ObjectDisposedException.ThrowIf(closed, this);
         destination = ValidatePath(destination, false);
         using var next = CloneDatabase(Connection);
-        var candidate = new MonetaFile(FilePath, next, ownership, Snapshot);
-        candidate.SaveCore(snapshot, changes, reconciliation, transfers, edits);
+        var baseline = Snapshot;
+        var targetSnapshot = snapshot;
+        if (!preserveBackupFamily)
+        {
+            var isolatedFamily = Guid.NewGuid();
+            AssignBackupFamilyId(next, isolatedFamily);
+            baseline = Snapshot with { BackupFamilyId = isolatedFamily };
+            targetSnapshot = snapshot with { BackupFamilyId = isolatedFamily };
+        }
+        var candidate = new MonetaFile(FilePath, next, ownership, baseline);
+        candidate.SaveCore(targetSnapshot, changes, reconciliation, transfers, edits);
         using var key = ProtectionKey.Derive(password);
         return PublishNew(destination, key, next, candidate.Snapshot);
+    }
+
+    /// <summary>
+    /// Creates a fully independent protected duplicate with a new DocumentId, a new BackupFamilyId,
+    /// and a fresh cryptographic salt.
+    /// </summary>
+    public MonetaFile DuplicateProtectedIndependent(string destination, ReadOnlySpan<char> password)
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        destination = ValidatePath(destination, false);
+        using var next = CloneDatabase(Connection);
+        var newDocId = Guid.NewGuid();
+        var newFamilyId = Guid.NewGuid();
+        AssignNewIdentity(next, newDocId, newFamilyId);
+        var duplicated = ReadValidated(next);
+        VerifySnapshot(Snapshot with { Id = newDocId, BackupFamilyId = newFamilyId }, duplicated);
+        using var key = ProtectionKey.Derive(password);
+        return PublishNew(destination, key, next, duplicated);
     }
 }

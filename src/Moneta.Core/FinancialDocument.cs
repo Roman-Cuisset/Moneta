@@ -8,7 +8,13 @@ public sealed record FinancialDocument(
     IReadOnlyList<Currency> Currencies,
     IReadOnlyList<Account> Accounts)
 {
-    public int SchemaVersion { get; init; } = 14;
+    public int SchemaVersion { get; init; } = 15;
+    /// <summary>
+    /// Durable backup lineage identifier (schema 15+). Preserved across moves, renames, migrations,
+    /// password rotations, and normal restorations; rotated on independent duplications and
+    /// plain/protected boundary crossings to prevent cross-deletion and external correlation.
+    /// </summary>
+    public Guid BackupFamilyId { get; init; } = Id;
     public InvestmentBook Investments { get; init; } = InvestmentBook.Empty;
     public IReadOnlyList<ExtraFieldDefinition> ExtraFieldDefinitions { get; init; } = [];
     public string? AttachmentDigest { get; init; }

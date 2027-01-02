@@ -8,7 +8,7 @@ namespace Moneta.Infrastructure.Storage;
 
 public sealed partial class MonetaFile
 {
-    private const string DocumentSql = """
+    private static string DocumentSql(int version) => """
         CREATE TABLE Document (
             singleton INTEGER NOT NULL PRIMARY KEY CHECK(singleton=1),
             format TEXT NOT NULL CHECK(format='Moneta'),
@@ -21,8 +21,9 @@ public sealed partial class MonetaFile
             created_utc TEXT NOT NULL,
             modified_utc TEXT NOT NULL,
             selected_account_id TEXT
-        ) STRICT
-        """;
+        """ + (version >= 15
+            ? ",\n    backup_family_id TEXT NOT NULL CHECK(length(backup_family_id)=36 AND backup_family_id=lower(backup_family_id))"
+            : "") + "\n) STRICT";
     private const string CurrenciesSql = """
         CREATE TABLE Currencies (
             code TEXT NOT NULL PRIMARY KEY,
@@ -63,10 +64,10 @@ public sealed partial class MonetaFile
     internal static string SchemaSql(int version)
     {
         if (version is < 1 or > CurrentSchemaVersion) throw Error(DocumentError.UnsupportedVersion, L.Get("MonetaFile.UnknownDiagram"));
-        return string.Join(";\n", DocumentSql, CurrenciesSql, AccountsSql(version), HistorySql) + ";" +
-            (version >= 4 ? LedgerSchemaSqlFor(version) : version == 3 ? LedgerSchemaSql : "") + (version >= 5 ? TransferSchemaSql : "") +
+        return string.Join(";\n", DocumentSql(version), CurrenciesSql, AccountsSql(version), HistorySql) + ";" +
+            (version >= 4 ? LedgerSchemaSqlFor(version) : version == 3 ? LedgerSchemaSql : "") + (version >= 5 ? TransferSchemaSqlFor(version) : "") +
             (version >= 7 ? SchedulingSql : "") + (version >= 8 ? AnalysisSql : "") + (version >= 9 ? AllocationSql + ";" : "") +
-            (version >= 11 ? PlanningSql : "") + (version >= 12 ? AttachmentSql + ";" : "") +
+            (version >= 11 ? PlanningSql : "") + (version >= 12 ? AttachmentSql + ";" + (version >= 15 ? AttachmentTransactionIndexSql + ";" : "") : "") +
             (version >= 13 ? ExtraDefinitionsSql + ";" : "") +
             (version >= 14 ? InvestmentSchemaSql : "");
     }
@@ -108,14 +109,15 @@ public sealed partial class MonetaFile
             using var reader = foreignKeys.ExecuteReader();
             if (reader.Read()) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.InvalidCurrencyReference"));
         }
-        Guid id;
+        Guid id, backupFamilyId;
         string name;
         DateTimeOffset created, modified;
         Guid? selected;
         using (var command = connection.CreateCommand())
         {
             command.Transaction = transaction;
-            command.CommandText = "SELECT singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id FROM Document;";
+            command.CommandText = "SELECT singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id" +
+                (version >= 15 ? ",backup_family_id" : "") + " FROM Document;";
             using var reader = command.ExecuteReader();
             if (!reader.Read() || reader.GetInt64(0) != 1 || reader.GetString(1) != "Moneta" || reader.GetInt64(4) != version ||
                 reader.GetInt64(5) != version || reader.GetInt64(6) != version ||
@@ -126,13 +128,15 @@ public sealed partial class MonetaFile
                  !(version >= 11 && reader.GetString(7) == "Moneta-11") &&
                  !(version >= 12 && reader.GetString(7) == "Moneta-12") &&
                  !(version >= 13 && reader.GetString(7) == "Moneta-13") &&
-                 !(version >= 14 && reader.GetString(7) == "Moneta-14")))
+                 !(version >= 14 && reader.GetString(7) == "Moneta-14") &&
+                 !(version >= 15 && reader.GetString(7) == "Moneta-15")))
                 throw Error(DocumentError.InvalidFormat, L.Get("MonetaFile.IncoherentMonetaMetadata"));
             id = ReadGuid(reader.GetString(2));
             name = reader.GetString(3);
             created = ReadTimestamp(reader.GetString(8));
             modified = ReadTimestamp(reader.GetString(9));
             selected = reader.IsDBNull(10) ? null : ReadGuid(reader.GetString(10));
+            backupFamilyId = version >= 15 ? ReadGuid(reader.GetString(11)) : id;
             if (reader.Read()) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.MultipleMetadata"));
         }
         ValidateHistory(connection, (int)version, transaction, hasProvenance);
@@ -181,7 +185,12 @@ public sealed partial class MonetaFile
                 });
             }
         }
-        var document = new FinancialDocument(id, name, created, modified, currencies.AsReadOnly(), accounts.AsReadOnly()) { SchemaVersion = (int)version, SelectedAccountId = selected };
+        var document = new FinancialDocument(id, name, created, modified, currencies.AsReadOnly(), accounts.AsReadOnly())
+        {
+            SchemaVersion = (int)version,
+            BackupFamilyId = backupFamilyId,
+            SelectedAccountId = selected
+        };
         if (version >= 3) document = ReadCatalog(connection, document, transaction);
         if (version >= 13) document = document with { ExtraFieldDefinitions = ReadExtraDefinitions(connection, transaction) };
         if (version >= 14) document = document with { Investments = ReadInvestments(connection, transaction) };
@@ -207,7 +216,7 @@ public sealed partial class MonetaFile
     {
         var expected = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["Document"] = DocumentSql,
+            ["Document"] = DocumentSql(version),
             ["Currencies"] = CurrenciesSql,
             ["Accounts"] = AccountsSql(version),
             ["MigrationHistory"] = HistorySql
@@ -218,7 +227,7 @@ public sealed partial class MonetaFile
         if (version >= 4)
             foreach (var entry in ReconciliationTables) expected.Add(entry.Key, entry.Value);
         if (version >= 5)
-            foreach (var entry in TransferTables) expected.Add(entry.Key, entry.Value);
+            foreach (var entry in TransferTablesFor(version)) expected.Add(entry.Key, entry.Value);
         var indexes = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["sqlite_autoindex_Document_1"] = "Document",
@@ -257,6 +266,8 @@ public sealed partial class MonetaFile
         {
             expected.Add("Attachments", AttachmentSql);
             indexes.Add("sqlite_autoindex_Attachments_1", "Attachments");
+            if (version >= 15)
+                declaredIndexes.Add("Attachments_Transaction", ("Attachments", AttachmentTransactionIndexSql));
         }
         if (version >= 13)
         {
@@ -319,6 +330,7 @@ public sealed partial class MonetaFile
             if (snapshot.SchemaVersion >= 8) ValidateAnalysis(snapshot);
             if (snapshot.SchemaVersion >= 11) ValidatePlanning(snapshot);
             if (snapshot.Id == Guid.Empty) throw new ArgumentException(L.Get("MonetaFile.EmptyDocumentId"));
+            if (snapshot.BackupFamilyId == Guid.Empty) throw new ArgumentException(L.Get("MonetaFile.EmptyDocumentId"));
             ValidateText(snapshot.Name, true);
             ValidateTimes(snapshot.CreatedUtc, snapshot.ModifiedUtc);
             if (snapshot.Currencies is null || snapshot.Accounts is null) throw new ArgumentException(L.Get("MonetaFile.DocumentCollectionsAreMissing"));
@@ -518,7 +530,71 @@ public sealed partial class MonetaFile
                 throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
             _ = ReadTimestamp(reader.GetString(4));
         }
+        if (first <= 14 && version >= 15)
+        {
+            if (!reader.Read() || reader.GetInt64(0) != 15 || reader.GetInt64(1) != 14 ||
+                reader.GetString(2) != "v14-to-v15" || reader.GetString(3) != "durable-format-v15")
+                throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
+            _ = ReadTimestamp(reader.GetString(4));
+        }
         if (reader.Read()) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.UnknownMigration"));
+    }
+
+    public DateTimeOffset? ReadMigrationAppliedUtc(int targetVersion)
+    {
+        ObjectDisposedException.ThrowIf(closed, this);
+        using var command = Connection.CreateCommand();
+        command.CommandText = "SELECT applied_utc FROM MigrationHistory WHERE version=$v AND from_version>0;";
+        command.Parameters.AddWithValue("$v", targetVersion);
+        var raw = command.ExecuteScalar();
+        return raw is string text ? ReadTimestamp(text) : null;
+    }
+
+    internal static void UpgradeV14(SqliteConnection connection)
+    {
+        var original = ReadValidated(connection, true);
+        if (original.SchemaVersion != 14) throw Error(DocumentError.UnsupportedVersion, L.Get("MonetaFile.UnknownDiagram"));
+        using var transaction = connection.BeginTransaction();
+        Execute(connection,
+            "ALTER TABLE Document RENAME TO Document_v14;\n" +
+            DocumentSql(15) + ";\n" +
+            "INSERT INTO Document(singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id,backup_family_id) " +
+            "SELECT singleton,format,document_id,name,15,15,15,creator_version,created_utc,modified_utc,selected_account_id,document_id FROM Document_v14;\n" +
+            "DROP TABLE Document_v14;\n" +
+            "ALTER TABLE Transfers ADD COLUMN declared_rate TEXT CHECK(declared_rate IS NULL OR length(declared_rate) BETWEEN 1 AND 40);\n" +
+            AttachmentTransactionIndexSql + ";\n" +
+            "PRAGMA user_version=15;",
+            transaction);
+        InsertHistory(connection, transaction, 15, 14, "v14-to-v15", "durable-format-v15");
+        var migrated = ReadWithinTransaction(connection, false, transaction);
+        VerifySnapshot(original with { SchemaVersion = 15, BackupFamilyId = original.Id }, migrated);
+        transaction.Commit();
+    }
+
+    internal static void AssignBackupFamilyId(SqliteConnection connection, Guid newBackupFamilyId)
+    {
+        if (newBackupFamilyId == Guid.Empty) throw Error(DocumentError.InvalidData, L.Get("MonetaFile.EmptyDocumentId"));
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "UPDATE Document SET backup_family_id=$family WHERE singleton=1;";
+        command.Parameters.AddWithValue("$family", newBackupFamilyId.ToString("D"));
+        if (command.ExecuteNonQuery() != 1) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.IncoherentMonetaMetadata"));
+        transaction.Commit();
+    }
+
+    internal static void AssignNewIdentity(SqliteConnection connection, Guid newDocumentId, Guid newBackupFamilyId)
+    {
+        if (newDocumentId == Guid.Empty || newBackupFamilyId == Guid.Empty)
+            throw Error(DocumentError.InvalidData, L.Get("MonetaFile.EmptyDocumentId"));
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "UPDATE Document SET document_id=$id, backup_family_id=$family WHERE singleton=1;";
+        command.Parameters.AddWithValue("$id", newDocumentId.ToString("D"));
+        command.Parameters.AddWithValue("$family", newBackupFamilyId.ToString("D"));
+        if (command.ExecuteNonQuery() != 1) throw Error(DocumentError.Corrupt, L.Get("MonetaFile.IncoherentMonetaMetadata"));
+        transaction.Commit();
     }
 
     private static void InsertHistory(SqliteConnection connection, SqliteTransaction transaction, int version, int from, string id, string definition)
@@ -548,11 +624,11 @@ public sealed partial class MonetaFile
     private static void WriteSnapshot(SqliteConnection connection, FinancialDocument snapshot, SqliteTransaction transaction, FinancialDocument? baseline = null)
     {
         if (baseline is null || snapshot.Name != baseline.Name || snapshot.ModifiedUtc != baseline.ModifiedUtc ||
-            snapshot.SelectedAccountId != baseline.SelectedAccountId)
+            snapshot.SelectedAccountId != baseline.SelectedAccountId || snapshot.BackupFamilyId != baseline.BackupFamilyId)
         {
             using var command = connection.CreateCommand();
             command.Transaction = transaction;
-            command.CommandText = "INSERT INTO Document(singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id) VALUES(1,'Moneta',$id,$name,$version,$version,$version,$creator,$created,$modified,$selected) ON CONFLICT(singleton) DO UPDATE SET name=excluded.name,modified_utc=excluded.modified_utc,selected_account_id=excluded.selected_account_id;";
+            command.CommandText = "INSERT INTO Document(singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id,backup_family_id) VALUES(1,'Moneta',$id,$name,$version,$version,$version,$creator,$created,$modified,$selected,$family) ON CONFLICT(singleton) DO UPDATE SET name=excluded.name,modified_utc=excluded.modified_utc,selected_account_id=excluded.selected_account_id;";
             command.Parameters.AddWithValue("$version", CurrentSchemaVersion);
             command.Parameters.AddWithValue("$creator", $"Moneta-{CurrentSchemaVersion}");
             command.Parameters.AddWithValue("$id", snapshot.Id.ToString("D"));
@@ -560,6 +636,7 @@ public sealed partial class MonetaFile
             command.Parameters.AddWithValue("$created", snapshot.CreatedUtc.ToString("O", CultureInfo.InvariantCulture));
             command.Parameters.AddWithValue("$modified", snapshot.ModifiedUtc.ToString("O", CultureInfo.InvariantCulture));
             command.Parameters.AddWithValue("$selected", (object?)snapshot.SelectedAccountId?.ToString("D") ?? DBNull.Value);
+            command.Parameters.AddWithValue("$family", snapshot.BackupFamilyId.ToString("D"));
             command.ExecuteNonQuery();
         }
         var writeCurrencies = baseline is null || !snapshot.Currencies.SequenceEqual(baseline.Currencies);

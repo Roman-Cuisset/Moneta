@@ -97,3 +97,16 @@ La politique de sélection repose sur `UpdateTrack` et sur l’indicateur GitHub
 - Vérifier via `UpdateClient` isolé (sans écrire dans `%LOCALAPPDATA%\Moneta`) :
   - `CheckAsync(0.8.2)` détecte `0.9.0` avec signature ECDSA P-256 valide.
   - `CheckAsync(0.9.0)` retourne `null` (reconnue à jour).
+
+---
+
+## 4. Gouvernance du format de stockage et exigence de qualification (M58 → 1.0.0+)
+
+À compter de la consolidation du **schéma SQLite 15** en Mission 58 ([Pérennité du format et récupération](FORMAT_DURABILITY_AND_RECOVERY.md)), toute future release qui envisagerait de modifier le schéma SQLite, le conteneur `MONETASE v1`, le brouillon `MONETADR v2` ou le catalogue `format = 1` doit satisfaire **tous** les prérequis suivants avant validation du candidat :
+
+1. **Justification documentée :** besoin métier, d’intégrité ou de sécurité démontré (aucune évolution purement esthétique ou spéculative).
+2. **Évolution consolidée :** une seule migration transactionnelle par cycle, jamais plusieurs versions intermédiaires inutiles.
+3. **Qualification historique sur copies intactes :** rejeu de la matrice `v1..vN-1 → vN` et des fixtures authentiques des versions publiques précédentes (notamment `0.7.0`, `0.9.0 Beta`, puis `1.0.0`), avec vérification SHA-256 des originaux avant et après qualification.
+4. **Refus propre par les lecteurs antérieurs :** preuve exécutée sur le binaire figé de la version publique précédente que le nouveau schéma est refusé proprement (`UnsupportedVersion`) sans modifier un seul octet du fichier.
+5. **Qualification crash-reprise :** exécution réussie de `Moneta.SecurityLab crash`, `crash-wal` et `crash-migration` en Release.
+6. **Note sur `0.9.0 Beta` :** la Mission 58 prépare la `1.0.0 Stable` sur la branche `main` sans publier de nouvelle release ni modifier le tag `v0.9.0`, le catalogue public ni les deux sites web. La version publique reste **`Moneta 0.9.0 Beta`** jusqu’à la qualification RC et la publication explicite de M60.

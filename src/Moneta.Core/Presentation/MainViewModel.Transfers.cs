@@ -175,7 +175,8 @@ public sealed partial class MainViewModel
         var value = new Transfer(previous?.Value.Id ?? Guid.NewGuid(), debit.Id, credit.Id, fee?.Id, draft.Date,
             reference, notes, crossCurrency ? draft.ExchangeDate ?? draft.Date : null,
             crossCurrency ? string.IsNullOrWhiteSpace(draft.RateSource) ? L.Get("MainViewModel.AmountsSeizedByTheUser") : draft.RateSource.Trim() : null,
-            previous?.Value.CreatedUtc ?? now, now, previous?.Value.Revision ?? 1);
+            previous?.Value.CreatedUtc ?? now, now, previous?.Value.Revision ?? 1,
+            DeclaredRate: draft.DeclaredRate is { } dr ? TransferRules.NormalizeRate(dr) : null);
         var details = new TransferDetails(value, debit, credit, fee);
         TransferRules.Validate(details, metadata);
         return details;

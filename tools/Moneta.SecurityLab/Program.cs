@@ -8,8 +8,10 @@ using Moneta.Infrastructure.Storage;
 if (args is ["historical", var folder]) { Recovery.Historical(folder); return; }
 if (args is ["crash"]) { Recovery.Crash(); return; }
 if (args is ["crash-wal"]) { Recovery.CrashWal(); return; }
+if (args is ["crash-migration"]) { Recovery.CrashMigration(); return; }
 if (args is ["interrupt", var task]) { Recovery.Interrupt(task); return; }
-if (args is not (["bench"] or ["smoke"])) throw new ArgumentException("bench | smoke | crash");
+if (args is ["interrupt-migration", var mode, var phase]) { Recovery.InterruptMigration(mode, phase); return; }
+if (args is not (["bench"] or ["smoke"])) throw new ArgumentException("bench | smoke | crash | crash-wal | crash-migration");
 
 using var process = Process.GetCurrentProcess();
 var pass = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToCharArray();

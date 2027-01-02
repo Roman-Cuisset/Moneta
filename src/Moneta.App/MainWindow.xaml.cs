@@ -397,10 +397,40 @@ public partial class MainWindow : Window
             catch (DocumentException error) when (error.Error == DocumentError.MigrationRequired) { migration = true; }
         }, L.Get("MainWindow.CheckingAndOpening"));
         if (!migration) return;
-        if (MonetaDialog.Show(this, L.Get("MainWindow.MonetaCanOpenAMigratedAndVerifiedCopy"), L.Get("MainWindow.MonetaMigrationByCopy"), DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes) return;
-        var target = Destination(L.Get("MainWindow.MigratedCopy"), L.Get("MainWindow.FileMigratedMoneta"));
-        if (target.ShowDialog(this) == true)
-            await RunIo(() => _workspace.OpenMigratedCopy(path, target.FileName), L.Get("MainWindow.MigrationOnANewCopy"));
+
+        var policy = _readBackupPolicy();
+        MigrationAssessment? assessment = null;
+        if (!await RunIo(() => assessment = InPlaceMigration.Assess(path, policy), L.Get("MainWindow.CheckingAndOpening")) || assessment is null)
+            return;
+        if (assessment.RequiresRecoveryFirst && assessment.Recovery is { } pendingRecovery)
+        {
+            var recDialog = new RecoveryDialog(pendingRecovery) { Owner = this };
+            recDialog.ShowDialog();
+            return;
+        }
+
+        var migDialog = new MigrationDialog(assessment, policy, async (progress, ct) =>
+        {
+            InPlaceMigrationResult? done = null;
+            await Task.Run(() => done = _workspace.OpenMigratedInPlace(path, policy, progress, ct), ct);
+            return done!;
+        }) { Owner = this };
+
+        if (migDialog.ShowDialog() != true) return;
+        if (migDialog.Outcome == MigrationDialogOutcome.MigratedInPlace && migDialog.CompletedMigration is { } result)
+        {
+            UpdateDocumentState();
+            DevelopmentNotice.Text = L.Format("Migration.CompletedNotice", result.PreMigrationBackup.ArchivePath);
+            if (!string.IsNullOrWhiteSpace(result.CleanupWarning))
+                MonetaDialog.Show(this, result.CleanupWarning, L.Get("Migration.Title"), DialogButtons.Ok, DialogKind.Warning);
+            return;
+        }
+        if (migDialog.Outcome == MigrationDialogOutcome.FallbackToCopy)
+        {
+            var target = Destination(L.Get("MainWindow.MigratedCopy"), L.Get("MainWindow.FileMigratedMoneta"));
+            if (target.ShowDialog(this) == true)
+                await RunIo(() => _workspace.OpenMigratedCopy(path, target.FileName), L.Get("MainWindow.MigrationOnANewCopy"));
+        }
     }
 
     private async void ImportBankPerfect_Executed(object sender, ExecutedRoutedEventArgs e)

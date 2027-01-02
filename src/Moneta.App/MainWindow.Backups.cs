@@ -9,7 +9,7 @@ namespace Moneta.App;
 
 public partial class MainWindow
 {
-    private sealed record BackupKey(Guid DocumentId, string Destination);
+    private sealed record BackupKey(Guid BackupFamilyId, string Destination);
     private sealed record BackupJob(
         BackupKey Key,
         BackupPolicy Policy,
@@ -68,7 +68,7 @@ public partial class MainWindow
             return;
         }
         var policy = _readBackupPolicy();
-        var next = (policy, path, snapshot.Id);
+        var next = (policy, path, snapshot.BackupFamilyId);
         if (_backupContext == next) return;
         _backupContext = next;
         _lastDailyVerifiedCheck = null;
@@ -88,7 +88,7 @@ public partial class MainWindow
         if (kind is BackupKind.AfterSave && (!policy.Enabled || !policy.AfterSave) ||
             kind is BackupKind.Daily && (!policy.Enabled || !policy.Daily))
             return null;
-        var job = new BackupJob(new(snapshot.Id, policy.Destination), policy, source, snapshot, kind, _workspace.IsProtected, _workspace.SessionGeneration);
+        var job = new BackupJob(new(snapshot.BackupFamilyId, policy.Destination), policy, source, snapshot, kind, _workspace.IsProtected, _workspace.SessionGeneration);
         if (_runningBackup is not null)
         {
             if (kind == BackupKind.Manual)
@@ -133,7 +133,7 @@ public partial class MainWindow
                                 ? L.Format("Security.BackupUnverifiedNotice", result.Unverified)
                                 : result.Published is not null ? L.Get("Backups.BackupVerifiedAndPublished") : null;
                         var latest = result.Published is { } p
-                            ? new BackupVersion(1, p.Generation, current.Snapshot.Id, p.CreatedUtc, p.Kind, MonetaFile.CurrentSchemaVersion, 0, p.Sha256)
+                            ? new BackupVersion(2, p.Generation, current.Snapshot.Id, p.CreatedUtc, p.Kind, MonetaFile.CurrentSchemaVersion, 0, p.Sha256, current.Snapshot.BackupFamilyId)
                             : notice.Latest;
                         notice = notice with { Latest = latest, Outcome = outcome };
                         if (kind == BackupKind.Daily || result.Published is not null)
@@ -158,7 +158,7 @@ public partial class MainWindow
                     {
                         var (versions, unverified) = await Task.Run(() => _workspace.GetProtectedHistory(_backupLibrary, current.Policy, cancellation.Token));
                         var latest = versions.Count > 0
-                            ? new BackupVersion(1, versions[0].Generation, current.Snapshot.Id, versions[0].CreatedUtc, versions[0].Kind, MonetaFile.CurrentSchemaVersion, 0, versions[0].Sha256)
+                            ? new BackupVersion(2, versions[0].Generation, current.Snapshot.Id, versions[0].CreatedUtc, versions[0].Kind, MonetaFile.CurrentSchemaVersion, 0, versions[0].Sha256, current.Snapshot.BackupFamilyId)
                             : null;
                         notice = notice with
                         {
@@ -168,7 +168,7 @@ public partial class MainWindow
                     }
                     else
                     {
-                        var versions = await Task.Run(() => _backupLibrary.History(current.Policy, current.Snapshot.Id));
+                        var versions = await Task.Run(() => _backupLibrary.History(current.Policy, current.Snapshot.BackupFamilyId));
                         notice = notice with { Latest = versions.FirstOrDefault(entry => entry.Version is not null)?.Version };
                     }
                 }
@@ -225,7 +225,7 @@ public partial class MainWindow
     }
 
     private BackupKey? CurrentBackupKey() => _workspace.SavedSnapshot is { } snapshot
-        ? new(snapshot.Id, _readBackupPolicy().Destination) : null;
+        ? new(snapshot.BackupFamilyId, _readBackupPolicy().Destination) : null;
 
     private BackupNotice Notice(BackupKey key) => _backupNotices.GetValueOrDefault(key) ?? new();
 
@@ -302,11 +302,18 @@ public partial class MainWindow
         var state = Notice(key);
         _backupNotices[key] = state with { Failure = null };
         RefreshBackupUi();
-        var window = new BackupHistoryWindow(_backupLibrary, _readBackupPolicy(), key.DocumentId, description,
+        var policy = _readBackupPolicy();
+        var window = new BackupHistoryWindow(_backupLibrary, policy, key.BackupFamilyId, description,
             () => RequestBackup(BackupKind.Manual), CancelBackup, DescribeBackup,
             _workspace.IsProtected
-                ? token => _workspace.GetProtectedHistory(_backupLibrary, _readBackupPolicy(), token)
-                : null)
+                ? token => _workspace.GetProtectedHistory(_backupLibrary, policy, token)
+                : null,
+            _workspace.IsProtected
+                ? token => _workspace.GetProtectedHistoryDetailed(_backupLibrary, policy, token)
+                : null,
+            token => _workspace.ListPreMigrationBackups(_backupLibrary, policy, token),
+            (migrationId, confirmed, token) => _workspace.DeletePreMigrationBackup(_backupLibrary, policy, migrationId, confirmed, token),
+            isProtected: _workspace.IsProtected)
         {
             Owner = Application.Current.Windows.OfType<SettingsWindow>().FirstOrDefault(window => window.IsActive) ?? (Window)this
         };

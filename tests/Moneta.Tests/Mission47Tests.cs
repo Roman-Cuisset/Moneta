@@ -17,7 +17,29 @@ public sealed class Mission47Tests
     private static readonly Currency Eur = new CurrencyRegistry().Get("EUR");
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "moneta-m47-" + Guid.NewGuid().ToString("N"));
 
-    internal const string DropInvestmentTables = """
+    internal const string DowngradeFromV15ToV14 = """
+        DROP INDEX IF EXISTS Attachments_Transaction;
+        ALTER TABLE Document RENAME TO Document_v15;
+        CREATE TABLE Document (
+            singleton INTEGER NOT NULL PRIMARY KEY CHECK(singleton=1),
+            format TEXT NOT NULL CHECK(format='Moneta'),
+            document_id TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            schema_version INTEGER NOT NULL,
+            min_reader INTEGER NOT NULL,
+            min_writer INTEGER NOT NULL,
+            creator_version TEXT NOT NULL,
+            created_utc TEXT NOT NULL,
+            modified_utc TEXT NOT NULL,
+            selected_account_id TEXT
+        ) STRICT;
+        INSERT INTO Document(singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id)
+        SELECT singleton,format,document_id,name,schema_version,min_reader,min_writer,creator_version,created_utc,modified_utc,selected_account_id FROM Document_v15;
+        DROP TABLE Document_v15;
+        ALTER TABLE Transfers DROP COLUMN declared_rate;
+        """;
+
+    internal const string DropInvestmentTables = DowngradeFromV15ToV14 + """
         DROP TABLE InvestmentTrades;
         DROP TABLE InvestmentQuotes;
         DROP TABLE InvestmentAssets;
@@ -222,7 +244,7 @@ public sealed class Mission47Tests
         var migratedPath = Path.Combine(_folder, "after.moneta");
         var recoveryPath = Path.Combine(_folder, "recovery.moneta");
         using var upgraded = MonetaBackup.Migrate(source, migratedPath, recoveryPath);
-        Assert.AreEqual(14, upgraded.Snapshot.SchemaVersion);
+        Assert.AreEqual(MonetaFile.CurrentSchemaVersion, upgraded.Snapshot.SchemaVersion);
         Assert.AreEqual(fixture.Id, upgraded.Snapshot.Id);
         Assert.AreEqual(0L, upgraded.Snapshot.OperationCount);
         Assert.IsTrue(upgraded.Snapshot.Investments.ContentEquals(InvestmentBook.Empty));

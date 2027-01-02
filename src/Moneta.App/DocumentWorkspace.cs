@@ -253,7 +253,8 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
 
     public void NewProtected(string name, string path, ReadOnlySpan<char> password)
     {
-        var document = FinancialDocument.New(name);
+        // Protected documents always start with an independent BackupFamilyId != DocumentId.
+        var document = FinancialDocument.New(name) with { BackupFamilyId = Guid.NewGuid() };
         var opened = MonetaFile.CreateProtected(path, document, password);
         AttachProtected(opened);
     }
@@ -551,6 +552,40 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
         var target = Path.GetFullPath(destination);
         var recovery = Path.Combine(Path.GetDirectoryName(target)!, Path.GetFileNameWithoutExtension(target) + ".avant-migration.moneta");
         AttachProtected(MonetaFile.MigrateProtectedCopy(source, target, recovery, password));
+    }
+
+    public InPlaceMigrationResult OpenMigratedInPlace(
+        string source,
+        BackupPolicy policy,
+        Action<MigrationStep>? progress = null,
+        CancellationToken cancellation = default,
+        TimeProvider? clock = null)
+    {
+        var result = InPlaceMigration.MigratePlainInPlace(source, policy, progress, cancellation, clock);
+        var candidate = result.OpenedDocument;
+        try
+        {
+            ReplacePlain(CreateModel(candidate, candidate.Snapshot), candidate);
+            return result;
+        }
+        catch
+        {
+            candidate.Dispose();
+            throw;
+        }
+    }
+
+    public InPlaceMigrationResult OpenMigratedProtectedInPlace(
+        string source,
+        ReadOnlySpan<char> password,
+        BackupPolicy policy,
+        Action<MigrationStep>? progress = null,
+        CancellationToken cancellation = default,
+        TimeProvider? clock = null)
+    {
+        var result = InPlaceMigration.MigrateProtectedInPlace(source, password, policy, progress, cancellation, clock);
+        AttachProtected(result.OpenedDocument);
+        return result;
     }
 
     public void ProtectCurrentCopy(string destination, ReadOnlySpan<char> password)
@@ -976,6 +1011,29 @@ public sealed class DocumentWorkspace : IDisposable, IAttachmentLedgerCoordinato
         {
             var versions = library.ProtectedHistory(policy, file, out var unverified, ct);
             return (versions, unverified);
+        }, token);
+
+    public IReadOnlyList<ProtectedHistoryEntry> GetProtectedHistoryDetailed(BackupLibrary library, BackupPolicy policy, CancellationToken token = default) =>
+        WithFile((file, ct) => library.ProtectedHistoryDetailed(policy, file, ct), token);
+
+    public IReadOnlyList<PreMigrationBackupEntry> ListPreMigrationBackups(BackupLibrary library, BackupPolicy policy, CancellationToken token = default) =>
+        WithFile((file, ct) =>
+        {
+            var appliedUtc = file.ReadMigrationAppliedUtc(file.Snapshot.SchemaVersion);
+            return file.IsProtected
+                ? library.ListProtectedPreMigrationBackups(policy, file, appliedUtc, cancellation: ct)
+                : library.ListPlainPreMigrationBackups(policy, file.Snapshot, file.FilePath, appliedUtc, cancellation: ct);
+        }, token);
+
+    public void DeletePreMigrationBackup(BackupLibrary library, BackupPolicy policy, Guid migrationId, bool userConfirmed, CancellationToken token = default) =>
+        WithFile((file, ct) =>
+        {
+            var appliedUtc = file.ReadMigrationAppliedUtc(file.Snapshot.SchemaVersion);
+            if (file.IsProtected)
+                library.DeleteProtectedPreMigrationBackup(policy, file, migrationId, userConfirmed, appliedUtc, cancellation: ct);
+            else
+                library.DeletePlainPreMigrationBackup(policy, file.Snapshot, file.FilePath, migrationId, userConfirmed, appliedUtc, cancellation: ct);
+            return true;
         }, token);
 
     public static void Restore(string source, string destination)

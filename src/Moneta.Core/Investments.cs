@@ -23,6 +23,7 @@ public sealed record InvestmentTrade(Guid Id, long Sequence, Guid PortfolioId, D
     {
         InvestmentKind.Buy => -(Gross + Fee),
         InvestmentKind.Sell or InvestmentKind.Dividend or InvestmentKind.Coupon or InvestmentKind.Income => Gross - Fee,
+        InvestmentKind.Split when Gross > 0 => Gross - Fee,
         InvestmentKind.Fee => -Fee,
         InvestmentKind.Deposit => Gross,
         InvestmentKind.Withdrawal => -Gross,
@@ -67,6 +68,9 @@ public sealed record InvestmentSnapshot(DateOnly Date, IReadOnlyList<InvestmentP
 public static class InvestmentRules
 {
     public static bool IsCapitalTrade(InvestmentKind kind) => kind is InvestmentKind.Buy or InvestmentKind.Sell;
+
+    public static bool IsCapitalSettlement(InvestmentTrade trade) =>
+        IsCapitalTrade(trade.Kind) || (trade.Kind == InvestmentKind.Split && trade.Gross > 0);
 
     public static decimal Round(decimal amount, Currency currency) =>
         decimal.Round(amount, currency.DecimalPlaces, MidpointRounding.ToEven);

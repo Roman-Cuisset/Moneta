@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -9579,5 +9579,360 @@ Beide Buchungen und die zugehörigen Gebühren werden zusammen entfernt. Bereits
   </data>
   <data name="MainWindow.StatusStartHint" xml:space="preserve">
     <value>Datei → Neu oder Öffnen, um zu beginnen</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedLegacyFolder" xml:space="preserve">
+    <value>Älterer geschützter Ordner (schreibgeschützt)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedPriorPassword" xml:space="preserve">
+    <value>Vorheriges Passwort (aufbewahrt, mit dem früheren Passwort prüfbar)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedUnverified" xml:space="preserve">
+    <value>Nicht geprüft oder beschädigt (vorsorglich aufbewahrt)</value>
+  </data>
+  <data name="Investments.SplitCashInLieu" xml:space="preserve">
+    <value>Barausgleich für Spitzen (Bruchteile)</value>
+  </data>
+  <data name="Migration.BackupLocationLabel" xml:space="preserve">
+    <value>Speicherort der Sicherung vor der Migration</value>
+  </data>
+  <data name="Migration.BlockedAccessDenied" xml:space="preserve">
+    <value>Schreibzugriff auf die Originaldatei verweigert.</value>
+  </data>
+  <data name="Migration.BlockedBackupDirNotWritable" xml:space="preserve">
+    <value>Das Sicherungsverzeichnis ist nicht beschreibbar.</value>
+  </data>
+  <data name="Migration.BlockedDirectoryNotWritable" xml:space="preserve">
+    <value>Das Zielverzeichnis erlaubt kein Erstellen oder Ersetzen von Dateien.</value>
+  </data>
+  <data name="Migration.BlockedDiskSpace" xml:space="preserve">
+    <value>Nicht genügend Speicherplatz für eine sichere Migration vor Ort (erforderlich: {0}, verfügbar: {1}).</value>
+  </data>
+  <data name="Migration.BlockedLocked" xml:space="preserve">
+    <value>Die Datei ist gesperrt oder wird von einem anderen Programm verwendet.</value>
+  </data>
+  <data name="Migration.BlockedNotice" xml:space="preserve">
+    <value>Eine Migration vor Ort ist unter den aktuellen Bedingungen nicht möglich</value>
+  </data>
+  <data name="Migration.BlockedReadOnly" xml:space="preserve">
+    <value>Die Datei ist schreibgeschützt.</value>
+  </data>
+  <data name="Migration.CleanupDelayed" xml:space="preserve">
+    <value>Die Migration war erfolgreich und wurde geprüft, aber eine temporäre Datei konnte noch nicht entfernt werden ({0}).</value>
+  </data>
+  <data name="Migration.CompletedNotice" xml:space="preserve">
+    <value>Dokument vor Ort migriert und geprüft. Vorherige Sicherung aufbewahrt unter: {0}</value>
+  </data>
+  <data name="Migration.CopyButton" xml:space="preserve">
+    <value>In eine _neue Kopie migrieren…</value>
+  </data>
+  <data name="Migration.GuaranteesBody" xml:space="preserve">
+    <value>Vor jeder Änderung erstellt und prüft Moneta eine vollständige Sicherung, die mindestens 30 Tage lang und bis zum Vorliegen einer unabhängigen geprüften Sicherung im neuen Format aufbewahrt wird. Die migrierte Datei wird temporär geprüft, bevor das Original ersetzt wird.</value>
+  </data>
+  <data name="Migration.Heading" xml:space="preserve">
+    <value>Dokumentformat aktualisieren</value>
+  </data>
+  <data name="Migration.InPlaceButton" xml:space="preserve">
+    <value>Vor Ort _migrieren</value>
+  </data>
+  <data name="Migration.PathLabel" xml:space="preserve">
+    <value>Finanzdokument</value>
+  </data>
+  <data name="Migration.Step.CheckDiskSpace" xml:space="preserve">
+    <value>Verfügbaren Speicherplatz prüfen…</value>
+  </data>
+  <data name="Migration.Step.CheckPermissionsAndLocks" xml:space="preserve">
+    <value>Berechtigungen und Dateisperren prüfen…</value>
+  </data>
+  <data name="Migration.Step.CleanTemporaryFiles" xml:space="preserve">
+    <value>Temporäre Migrationsdateien bereinigen…</value>
+  </data>
+  <data name="Migration.Step.Complete" xml:space="preserve">
+    <value>Migration abgeschlossen und geprüft.</value>
+  </data>
+  <data name="Migration.Step.CreateAndVerifyPreMigrationBackup" xml:space="preserve">
+    <value>Sicherung vor der Migration erstellen und prüfen…</value>
+  </data>
+  <data name="Migration.Step.IdentifySource" xml:space="preserve">
+    <value>Quellformat und Schema ermitteln…</value>
+  </data>
+  <data name="Migration.Step.PrepareTemporaryWorkspace" xml:space="preserve">
+    <value>Temporäre Migrationsdatei vorbereiten…</value>
+  </data>
+  <data name="Migration.Step.ReplaceOriginalFile" xml:space="preserve">
+    <value>Originaldatei sicher ersetzen…</value>
+  </data>
+  <data name="Migration.Step.RunTransactionalMigration" xml:space="preserve">
+    <value>Transaktionale Schemamigration ausführen…</value>
+  </data>
+  <data name="Migration.Step.ValidateStructureAndData" xml:space="preserve">
+    <value>Datenbankstruktur und Datenerhalt prüfen…</value>
+  </data>
+  <data name="Migration.Step.VerifyFinalFile" xml:space="preserve">
+    <value>Endgültige Datei abschließend prüfen…</value>
+  </data>
+  <data name="Migration.Summary" xml:space="preserve">
+    <value>Dieses Dokument verwendet Schema {0} und muss auf Schema {1} aktualisiert werden.</value>
+  </data>
+  <data name="Migration.Title" xml:space="preserve">
+    <value>Moneta — Dokumentmigration</value>
+  </data>
+  <data name="PreMigration.CannotDeleteUnverified" xml:space="preserve">
+    <value>Eine nicht geprüfte oder beschädigte Sicherung vor der Migration kann nicht gelöscht werden.</value>
+  </data>
+  <data name="PreMigration.DeleteButton" xml:space="preserve">
+    <value>Sicherung vor Migration _löschen…</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmBody" xml:space="preserve">
+    <value>Diese Sicherung vor der Migration ({0}, erstellt am {1}) dauerhaft löschen?
+
+Datei: {2}
+
+Beide Aufbewahrungsbedingungen (mindestens 30 Tage und unabhängige geprüfte Sicherung im neuen Format) sind erfüllt. Diese Aktion kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmTitle" xml:space="preserve">
+    <value>Sicherung vor Migration ausdrücklich löschen</value>
+  </data>
+  <data name="PreMigration.DeletedNotice" xml:space="preserve">
+    <value>Sicherung vor der Migration wie gewünscht gelöscht.</value>
+  </data>
+  <data name="PreMigration.ExplicitConfirmationRequired" xml:space="preserve">
+    <value>Zum Löschen einer Sicherung vor der Migration ist eine ausdrückliche Bestätigung erforderlich.</value>
+  </data>
+  <data name="PreMigration.InvalidMetadata" xml:space="preserve">
+    <value>Metadaten der Sicherung vor der Migration fehlen oder sind ungültig (vorsorglich aufbewahrt)</value>
+  </data>
+  <data name="PreMigration.NewFormatBackupRequired" xml:space="preserve">
+    <value>Löschen verweigert: Keine unabhängige geprüfte Sicherung im neuen Format gefunden.</value>
+  </data>
+  <data name="PreMigration.NotEligibleForDeletion" xml:space="preserve">
+    <value>Diese Sicherung vor der Migration ist noch nicht zum Löschen freigegeben.</value>
+  </data>
+  <data name="PreMigration.RetentionAgeNotMet" xml:space="preserve">
+    <value>Löschen verweigert: Die Mindestaufbewahrungsfrist von 30 Tagen ist noch nicht abgelaufen (noch {0} Tag(e)).</value>
+  </data>
+  <data name="PreMigration.RoleLabel" xml:space="preserve">
+    <value>Sicherung vor Migration</value>
+  </data>
+  <data name="PreMigration.SectionTitle" xml:space="preserve">
+    <value>Sicherungen vor Migration</value>
+  </data>
+  <data name="PreMigration.StatusCorrupt" xml:space="preserve">
+    <value>Beschädigt oder verändert (vorsorglich aufbewahrt)</value>
+  </data>
+  <data name="PreMigration.StatusEligible" xml:space="preserve">
+    <value>Geprüft · Bereit für ausdrückliches Löschen (≥ 30 Tage und geprüfte Sicherung im neuen Format)</value>
+  </data>
+  <data name="PreMigration.StatusInaccessible" xml:space="preserve">
+    <value>Nicht zugänglich (Lesefehler oder umgeleiteter Link)</value>
+  </data>
+  <data name="PreMigration.StatusMissing" xml:space="preserve">
+    <value>Sicherungsdatei fehlt oder wurde verschoben</value>
+  </data>
+  <data name="PreMigration.StatusWaitingAge" xml:space="preserve">
+    <value>Geprüft · Noch {0} Tag(e) geschützt (geprüfte Sicherung im neuen Format vorhanden)</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBackup" xml:space="preserve">
+    <value>Geprüft · 30 Tage abgelaufen, warte auf unabhängige geprüfte Sicherung im neuen Format</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBoth" xml:space="preserve">
+    <value>Geprüft · Geschützt (noch {0} Tag(e) und geprüfte Sicherung im neuen Format erforderlich)</value>
+  </data>
+  <data name="PreMigration.UnknownFilesPresent" xml:space="preserve">
+    <value>Der Sicherungsordner enthält unbekannte Dateien; Löschen wurde zur Sicherheit verweigert.</value>
+  </data>
+  <data name="PreMigration.VerificationMismatch" xml:space="preserve">
+    <value>Die Sicherung vor der Migration stimmt nicht mehr mit ihrem geprüften Fingerabdruck überein.</value>
+  </data>
+  <data name="Recovery.Action.CopyArtifactToNewFile" xml:space="preserve">
+    <value>Die oben ausgewählte Datei an einen neuen Speicherort kopieren (alle vorhandenen Dateien bleiben unverändert)</value>
+  </data>
+  <data name="Recovery.Action.FinalizeMigratedFile" xml:space="preserve">
+    <value>Migrierte Datei prüfen und temporäre Bereinigung abschließen (vorherige Sicherung bleibt erhalten)</value>
+  </data>
+  <data name="Recovery.Action.KeepOriginalAndCleanTemp" xml:space="preserve">
+    <value>Originaldatei unverändert behalten und nur temporäre Migrationsdateien entfernen (empfohlen)</value>
+  </data>
+  <data name="Recovery.Action.PreserveAllForManualInspection" xml:space="preserve">
+    <value>Alle Dateien unverändert belassen, ohne etwas zu ändern oder zu löschen</value>
+  </data>
+  <data name="Recovery.Action.RestoreOriginalFromSwapBackup" xml:space="preserve">
+    <value>Originaldatei aus der geprüften Sicherung vor dem Austausch wiederherstellen</value>
+  </data>
+  <data name="Recovery.Action.RollbackToOriginal" xml:space="preserve">
+    <value>Zur Originaldatei zurückkehren (verwirft die ersetzte Datei im neuen Schema)</value>
+  </data>
+  <data name="Recovery.ActionHeading" xml:space="preserve">
+    <value>Wiederherstellungsaktion wählen</value>
+  </data>
+  <data name="Recovery.ActionNotAllowed" xml:space="preserve">
+    <value>Diese Wiederherstellungsaktion passt nicht zum geprüften Zustand der Dateien.</value>
+  </data>
+  <data name="Recovery.AfterSwapExplanation" xml:space="preserve">
+    <value>Die migrierte Datei befindet sich bereits am Zielort, aber die abschließende Prüfung oder Bereinigung wurde unterbrochen. Die Sicherung vor dem Austausch ist noch vorhanden.</value>
+  </data>
+  <data name="Recovery.AfterSwapHeadline" xml:space="preserve">
+    <value>Migration direkt nach dem Austausch unterbrochen</value>
+  </data>
+  <data name="Recovery.AfterSwapRisk" xml:space="preserve">
+    <value>Beim Abschließen wird die migrierte Datei vollständig geprüft, bevor die temporäre Kopie entfernt wird. Die Sicherung vor der Migration bleibt mindestens 30 Tage erhalten.</value>
+  </data>
+  <data name="Recovery.AmbiguousExplanation" xml:space="preserve">
+    <value>Es wurden mehrere Dateien oder abweichende Prüfsummen gefunden. Moneta wählt niemals automatisch nach Zeitstempel und löscht keine möglicherweise wiederherstellbaren Dateien.</value>
+  </data>
+  <data name="Recovery.AmbiguousHeadline" xml:space="preserve">
+    <value>Uneindeutiger Zustand: ausdrückliche Entscheidung erforderlich</value>
+  </data>
+  <data name="Recovery.AmbiguousRisk" xml:space="preserve">
+    <value>Alle vorhandenen Dateien bleiben auf dem Datenträger erhalten. Sie können jede aufgeführte Datei an einen neuen Ort kopieren, um sie sicher zu prüfen.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableExplanation" xml:space="preserve">
+    <value>Eine frühere Migration wurde unterbrochen, bevor die Originaldatei geändert wurde. Ihr SHA-256-Fingerabdruck entspricht dem Ausgangszustand.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableHeadline" xml:space="preserve">
+    <value>Migration vor dem Austausch unterbrochen (Original unversehrt)</value>
+  </data>
+  <data name="Recovery.BeforeSwapRisk" xml:space="preserve">
+    <value>Die Bereinigung entfernt nur die temporäre Datei und das Protokoll. Das Originaldokument und jede geprüfte Sicherung bleiben unberührt.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedExplanation" xml:space="preserve">
+    <value>Die temporäre migrierte Datei und die Sicherung wurden geprüft, aber das Ersetzen der Originaldatei hat noch nicht begonnen. Das Original ist unversehrt.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedHeadline" xml:space="preserve">
+    <value>Migration unmittelbar vor dem Austausch unterbrochen (Original unversehrt)</value>
+  </data>
+  <data name="Recovery.CleanupExplanation" xml:space="preserve">
+    <value>Migration und Abschlussprüfung waren bereits erfolgreich, aber die temporären Austauschdateien wurden noch nicht bereinigt.</value>
+  </data>
+  <data name="Recovery.CleanupHeadline" xml:space="preserve">
+    <value>Abschließende Migrationsbereinigung ausstehend</value>
+  </data>
+  <data name="Recovery.CleanupRisk" xml:space="preserve">
+    <value>Nur die temporären Austauschdateien und das Protokoll werden nach erneuter Prüfung entfernt. Die Sicherung vor der Migration bleibt erhalten.</value>
+  </data>
+  <data name="Recovery.ColPath" xml:space="preserve">
+    <value>Vollständiger Pfad</value>
+  </data>
+  <data name="Recovery.ColRole" xml:space="preserve">
+    <value>Rolle</value>
+  </data>
+  <data name="Recovery.ColSize" xml:space="preserve">
+    <value>Größe</value>
+  </data>
+  <data name="Recovery.ColStatus" xml:space="preserve">
+    <value>Geprüfter Status</value>
+  </data>
+  <data name="Recovery.CopiedSummary" xml:space="preserve">
+    <value>Kopie erstellt und geprüft, ohne Originale zu ändern: {0}</value>
+  </data>
+  <data name="Recovery.CopyDialogTitle" xml:space="preserve">
+    <value>Wiederherstellungsdatei kopieren</value>
+  </data>
+  <data name="Recovery.CorruptJournalExplanation" xml:space="preserve">
+    <value>Neben dem Dokument liegt ein Migrationsprotokoll, das jedoch unlesbar oder ungültig ist. Alle Dateien auf dem Datenträger blieben unverändert.</value>
+  </data>
+  <data name="Recovery.CorruptJournalHeadline" xml:space="preserve">
+    <value>Ungültiges oder beschädigtes Migrationsprotokoll</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingExplanation" xml:space="preserve">
+    <value>Die Migration wurde während des Dateiaustauschs unterbrochen. Der Zielpfad ist leer, aber die geprüfte Sicherung des Originals vor dem Austausch ist unversehrt.</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingHeadline" xml:space="preserve">
+    <value>Migration während des Dateiaustauschs unterbrochen</value>
+  </data>
+  <data name="Recovery.DuringSwapRisk" xml:space="preserve">
+    <value>Die empfohlene Aktion stellt Ihre geprüfte Originaldatei verlustfrei wieder her. Die Sicherung vor der Migration bleibt ebenfalls erhalten.</value>
+  </data>
+  <data name="Recovery.ExecuteButton" xml:space="preserve">
+    <value>Ausgewählte Aktion _ausführen</value>
+  </data>
+  <data name="Recovery.FinalizedSummary" xml:space="preserve">
+    <value>Die migrierte Datei wurde geprüft und temporäre Austauschdateien wurden bereinigt.</value>
+  </data>
+  <data name="Recovery.KeepOriginalSummary" xml:space="preserve">
+    <value>Die Originaldatei blieb unverändert und temporäre Migrationsdateien wurden entfernt.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackExplanation" xml:space="preserve">
+    <value>Die Zieldatei entspricht nicht mehr dem geprüften Migrationsergebnis, aber die geprüfte Sicherung des Originals ist unversehrt.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackHeadline" xml:space="preserve">
+    <value>Zieldatei nach dem Austausch inkonsistent</value>
+  </data>
+  <data name="Recovery.NeedsRollbackRisk" xml:space="preserve">
+    <value>Beim Wiederherstellen des Originals wird eine unerwartete Zieldatei zuerst separat gesichert und niemals stillschweigend überschrieben.</value>
+  </data>
+  <data name="Recovery.NoneExplanation" xml:space="preserve">
+    <value>Für dieses Dokument wurden keine unterbrochenen Vorgänge oder Restdateien gefunden.</value>
+  </data>
+  <data name="Recovery.NoneHeadline" xml:space="preserve">
+    <value>Keine Wiederherstellung erforderlich</value>
+  </data>
+  <data name="Recovery.OrphanedExplanation" xml:space="preserve">
+    <value>Temporäre Dateien oder Austausch-Sicherungen dieses Dokuments wurden ohne Migrationsprotokoll gefunden. Es wurden keine Dateien automatisch gelöscht.</value>
+  </data>
+  <data name="Recovery.OrphanedHeadline" xml:space="preserve">
+    <value>Verwaiste Wiederherstellungsdateien erkannt</value>
+  </data>
+  <data name="Recovery.PreservedFilesHeading" xml:space="preserve">
+    <value>Auf dem Datenträger erhaltene und geprüfte Dateien</value>
+  </data>
+  <data name="Recovery.PreservedSummary" xml:space="preserve">
+    <value>Alle Dateien blieben zur manuellen Prüfung unverändert erhalten.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayExplanation" xml:space="preserve">
+    <value>Eine geschützte MONETASE-Datei darf niemals von SQLite-Journalen (-wal, -shm oder -journal) begleitet werden. Es wurden keine Dateien automatisch gelöscht.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayHeadline" xml:space="preserve">
+    <value>Unerwartete SQLite-Dateien neben einem geschützten Dokument</value>
+  </data>
+  <data name="Recovery.RestoredOriginalSummary" xml:space="preserve">
+    <value>Die geprüfte Originaldatei wurde an ihrem ursprünglichen Pfad wiederhergestellt.</value>
+  </data>
+  <data name="Recovery.RisksHeading" xml:space="preserve">
+    <value>Schutzmaßnahmen und Hinweise</value>
+  </data>
+  <data name="Recovery.RolledBackSummary" xml:space="preserve">
+    <value>Erfolgreich zur geprüften Originaldatei zurückgekehrt.</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>Moneta — Dokumentwiederherstellung</value>
+  </data>
+  <data name="TransferWindow.DeclaredRateLine" xml:space="preserve">
+    <value>Angebener Kurs: 1 {0} = {1} {2}</value>
+  </data>
+  <data name="TransferWindow.RoundingDifference" xml:space="preserve">
+    <value>Währungsrundungsdifferenz: {0} (erfasste Beträge bleiben maßgeblich)</value>
+  </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>{0} Sicherung(en) vor der Migration aufbewahrt (mindestens 30 Tage und geprüfte Sicherung im neuen Format).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Hauptdatei</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Temporäre migrierte Datei</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Sicherung vor Ersetzung</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Sicherung vor Migration</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Unlesbares Migrationsprotokoll</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Verbliebene Begleitdatei</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Verwaiste Migrationsdatei</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Unvollständige temporäre Datei</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Migrationsartefakt</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Unerwartete Datei</value>
   </data>
 </root>

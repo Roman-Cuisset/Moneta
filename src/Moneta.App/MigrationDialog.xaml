@@ -1,0 +1,104 @@
+<Window x:Class="Moneta.App.MigrationDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Moneta.App"
+        Style="{StaticResource MonetaDialogWindow}"
+        Title="{loc:LocalizedText Migration.Title}"
+        Width="600" MinWidth="440" MaxHeight="660" SizeToContent="Height" ResizeMode="NoResize"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Language="{loc:LocalizedLanguage}"
+        PreviewKeyDown="Window_PreviewKeyDown" AutomationProperties.AutomationId="MigrationDialog">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer Style="{StaticResource DialogFormScroll}" Padding="18,16,18,14">
+            <StackPanel>
+                <DockPanel LastChildFill="True">
+                    <Border x:Name="HeaderBadge" DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="8"
+                            Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource AccentSoftBrush}">
+                        <Path x:Name="HeaderIcon" Width="18" Height="18" Stretch="Uniform" StrokeThickness="1.7"
+                              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Stroke="{DynamicResource AccentBrush}" Data="M7,2 V2.3 M7,6 V12" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="HeadingText" Text="{loc:LocalizedText Migration.Heading}"
+                                   Style="{StaticResource SectionHeading}" AutomationProperties.HeadingLevel="Level1" />
+                        <TextBlock x:Name="SummaryText" Style="{StaticResource BodyMuted}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+
+                <Border Style="{StaticResource SurfaceCard}" Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{loc:LocalizedText Migration.PathLabel}" FontWeight="SemiBold" Margin="0,0,0,2" />
+                        <TextBlock x:Name="TargetPathText" TextWrapping="Wrap"
+                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                   AutomationProperties.AutomationId="MigrationTargetPath" />
+                        <TextBlock Text="{loc:LocalizedText Migration.BackupLocationLabel}" FontWeight="SemiBold" Margin="0,10,0,2" />
+                        <TextBlock x:Name="BackupPathText" Style="{StaticResource BodyMuted}" TextWrapping="Wrap"
+                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                   AutomationProperties.AutomationId="MigrationBackupPath" />
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="BlockedBanner" Margin="0,12,0,0" Padding="12,10" CornerRadius="8"
+                        Background="{DynamicResource WarningSurfaceBrush}" BorderBrush="{DynamicResource WarningBrush}"
+                        BorderThickness="1" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="{loc:LocalizedText Migration.BlockedNotice}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="BlockedReasonText" Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock x:Name="GuaranteesText" Text="{loc:LocalizedText Migration.GuaranteesBody}"
+                           Margin="0,12,0,0" TextWrapping="Wrap" />
+
+                <Border x:Name="ProgressPanel" Style="{StaticResource MetricCard}" Margin="0,12,0,0" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="ProgressStepText" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" />
+                        <ProgressBar x:Name="ProgressIndicator" IsIndeterminate="True" Height="6" Margin="0,8,0,0"
+                                     AutomationProperties.Name="{loc:LocalizedText Migration.Title}" />
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="ErrorBanner" Margin="0,12,0,0" Padding="12,10" CornerRadius="8"
+                        Background="{DynamicResource DangerSurfaceBrush}" BorderBrush="{DynamicResource NegativeBrush}"
+                        BorderThickness="1" Visibility="Collapsed">
+                    <TextBlock x:Name="ErrorText" Foreground="{DynamicResource NegativeBrush}" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Assertive" />
+                </Border>
+
+                <Expander x:Name="DetailsExpander" Margin="0,12,0,0" Visibility="Collapsed"
+                          Header="{loc:LocalizedText Dialog.Details}" AutomationProperties.Name="{loc:LocalizedText Dialog.Details}">
+                    <StackPanel Margin="0,6,0,0">
+                        <TextBox x:Name="TechnicalDetailsText" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="160"
+                                 VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{loc:LocalizedText Dialog.Details}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button Content="{loc:LocalizedText Dialog.Copy}" Click="CopyDetails_Click" />
+                            <TextBlock x:Name="CopyStatusText" Style="{StaticResource BodyMuted}" VerticalAlignment="Center"
+                                       Margin="8,0,0,0" AutomationProperties.LiveSetting="Polite" />
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,1,0,0" Padding="14,10" CornerRadius="0,0,8,8">
+            <WrapPanel HorizontalAlignment="Right" KeyboardNavigation.TabNavigation="Continue">
+                <Button x:Name="InPlaceButton" Content="{loc:LocalizedText Migration.InPlaceButton}"
+                        Click="InPlace_Click" Margin="0,0,8,0" MinWidth="120"
+                        AutomationProperties.AutomationId="MigrateInPlaceButton" />
+                <Button x:Name="CopyButton" Content="{loc:LocalizedText Migration.CopyButton}"
+                        Click="Copy_Click" Margin="0,0,8,0" MinWidth="120"
+                        AutomationProperties.AutomationId="MigrateCopyButton" />
+                <Button x:Name="CancelButton" Content="{loc:LocalizedText Common.Cancel}"
+                        IsCancel="True" Click="Cancel_Click" MinWidth="82"
+                        AutomationProperties.AutomationId="MigrateCancelButton" />
+            </WrapPanel>
+        </Border>
+    </Grid>
+</Window>

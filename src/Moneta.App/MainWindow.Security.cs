@@ -730,6 +730,31 @@ public partial class MainWindow
     private async Task OpenIdentifiedAsync(string path)
     {
         if (string.Equals(path, _workspace.FilePath, StringComparison.OrdinalIgnoreCase) && !_workspace.IsLocked) return;
+
+        // Deterministic recovery check before opening any Moneta file.
+        try
+        {
+            var recovery = MigrationRecovery.Inspect(path);
+            if (recovery.Status != RecoveryStatus.None)
+            {
+                var recoveryDialog = new RecoveryDialog(recovery) { Owner = this };
+                if (recoveryDialog.ShowDialog() != true || recoveryDialog.Result is not { Succeeded: true })
+                    return;
+                var after = MigrationRecovery.Inspect(path);
+                if (after.Status != RecoveryStatus.None || !File.Exists(path))
+                {
+                    DevelopmentNotice.Text = recoveryDialog.Result.Summary;
+                    return;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is DocumentException or IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            MonetaDialog.Show(this, ex is DocumentException ? ex.Message : L.Get("MainWindow.TheTransactionDidNotSucceedMemoryChangesAre"),
+                L.Get("MainWindow.MonetaTransactionInterrupted"), DialogButtons.Ok, DialogKind.Warning);
+            return;
+        }
+
         MonetaFormat format;
         try { format = MonetaFile.Identify(path); }
         catch (Exception ex) when (ex is DocumentException or IOException or UnauthorizedAccessException or ArgumentException)
@@ -764,12 +789,38 @@ public partial class MainWindow
                         _lockedFolderLabel = Path.GetFileName(path);
                         break;
                     }
-                    if (MonetaDialog.Show(this, L.Get("MainWindow.MonetaCanOpenAMigratedAndVerifiedCopy"), L.Get("MainWindow.MonetaMigrationByCopy"),
-                        DialogButtons.YesNo, DialogKind.Question) != DialogChoice.Yes) break;
-                    var target = Destination(L.Get("MainWindow.MigratedCopy"), L.Get("MainWindow.FileMigratedMoneta"));
-                    if (target.ShowDialog(this) == true && await RunIo(() => _workspace.OpenMigratedProtectedCopy(path, target.FileName, password),
-                        L.Get("MainWindow.MigrationOnANewCopy")))
-                        _lockedFolderLabel = Path.GetFileName(target.FileName);
+                    var policy = _readBackupPolicy();
+                    MigrationAssessment? assessment = null;
+                    if (!await RunIo(() => assessment = InPlaceMigration.Assess(path, policy, password), L.Get("Security.Unlocking")) || assessment is null)
+                        break;
+                    if (assessment.RequiresRecoveryFirst && assessment.Recovery is { } pendingRecovery)
+                    {
+                        new RecoveryDialog(pendingRecovery) { Owner = this }.ShowDialog();
+                        break;
+                    }
+                    var migDialog = new MigrationDialog(assessment, policy, async (progress, ct) =>
+                    {
+                        InPlaceMigrationResult? done = null;
+                        await Task.Run(() => done = _workspace.OpenMigratedProtectedInPlace(path, password, policy, progress, ct), ct);
+                        return done!;
+                    }) { Owner = this };
+                    if (migDialog.ShowDialog() != true) break;
+                    if (migDialog.Outcome == MigrationDialogOutcome.MigratedInPlace && migDialog.CompletedMigration is { } result)
+                    {
+                        _lockedFolderLabel = Path.GetFileName(path);
+                        UpdateDocumentState();
+                        DevelopmentNotice.Text = L.Format("Migration.CompletedNotice", result.PreMigrationBackup.ArchivePath);
+                        if (!string.IsNullOrWhiteSpace(result.CleanupWarning))
+                            MonetaDialog.Show(this, result.CleanupWarning, L.Get("Migration.Title"), DialogButtons.Ok, DialogKind.Warning);
+                        break;
+                    }
+                    if (migDialog.Outcome == MigrationDialogOutcome.FallbackToCopy)
+                    {
+                        var target = Destination(L.Get("MainWindow.MigratedCopy"), L.Get("MainWindow.FileMigratedMoneta"));
+                        if (target.ShowDialog(this) == true && await RunIo(() => _workspace.OpenMigratedProtectedCopy(path, target.FileName, password),
+                            L.Get("MainWindow.MigrationOnANewCopy")))
+                            _lockedFolderLabel = Path.GetFileName(target.FileName);
+                    }
                 }
                 finally { PasswordPolicy.ZeroChars(password); }
                 break;

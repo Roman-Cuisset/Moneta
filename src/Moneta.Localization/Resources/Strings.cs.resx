@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -9579,5 +9579,360 @@ Oba pohyby i související poplatky budou odstraněny společně. Již uložené
   </data>
   <data name="MainWindow.StatusStartHint" xml:space="preserve">
     <value>Soubor → Nový dokument nebo Otevřít pro zahájení</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedLegacyFolder" xml:space="preserve">
+    <value>Starší chráněná složka (jen pro čtení)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedPriorPassword" xml:space="preserve">
+    <value>Předchozí heslo (zachováno, ověřitelné předchozím heslem)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedUnverified" xml:space="preserve">
+    <value>Neověřeno nebo poškozeno (preventivně zachováno)</value>
+  </data>
+  <data name="Investments.SplitCashInLieu" xml:space="preserve">
+    <value>Peněžní vyrovnání za zlomky akcií</value>
+  </data>
+  <data name="Migration.BackupLocationLabel" xml:space="preserve">
+    <value>Umístění zálohy před migrací</value>
+  </data>
+  <data name="Migration.BlockedAccessDenied" xml:space="preserve">
+    <value>Přístup pro zápis do původního souboru byl odepřen.</value>
+  </data>
+  <data name="Migration.BlockedBackupDirNotWritable" xml:space="preserve">
+    <value>Adresář záloh není zapisovatelný.</value>
+  </data>
+  <data name="Migration.BlockedDirectoryNotWritable" xml:space="preserve">
+    <value>Cílová složka neumožňuje vytvářet ani nahrazovat soubory.</value>
+  </data>
+  <data name="Migration.BlockedDiskSpace" xml:space="preserve">
+    <value>Nedostatek místa na disku pro bezpečnou migraci na místě (požadováno: {0}, dostupné: {1}).</value>
+  </data>
+  <data name="Migration.BlockedLocked" xml:space="preserve">
+    <value>Soubor je uzamčen nebo používán jinou aplikací.</value>
+  </data>
+  <data name="Migration.BlockedNotice" xml:space="preserve">
+    <value>Migrace na místě není za současných podmínek možná</value>
+  </data>
+  <data name="Migration.BlockedReadOnly" xml:space="preserve">
+    <value>Soubor je označen jen pro čtení.</value>
+  </data>
+  <data name="Migration.CleanupDelayed" xml:space="preserve">
+    <value>Migrace byla úspěšná a ověřená, ale dočasný soubor zatím nebylo možné odstranit ({0}).</value>
+  </data>
+  <data name="Migration.CompletedNotice" xml:space="preserve">
+    <value>Dokument byl migrován na místě a ověřen. Záloha před migrací je zachována v: {0}</value>
+  </data>
+  <data name="Migration.CopyButton" xml:space="preserve">
+    <value>Migrovat do _nové kopie…</value>
+  </data>
+  <data name="Migration.GuaranteesBody" xml:space="preserve">
+    <value>Před jakoukoli změnou Moneta vytvoří a ověří úplnou zálohu před migrací, která se uchovává nejméně 30 dní a dokud neexistuje nezávislá ověřená záloha v novém formátu. Migrovaný soubor je před nahrazením originálu ověřen v dočasném souboru.</value>
+  </data>
+  <data name="Migration.Heading" xml:space="preserve">
+    <value>Aktualizace formátu dokumentu</value>
+  </data>
+  <data name="Migration.InPlaceButton" xml:space="preserve">
+    <value>_Migrovat na místě</value>
+  </data>
+  <data name="Migration.PathLabel" xml:space="preserve">
+    <value>Finanční dokument</value>
+  </data>
+  <data name="Migration.Step.CheckDiskSpace" xml:space="preserve">
+    <value>Kontrola dostupného místa na disku…</value>
+  </data>
+  <data name="Migration.Step.CheckPermissionsAndLocks" xml:space="preserve">
+    <value>Kontrola oprávnění a zámků souboru…</value>
+  </data>
+  <data name="Migration.Step.CleanTemporaryFiles" xml:space="preserve">
+    <value>Čištění dočasných souborů migrace…</value>
+  </data>
+  <data name="Migration.Step.Complete" xml:space="preserve">
+    <value>Migrace dokončena a ověřena.</value>
+  </data>
+  <data name="Migration.Step.CreateAndVerifyPreMigrationBackup" xml:space="preserve">
+    <value>Vytváření a ověřování zálohy před migrací…</value>
+  </data>
+  <data name="Migration.Step.IdentifySource" xml:space="preserve">
+    <value>Identifikace zdrojového formátu a schématu…</value>
+  </data>
+  <data name="Migration.Step.PrepareTemporaryWorkspace" xml:space="preserve">
+    <value>Příprava dočasného souboru migrace…</value>
+  </data>
+  <data name="Migration.Step.ReplaceOriginalFile" xml:space="preserve">
+    <value>Bezpečné nahrazování původního souboru…</value>
+  </data>
+  <data name="Migration.Step.RunTransactionalMigration" xml:space="preserve">
+    <value>Provádění transakční migrace schématu…</value>
+  </data>
+  <data name="Migration.Step.ValidateStructureAndData" xml:space="preserve">
+    <value>Ověřování struktury databáze a zachování dat…</value>
+  </data>
+  <data name="Migration.Step.VerifyFinalFile" xml:space="preserve">
+    <value>Konečné ověření výsledného souboru…</value>
+  </data>
+  <data name="Migration.Summary" xml:space="preserve">
+    <value>Tento dokument používá schéma {0} a musí být aktualizován na schéma {1}.</value>
+  </data>
+  <data name="Migration.Title" xml:space="preserve">
+    <value>Moneta — Migrace dokumentu</value>
+  </data>
+  <data name="PreMigration.CannotDeleteUnverified" xml:space="preserve">
+    <value>Nelze odstranit neověřenou nebo poškozenou zálohu před migrací.</value>
+  </data>
+  <data name="PreMigration.DeleteButton" xml:space="preserve">
+    <value>_Odstranit zálohu před migrací…</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmBody" xml:space="preserve">
+    <value>Trvale odstranit tuto zálohu před migrací ({0}, vytvořenou {1})?
+
+Soubor: {2}
+
+Obě podmínky uchování (nejméně 30 dní a nezávislá ověřená záloha v novém formátu) jsou splněny. Tuto akci nelze vrátit zpět.</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmTitle" xml:space="preserve">
+    <value>Výslovné odstranění zálohy před migrací</value>
+  </data>
+  <data name="PreMigration.DeletedNotice" xml:space="preserve">
+    <value>Záloha před migrací byla na výslovnou žádost odstraněna.</value>
+  </data>
+  <data name="PreMigration.ExplicitConfirmationRequired" xml:space="preserve">
+    <value>K odstranění zálohy před migrací je vyžadováno výslovné potvrzení uživatele.</value>
+  </data>
+  <data name="PreMigration.InvalidMetadata" xml:space="preserve">
+    <value>Metadata zálohy před migrací chybí nebo jsou neplatná (preventivně zachována)</value>
+  </data>
+  <data name="PreMigration.NewFormatBackupRequired" xml:space="preserve">
+    <value>Odstranění blokováno: nebyla nalezena žádná nezávislá ověřená záloha v novém formátu.</value>
+  </data>
+  <data name="PreMigration.NotEligibleForDeletion" xml:space="preserve">
+    <value>Tato záloha před migrací ještě nesplňuje podmínky pro odstranění.</value>
+  </data>
+  <data name="PreMigration.RetentionAgeNotMet" xml:space="preserve">
+    <value>Odstranění blokováno: neuplynula minimální 30denní doba uchování (zbývá {0} dní).</value>
+  </data>
+  <data name="PreMigration.RoleLabel" xml:space="preserve">
+    <value>Záloha před migrací</value>
+  </data>
+  <data name="PreMigration.SectionTitle" xml:space="preserve">
+    <value>Zálohy před migrací</value>
+  </data>
+  <data name="PreMigration.StatusCorrupt" xml:space="preserve">
+    <value>Poškozená nebo změněná (preventivně zachována)</value>
+  </data>
+  <data name="PreMigration.StatusEligible" xml:space="preserve">
+    <value>Ověřena · Způsobilá k výslovnému odstranění (≥ 30 dní a ověřená záloha v novém formátu)</value>
+  </data>
+  <data name="PreMigration.StatusInaccessible" xml:space="preserve">
+    <value>Nedostupná (chyba čtení nebo přesměrovaný odkaz)</value>
+  </data>
+  <data name="PreMigration.StatusMissing" xml:space="preserve">
+    <value>Soubor zálohy chybí nebo byl přesunut</value>
+  </data>
+  <data name="PreMigration.StatusWaitingAge" xml:space="preserve">
+    <value>Ověřena · Chráněna ještě {0} dní (existuje ověřená záloha v novém formátu)</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBackup" xml:space="preserve">
+    <value>Ověřena · Uplynulo 30 dní, čeká se na nezávislou ověřenou zálohu v novém formátu</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBoth" xml:space="preserve">
+    <value>Ověřena · Chráněna (zbývá {0} dní a vyžadována ověřená záloha v novém formátu)</value>
+  </data>
+  <data name="PreMigration.UnknownFilesPresent" xml:space="preserve">
+    <value>Složka zálohy obsahuje neznámé soubory; odstranění bylo z bezpečnostních důvodů odmítnuto.</value>
+  </data>
+  <data name="PreMigration.VerificationMismatch" xml:space="preserve">
+    <value>Záloha před migrací již neodpovídá svému ověřenému otisku.</value>
+  </data>
+  <data name="Recovery.Action.CopyArtifactToNewFile" xml:space="preserve">
+    <value>Zkopírovat výše vybraný soubor do nového umístění (všechny stávající soubory zůstanou nedotčeny)</value>
+  </data>
+  <data name="Recovery.Action.FinalizeMigratedFile" xml:space="preserve">
+    <value>Ověřit migrovaný soubor a dokončit úklid dočasných souborů (záloha před migrací zůstane zachována)</value>
+  </data>
+  <data name="Recovery.Action.KeepOriginalAndCleanTemp" xml:space="preserve">
+    <value>Ponechat původní soubor beze změny a odstranit pouze dočasné soubory migrace (doporučeno)</value>
+  </data>
+  <data name="Recovery.Action.PreserveAllForManualInspection" xml:space="preserve">
+    <value>Zachovat všechny soubory beze změny a nic neodstraňovat</value>
+  </data>
+  <data name="Recovery.Action.RestoreOriginalFromSwapBackup" xml:space="preserve">
+    <value>Obnovit původní soubor z ověřené zálohy před nahrazením</value>
+  </data>
+  <data name="Recovery.Action.RollbackToOriginal" xml:space="preserve">
+    <value>Vrátit se k původnímu souboru (zahodí nahrazený soubor v novém schématu)</value>
+  </data>
+  <data name="Recovery.ActionHeading" xml:space="preserve">
+    <value>Vyberte akci obnovení</value>
+  </data>
+  <data name="Recovery.ActionNotAllowed" xml:space="preserve">
+    <value>Tato akce obnovení neodpovídá ověřenému stavu souborů na disku.</value>
+  </data>
+  <data name="Recovery.AfterSwapExplanation" xml:space="preserve">
+    <value>Migrovaný soubor je již na místě, ale konečné ověření nebo čištění bylo přerušeno. Záloha před nahrazením je stále zachována.</value>
+  </data>
+  <data name="Recovery.AfterSwapHeadline" xml:space="preserve">
+    <value>Migrace přerušena těsně po nahrazení souboru</value>
+  </data>
+  <data name="Recovery.AfterSwapRisk" xml:space="preserve">
+    <value>Dokončení plně ověří migrovaný soubor před odstraněním dočasné kopie. Záloha před migrací zůstává uchována alespoň 30 dní.</value>
+  </data>
+  <data name="Recovery.AmbiguousExplanation" xml:space="preserve">
+    <value>Bylo nalezeno více souborů nebo neshodné otisky. Moneta nikdy nevybírá soubor automaticky podle data a neodstraňuje potenciálně obnovitelné soubory.</value>
+  </data>
+  <data name="Recovery.AmbiguousHeadline" xml:space="preserve">
+    <value>Nejednoznačný stav obnovení: vyžadováno výslovné rozhodnutí</value>
+  </data>
+  <data name="Recovery.AmbiguousRisk" xml:space="preserve">
+    <value>Všechny stávající soubory zůstávají zachovány na disku. Jakýkoli uvedený soubor můžete zkopírovat na nové místo k bezpečné kontrole.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableExplanation" xml:space="preserve">
+    <value>Předchozí migrace byla přerušena dříve, než byl původní soubor změněn. Jeho otisk SHA-256 přesně odpovídá původnímu stavu.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableHeadline" xml:space="preserve">
+    <value>Migrace přerušena před nahrazením (originál neporušen)</value>
+  </data>
+  <data name="Recovery.BeforeSwapRisk" xml:space="preserve">
+    <value>Vyčištění odstraní pouze dočasný soubor a protokol migrace. Původní dokument i ověřená záloha před migrací zůstanou nedotčeny.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedExplanation" xml:space="preserve">
+    <value>Dočasný migrovaný soubor i záloha před migrací byly ověřeny, ale nahrazení původního souboru ještě nezačalo. Originál je neporušen.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedHeadline" xml:space="preserve">
+    <value>Migrace přerušena těsně před nahrazením (originál neporušen)</value>
+  </data>
+  <data name="Recovery.CleanupExplanation" xml:space="preserve">
+    <value>Migrace i konečné ověření již proběhly úspěšně, ale dočasné soubory ještě nebyly odstraněny.</value>
+  </data>
+  <data name="Recovery.CleanupHeadline" xml:space="preserve">
+    <value>Čeká se na závěrečné vyčištění migrace</value>
+  </data>
+  <data name="Recovery.CleanupRisk" xml:space="preserve">
+    <value>Po opětovném ověření dokumentu budou odstraněny pouze dočasné soubory a protokol. Záloha před migrací zůstane zachována.</value>
+  </data>
+  <data name="Recovery.ColPath" xml:space="preserve">
+    <value>Úplná cesta</value>
+  </data>
+  <data name="Recovery.ColRole" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Recovery.ColSize" xml:space="preserve">
+    <value>Velikost</value>
+  </data>
+  <data name="Recovery.ColStatus" xml:space="preserve">
+    <value>Ověřený stav</value>
+  </data>
+  <data name="Recovery.CopiedSummary" xml:space="preserve">
+    <value>Kopie vytvořena a ověřena bez změny originálů: {0}</value>
+  </data>
+  <data name="Recovery.CopyDialogTitle" xml:space="preserve">
+    <value>Kopírovat soubor obnovení</value>
+  </data>
+  <data name="Recovery.CorruptJournalExplanation" xml:space="preserve">
+    <value>Vedle dokumentu existuje protokol migrace, ale je nečitelný nebo neplatný. Všechny soubory na disku zůstaly nedotčeny.</value>
+  </data>
+  <data name="Recovery.CorruptJournalHeadline" xml:space="preserve">
+    <value>Neplatný nebo poškozený protokol migrace</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingExplanation" xml:space="preserve">
+    <value>Migrace byla přerušena během nahrazování souboru. Cílový soubor chybí, ale ověřená záloha originálu je neporušena.</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingHeadline" xml:space="preserve">
+    <value>Migrace přerušena během nahrazování souboru</value>
+  </data>
+  <data name="Recovery.DuringSwapRisk" xml:space="preserve">
+    <value>Doporučená akce obnoví ověřený původní soubor na jeho místo bez ztráty dat. Záloha před migrací zůstává také zachována.</value>
+  </data>
+  <data name="Recovery.ExecuteButton" xml:space="preserve">
+    <value>_Provést vybranou akci</value>
+  </data>
+  <data name="Recovery.FinalizedSummary" xml:space="preserve">
+    <value>Migrovaný soubor byl ověřen a dočasné soubory byly vyčištěny.</value>
+  </data>
+  <data name="Recovery.KeepOriginalSummary" xml:space="preserve">
+    <value>Původní soubor zůstal nezměněn a dočasné soubory migrace byly odstraněny.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackExplanation" xml:space="preserve">
+    <value>Cílový soubor již neodpovídá ověřenému výsledku migrace, ale ověřená záloha originálu je neporušena.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackHeadline" xml:space="preserve">
+    <value>Neshoda cílového souboru po nahrazení</value>
+  </data>
+  <data name="Recovery.NeedsRollbackRisk" xml:space="preserve">
+    <value>Při obnově originálu je neočekávaný cílový soubor nejprve bezpečně odložen stranou, nikdy není přepsán.</value>
+  </data>
+  <data name="Recovery.NoneExplanation" xml:space="preserve">
+    <value>Pro tento dokument nebyla zjištěna žádná přerušená migrace ani zbývající soubory.</value>
+  </data>
+  <data name="Recovery.NoneHeadline" xml:space="preserve">
+    <value>Obnovení není potřeba</value>
+  </data>
+  <data name="Recovery.OrphanedExplanation" xml:space="preserve">
+    <value>Byly nalezeny dočasné soubory související s tímto dokumentem bez protokolu migrace. Žádné soubory nebyly automaticky odstraněny.</value>
+  </data>
+  <data name="Recovery.OrphanedHeadline" xml:space="preserve">
+    <value>Zjištěny osiřelé soubory obnovení</value>
+  </data>
+  <data name="Recovery.PreservedFilesHeading" xml:space="preserve">
+    <value>Zachované a zkontrolované soubory na disku</value>
+  </data>
+  <data name="Recovery.PreservedSummary" xml:space="preserve">
+    <value>Všechny soubory byly zachovány beze změny pro ruční kontrolu.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayExplanation" xml:space="preserve">
+    <value>Chráněný soubor MONETASE nesmí mít doprovodné soubory SQLite (-wal, -shm ani -journal). Žádné soubory nebyly automaticky odstraněny.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayHeadline" xml:space="preserve">
+    <value>Neočekávané soubory SQLite vedle chráněného dokumentu</value>
+  </data>
+  <data name="Recovery.RestoredOriginalSummary" xml:space="preserve">
+    <value>Ověřený původní soubor byl obnoven na své původní místo.</value>
+  </data>
+  <data name="Recovery.RisksHeading" xml:space="preserve">
+    <value>Záruky a upozornění</value>
+  </data>
+  <data name="Recovery.RolledBackSummary" xml:space="preserve">
+    <value>Návrat k ověřenému původnímu souboru byl dokončen.</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>Moneta — Obnovení dokumentu</value>
+  </data>
+  <data name="TransferWindow.DeclaredRateLine" xml:space="preserve">
+    <value>Deklarovaný kurz: 1 {0} = {1} {2}</value>
+  </data>
+  <data name="TransferWindow.RoundingDifference" xml:space="preserve">
+    <value>Rozdíl zaokrouhlení měny: {0} (zaznamenané částky zůstávají rozhodující)</value>
+  </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>Uchováno záloh před migrací: {0} (minimální uchování: 30 dnů a ověřená záloha v novém formátu).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Hlavní soubor</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Dočasný migrovaný soubor</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Kopie před nahrazením</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Záloha před migrací</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Nečitelný žurnál migrace</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Zbytkový pomocný soubor</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Osiřelý soubor migrace</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Neúplný dočasný soubor</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Artefakt migrace</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Neočekávaný soubor</value>
   </data>
 </root>

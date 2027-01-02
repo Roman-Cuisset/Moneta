@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -9579,5 +9579,360 @@ EUR ↔ BYN · Нацыянальны банк Беларусі (NBRB)
   </data>
   <data name="MainWindow.StatusStartHint" xml:space="preserve">
     <value>Файл → Новы файл або Адкрыць, каб пачаць</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedLegacyFolder" xml:space="preserve">
+    <value>Ранейшая абароненая папка (толькі чытанне)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedPriorPassword" xml:space="preserve">
+    <value>Папярэдні пароль (захавана, правяраецца папярэднім паролем)</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedUnverified" xml:space="preserve">
+    <value>Не праверана або пашкоджана (захавана з асцярожнасці)</value>
+  </data>
+  <data name="Investments.SplitCashInLieu" xml:space="preserve">
+    <value>Грашовая кампенсацыя за дробныя долі</value>
+  </data>
+  <data name="Migration.BackupLocationLabel" xml:space="preserve">
+    <value>Размяшчэнне рэзервовай копіі да міграцыі</value>
+  </data>
+  <data name="Migration.BlockedAccessDenied" xml:space="preserve">
+    <value>Адмоўлена ў доступе на запіс да зыходнага файла.</value>
+  </data>
+  <data name="Migration.BlockedBackupDirNotWritable" xml:space="preserve">
+    <value>Каталог рэзервовых копій недаступны для запісу.</value>
+  </data>
+  <data name="Migration.BlockedDirectoryNotWritable" xml:space="preserve">
+    <value>Каталог файла не дазваляе ствараць або замяняць файлы.</value>
+  </data>
+  <data name="Migration.BlockedDiskSpace" xml:space="preserve">
+    <value>Недастаткова месца на дыску для бяспечнай міграцыі на месцы (патрабуецца: {0}, даступна: {1}).</value>
+  </data>
+  <data name="Migration.BlockedLocked" xml:space="preserve">
+    <value>Файл заблакіраваны або выкарыстоўваецца іншай праграмай.</value>
+  </data>
+  <data name="Migration.BlockedNotice" xml:space="preserve">
+    <value>Міграцыя на месцы немагчымая ў бягучых умовах</value>
+  </data>
+  <data name="Migration.BlockedReadOnly" xml:space="preserve">
+    <value>Файл пазначаны толькі для чытання.</value>
+  </data>
+  <data name="Migration.CleanupDelayed" xml:space="preserve">
+    <value>Міграцыя паспяхова завершана і праверана, але часовы файл пакуль не ўдалося выдаліць ({0}).</value>
+  </data>
+  <data name="Migration.CompletedNotice" xml:space="preserve">
+    <value>Дакумент мігрыраваны на месцы і правераны. Папярэдняя копія захавана ў: {0}</value>
+  </data>
+  <data name="Migration.CopyButton" xml:space="preserve">
+    <value>Мігрыраваць у _новую копію…</value>
+  </data>
+  <data name="Migration.GuaranteesBody" xml:space="preserve">
+    <value>Перад любымі зменамі Moneta стварае і правярае поўную папярэднюю рэзервовую копію, якая захоўваецца не менш за 30 дзён і да з’яўлення незалежнай праверанай копіі ў новым фармаце. Мігрыраваны файл правяраецца ў часовым файле перад заменай арыгінала.</value>
+  </data>
+  <data name="Migration.Heading" xml:space="preserve">
+    <value>Абнаўленне фармату дакумента</value>
+  </data>
+  <data name="Migration.InPlaceButton" xml:space="preserve">
+    <value>_Мігрыраваць на месцы</value>
+  </data>
+  <data name="Migration.PathLabel" xml:space="preserve">
+    <value>Фінансавы дакумент</value>
+  </data>
+  <data name="Migration.Step.CheckDiskSpace" xml:space="preserve">
+    <value>Праверка вольнага месца на дыску…</value>
+  </data>
+  <data name="Migration.Step.CheckPermissionsAndLocks" xml:space="preserve">
+    <value>Праверка правоў доступу і блакіровак…</value>
+  </data>
+  <data name="Migration.Step.CleanTemporaryFiles" xml:space="preserve">
+    <value>Ачыстка часовых файлаў міграцыі…</value>
+  </data>
+  <data name="Migration.Step.Complete" xml:space="preserve">
+    <value>Міграцыя завершана і праверана.</value>
+  </data>
+  <data name="Migration.Step.CreateAndVerifyPreMigrationBackup" xml:space="preserve">
+    <value>Стварэнне і праверка папярэдняй рэзервовай копіі…</value>
+  </data>
+  <data name="Migration.Step.IdentifySource" xml:space="preserve">
+    <value>Вызначэнне зыходнага фармату і схемы…</value>
+  </data>
+  <data name="Migration.Step.PrepareTemporaryWorkspace" xml:space="preserve">
+    <value>Падрыхтоўка часовага файла міграцыі…</value>
+  </data>
+  <data name="Migration.Step.ReplaceOriginalFile" xml:space="preserve">
+    <value>Бяспечная замена зыходнага файла…</value>
+  </data>
+  <data name="Migration.Step.RunTransactionalMigration" xml:space="preserve">
+    <value>Выкананне транзакцыйнай міграцыі схемы…</value>
+  </data>
+  <data name="Migration.Step.ValidateStructureAndData" xml:space="preserve">
+    <value>Праверка структуры базы і захаванасці ўсіх даных…</value>
+  </data>
+  <data name="Migration.Step.VerifyFinalFile" xml:space="preserve">
+    <value>Фінальная праверка апублікаванага файла…</value>
+  </data>
+  <data name="Migration.Summary" xml:space="preserve">
+    <value>Гэты дакумент выкарыстоўвае схему {0} і патрабуе абнаўлення да схемы {1}.</value>
+  </data>
+  <data name="Migration.Title" xml:space="preserve">
+    <value>Moneta — Міграцыя дакумента</value>
+  </data>
+  <data name="PreMigration.CannotDeleteUnverified" xml:space="preserve">
+    <value>Немагчыма выдаліць неправераную або пашкоджаную папярэднюю копію.</value>
+  </data>
+  <data name="PreMigration.DeleteButton" xml:space="preserve">
+    <value>_Выдаліць папярэднюю копію…</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmBody" xml:space="preserve">
+    <value>Выдаліць гэтую папярэднюю рэзервовую копію назаўсёды ({0}, створана {1})?
+
+Файл: {2}
+
+Абедзве ўмовы захоўвання (прайшло не менш за 30 дзён і існуе незалежная правераная копія ў новым фармаце) выкананы. Гэта дзеянне незваротнае.</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmTitle" xml:space="preserve">
+    <value>Яўнае выдаленне папярэдняй рэзервовай копіі</value>
+  </data>
+  <data name="PreMigration.DeletedNotice" xml:space="preserve">
+    <value>Папярэдняя рэзервовая копія выдалена па вашым запыце.</value>
+  </data>
+  <data name="PreMigration.ExplicitConfirmationRequired" xml:space="preserve">
+    <value>Для выдалення папярэдняй рэзервовай копіі патрабуецца яўнае пацвярджэнне карыстальніка.</value>
+  </data>
+  <data name="PreMigration.InvalidMetadata" xml:space="preserve">
+    <value>Метаданыя папярэдняй копіі адсутнічаюць або некарэктныя (захавана з асцярожнасці)</value>
+  </data>
+  <data name="PreMigration.NewFormatBackupRequired" xml:space="preserve">
+    <value>Выдаленне забаронена: не знойдзена незалежная правераная рэзервовая копія ў новым фармаце.</value>
+  </data>
+  <data name="PreMigration.NotEligibleForDeletion" xml:space="preserve">
+    <value>Гэтая папярэдняя рэзервовая копія пакуль не падлягае выдаленню.</value>
+  </data>
+  <data name="PreMigration.RetentionAgeNotMet" xml:space="preserve">
+    <value>Выдаленне забаронена: мінімальны тэрмін захоўвання 30 дзён яшчэ не мінуў (засталося дзён: {0}).</value>
+  </data>
+  <data name="PreMigration.RoleLabel" xml:space="preserve">
+    <value>Копія да міграцыі</value>
+  </data>
+  <data name="PreMigration.SectionTitle" xml:space="preserve">
+    <value>Копіі да міграцыі</value>
+  </data>
+  <data name="PreMigration.StatusCorrupt" xml:space="preserve">
+    <value>Пашкоджана або зменена (захавана з асцярожнасці)</value>
+  </data>
+  <data name="PreMigration.StatusEligible" xml:space="preserve">
+    <value>Праверана · Даступна яўнае выдаленне (≥ 30 дзён і правераная копія ў новым фармаце)</value>
+  </data>
+  <data name="PreMigration.StatusInaccessible" xml:space="preserve">
+    <value>Недаступная (памылка чытання або перанакіраванне)</value>
+  </data>
+  <data name="PreMigration.StatusMissing" xml:space="preserve">
+    <value>Файл архіва адсутнічае або перамешчаны</value>
+  </data>
+  <data name="PreMigration.StatusWaitingAge" xml:space="preserve">
+    <value>Праверана · Захоўваецца яшчэ {0} дзён (правераная копія ў новым фармаце ёсць)</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBackup" xml:space="preserve">
+    <value>Праверана · 30 дзён прайшло, чакаецца незалежная правераная копія ў новым фармаце</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBoth" xml:space="preserve">
+    <value>Праверана · Захоўваецца (засталося {0} дзён і патрэбна правераная копія ў новым фармаце)</value>
+  </data>
+  <data name="PreMigration.UnknownFilesPresent" xml:space="preserve">
+    <value>Папка рэзервовай копіі змяшчае невядомыя файлы; выдаленне адменена для бяспекі.</value>
+  </data>
+  <data name="PreMigration.VerificationMismatch" xml:space="preserve">
+    <value>Папярэдняя рэзервовая копія больш не адпавядае праверанаму адбітку.</value>
+  </data>
+  <data name="Recovery.Action.CopyArtifactToNewFile" xml:space="preserve">
+    <value>Скапіраваць выбраны вышэй файл у новае месца (існуючыя файлы не змяняюцца)</value>
+  </data>
+  <data name="Recovery.Action.FinalizeMigratedFile" xml:space="preserve">
+    <value>Праверыць мігрыраваны файл і завяршыць ачыстку часовых файлаў (папярэдняя копія захоўваецца)</value>
+  </data>
+  <data name="Recovery.Action.KeepOriginalAndCleanTemp" xml:space="preserve">
+    <value>Захаваць зыходны файл без змен і выдаліць толькі часовыя файлы міграцыі (рэкамендуецца)</value>
+  </data>
+  <data name="Recovery.Action.PreserveAllForManualInspection" xml:space="preserve">
+    <value>Захаваць усе файлы як ёсць, нічога не змяняючы і не выдаляючы</value>
+  </data>
+  <data name="Recovery.Action.RestoreOriginalFromSwapBackup" xml:space="preserve">
+    <value>Аднавіць зыходны файл з праверанай копіі да замены</value>
+  </data>
+  <data name="Recovery.Action.RollbackToOriginal" xml:space="preserve">
+    <value>Вярнуцца да зыходнага файла (адмяняе заменены файл у новай схеме)</value>
+  </data>
+  <data name="Recovery.ActionHeading" xml:space="preserve">
+    <value>Выберыце дзеянне аднаўлення</value>
+  </data>
+  <data name="Recovery.ActionNotAllowed" xml:space="preserve">
+    <value>Гэта дзеянне аднаўлення не адпавядае праверанаму стану файлаў на дыску.</value>
+  </data>
+  <data name="Recovery.AfterSwapExplanation" xml:space="preserve">
+    <value>Мігрыраваны файл ужо знаходзіцца на месцы, але фінальная праверка або ачыстка была перарвана. Рэзервовая копія да замены захавана.</value>
+  </data>
+  <data name="Recovery.AfterSwapHeadline" xml:space="preserve">
+    <value>Міграцыя перарвана адразу пасля замены файла</value>
+  </data>
+  <data name="Recovery.AfterSwapRisk" xml:space="preserve">
+    <value>Завяршэнне цалкам правярае мігрыраваны файл перад выдаленнем часовай копіі. Папярэдняя копія захоўваецца не менш за 30 дзён.</value>
+  </data>
+  <data name="Recovery.AmbiguousExplanation" xml:space="preserve">
+    <value>Знойдзена некалькі файлаў або несупадаючыя адбіткі. Moneta ніколі не выбірае файл па даце і не выдаляе патэнцыйна аднаўляльныя файлы.</value>
+  </data>
+  <data name="Recovery.AmbiguousHeadline" xml:space="preserve">
+    <value>Неадназначны стан: патрабуецца ваша яўнае рашэнне</value>
+  </data>
+  <data name="Recovery.AmbiguousRisk" xml:space="preserve">
+    <value>Усе існуючыя файлы захаваны на дыску. Вы можаце скапіраваць любы з іх у новае месца для бяспечнай праверкі.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableExplanation" xml:space="preserve">
+    <value>Папярэдняя міграцыя была перарвана да змены зыходнага файла. Яго адбітак SHA-256 дакладна супадае з зыходным станам.</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableHeadline" xml:space="preserve">
+    <value>Міграцыя перарвана да замены (зыходны файл не закрануты)</value>
+  </data>
+  <data name="Recovery.BeforeSwapRisk" xml:space="preserve">
+    <value>Ачыстка выдаляе толькі часовы файл і часопіс міграцыі. Зыходны дакумент і правераная папярэдняя копія застаюцца некранутымі.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedExplanation" xml:space="preserve">
+    <value>Часовы мігрыраваны файл і папярэдняя копія правераны, але замена зыходнага файла яшчэ не пачалася. Зыходны файл не закрануты.</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedHeadline" xml:space="preserve">
+    <value>Міграцыя перарвана перад заменай (зыходны файл не закрануты)</value>
+  </data>
+  <data name="Recovery.CleanupExplanation" xml:space="preserve">
+    <value>Міграцыя і фінальная праверка ўжо паспяхова завершаны, але часовыя файлы замены яшчэ не выдалены.</value>
+  </data>
+  <data name="Recovery.CleanupHeadline" xml:space="preserve">
+    <value>Чакаецца фінальная ачыстка пасля міграцыі</value>
+  </data>
+  <data name="Recovery.CleanupRisk" xml:space="preserve">
+    <value>Пасля паўторнай праверкі дакумента будуць выдалены толькі часовыя файлы замены і часопіс. Папярэдняя копія захоўваецца.</value>
+  </data>
+  <data name="Recovery.ColPath" xml:space="preserve">
+    <value>Поўны шлях</value>
+  </data>
+  <data name="Recovery.ColRole" xml:space="preserve">
+    <value>Роля</value>
+  </data>
+  <data name="Recovery.ColSize" xml:space="preserve">
+    <value>Памер</value>
+  </data>
+  <data name="Recovery.ColStatus" xml:space="preserve">
+    <value>Правераны стан</value>
+  </data>
+  <data name="Recovery.CopiedSummary" xml:space="preserve">
+    <value>Копія створана і праверана без змены арыгіналаў: {0}</value>
+  </data>
+  <data name="Recovery.CopyDialogTitle" xml:space="preserve">
+    <value>Капіраваць файл аднаўлення</value>
+  </data>
+  <data name="Recovery.CorruptJournalExplanation" xml:space="preserve">
+    <value>Побач з дакументам знойдзены часопіс міграцыі, але ён пашкоджаны або нечытальны. Усе файлы на дыску захаваны без змен.</value>
+  </data>
+  <data name="Recovery.CorruptJournalHeadline" xml:space="preserve">
+    <value>Пашкоджаны або некарэктны часопіс міграцыі</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingExplanation" xml:space="preserve">
+    <value>Міграцыя была перарвана падчас замены файла. Мэтавы файл адсутнічае, але правераная копія арыгінала цалкам цэлая.</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingHeadline" xml:space="preserve">
+    <value>Міграцыя перарвана падчас замены файла</value>
+  </data>
+  <data name="Recovery.DuringSwapRisk" xml:space="preserve">
+    <value>Рэкамендаванае дзеянне без страт вяртае правераны зыходны файл на ранейшае месца. Папярэдняя копія таксама захоўваецца.</value>
+  </data>
+  <data name="Recovery.ExecuteButton" xml:space="preserve">
+    <value>_Выканаць выбранае дзеянне</value>
+  </data>
+  <data name="Recovery.FinalizedSummary" xml:space="preserve">
+    <value>Мігрыраваны файл правераны, часовыя файлы замены ачышчаны.</value>
+  </data>
+  <data name="Recovery.KeepOriginalSummary" xml:space="preserve">
+    <value>Зыходны файл захаваны без змен, часовыя файлы міграцыі выдалены.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackExplanation" xml:space="preserve">
+    <value>Мэтавы файл больш не адпавядае праверанаму выніку міграцыі, але правераная копія арыгінала да замены цэлая.</value>
+  </data>
+  <data name="Recovery.NeedsRollbackHeadline" xml:space="preserve">
+    <value>Неадпаведнасць мэтавага файла пасля замены</value>
+  </data>
+  <data name="Recovery.NeedsRollbackRisk" xml:space="preserve">
+    <value>Пры аднаўленні арыгінала нечаканы мэтавы файл спачатку адкладаецца асобна і ніколі не перазапісваецца.</value>
+  </data>
+  <data name="Recovery.NoneExplanation" xml:space="preserve">
+    <value>Для гэтага дакумента не знойдзена перарваных міграцый або рэшткавых файлаў.</value>
+  </data>
+  <data name="Recovery.NoneHeadline" xml:space="preserve">
+    <value>Аднаўленне не патрабуецца</value>
+  </data>
+  <data name="Recovery.OrphanedExplanation" xml:space="preserve">
+    <value>Знойдзены часовыя файлы, звязаныя з гэтым дакументам, без часопіса міграцыі. Ніводзін файл не быў выдалены аўтаматычна.</value>
+  </data>
+  <data name="Recovery.OrphanedHeadline" xml:space="preserve">
+    <value>Знойдзены асобныя файлы аднаўлення</value>
+  </data>
+  <data name="Recovery.PreservedFilesHeading" xml:space="preserve">
+    <value>Захаваныя і правераныя файлы на дыску</value>
+  </data>
+  <data name="Recovery.PreservedSummary" xml:space="preserve">
+    <value>Усе файлы захаваны без змен для ручной праверкі.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayExplanation" xml:space="preserve">
+    <value>Абаронены файл MONETASE не павінен суправаджацца журналамі SQLite (-wal, -shm або -journal). Ніводзін файл не быў выдалены аўтаматычна.</value>
+  </data>
+  <data name="Recovery.ProtectedStrayHeadline" xml:space="preserve">
+    <value>Нечаканыя файлы SQLite побач з абароненым дакументам</value>
+  </data>
+  <data name="Recovery.RestoredOriginalSummary" xml:space="preserve">
+    <value>Правераны зыходны файл адноўлены на ранейшае месца.</value>
+  </data>
+  <data name="Recovery.RisksHeading" xml:space="preserve">
+    <value>Гарантыі і заўвагі</value>
+  </data>
+  <data name="Recovery.RolledBackSummary" xml:space="preserve">
+    <value>Выкананы адкат да праверанага зыходнага файла.</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>Moneta — Аднаўленне дакумента</value>
+  </data>
+  <data name="TransferWindow.DeclaredRateLine" xml:space="preserve">
+    <value>Заяўлены курс: 1 {0} = {1} {2}</value>
+  </data>
+  <data name="TransferWindow.RoundingDifference" xml:space="preserve">
+    <value>Розніца акруглення валюты: {0} (запісаныя сумы застаюцца дакладнымі)</value>
+  </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>Захавана рэзервовых копій да міграцыі: {0} (мінімум 30 дзён і правераная копія ў новым фармаце).</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>Асноўны файл</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>Часовы міграваны файл</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>Копія перад заменай</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>Рэзервовая копія да міграцыі</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>Пашкоджаны журнал міграцыі</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>Старонні дапаможны файл</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>Сіроцкі файл міграцыі</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>Няпоўны часовы файл</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>Артэфакт міграцыі</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>Нечаканы файл</value>
   </data>
 </root>

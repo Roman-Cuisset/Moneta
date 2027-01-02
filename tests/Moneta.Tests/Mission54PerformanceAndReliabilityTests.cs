@@ -77,7 +77,8 @@ public sealed class Mission54PerformanceAndReliabilityTests
     [TestMethod]
     public void SchemaVersionRemains14()
     {
-        Assert.AreEqual(14, MonetaFile.CurrentSchemaVersion);
+        // M58 consolidated Schema 15 (BackupFamilyId, Transfers.declared_rate, Attachments_Transaction index).
+        Assert.AreEqual(15, MonetaFile.CurrentSchemaVersion);
     }
 
     // =========================================================================

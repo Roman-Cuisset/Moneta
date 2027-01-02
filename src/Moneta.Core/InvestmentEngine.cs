@@ -87,7 +87,14 @@ public sealed class InvestmentEngine
                         target.ApplyQuoteCutoff(holding.LastSplit);
                         break;
                     case InvestmentKind.Split:
-                        holding!.Split(trade.SplitNumerator, trade.SplitDenominator, trade.Date);
+                        var hasCashInLieu = trade.Gross > 0;
+                        holding!.Split(trade.SplitNumerator, trade.SplitDenominator, trade.Date, hasCashInLieu, out var splitDisposedCost);
+                        if (hasCashInLieu)
+                        {
+                            var splitRealized = gross - fee - splitDisposedCost;
+                            holding.Realized += splitRealized;
+                            totals = totals with { Realized = totals.Realized + splitRealized };
+                        }
                         break;
                     case InvestmentKind.Dividend:
                     case InvestmentKind.Coupon:
@@ -192,12 +199,17 @@ public sealed class InvestmentEngine
               _portfolios.TryGetValue(target, out var destination) && destination.CurrencyCode == portfolio.CurrencyCode
             : item.TargetPortfolioId is null);
         Require(item.LedgerId is null || item.Cash is not null);
-        if (item.Cash is null && !priced)
+        var splitWithCash = split && (item.Gross != 0 || item.Fee != 0 || item.SettlementCode is not null ||
+            item.SettlementPerQuote is not null || item.ReferencePerSettlement is not null || item.LedgerId is not null ||
+            !string.IsNullOrWhiteSpace(item.RateSource));
+        if (item.Cash is null && !priced && !splitWithCash)
         {
             Require(item.Gross == 0 && item.Fee == 0 && item.SettlementCode is null &&
                 item.SettlementPerQuote is null && item.ReferencePerSettlement is null);
             return;
         }
+        if (splitWithCash)
+            Require(item.Gross > 0 && item.SettlementPerQuote is null);
 
         Require(item.SettlementCode is not null && _currencies.ContainsKey(item.SettlementCode));
         var settlement = _currencies[item.SettlementCode!];
@@ -227,11 +239,11 @@ public sealed class InvestmentEngine
         if (!condition) throw InvestmentRules.Invalid();
     }
 
-    private sealed record Lot(DateOnly Date, long Sequence, decimal Quantity, decimal Cost, decimal Native);
+    private sealed record Lot(DateOnly Date, long Sequence, decimal Quantity, decimal Cost, decimal Native, int Fragment = 0);
 
     private sealed class Holding(InvestmentCostMethod method, Currency reference, Currency native, int places)
     {
-        private readonly SortedDictionary<(DateOnly, long), Lot> _lots = [];
+        private readonly SortedDictionary<(DateOnly, long, int), Lot> _lots = [];
         public decimal Quantity { get; private set; }
         public decimal Cost { get; private set; }
         public decimal NativeCost { get; private set; }
@@ -256,18 +268,19 @@ public sealed class InvestmentEngine
                 if (_lots.Count != 0)
                 {
                     using var enumerator = _lots.GetEnumerator();
-                    if (enumerator.MoveNext() && enumerator.Current.Key.CompareTo((lot.Date, lot.Sequence)) > 0)
+                    if (enumerator.MoveNext() && (enumerator.Current.Key.Item1, enumerator.Current.Key.Item2)
+                        .CompareTo((lot.Date, lot.Sequence)) > 0)
                     {
                         var latest = enumerator.Current.Value;
                         lot = lot with { Date = latest.Date, Sequence = latest.Sequence };
                     }
                 }
                 _lots.Clear();
-                _lots.Add((lot.Date, lot.Sequence), lot with { Quantity = Quantity, Cost = Cost, Native = NativeCost });
+                _lots.Add((lot.Date, lot.Sequence, 0), lot with { Quantity = Quantity, Cost = Cost, Native = NativeCost, Fragment = 0 });
             }
             else
             {
-                var key = (lot.Date, lot.Sequence);
+                var key = (lot.Date, lot.Sequence, lot.Fragment);
                 if (_lots.TryGetValue(key, out var previous))
                     lot = lot with { Quantity = lot.Quantity + previous.Quantity, Cost = lot.Cost + previous.Cost, Native = lot.Native + previous.Native };
                 _lots[key] = lot;
@@ -311,19 +324,230 @@ public sealed class InvestmentEngine
             return taken;
         }
 
-        public void Split(int numerator, int denominator, DateOnly date)
+        public void Split(int numerator, int denominator, DateOnly date, bool hasCashInLieu, out decimal disposedCost)
         {
+            disposedCost = 0m;
             if (Quantity == 0) throw InvestmentRules.Invalid("Investments.NegativePosition");
-            decimal total = 0;
-            foreach (var key in _lots.Keys.ToArray())
+
+            // Exact BigInteger arithmetic in units of 1 / (denominator * 10^places) post-split shares.
+            var decimalScale = 1m;
+            for (var i = 0; i < places; i++) decimalScale *= 10m;
+            var denom = new System.Numerics.BigInteger(denominator);
+            var numer = new System.Numerics.BigInteger(numerator);
+
+            static System.Numerics.BigInteger ToQuanta(decimal quantity, decimal scaleFactor)
             {
-                var lot = _lots[key];
-                if (RateConverter.ExactRatio(lot.Quantity, numerator, denominator, places) is not { } quantity || quantity <= 0)
+                var scaled = quantity * scaleFactor;
+                if (decimal.Truncate(scaled) != scaled || scaled <= 0)
                     throw InvestmentRules.Invalid("Investments.SplitPrecision");
-                _lots[key] = lot with { Quantity = quantity };
-                total += quantity;
+                return new System.Numerics.BigInteger(scaled);
             }
-            Quantity = total;
+
+            static decimal FromQuanta(System.Numerics.BigInteger quanta, int decimals)
+            {
+                var maximum = (System.Numerics.BigInteger.One << 96) - 1;
+                var coeff = quanta;
+                var dec = decimals;
+                while (coeff > maximum && dec > 0 && coeff % 10 == 0)
+                {
+                    coeff /= 10;
+                    dec--;
+                }
+                if (coeff > maximum)
+                    throw InvestmentRules.Invalid("Investments.SplitPrecision");
+                return new decimal((int)(uint)(coeff & uint.MaxValue), (int)(uint)((coeff >> 32) & uint.MaxValue),
+                    (int)(uint)(coeff >> 64), false, (byte)dec);
+            }
+
+            var orderedLots = _lots.Values.ToArray();
+            var scaledEntries = new (Lot Source, System.Numerics.BigInteger Units, decimal Cost, decimal Native)[orderedLots.Length];
+            var totalUnits = System.Numerics.BigInteger.Zero;
+            for (var i = 0; i < orderedLots.Length; i++)
+            {
+                var lot = orderedLots[i];
+                var units = ToQuanta(lot.Quantity, decimalScale) * numer;
+                scaledEntries[i] = (lot, units, lot.Cost, lot.Native);
+                totalUnits += units;
+            }
+
+            var wholeTotalQuanta = System.Numerics.BigInteger.DivRem(totalUnits, denom, out var fractionalUnits);
+            if (fractionalUnits.IsZero)
+            {
+                if (hasCashInLieu)
+                    throw InvestmentRules.Invalid("Investments.SplitPrecision");
+            }
+            else
+            {
+                if (!hasCashInLieu)
+                    throw InvestmentRules.Invalid("Investments.SplitPrecision");
+            }
+
+            // If cash-in-lieu settles a fractional remainder, dispose those fractional units
+            // deterministically according to the portfolio cost method:
+            //   - FIFO: oldest lots first (identical to any FIFO sale/disposal).
+            //   - WeightedAverage: single blended lot (exact prorata).
+            decimal disposedNative = 0m;
+            if (!fractionalUnits.IsZero)
+            {
+                var toDispose = fractionalUnits;
+                for (var i = 0; i < scaledEntries.Length && toDispose > 0; i++)
+                {
+                    var entry = scaledEntries[i];
+                    if (entry.Units.IsZero) continue;
+                    if (entry.Units <= toDispose)
+                    {
+                        disposedCost += entry.Cost;
+                        disposedNative += entry.Native;
+                        toDispose -= entry.Units;
+                        scaledEntries[i] = (entry.Source, System.Numerics.BigInteger.Zero, 0m, 0m);
+                    }
+                    else
+                    {
+                        var takeCost = RateConverter.RoundProportion(entry.Cost, toDispose, entry.Units, reference.DecimalPlaces);
+                        var takeNative = RateConverter.RoundProportion(entry.Native, toDispose, entry.Units, native.DecimalPlaces);
+                        disposedCost += takeCost;
+                        disposedNative += takeNative;
+                        scaledEntries[i] = (entry.Source, entry.Units - toDispose, entry.Cost - takeCost, entry.Native - takeNative);
+                        toDispose = System.Numerics.BigInteger.Zero;
+                    }
+                }
+            }
+
+            // Fast path: every surviving lot divides cleanly with no inter-lot remainder.
+            var allExact = true;
+            foreach (var entry in scaledEntries)
+            {
+                if (!entry.Units.IsZero && !(entry.Units % denom).IsZero)
+                {
+                    allExact = false;
+                    break;
+                }
+            }
+
+            var rebuilt = new List<Lot>(scaledEntries.Length + 1);
+            var nextFragmentByKey = new Dictionary<(DateOnly, long), int>();
+            int NextFragment(DateOnly d, long seq)
+            {
+                var k = (d, seq);
+                var frag = nextFragmentByKey.GetValueOrDefault(k);
+                nextFragmentByKey[k] = frag + 1;
+                return frag;
+            }
+
+            if (allExact)
+            {
+                foreach (var entry in scaledEntries)
+                {
+                    if (entry.Units.IsZero) continue;
+                    var q = FromQuanta(entry.Units / denom, places);
+                    var frag = NextFragment(entry.Source.Date, entry.Source.Sequence);
+                    rebuilt.Add(entry.Source with { Quantity = q, Cost = entry.Cost, Native = entry.Native, Fragment = frag });
+                }
+            }
+            else
+            {
+                // Deterministic FIFO inter-lot consolidation: fractional remainders from chronologically
+                // adjacent lots combine into a bridge lot of one quantum carrying their exact sum of
+                // proportional cost bases (zero creation or loss of cost basis).
+                var oneQuantum = FromQuanta(System.Numerics.BigInteger.One, places);
+                var carryUnits = System.Numerics.BigInteger.Zero;
+                var carryCost = 0m;
+                var carryNative = 0m;
+                DateOnly carryDate = default;
+                long carrySeq = 0;
+
+                foreach (var entry in scaledEntries)
+                {
+                    var remUnits = entry.Units;
+                    var remCost = entry.Cost;
+                    var remNative = entry.Native;
+                    if (remUnits.IsZero) continue;
+
+                    if (!carryUnits.IsZero)
+                    {
+                        var need = denom - carryUnits;
+                        if (remUnits < need)
+                        {
+                            carryUnits += remUnits;
+                            carryCost += remCost;
+                            carryNative += remNative;
+                            continue;
+                        }
+
+                        decimal takeCost, takeNative;
+                        if (remUnits == need)
+                        {
+                            takeCost = remCost;
+                            takeNative = remNative;
+                        }
+                        else
+                        {
+                            takeCost = RateConverter.RoundProportion(remCost, need, remUnits, reference.DecimalPlaces);
+                            takeNative = RateConverter.RoundProportion(remNative, need, remUnits, native.DecimalPlaces);
+                        }
+
+                        var bridgeFrag = NextFragment(carryDate, carrySeq);
+                        rebuilt.Add(new Lot(carryDate, carrySeq, oneQuantum, carryCost + takeCost, carryNative + takeNative, bridgeFrag));
+                        remUnits -= need;
+                        remCost -= takeCost;
+                        remNative -= takeNative;
+                        carryUnits = System.Numerics.BigInteger.Zero;
+                        carryCost = 0m;
+                        carryNative = 0m;
+                    }
+
+                    if (remUnits.IsZero) continue;
+
+                    var wholeQuanta = System.Numerics.BigInteger.DivRem(remUnits, denom, out var tailUnits);
+                    if (wholeQuanta > 0)
+                    {
+                        var wholeUnits = wholeQuanta * denom;
+                        decimal wholeCost, wholeNative;
+                        if (tailUnits.IsZero)
+                        {
+                            wholeCost = remCost;
+                            wholeNative = remNative;
+                        }
+                        else
+                        {
+                            wholeCost = RateConverter.RoundProportion(remCost, wholeUnits, remUnits, reference.DecimalPlaces);
+                            wholeNative = RateConverter.RoundProportion(remNative, wholeUnits, remUnits, native.DecimalPlaces);
+                        }
+
+                        var wholeFrag = NextFragment(entry.Source.Date, entry.Source.Sequence);
+                        rebuilt.Add(new Lot(entry.Source.Date, entry.Source.Sequence, FromQuanta(wholeQuanta, places), wholeCost, wholeNative, wholeFrag));
+                        remCost -= wholeCost;
+                        remNative -= wholeNative;
+                    }
+
+                    if (!tailUnits.IsZero)
+                    {
+                        carryUnits = tailUnits;
+                        carryCost = remCost;
+                        carryNative = remNative;
+                        carryDate = entry.Source.Date;
+                        carrySeq = entry.Source.Sequence;
+                    }
+                }
+
+                if (!carryUnits.IsZero)
+                    throw InvestmentRules.Invalid("Investments.SplitPrecision");
+            }
+
+            _lots.Clear();
+            decimal newQuantity = 0m;
+            decimal newCost = 0m;
+            decimal newNative = 0m;
+            foreach (var lot in rebuilt)
+            {
+                _lots[(lot.Date, lot.Sequence, lot.Fragment)] = lot;
+                newQuantity += lot.Quantity;
+                newCost += lot.Cost;
+                newNative += lot.Native;
+            }
+            Quantity = newQuantity;
+            Cost = newCost;
+            NativeCost = newNative;
             LastSplit = date;
         }
     }

@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -9579,5 +9579,360 @@ EUR ↔ BYN · ベラルーシ国立銀行 (NBRB)
   </data>
   <data name="MainWindow.StatusStartHint" xml:space="preserve">
     <value>ファイル → 新規または開くから開始してください</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedLegacyFolder" xml:space="preserve">
+    <value>旧形式の保護フォルダー（読み取り専用）</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedPriorPassword" xml:space="preserve">
+    <value>以前のパスワード（保持済み、以前のパスワードで検証可能）</value>
+  </data>
+  <data name="BackupHistoryWindow.ProtectedUnverified" xml:space="preserve">
+    <value>未検証または破損（安全のため保持）</value>
+  </data>
+  <data name="Investments.SplitCashInLieu" xml:space="preserve">
+    <value>端数株式の現金調整</value>
+  </data>
+  <data name="Migration.BackupLocationLabel" xml:space="preserve">
+    <value>移行前バックアップの保存先</value>
+  </data>
+  <data name="Migration.BlockedAccessDenied" xml:space="preserve">
+    <value>元のファイルへの書き込みアクセスが拒否されました。</value>
+  </data>
+  <data name="Migration.BlockedBackupDirNotWritable" xml:space="preserve">
+    <value>バックアップフォルダーに書き込めません。</value>
+  </data>
+  <data name="Migration.BlockedDirectoryNotWritable" xml:space="preserve">
+    <value>対象フォルダーではファイルの作成や置換が許可されていません。</value>
+  </data>
+  <data name="Migration.BlockedDiskSpace" xml:space="preserve">
+    <value>安全なインプレース移行に十分なディスク容量がありません（必要: {0}、空き: {1}）。</value>
+  </data>
+  <data name="Migration.BlockedLocked" xml:space="preserve">
+    <value>ファイルはロックされているか、他のアプリケーションで使用中です。</value>
+  </data>
+  <data name="Migration.BlockedNotice" xml:space="preserve">
+    <value>現在の条件ではインプレース移行を安全に実行できません</value>
+  </data>
+  <data name="Migration.BlockedReadOnly" xml:space="preserve">
+    <value>ファイルは読み取り専用に設定されています。</value>
+  </data>
+  <data name="Migration.CleanupDelayed" xml:space="preserve">
+    <value>移行は完了し検証されましたが、一時ファイルをまだ削除できませんでした（{0}）。</value>
+  </data>
+  <data name="Migration.CompletedNotice" xml:space="preserve">
+    <value>ドキュメントをインプレース移行して検証しました。移行前バックアップの保存先: {0}</value>
+  </data>
+  <data name="Migration.CopyButton" xml:space="preserve">
+    <value>新しいコピーへ移行(_N)…</value>
+  </data>
+  <data name="Migration.GuaranteesBody" xml:space="preserve">
+    <value>変更を加える前に、Moneta は完全な移行前バックアップを作成・検証します。このバックアップは少なくとも 30 日間、かつ新形式の独立した検証済みバックアップが存在するまで保持されます。移行後のファイルは一時ファイルで検証された後に元のファイルを置き換えます。</value>
+  </data>
+  <data name="Migration.Heading" xml:space="preserve">
+    <value>ドキュメント形式の更新</value>
+  </data>
+  <data name="Migration.InPlaceButton" xml:space="preserve">
+    <value>インプレース移行(_M)</value>
+  </data>
+  <data name="Migration.PathLabel" xml:space="preserve">
+    <value>財務ドキュメント</value>
+  </data>
+  <data name="Migration.Step.CheckDiskSpace" xml:space="preserve">
+    <value>利用可能なディスク容量を確認しています…</value>
+  </data>
+  <data name="Migration.Step.CheckPermissionsAndLocks" xml:space="preserve">
+    <value>アクセス権とファイルロックを確認しています…</value>
+  </data>
+  <data name="Migration.Step.CleanTemporaryFiles" xml:space="preserve">
+    <value>移行用の一時ファイルを整理しています…</value>
+  </data>
+  <data name="Migration.Step.Complete" xml:space="preserve">
+    <value>移行が完了し検証されました。</value>
+  </data>
+  <data name="Migration.Step.CreateAndVerifyPreMigrationBackup" xml:space="preserve">
+    <value>移行前バックアップを作成・検証しています…</value>
+  </data>
+  <data name="Migration.Step.IdentifySource" xml:space="preserve">
+    <value>移行元の形式とスキーマを確認しています…</value>
+  </data>
+  <data name="Migration.Step.PrepareTemporaryWorkspace" xml:space="preserve">
+    <value>移行用の一時ファイルを準備しています…</value>
+  </data>
+  <data name="Migration.Step.ReplaceOriginalFile" xml:space="preserve">
+    <value>元のファイルを安全に置き換えています…</value>
+  </data>
+  <data name="Migration.Step.RunTransactionalMigration" xml:space="preserve">
+    <value>トランザクション形式のスキーマ移行を実行しています…</value>
+  </data>
+  <data name="Migration.Step.ValidateStructureAndData" xml:space="preserve">
+    <value>データベース構造とデータ保持を検証しています…</value>
+  </data>
+  <data name="Migration.Step.VerifyFinalFile" xml:space="preserve">
+    <value>最終ファイルを検証しています…</value>
+  </data>
+  <data name="Migration.Summary" xml:space="preserve">
+    <value>このドキュメントはスキーマ {0} を使用しており、スキーマ {1} へのアップグレードが必要です。</value>
+  </data>
+  <data name="Migration.Title" xml:space="preserve">
+    <value>Moneta — ドキュメントの移行</value>
+  </data>
+  <data name="PreMigration.CannotDeleteUnverified" xml:space="preserve">
+    <value>未検証または破損した移行前バックアップは削除できません。</value>
+  </data>
+  <data name="PreMigration.DeleteButton" xml:space="preserve">
+    <value>移行前バックアップを削除(_D)…</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmBody" xml:space="preserve">
+    <value>この移行前バックアップ（{0}、作成日時: {1}）を完全に削除しますか？
+
+ファイル: {2}
+
+2つの保持条件（30日以上経過および新形式の独立した検証済みバックアップの存在）を満たしています。この操作は元に戻せません。</value>
+  </data>
+  <data name="PreMigration.DeleteConfirmTitle" xml:space="preserve">
+    <value>移行前バックアップの明示的な削除</value>
+  </data>
+  <data name="PreMigration.DeletedNotice" xml:space="preserve">
+    <value>要求に応じて移行前バックアップを削除しました。</value>
+  </data>
+  <data name="PreMigration.ExplicitConfirmationRequired" xml:space="preserve">
+    <value>移行前バックアップを削除するにはユーザーの明示的な確認が必要です。</value>
+  </data>
+  <data name="PreMigration.InvalidMetadata" xml:space="preserve">
+    <value>移行前バックアップのメタデータが欠落または無効です（安全のため保持）</value>
+  </data>
+  <data name="PreMigration.NewFormatBackupRequired" xml:space="preserve">
+    <value>削除は拒否されました：新形式の独立した検証済みバックアップが見つかりません。</value>
+  </data>
+  <data name="PreMigration.NotEligibleForDeletion" xml:space="preserve">
+    <value>この移行前バックアップはまだ明示的な削除の対象外です。</value>
+  </data>
+  <data name="PreMigration.RetentionAgeNotMet" xml:space="preserve">
+    <value>削除は拒否されました：最低 30 日間の保持期間がまだ経過していません（残り {0} 日）。</value>
+  </data>
+  <data name="PreMigration.RoleLabel" xml:space="preserve">
+    <value>移行前バックアップ</value>
+  </data>
+  <data name="PreMigration.SectionTitle" xml:space="preserve">
+    <value>移行前バックアップ</value>
+  </data>
+  <data name="PreMigration.StatusCorrupt" xml:space="preserve">
+    <value>破損または改変されています（安全のため保持）</value>
+  </data>
+  <data name="PreMigration.StatusEligible" xml:space="preserve">
+    <value>検証済み · 明示的な削除が可能（30日以上経過＋新形式の検証済みバックアップあり）</value>
+  </data>
+  <data name="PreMigration.StatusInaccessible" xml:space="preserve">
+    <value>アクセスできません（読み取りエラーまたはリダイレクトリンク）</value>
+  </data>
+  <data name="PreMigration.StatusMissing" xml:space="preserve">
+    <value>バックアップアーカイブが見つからないか移動されました</value>
+  </data>
+  <data name="PreMigration.StatusWaitingAge" xml:space="preserve">
+    <value>検証済み · あと {0} 日間保持されます（新形式の検証済みバックアップあり）</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBackup" xml:space="preserve">
+    <value>検証済み · 30日経過済み、新形式の独立した検証済みバックアップ待機中</value>
+  </data>
+  <data name="PreMigration.StatusWaitingBoth" xml:space="preserve">
+    <value>検証済み · 保持中（残り {0} 日および新形式の検証済みバックアップが必要）</value>
+  </data>
+  <data name="PreMigration.UnknownFilesPresent" xml:space="preserve">
+    <value>バックアップフォルダーに不明なファイルが含まれているため、安全のため削除を中止しました。</value>
+  </data>
+  <data name="PreMigration.VerificationMismatch" xml:space="preserve">
+    <value>移行前バックアップが検証済みフィンガープリントと一致しなくなりました。</value>
+  </data>
+  <data name="Recovery.Action.CopyArtifactToNewFile" xml:space="preserve">
+    <value>上で選択したファイルを別の場所へコピーする（既存ファイルは変更しません）</value>
+  </data>
+  <data name="Recovery.Action.FinalizeMigratedFile" xml:space="preserve">
+    <value>移行後のファイルを検証して一時ファイルの整理を完了する（移行前バックアップは保持されます）</value>
+  </data>
+  <data name="Recovery.Action.KeepOriginalAndCleanTemp" xml:space="preserve">
+    <value>元のファイルをそのまま保持し、一時的な移行ファイルのみを削除する（推奨）</value>
+  </data>
+  <data name="Recovery.Action.PreserveAllForManualInspection" xml:space="preserve">
+    <value>何も変更・削除せず、すべてのファイルをそのまま保持する</value>
+  </data>
+  <data name="Recovery.Action.RestoreOriginalFromSwapBackup" xml:space="preserve">
+    <value>検証済みの置換前バックアップから元のファイルを復元する</value>
+  </data>
+  <data name="Recovery.Action.RollbackToOriginal" xml:space="preserve">
+    <value>元のファイルへロールバックする（置換済みの新スキーマファイルを破棄します）</value>
+  </data>
+  <data name="Recovery.ActionHeading" xml:space="preserve">
+    <value>回復操作を選択</value>
+  </data>
+  <data name="Recovery.ActionNotAllowed" xml:space="preserve">
+    <value>この回復操作はディスク上の検証済みファイル状態に対して無効です。</value>
+  </data>
+  <data name="Recovery.AfterSwapExplanation" xml:space="preserve">
+    <value>移行後のファイルはすでに配置されていますが、最終検証またはクリーンアップが中断されました。置換前のバックアップは保持されています。</value>
+  </data>
+  <data name="Recovery.AfterSwapHeadline" xml:space="preserve">
+    <value>ファイル置換の直後に移行が中断されました</value>
+  </data>
+  <data name="Recovery.AfterSwapRisk" xml:space="preserve">
+    <value>完了処理では一時コピーを削除する前に移行後ファイルを完全に検証します。移行前バックアップは少なくとも 30 日間保持されます。</value>
+  </data>
+  <data name="Recovery.AmbiguousExplanation" xml:space="preserve">
+    <value>複数のファイルまたは一致しないフィンガープリントが検出されました。Moneta は日付だけで自動選択したり、復元可能なファイルを削除したりしません。</value>
+  </data>
+  <data name="Recovery.AmbiguousHeadline" xml:space="preserve">
+    <value>あいまいな状態：明示的な判断が必要です</value>
+  </data>
+  <data name="Recovery.AmbiguousRisk" xml:space="preserve">
+    <value>既存のファイルはすべてディスク上に保持されています。元のファイルに触れずに確認するため、一覧のファイルを別の場所へコピーできます。</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableExplanation" xml:space="preserve">
+    <value>前回の移行は元のファイルが変更される前に中断されました。SHA-256 フィンガープリントは初期状態と完全に一致しています。</value>
+  </data>
+  <data name="Recovery.BeforeSwapCleanableHeadline" xml:space="preserve">
+    <value>置換前に移行が中断されました（元ファイルは正常）</value>
+  </data>
+  <data name="Recovery.BeforeSwapRisk" xml:space="preserve">
+    <value>整理では一時ファイルと移行ジャーナルのみを削除します。元のドキュメントと検証済みの移行前バックアップはそのまま残ります。</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedExplanation" xml:space="preserve">
+    <value>一時移行ファイルと移行前バックアップは検証済みですが、元ファイルの置換はまだ開始されていません。元ファイルは正常です。</value>
+  </data>
+  <data name="Recovery.BeforeSwapVerifiedHeadline" xml:space="preserve">
+    <value>置換直前に移行が中断されました（元ファイルは正常）</value>
+  </data>
+  <data name="Recovery.CleanupExplanation" xml:space="preserve">
+    <value>移行と最終検証はすでに完了していますが、置換用の一時ファイルがまだ削除されていません。</value>
+  </data>
+  <data name="Recovery.CleanupHeadline" xml:space="preserve">
+    <value>移行の最終クリーンアップ待ち</value>
+  </data>
+  <data name="Recovery.CleanupRisk" xml:space="preserve">
+    <value>ドキュメントを再検証したうえで、一時置換ファイルとジャーナルのみを削除します。移行前バックアップは保持されます。</value>
+  </data>
+  <data name="Recovery.ColPath" xml:space="preserve">
+    <value>フルパス</value>
+  </data>
+  <data name="Recovery.ColRole" xml:space="preserve">
+    <value>役割</value>
+  </data>
+  <data name="Recovery.ColSize" xml:space="preserve">
+    <value>サイズ</value>
+  </data>
+  <data name="Recovery.ColStatus" xml:space="preserve">
+    <value>検証状態</value>
+  </data>
+  <data name="Recovery.CopiedSummary" xml:space="preserve">
+    <value>元のファイルを変更せずコピーを作成・検証しました: {0}</value>
+  </data>
+  <data name="Recovery.CopyDialogTitle" xml:space="preserve">
+    <value>回復用ファイルのコピー</value>
+  </data>
+  <data name="Recovery.CorruptJournalExplanation" xml:space="preserve">
+    <value>ドキュメントの横に移行ジャーナルが存在しますが、読み取れないか無効です。ディスク上のファイルはすべてそのまま保持されています。</value>
+  </data>
+  <data name="Recovery.CorruptJournalHeadline" xml:space="preserve">
+    <value>無効または破損した移行ジャーナル</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingExplanation" xml:space="preserve">
+    <value>ファイルの置換中に移行が中断されました。対象ファイルは一時的に存在しませんが、検証済みの置換前オリジナルバックアップは無傷です。</value>
+  </data>
+  <data name="Recovery.DuringSwapMissingHeadline" xml:space="preserve">
+    <value>ファイル置換中に移行が中断されました</value>
+  </data>
+  <data name="Recovery.DuringSwapRisk" xml:space="preserve">
+    <value>推奨操作により検証済みの元ファイルがデータ損失なく元の場所へ復元されます。移行前バックアップも引き続き保持されます。</value>
+  </data>
+  <data name="Recovery.ExecuteButton" xml:space="preserve">
+    <value>選択した操作を実行(_A)</value>
+  </data>
+  <data name="Recovery.FinalizedSummary" xml:space="preserve">
+    <value>移行後ファイルを検証し、一時置換ファイルを整理しました。</value>
+  </data>
+  <data name="Recovery.KeepOriginalSummary" xml:space="preserve">
+    <value>元のファイルを保持し、一時的な移行ファイルを削除しました。</value>
+  </data>
+  <data name="Recovery.NeedsRollbackExplanation" xml:space="preserve">
+    <value>対象ファイルが検証済みの移行結果と一致しなくなりましたが、検証済みの置換前オリジナルバックアップは無傷です。</value>
+  </data>
+  <data name="Recovery.NeedsRollbackHeadline" xml:space="preserve">
+    <value>置換後の対象ファイルが一致しません</value>
+  </data>
+  <data name="Recovery.NeedsRollbackRisk" xml:space="preserve">
+    <value>元のファイルを復元する際、予期しない対象ファイルは上書きせず先に退避して保持します。</value>
+  </data>
+  <data name="Recovery.NoneExplanation" xml:space="preserve">
+    <value>このドキュメントに中断された移行や残留ファイルは検出されませんでした。</value>
+  </data>
+  <data name="Recovery.NoneHeadline" xml:space="preserve">
+    <value>回復の必要はありません</value>
+  </data>
+  <data name="Recovery.OrphanedExplanation" xml:space="preserve">
+    <value>このドキュメントに関連する一時ファイルまたは置換前ファイルが見つかりましたが、移行ジャーナルが存在しません。ファイルは自動削除されていません。</value>
+  </data>
+  <data name="Recovery.OrphanedHeadline" xml:space="preserve">
+    <value>孤立した回復ファイルが検出されました</value>
+  </data>
+  <data name="Recovery.PreservedFilesHeading" xml:space="preserve">
+    <value>ディスク上で保持・検査されたファイル</value>
+  </data>
+  <data name="Recovery.PreservedSummary" xml:space="preserve">
+    <value>すべてのファイルを手動確認のためそのまま保持しました。</value>
+  </data>
+  <data name="Recovery.ProtectedStrayExplanation" xml:space="preserve">
+    <value>保護された MONETASE ファイルには SQLite ジャーナル（-wal、-shm、-journal）が存在してはいけません。ファイルは自動削除されていません。</value>
+  </data>
+  <data name="Recovery.ProtectedStrayHeadline" xml:space="preserve">
+    <value>保護ドキュメントの横に予期しない SQLite ファイルがあります</value>
+  </data>
+  <data name="Recovery.RestoredOriginalSummary" xml:space="preserve">
+    <value>検証済みの元ファイルを元の場所へ復元しました。</value>
+  </data>
+  <data name="Recovery.RisksHeading" xml:space="preserve">
+    <value>保護措置と注意点</value>
+  </data>
+  <data name="Recovery.RolledBackSummary" xml:space="preserve">
+    <value>検証済みの元ファイルへロールバックしました。</value>
+  </data>
+  <data name="Recovery.Title" xml:space="preserve">
+    <value>Moneta — ドキュメントの回復</value>
+  </data>
+  <data name="TransferWindow.DeclaredRateLine" xml:space="preserve">
+    <value>申告レート: 1 {0} = {1} {2}</value>
+  </data>
+  <data name="TransferWindow.RoundingDifference" xml:space="preserve">
+    <value>通貨端数差額: {0}（記録済み金額が優先されます）</value>
+  </data>
+  <data name="PreMigration.CountSummary" xml:space="preserve">
+    <value>移行前バックアップを {0} 件保持中（最低保持条件：30 日間および新形式の検証済みバックアップ）。</value>
+  </data>
+  <data name="Recovery.Role.Target" xml:space="preserve">
+    <value>メインファイル</value>
+  </data>
+  <data name="Recovery.Role.TempMigrated" xml:space="preserve">
+    <value>一時移行ファイル</value>
+  </data>
+  <data name="Recovery.Role.SwapBackup" xml:space="preserve">
+    <value>置換前コピー</value>
+  </data>
+  <data name="Recovery.Role.PreMigrationBackup" xml:space="preserve">
+    <value>移行前バックアップ</value>
+  </data>
+  <data name="Recovery.Role.CorruptJournal" xml:space="preserve">
+    <value>読取不能な移行ジャーナル</value>
+  </data>
+  <data name="Recovery.Role.StrayCompanion" xml:space="preserve">
+    <value>残留コンパニオンファイル</value>
+  </data>
+  <data name="Recovery.Role.OrphanedMigrationFile" xml:space="preserve">
+    <value>孤立した移行ファイル</value>
+  </data>
+  <data name="Recovery.Role.OrphanedPartialFile" xml:space="preserve">
+    <value>不完全な一時ファイル</value>
+  </data>
+  <data name="Recovery.Role.MigrationArtifact" xml:space="preserve">
+    <value>移行アーティファクト</value>
+  </data>
+  <data name="Recovery.Role.UnexpectedArtifact" xml:space="preserve">
+    <value>予期しないファイル</value>
   </data>
 </root>

@@ -19,6 +19,7 @@ public partial class TransferWindow : Window, IRecoverableModal
     private bool _sameCurrency;
     private bool _exchangeDateFollowsTransfer;
     private string _independentCredit = string.Empty;
+    private decimal? _declaredRate;
 
     private Transaction? _conversion;
 
@@ -85,6 +86,7 @@ public partial class TransferWindow : Window, IRecoverableModal
         EntryDate.ToolTip = ExchangeDate.ToolTip = FormatDate(new DateOnly(2026, 12, 31));
         _exchangeDateFollowsTransfer = editing is null;
         RateSource.Text = editing?.Value.RateSource ?? DefaultRateSource;
+        _declaredRate = editing?.Value.DeclaredRate;
         DebitAmount.Text = editing is null ? string.Empty : FormatAmount(editing.Debit);
         CreditAmount.Text = editing is null ? string.Empty : FormatAmount(editing.Credit);
         _independentCredit = CreditAmount.Text;
@@ -133,6 +135,7 @@ public partial class TransferWindow : Window, IRecoverableModal
         if (e.RemovedItems.OfType<AccountSummary>().FirstOrDefault()?.CurrencyCode !=
             e.AddedItems.OfType<AccountSummary>().FirstOrDefault()?.CurrencyCode)
         {
+            _declaredRate = null;
             if (sender == SourceAccount && _conversion?.Direction != TransactionDirection.Debit) DebitAmount.Clear();
             if (sender == DestinationAccount && _conversion?.Direction != TransactionDirection.Credit)
             {
@@ -181,6 +184,7 @@ public partial class TransferWindow : Window, IRecoverableModal
     private void Amount_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (!_ready || _updating) return;
+        _declaredRate = null;
         if (_sameCurrency && ReferenceEquals(sender, DebitAmount))
         {
             _updating = true;
@@ -310,9 +314,22 @@ public partial class TransferWindow : Window, IRecoverableModal
                     return;
                 }
             }
-            RateDescription.Text = TransferRules.FormatEffectiveRate(debit, source.Currency, credit, destination.Currency)
+            var lines = new List<string>();
+            if (!_sameCurrency && _declaredRate is { } declared)
+            {
+                lines.Add(L.Format("TransferWindow.DeclaredRateLine", source.Currency.Code,
+                    declared.ToString("G29", DisplayCulture), destination.Currency.Code));
+            }
+            lines.Add(TransferRules.FormatEffectiveRate(debit, source.Currency, credit, destination.Currency)
                 + (_sameCurrency ? L.Get("TransferWindow.SeparateCostsExcludedFromTheReport")
-                    : L.Format("TransferWindow.DateOfExchange0SourceDeclaredNotVerified", (FormatDate(exchangeDate!.Value)), (ReadRateSource())));
+                    : L.Format("TransferWindow.DateOfExchange0SourceDeclaredNotVerified", (FormatDate(exchangeDate!.Value)), (ReadRateSource()))));
+            if (!_sameCurrency && _declaredRate is { } declaredForDiff &&
+                TransferRules.ComputeRoundingDifference(debit, credit, declaredForDiff) is { } diff && diff != 0m)
+            {
+                var sign = diff > 0 ? "+" : "";
+                lines.Add(L.Format("TransferWindow.RoundingDifference", sign + diff.ToString("G29", DisplayCulture) + " " + destination.Currency.Code));
+            }
+            RateDescription.Text = string.Join("\n", lines);
             if (exchangeDate is { } day) _ = ShowEstimateAsync(debit, source.Currency, destination.Currency, day);
         }
         catch (ArgumentException error)
@@ -365,6 +382,7 @@ public partial class TransferWindow : Window, IRecoverableModal
         _updating = true;
         try
         {
+            _declaredRate = TransferRules.NormalizeRate(rate);
             CreditAmount.Text = _independentCredit = MoneyInput.FormatForEdit(credited, target.DecimalPlaces);
             RateSource.Text = L.Get("ManualFx.Source");
             ErrorText.Text = "";
@@ -455,7 +473,8 @@ public partial class TransferWindow : Window, IRecoverableModal
         if (EntryNotes.Text.Length > 2000)
             return ShowError(L.Get("TransferWindow.NotesMustNotExceed2000Characters"), EntryNotes);
         draft = new TransferDraft(source.Id, destination.Id, date, debit, credit,
-            EntryReference.Text.Trim(), EntryNotes.Text, exchangeDate, _sameCurrency ? null : ReadRateSource(), feeAccountId, feeAmount);
+            EntryReference.Text.Trim(), EntryNotes.Text, exchangeDate, _sameCurrency ? null : ReadRateSource(), feeAccountId, feeAmount,
+            _sameCurrency ? null : _declaredRate);
         return true;
     }
 
@@ -499,6 +518,7 @@ public partial class TransferWindow : Window, IRecoverableModal
                 ["credit"] = CreditAmount.Text,
                 ["fee"] = FeeAmount.Text,
                 ["rateSource"] = RateSource.Text,
+                ["declaredRate"] = _declaredRate is { } dr ? TransferRules.FormatCanonicalRate(dr) : null,
                 ["reference"] = EntryReference.Text,
                 ["notes"] = EntryNotes.Text,
                 ["conversionId"] = _conversion?.Id.ToString("D"),
@@ -544,6 +564,8 @@ public partial class TransferWindow : Window, IRecoverableModal
             if (_conversion?.Direction != TransactionDirection.Credit && f.TryGetValue("credit", out var cr) && cr is not null) { CreditAmount.Text = cr; _independentCredit = cr; }
             if (f.TryGetValue("fee", out var fe) && fe is not null) FeeAmount.Text = fe;
             if (f.TryGetValue("rateSource", out var rs) && rs is not null) RateSource.Text = rs;
+            if (f.TryGetValue("declaredRate", out var drText) && !string.IsNullOrWhiteSpace(drText))
+                _declaredRate = TransferRules.ParseCanonicalRate(drText);
             if (f.TryGetValue("reference", out var rf) && rf is not null) EntryReference.Text = rf;
             if (f.TryGetValue("notes", out var n) && n is not null) EntryNotes.Text = n;
         }
